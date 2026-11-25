@@ -1,5 +1,6 @@
 import type { FieldHook } from 'payload'
 
+import { sectionsField } from '../sections/blocks'
 import { createContentType } from './createContentType'
 import { wysiwyg } from '../fields/shared'
 import { urlField } from '../fields/url'
@@ -52,6 +53,8 @@ export const Pages = createContentType({
     // Keeps the page-path list used by the location rules up to date.
     hooks: { afterChange: [rememberPage], afterDelete: [forgetPage] },
   },
+  // Elementor-style full-width sections (src/sections), below the content editor.
+  mainFields: [sectionsField],
   // Gutenberg "Summary" panel: Parent, Order, Template, as in WordPress's Page Attributes.
   summaryFields: [
     {

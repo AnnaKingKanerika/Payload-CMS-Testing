@@ -1,0 +1,116 @@
+/* CTA Banner — kanerika.com home "Microsoft Funding…" (Elementor 5e45a7f, .section-gap: 80px top/bottom). */
+.ks-cta {
+  padding: 80px 0;
+  background-color: #f4f4fd;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.ks-cta__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'text media'
+    'btn media';
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 20px;
+  min-height: 323px;
+}
+.ks-cta__text {
+  grid-area: text;
+  align-self: end;
+}
+.ks-cta__title {
+  margin: 0 0 18px;
+  font: 700 32px/1.26 var(--font-alt);
+}
+/* Elementor .grad-text */
+.ks-cta__title span {
+  background: linear-gradient(80deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  /* one gradient across the heading box, as Elementor's widget-wide .grad-text */
+  display: inline-block;
+}
+.ks-cta__p {
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-cta__title .ks-cta__mob,
+.ks-cta__mob {
+  display: none;
+}
+.ks-cta__btn {
+  grid-area: btn;
+  align-self: start;
+  margin-top: 54px;
+}
+.ks-cta__media {
+  display: flex;
+  grid-area: media;
+  align-items: center;
+  justify-content: center;
+}
+.ks-cta__img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 25px;
+}
+
+@media (max-width: 1080px) and (min-width: 768px) {
+  .ks-cta {
+    padding: 48px 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-cta {
+    padding: 40px 0 50px;
+  }
+  .ks-cta__row {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'text'
+      'media'
+      'btn';
+    min-height: 0;
+    text-align: center;
+  }
+  .ks-cta__title {
+    margin: 10px 0 32px;
+    font-size: 24px;
+    line-height: 30.2px;
+  }
+  .ks-cta__p {
+    font-size: 15px;
+    line-height: 22.4px;
+  }
+  .ks-cta__title .ks-cta__desk,
+  .ks-cta__desk {
+    display: none;
+  }
+  .ks-cta__title .ks-cta__mob {
+    display: inline-block;
+  }
+  p.ks-cta__mob {
+    display: block;
+  }
+  .ks-cta__media {
+    margin-top: 34px;
+  }
+  .ks-cta__img {
+    width: 100%;
+  }
+  .ks-cta__btn {
+    margin-top: 36px;
+  }
+  .ks-cta__btn .ks-btn {
+    width: 100%;
+    padding: 16px 12px;
+  }
+}

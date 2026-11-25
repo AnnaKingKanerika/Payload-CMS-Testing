@@ -1,0 +1,193 @@
+/* Stacked Cards — kanerika.com home "Production-Ready AI Agents" (Elementor 00c2eb0, cards d9ccbaf…). */
+.ks-agents {
+  padding: 48px 0 64px;
+  background: #fff;
+}
+.ks-agents__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+/* Elementor sticky heading (offset 100px), white so the cards pass under it. */
+.ks-agents__head {
+  position: sticky;
+  top: 100px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 24px;
+  background: #fff;
+  text-align: center;
+}
+.ks-agents__title {
+  margin: 0;
+  font: 700 32px/41.6px var(--font-alt);
+  color: #04264d;
+}
+.ks-agents__title .ks-hl {
+  color: #ff4f00;
+}
+.ks-agents__title-mob {
+  display: none;
+}
+.ks-agents__sub {
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-agents__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Each card sticks 20px lower than the previous one (Elementor offsets 220, 240, 260…). */
+.ks-agents__card {
+  position: sticky;
+  top: calc(220px + var(--i, 0) * 20px);
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  min-height: 382px;
+  border: 1px solid #d8dbe3;
+  border-radius: 20px;
+  background: #fff;
+}
+.ks-agents__body {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  width: 50%;
+  padding-left: 56px;
+}
+.ks-agents__name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 7px;
+  font: 700 24px/31.2px var(--font-alt);
+}
+.ks-agents__name span {
+  background: linear-gradient(80deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.ks-agents__icon {
+  flex: none;
+  width: 28px;
+  height: auto;
+}
+.ks-agents__text {
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-agents__text--short {
+  display: none;
+}
+/* Elementor .flip-grad2 panel */
+.ks-agents__panel {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 480px;
+  padding: 30px;
+  background: linear-gradient(149deg, rgb(176, 159, 255) 6.89%, rgb(23, 92, 200) 92.67%);
+}
+.ks-agents__img {
+  display: block;
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+}
+.ks-agents__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 60px;
+}
+
+@media (max-width: 1024px) {
+  .ks-agents__sub {
+    display: none;
+  }
+  .ks-agents__head {
+    padding-bottom: 10px;
+  }
+  .ks-agents__body {
+    padding-right: 24px;
+  }
+  .ks-agents__panel {
+    width: 45%;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-agents {
+    padding: 40px 0;
+  }
+  .ks-agents__head {
+    top: 70px;
+    padding: 0;
+  }
+  .ks-agents__title {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+  .ks-agents__title-desk:has(+ .ks-agents__title-mob) {
+    display: none;
+  }
+  .ks-agents__title-mob {
+    display: inline;
+  }
+  .ks-agents__card {
+    top: calc(160px + min(var(--i, 0), 2) * 10px);
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding: 14px;
+  }
+  /* as on kanerika.com: only the first card has a 24px gap above its image */
+  .ks-agents__card:first-child {
+    gap: 24px;
+  }
+  .ks-agents__body {
+    width: 100%;
+    padding: 8px 0 0;
+  }
+  .ks-agents__name {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .ks-agents__icon {
+    width: 24px;
+  }
+  .ks-agents__text--long {
+    display: none;
+  }
+  .ks-agents__text--short {
+    display: block;
+  }
+  .ks-agents__panel {
+    width: 100%;
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .ks-agents__img {
+    height: auto;
+  }
+  .ks-agents__cta {
+    margin-top: 40px;
+  }
+  .ks-agents__cta .ks-btn {
+    width: 100%;
+  }
+}

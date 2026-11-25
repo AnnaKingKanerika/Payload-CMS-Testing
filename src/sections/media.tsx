@@ -1,0 +1,82 @@
+'use client'
+
+import React, { useEffect, useRef, useState } from 'react'
+
+/**
+ * A muted, looping background video that downloads and plays only while on screen
+ * (e.g. the active hero slide); off-screen it pauses. Shows the poster until it plays.
+ */
+export function AutoVideo({ src, poster, className }: { src: string; poster?: string | null; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [load, setLoad] = useState(false)
+
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+          setLoad(true)
+          if (!reduce) void v.play().catch(() => undefined)
+        } else v.pause()
+      },
+      { threshold: [0, 0.5] },
+    )
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
+
+  return (
+    <video
+      aria-hidden="true"
+      autoPlay={false}
+      className={className}
+      loop
+      muted
+      playsInline
+      poster={poster ?? undefined}
+      preload="none"
+      ref={ref}
+      src={load ? src : undefined}
+    />
+  )
+}
+
+/** YouTube video id from a youtu.be / youtube.com URL. */
+export const youTubeId = (url?: string | null) =>
+  url?.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? null
+
+/**
+ * A YouTube video shown as its poster with a play button; the YouTube player (and its scripts and
+ * cookies) loads only after a click. Saves about 1 MB per video on page load.
+ */
+export function YouTube({ url, poster, title, className }: { url?: string | null; poster?: string | null; title: string; className?: string }) {
+  const id = youTubeId(url)
+  const [play, setPlay] = useState(false)
+  if (!id) return null
+  const thumb = poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+  return (
+    <div className={`ks-yt${className ? ` ${className}` : ''}`}>
+      {play ? (
+        <iframe
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
+          title={title}
+        />
+      ) : (
+        <button aria-label={`Play video: ${title}`} className="ks-yt__poster" onClick={() => setPlay(true)} type="button">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" decoding="async" loading="lazy" src={thumb} />
+          <span aria-hidden="true" className="ks-yt__play">
+            <svg height="48" viewBox="0 0 68 48" width="68">
+              <path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="red" />
+              <path d="M45 24 27 14v20z" fill="#fff" />
+            </svg>
+          </span>
+        </button>
+      )}
+    </div>
+  )
+}

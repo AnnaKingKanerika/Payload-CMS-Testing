@@ -1,0 +1,68 @@
+/* Logo Strip — kanerika.com (Elementor 8808042): 8 / 2 / 3 per view, 10px gap, logos 67px (or set) tall. */
+.ks-logos {
+  padding: 26px 0;
+}
+.ks-logos__wrap {
+  --pv: var(--pv-d);
+  overflow: hidden;
+}
+@media (max-width: 1024px) {
+  .ks-logos__wrap {
+    --pv: var(--pv-t);
+  }
+}
+@media (max-width: 767px) {
+  .ks-logos {
+    padding: 0;
+  }
+  .ks-logos__wrap {
+    --pv: var(--pv-m);
+    padding: 0;
+  }
+}
+.ks-logos__track {
+  display: flex;
+  width: max-content;
+}
+.ks-logos__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-logos__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* one slot = (visible width - gaps) / cards per view, as Elementor's slides */
+  width: calc((min(100vw, 1240px) - (var(--pv) - 1) * 10px) / var(--pv));
+  margin-right: 10px;
+}
+@media (max-width: 767px) {
+  .ks-logos__item {
+    width: calc((100vw - (var(--pv) - 1) * 10px) / var(--pv));
+  }
+}
+.ks-logos__item img {
+  display: block;
+  width: 100%;
+  height: var(--h, 67px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ks-logos__track {
+    animation: ks-marquee var(--dur, 26s) linear infinite;
+  }
+  .ks-logos__wrap:hover .ks-logos__track {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-logos__wrap {
+    overflow-x: auto;
+  }
+}
+@keyframes ks-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}

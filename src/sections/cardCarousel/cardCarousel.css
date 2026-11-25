@@ -1,0 +1,349 @@
+/*
+ * Card Carousel — measured from kanerika.com home: Industries (3ddccd5, carousel 3ce6dd3),
+ * Strategic Partnerships (a5388c5, carousel c09cf27), Recognitions (2e59436, carousel 10a7bc8).
+ */
+.ks-cards {
+  padding: 80px 0;
+  color: #04264d;
+}
+.ks-cards__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.ks-cards__heading {
+  margin: 0;
+  font: 700 32px/41.6px var(--font-alt);
+  text-align: center;
+  text-transform: capitalize;
+  color: #04264d;
+}
+.ks-cards__cta {
+  display: flex;
+  justify-content: center;
+}
+
+/* Section backgrounds per style */
+.ks-cards--industry {
+  background: linear-gradient(135deg, rgba(255, 237, 233, 0.55) 0%, rgba(222, 231, 255, 0.55) 100%);
+}
+.ks-cards--industry .ks-cards__cta {
+  /* live: button 63px below the cards (carousel padding 5px + space Elementor keeps for the hidden dots) */
+  margin-top: 15px;
+}
+.ks-cards--partner {
+  padding: 64px 0;
+  background: linear-gradient(270.91deg, rgb(255, 242, 211) -8.57%, rgb(222, 238, 255) 96.63%);
+}
+.ks-cards--partner .ks-cards__heading {
+  text-transform: none;
+}
+.ks-cards--recognition {
+  padding: 48px 0;
+  background: linear-gradient(140deg, rgb(242, 248, 255) 0%, rgb(248, 244, 255) 100%);
+}
+.ks-cards--recognition .ks-cards__inner {
+  gap: 38px;
+}
+
+/* Cards */
+.ks-cards .ks-car__slide {
+  display: flex;
+}
+.ks-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  border-radius: 16px;
+  background: #fff;
+}
+.ks-card__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.ks-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+.ks-card__title {
+  margin: 0;
+  font: 600 16px/16px var(--font);
+  color: #04264d;
+}
+.ks-card__text {
+  margin: 0;
+  font: 400 16px/23px var(--font);
+  color: #04264d;
+}
+/* The whole card is clickable (Elementor .clickable-box): the link covers it. */
+.ks-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+.ks-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 16px;
+}
+.ks-card__link:focus-visible {
+  outline: none;
+}
+.ks-card__link:focus-visible::after {
+  outline: 2px solid #1664df;
+  outline-offset: 2px;
+}
+/* Arrow drawn in CSS (Elementor .elementor-button-success): a 0.7rem line with a chevron. */
+.ks-card__arrow {
+  position: relative;
+  align-self: flex-end;
+  width: 0.7rem;
+  height: 0.125rem;
+  margin: 10px 0 8px;
+  background: #1664df;
+  transition: width 0.3s cubic-bezier(0.1, 0, 0.076, 1);
+}
+.ks-card__arrow::before {
+  content: '';
+  position: absolute;
+  top: -0.25rem;
+  right: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-top: 0.125rem solid #1664df;
+  border-right: 0.125rem solid #1664df;
+  transform: rotate(45deg);
+  transform-origin: 70% 30%;
+}
+.ks-card:hover .ks-card__arrow {
+  width: 1rem;
+  background: #1951b4;
+}
+.ks-card:hover .ks-card__arrow::before {
+  border-color: #1951b4;
+}
+
+.ks-card--industry {
+  padding: 10px;
+  border: 1px solid #d1dcf7;
+}
+.ks-card--industry .ks-card__body {
+  padding: 10px;
+}
+/* Text takes the spare height, so arrows line up at the bottom of equal-height cards. */
+.ks-card--industry .ks-card__text,
+.ks-card--partner .ks-card__text {
+  flex: 1;
+}
+.ks-card--partner {
+  padding: 10px;
+  border: 1px solid #cecece;
+}
+.ks-card--partner .ks-card__body {
+  padding: 10px;
+}
+/* live: the arrow line sits 9px below the text (18px on industry cards) */
+.ks-card--partner .ks-card__arrow {
+  margin-top: 1px;
+}
+.ks-card--recognition {
+  padding: 16px 12px;
+}
+.ks-card--recognition .ks-card__body {
+  padding: 0 8px;
+}
+.ks-card--recognition .ks-card__text {
+  /* Elementor text widget keeps its paragraph margin (14.4px) under the text */
+  margin-bottom: 14.4px;
+  line-height: 25.6px;
+  text-align: center;
+}
+
+/* Arrows and dots */
+.ks-cards__car .ks-car__arrow {
+  width: auto;
+  height: auto;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #04264d;
+}
+.ks-cards__car .ks-car__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.ks-cards__car .ks-car__arrow:hover {
+  color: #ff4f00;
+}
+.ks-cards__car .ks-car__dot {
+  width: 6px;
+  height: 6px;
+  background: rgba(4, 38, 77, 0.2);
+}
+.ks-cards__car .ks-car__dot[aria-current='true'] {
+  background: #04264d;
+}
+
+.ks-cards--industry .ks-car__arrow--prev {
+  left: -54px;
+}
+.ks-cards--industry .ks-car__arrow--next {
+  right: -54px;
+}
+/* Industries: no dots on wide screens (Elementor .d-hide-paginations). */
+@media (min-width: 1240px) {
+  .ks-cards--industry .ks-car__dots {
+    display: none;
+  }
+}
+.ks-cards--industry .ks-car__dots {
+  margin-top: 34px;
+}
+
+/* Partners: arrows below, on either side of the dots, 82px from the centre. */
+.ks-cards--partner .ks-car__dots {
+  margin-top: 48px;
+}
+/* centred on the 6px dot row (arrow box 34px) */
+.ks-cards--partner .ks-car__arrow {
+  top: auto;
+  bottom: -14px;
+  transform: none;
+}
+.ks-cards--partner .ks-car__arrow--prev {
+  left: calc(50% - 82px - 23px);
+}
+.ks-cards--partner .ks-car__arrow--next {
+  right: calc(50% - 82px - 23px);
+}
+.ks-cards--partner .ks-car__dot {
+  background: rgba(45, 165, 255, 0.3);
+}
+.ks-cards--partner .ks-car__dot[aria-current='true'] {
+  background: #2da5ff;
+}
+
+.ks-cards--recognition .ks-car__arrow--prev {
+  left: -40px;
+}
+.ks-cards--recognition .ks-car__arrow--next {
+  right: -40px;
+}
+.ks-cards--recognition .ks-car__dots {
+  margin-top: 40px;
+}
+
+/* Side arrows need room outside the content: tuck them in, then hide them (dots remain). */
+@media (max-width: 1360px) {
+  .ks-cards--industry .ks-car__arrow--prev,
+  .ks-cards--recognition .ks-car__arrow--prev {
+    left: -40px;
+  }
+  .ks-cards--industry .ks-car__arrow--next,
+  .ks-cards--recognition .ks-car__arrow--next {
+    right: -40px;
+  }
+}
+@media (max-width: 1150px) {
+  .ks-cards--industry .ks-car__arrow,
+  .ks-cards--recognition .ks-car__arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-cards,
+  .ks-cards--partner,
+  .ks-cards--recognition {
+    padding: 38.4px 0;
+  }
+  .ks-cards .ks-wrap {
+    padding: 0 22.4px;
+  }
+  .ks-cards__inner {
+    gap: 28px;
+  }
+  .ks-cards--partner .ks-cards__inner {
+    gap: 48px;
+  }
+  .ks-cards--recognition .ks-cards__inner {
+    gap: 38px;
+  }
+  .ks-cards__heading {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .ks-cards--partner .ks-cards__heading {
+    line-height: 31.2px;
+  }
+  .ks-cards--recognition .ks-cards__heading {
+    font-size: 23px;
+    line-height: 31.2px;
+  }
+  .ks-cards__cta .ks-btn {
+    width: 100%;
+    padding: 16px 12px;
+  }
+  .ks-cards--industry .ks-cards__cta {
+    margin-top: 5px;
+  }
+  .ks-cards--industry .ks-cards__cta .ks-btn {
+    padding: 18px 12px;
+  }
+  .ks-card--partner,
+  .ks-card--partner .ks-card__body {
+    gap: 8px;
+  }
+  .ks-card--recognition .ks-card__media img {
+    height: 280px;
+    object-fit: cover;
+  }
+
+  /* Industries: arrows in a row below the cards, 60px in from the sides, around the dots. */
+  .ks-cards--industry .ks-car__dots {
+    display: flex;
+    margin-top: 24px;
+  }
+  /* arrows' bottom edge 33px below the cards (dots end at 30px) */
+  .ks-cards--industry .ks-car__arrow {
+    display: grid;
+    top: auto;
+    bottom: -3px;
+    padding: 10px;
+    background: rgb(212, 221, 240);
+    transform: none;
+  }
+  .ks-cards--industry .ks-car__arrow--prev {
+    left: 60px;
+  }
+  .ks-cards--industry .ks-car__arrow--next {
+    right: 60px;
+  }
+  .ks-cards--recognition .ks-car__dots {
+    margin-top: 30px;
+  }
+  .ks-cards--partner .ks-car__dots {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .ks-card--industry .ks-card__media {
+    min-height: 260px;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .ks-card--industry .ks-card__media img {
+    height: 100%;
+    min-height: 260px;
+    object-fit: cover;
+  }
+  .ks-cards--recognition .ks-car__arrow {
+    display: none;
+  }
+}

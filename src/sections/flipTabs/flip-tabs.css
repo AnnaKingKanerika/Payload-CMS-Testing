@@ -1,0 +1,384 @@
+/*
+ * Feature Tabs — measured from kanerika.com (Elementor ba7e6a9 / 8ae884b / 80303be, classes
+ * flip_multi_tabs, flip-multi_tab-child, list_box, flip-grad2, tab_container).
+ */
+
+/* Pill tab bar, shared with Tool Tabs (TabList.tsx). */
+.ks-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid #b9c0cc;
+  border-radius: 10px;
+}
+.ks-pills__tab {
+  padding: 6px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 500 16px/24px var(--font-alt);
+  text-transform: capitalize;
+  text-align: center;
+  color: #04264d;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.ks-pills__tab:hover {
+  background: #fff;
+}
+.ks-pills__tab[aria-selected='true'] {
+  background: #0067e7;
+  color: #fff;
+}
+.ks-pills__tab:focus-visible {
+  outline: 2px solid #0067e7;
+  outline-offset: 2px;
+}
+.ks-pills__short {
+  display: none;
+}
+@media (max-width: 767px) {
+  .ks-pills {
+    gap: 8px;
+    width: 100%;
+    border-radius: 0;
+    background: #fff;
+  }
+  .ks-pills__tab {
+    padding: 12px 10px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .ks-pills__tab:hover {
+    background: #f1f6ff;
+  }
+  .ks-pills__tab[aria-selected='true']:hover {
+    background: #0067e7;
+  }
+  .ks-pills__full {
+    display: none;
+  }
+  .ks-pills__short {
+    display: inline;
+  }
+}
+
+/* Section: heading on the background image, then the light-blue box. */
+.ks-flip {
+  padding: 48px 0;
+  background: var(--ks-flip-bg, none) center / cover no-repeat;
+}
+.ks-flip__head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 48px;
+  text-align: center;
+  color: #fff;
+}
+.ks-flip__title {
+  margin: 0;
+  font: 700 32px/41.6px var(--font-alt);
+  text-transform: capitalize;
+}
+.ks-flip__title .ks-hl {
+  color: #ff5f3d;
+}
+.ks-flip__sub {
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+}
+.ks-flip__box {
+  padding: 32px 48px;
+  border: 6px solid #e5ecfb;
+  border-radius: 20px;
+  background: #f1f6ff;
+}
+.ks-flip__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  margin-top: 45px;
+}
+.ks-flip__panel[hidden] {
+  display: none;
+}
+.ks-flip__row {
+  display: grid;
+  grid-template-columns: 566fr 556fr;
+  gap: 10px;
+  width: 100%;
+  min-height: 382px;
+}
+.ks-flip__left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  padding: 6px;
+}
+.ks-flip__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 7px 4px 0;
+}
+.ks-flip__intro-title {
+  margin: 0;
+  font: 700 24px/31.2px var(--font-alt);
+  background: linear-gradient(80deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ks-flip__intro-text {
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-flip__items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Items: white with a grey border; the open one gets the gradient edge (Elementor list_box.active). */
+.ks-flip__item {
+  position: relative;
+  border: 1px solid #cdd2db;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  transition:
+    padding 0.3s,
+    background 0.3s;
+}
+.ks-flip__item.is-active {
+  border-width: 0;
+  background: linear-gradient(172deg, rgba(255, 95, 61, 0.65), rgba(83, 22, 156, 0.65), rgba(22, 100, 223, 0.65));
+}
+.ks-flip__item.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 6px;
+  border-radius: 8px;
+  background: #fff;
+}
+.ks-flip__item-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 12px 34px;
+  border: 0;
+  background: none;
+  font: 600 16px/24px var(--font);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.ks-flip__item.is-active .ks-flip__item-btn {
+  padding: 24px 34px 0;
+  cursor: default;
+}
+.ks-flip__item-btn:focus-visible {
+  outline: 2px solid #0067e7;
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.ks-flip__item-body {
+  position: relative;
+  display: none;
+  padding: 4px 34px 24px 38px;
+}
+.ks-flip__item.is-active .ks-flip__item-body {
+  display: block;
+}
+.ks-flip__item-text {
+  margin: 0;
+  font: 400 15px/22.5px var(--font);
+}
+.ks-flip__item-text--mob,
+.ks-flip__item-visual {
+  display: none;
+}
+
+/* Button: 10px widget margin on top of the 34px gap. */
+.ks-flip__btn {
+  margin-top: 10px;
+}
+
+/* Picture boxes */
+.ks-flip__visual {
+  display: flex;
+}
+.ks-flip__visual-slot {
+  display: flex;
+  width: 100%;
+}
+.ks-flip__visual-slot[hidden] {
+  display: none;
+}
+.ks-flip__frame {
+  display: flex;
+  width: 100%;
+  border: 2px solid rgba(27, 79, 216, 0.45);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ks-flip__frame--grad {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(149deg, #b09fff 6.89%, #175cc8 92.67%);
+}
+.ks-flip__frame--grad img {
+  display: block;
+  width: 100%;
+  max-width: 504px;
+  height: auto;
+  max-height: 330px;
+  object-fit: contain;
+}
+.ks-flip__frame--plain {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+}
+.ks-flip__logo {
+  display: block;
+  width: auto;
+  height: 48px;
+}
+.ks-flip__graphic {
+  width: 100%;
+}
+.ks-flip__graphic svg {
+  display: block;
+  max-width: 100%;
+}
+.ks-flip__graphic-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 1024px) {
+  .ks-flip__box {
+    padding: 32px 24px;
+  }
+  .ks-flip__row {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .ks-flip__visual {
+    min-height: 382px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-flip {
+    padding: 48px 0 0;
+  }
+  .ks-wrap.ks-flip__wrap {
+    padding: 0;
+  }
+  .ks-flip__head {
+    padding: 0 24px;
+  }
+  .ks-flip__title {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+  .ks-flip__sub,
+  .ks-flip__intro {
+    display: none;
+  }
+  .ks-flip__box {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .ks-flip__btn {
+    margin-top: 0;
+  }
+  .ks-flip__panel {
+    gap: 24px;
+    margin-top: 0;
+    padding: 32px 22.4px 36px;
+  }
+  .ks-flip__left {
+    gap: 16px;
+    padding: 0;
+  }
+  .ks-flip__items {
+    gap: 16px;
+  }
+  .ks-flip__item-btn {
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  /* The open item is a card: gradient top edge, blue sides, its picture inside. */
+  .ks-flip__item.is-active {
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(172deg, rgba(255, 95, 61, 0.65), rgba(83, 22, 156, 0.65) 30%, #1664df 45%);
+  }
+  .ks-flip__item.is-active::before {
+    inset: 2px;
+    border-radius: 14px;
+  }
+  /* Live: title 16px from the card top, text 4px below, picture 24px below the text with 20px around it. */
+  .ks-flip__item.is-active .ks-flip__item-btn {
+    padding: 16px 16px 0;
+  }
+  .ks-flip__item-body {
+    padding: 4px 16px 20px;
+  }
+  .ks-flip__item-text--desk {
+    display: none;
+  }
+  .ks-flip__item-text--mob {
+    display: block;
+  }
+  .ks-flip__item-visual {
+    display: flex;
+    margin: 24px 4px 0;
+  }
+  .ks-flip__item-visual .ks-flip__frame--grad {
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+  }
+  .ks-flip__item-visual .ks-flip__frame--grad img {
+    max-width: none;
+    max-height: none;
+  }
+  .ks-flip__visual--items {
+    display: none;
+  }
+  .ks-flip__visual {
+    min-height: 0;
+  }
+  .ks-flip__logo {
+    width: 100px;
+    height: auto;
+  }
+  .ks-flip__graphic svg {
+    height: 100% !important;
+  }
+}

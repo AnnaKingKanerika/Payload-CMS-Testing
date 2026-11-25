@@ -1,0 +1,221 @@
+/* Case Study Slider — measured from kanerika.com (Elementor 0cc54af / template 130769, carousel 5df408c). */
+.ks-cases {
+  padding: 80px 0 64px;
+  background: #1b3f9c var(--ks-cases-bg, none) center / cover no-repeat;
+  color: #fff;
+}
+.ks-cases__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+}
+.ks-cases__heading {
+  margin: 0;
+  font: 700 32px/41.6px var(--font-alt);
+  text-align: center;
+  text-transform: capitalize;
+  color: #fff;
+}
+
+/* One slide: text (60%) and image card (50%), shrunk to fit like Elementor: 657px + 16px + 548px. */
+.ks-cases__slide {
+  display: grid;
+  grid-template-columns: 657fr 548fr;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  /* Elementor boxed container (ca99ab9): 10px padding on every side */
+  padding: 10px;
+}
+.ks-cases__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ks-cases__title {
+  margin: 0;
+  font: 600 28px/38px var(--font-alt);
+  text-transform: capitalize;
+  color: #fff;
+}
+.ks-cases__title .ks-hl {
+  color: #ff8c74;
+}
+.ks-cases__body {
+  margin: 16px 0 0;
+  font: 400 16px/25.6px var(--font);
+  color: #fff;
+}
+.ks-cases__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 31px;
+}
+.ks-cases__buttons .ks-btn {
+  line-height: 25.6px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.ks-cases__buttons .ks-btn--outline:hover {
+  background: #fff;
+  color: #04264d;
+}
+
+.ks-cases__card {
+  align-self: center;
+  overflow: hidden;
+  border: 2px solid #deeeff;
+  border-radius: 16px;
+  background: #deeeff;
+}
+.ks-cases__media {
+  overflow: hidden;
+  padding: 10px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(rgb(27, 79, 216) 0%, rgb(14, 42, 114) 100%);
+}
+.ks-cases__media img {
+  display: block;
+  width: 100%;
+  height: 224px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+.ks-cases__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 30px;
+}
+.ks-cases__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.ks-cases__stat dt {
+  font: 600 16px/22px var(--font);
+  color: #04264d;
+}
+.ks-cases__stat dd {
+  margin: 0;
+  font: 700 38px/30.4px var(--font-alt);
+  color: #ff4f00;
+}
+
+/* Arrows 60px outside the content, white (hover orange); dots 42px below. */
+.ks-cases__car .ks-car__arrow {
+  width: auto;
+  height: auto;
+  padding: 7px 14px;
+  border-radius: 12px;
+  color: #fff;
+}
+.ks-cases__car .ks-car__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.ks-cases__car .ks-car__arrow:hover {
+  color: #ff4f00;
+}
+.ks-cases__car .ks-car__arrow--prev {
+  left: -60px;
+}
+.ks-cases__car .ks-car__arrow--next {
+  right: -60px;
+}
+.ks-cases__car .ks-car__dots {
+  margin-top: 42px;
+}
+.ks-cases__car .ks-car__dot {
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.ks-cases__car .ks-car__dot[aria-current='true'] {
+  background: #fff;
+}
+
+@media (max-width: 1024px) {
+  .ks-cases__slide {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    padding: 0;
+  }
+  .ks-cases__car .ks-car__dots {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 1360px) {
+  /* Not enough room outside the content for the arrows: tuck them in. */
+  .ks-cases__car .ks-car__arrow--prev {
+    left: -48px;
+  }
+  .ks-cases__car .ks-car__arrow--next {
+    right: -48px;
+  }
+}
+@media (max-width: 1150px) {
+  .ks-cases__car .ks-car__arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-cases {
+    padding: 38.4px 0;
+  }
+  .ks-cases .ks-wrap {
+    padding: 0 22.4px;
+  }
+  .ks-cases__heading {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+  .ks-cases__text {
+    text-align: center;
+  }
+  .ks-cases__title {
+    font-size: 22px;
+    line-height: 28.6px;
+  }
+  .ks-cases__body {
+    font-size: 14px;
+    line-height: 22.4px;
+  }
+  .ks-cases__buttons {
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 30px;
+  }
+  .ks-cases__buttons .ks-btn {
+    width: 100%;
+    padding: 12px;
+  }
+  .ks-cases__media img {
+    height: auto;
+    aspect-ratio: 524 / 224;
+  }
+  .ks-cases__stats {
+    gap: 10px;
+    padding: 24px 16px 16px;
+  }
+  .ks-cases__stat {
+    gap: 10px;
+  }
+  .ks-cases__stat dt {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .ks-cases__stat dd {
+    font-size: 24px;
+    line-height: 19.2px;
+  }
+  .ks-cases__car .ks-car__dots {
+    margin-top: 12px;
+  }
+}

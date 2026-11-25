@@ -1,0 +1,353 @@
+/*
+ * Testimonials — measured from kanerika.com (Elementor e929150, templates 130776 / 170191):
+ * 64px top/bottom padding, 48px between parts, headings Space Grotesk 32/41.6 bold,
+ * carousels 3 / 2 / 1 per view with 24px gaps.
+ */
+.ks-testi {
+  padding: 64px 0;
+  overflow-x: clip; /* the testimonial arrows sit 40px outside the cards */
+  background: #fff;
+}
+.ks-testi__wrap,
+.ks-testi__carousels,
+.ks-testi__reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.ks-testi__heading {
+  margin: 0;
+  font: 700 32px/41.6px var(--font-alt);
+  color: #04264d;
+  text-align: center;
+  text-transform: capitalize;
+}
+.ks-testi__heading .ks-hl {
+  color: #ff4f00;
+}
+.ks-testi .ks-sr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Photo collage: 8 columns, 16px gaps, centred; squares 140×140, others at their own size. */
+.ks-testi__collage {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.ks-testi__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.ks-testi__col img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.ks-testi__col--square img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+}
+@media (max-width: 1024px) {
+  .ks-testi__collage {
+    display: none;
+  }
+}
+
+/* Testimonial cards */
+.ks-testi__car {
+  padding-top: 2px;
+}
+.ks-testi__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  margin: 0;
+  padding-top: 24px;
+  border: 1px solid #bed5ff;
+  border-radius: 16px;
+  background: #f7f9ff;
+}
+.ks-testi__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 30px;
+}
+.ks-testi__stars,
+.ks-testi__rstars {
+  display: flex;
+  align-items: center;
+}
+.ks-testi__stars {
+  gap: 8.5px;
+}
+.ks-testi__star {
+  width: 14px;
+  height: 14px;
+  fill: #ff5f3d;
+}
+.ks-testi__quote {
+  margin: 0;
+}
+.ks-testi__quote p {
+  margin: 0;
+  font: 400 16px/22px var(--font);
+  color: #04264d;
+}
+/* Scoped: the shared .ks-yt rule (16:9) loads after this file. */
+.ks-testi .ks-testi__video {
+  border-radius: 16px;
+  aspect-ratio: 21 / 9;
+}
+.ks-testi__video .ks-yt__play svg {
+  width: 48px;
+  height: auto;
+}
+.ks-testi__by {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 30px;
+  border-top: 1px solid #e0e0e0;
+}
+.ks-testi__photo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ks-testi__who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ks-testi__name {
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-testi__role {
+  font: 400 14px/14px var(--font);
+  color: #04264d;
+}
+.ks-testi__car .ks-car__arrow {
+  top: calc(50% - 20px);
+  width: 25px;
+  height: 25px;
+  color: #04264d;
+}
+.ks-testi__car .ks-car__arrow:hover {
+  color: #1664df;
+}
+.ks-testi__car .ks-car__arrow--prev {
+  left: -40px;
+}
+.ks-testi__car .ks-car__arrow--next {
+  right: -40px;
+}
+.ks-testi .ks-car__fraction {
+  margin: 24px 0 0;
+  font: 400 14px/15px var(--font);
+  color: #04264d;
+  text-align: center;
+}
+
+/* Review-platform cards */
+.ks-testi__review {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  padding: 24px;
+  border: 2px solid #cbdfec;
+  border-radius: 16px;
+  background: #fff;
+}
+.ks-testi__rtop,
+.ks-testi__rbottom {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ks-testi__rbottom {
+  gap: 12px;
+}
+.ks-testi__rlogo {
+  align-self: flex-start;
+  font: 700 20px/28px var(--font-alt);
+  color: #04264d;
+}
+.ks-testi__rlogo img {
+  display: block;
+  width: auto;
+  height: var(--h, 28px);
+}
+.ks-testi__rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 32px;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-testi__score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ks-testi__rstars {
+  gap: 6px;
+}
+.ks-testi__rstar {
+  width: 14px;
+  height: 14px;
+  fill: #fdce57;
+}
+.ks-testi__count {
+  color: #6d8493;
+}
+.ks-testi__rquote {
+  margin: 0;
+  font: italic 500 18px/28.8px var(--font);
+  color: #04264d;
+}
+.ks-testi__rby {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-testi__rby b + span {
+  position: relative;
+  margin-left: 16px;
+  padding-left: 16px;
+}
+.ks-testi__rby b + span::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 0;
+  height: 70%;
+  border-left: 1px solid #ddd;
+}
+.ks-testi__rbottom hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #e9e9e9;
+}
+.ks-testi__more {
+  position: relative; /* keeps the hidden label inside the scrolling track */
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  font: 600 16px/25.6px var(--font);
+  letter-spacing: 0.1px;
+  color: #1664df;
+  text-decoration: none;
+}
+.ks-testi__more svg {
+  transition: transform 0.2s;
+}
+.ks-testi__more:hover svg,
+.ks-testi__more:focus-visible svg {
+  transform: translateX(3px);
+}
+
+/* Review carousel controls: arrows (56px white tiles) either side of the dots, 22px below the cards.
+   The row is reserved with padding, so nothing shifts when the dots appear after hydration. */
+.ks-testi__rcar {
+  padding-bottom: 78px;
+}
+.ks-testi__rcar .ks-car__dots {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin: 0;
+}
+.ks-testi__rcar .ks-car__dot {
+  width: 6px;
+  height: 6px;
+}
+.ks-testi__rcar .ks-car__arrow {
+  top: auto;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: #fff;
+  color: #04264d;
+  transform: none;
+}
+.ks-testi__rcar .ks-car__arrow--prev {
+  left: calc(50% - 168px);
+}
+.ks-testi__rcar .ks-car__arrow--next {
+  right: calc(50% - 168px);
+}
+
+.ks-testi__cta {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 767px) {
+  .ks-testi {
+    padding: 38.4px 0;
+  }
+  .ks-testi .ks-testi__wrap {
+    padding: 0 22.4px;
+  }
+  .ks-testi__heading {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+  .ks-testi__role {
+    font-size: 13px;
+    line-height: 19.2px;
+  }
+  .ks-testi__who {
+    width: 180px;
+  }
+  .ks-testi__car .ks-car__arrow {
+    display: none;
+  }
+  .ks-testi__rcar .ks-car__arrow--prev {
+    left: 5px;
+  }
+  .ks-testi__rcar .ks-car__arrow--next {
+    right: 5px;
+  }
+  .ks-testi__cta .ks-btn {
+    width: 100%;
+    padding: 16px 24px;
+  }
+}
+
+/* The reviews heading keeps its own capitalisation, as on kanerika.com ("…Speak for Themselves"). */
+.ks-testi__reviews .ks-testi__heading {
+  text-transform: none;
+}

@@ -1,0 +1,94 @@
+/* Page Banner — measured from kanerika.com/submit-guest-blog/ (Elementor 7c34fb3 / 899904b). */
+.ks-pbanner__crumbs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  color: #979797;
+  font: 400 14.4px/23px var(--font-alt);
+}
+.ks-pbanner__crumbs span {
+  /* Live asks for Inter, which it never loads: visitors see the system sans-serif. */
+  font-family: Inter, sans-serif;
+}
+.ks-pbanner__crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+.ks-pbanner__crumbs a:hover {
+  color: #04264d;
+}
+
+/* 10px above and below the banner (padding, so it does not collapse into the page). */
+.ks-pbanner .ks-pbanner__wrap {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* 1240 x 350 image box, 16px corners, 40px padding, text at the bottom; 10px above and below. */
+.ks-pbanner__box {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 350px;
+  padding: 40px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0b1a4a var(--pb-img) 50% 100% / cover no-repeat;
+}
+.ks-pbanner__box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.5;
+}
+.ks-pbanner__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  width: 100%;
+  padding: 10px;
+}
+.ks-pbanner__title {
+  margin: 0;
+  color: #fff;
+  font: 600 45px/51.75px var(--font-alt);
+}
+.ks-pbanner__sub {
+  margin: 0;
+  color: #fff;
+  font: 400 16px/16px var(--font);
+}
+
+@media (max-width: 767px) {
+  .ks-pbanner .ks-wrap {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+  .ks-pbanner__crumbs {
+    gap: 9px;
+    padding-left: 6px;
+  }
+  .ks-pbanner__box {
+    min-height: 120px;
+    padding: 20px;
+    background-image: var(--pb-img-m);
+    background-position: 50% 50%;
+  }
+  .ks-pbanner__box::before {
+    opacity: 0.6;
+  }
+  .ks-pbanner__text {
+    padding: 0;
+  }
+  .ks-pbanner__title {
+    font-size: 22px;
+    line-height: 25.3px;
+  }
+  .ks-pbanner__sub {
+    font-size: 15px;
+    line-height: 24px;
+  }
+}

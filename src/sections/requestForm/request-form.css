@@ -1,0 +1,221 @@
+/* Request Form — measured from kanerika.com/submit-guest-blog/ ("Collaborate with Kanerika", d2d1d97 / form d43a5ad). */
+.ks-rform {
+  padding: 58px 0 52px;
+}
+.ks-rform__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  text-align: center;
+}
+.ks-rform__eyebrow {
+  margin: 0;
+  color: #04264d;
+  font: 500 16px/24px var(--font);
+  text-transform: uppercase;
+}
+.ks-rform__heading {
+  margin: 0;
+  color: #ff4f00;
+  font: 700 32px/41.6px var(--font-alt);
+}
+/* Image (35%) and form (the rest), 48px apart, centred on each other; 24px below the heading. */
+.ks-rform__row {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  margin-top: 24px;
+}
+.ks-rform__image {
+  flex: 0 0 35%;
+  min-width: 0;
+}
+.ks-rform__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.ks-rform__body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ks-rform__form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+.ks-rform__field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ks-rform__field--wide {
+  grid-column: 1 / -1;
+}
+.ks-rform__field label {
+  padding-bottom: 10px;
+  color: #04264d;
+  font: 400 16px/25.6px var(--font);
+}
+/* Every field is required: the red asterisk after each label, as on live. */
+.ks-rform__field label::after {
+  content: '*';
+  padding-left: 3.2px;
+  color: #f00;
+}
+.ks-rform__field input,
+.ks-rform__field select,
+.ks-rform__field textarea {
+  width: 100%;
+  border: 1px solid #d0dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 16px/25.6px var(--font);
+}
+.ks-rform__field input,
+.ks-rform__field textarea {
+  padding: 18px;
+}
+.ks-rform__field input::placeholder,
+.ks-rform__field textarea::placeholder {
+  color: #bbb;
+  font-size: 14.4px;
+}
+.ks-rform__select {
+  position: relative;
+}
+.ks-rform__field select {
+  height: 63px;
+  padding: 19px 18px;
+  color: #000;
+  font-size: 14.4px;
+  appearance: none;
+  cursor: pointer;
+}
+.ks-rform__select svg {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  color: #04264d;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.ks-rform__field textarea {
+  height: 224px;
+  padding: 18px 60px 50px 18px;
+  resize: vertical;
+}
+.ks-rform__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.ks-rform__error {
+  margin: 0;
+  color: #c62828;
+  font: 400 14px/20px var(--font);
+}
+.ks-rform .ks-rform__submit {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px 24px;
+  line-height: 25.6px;
+}
+.ks-rform__submit:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* Thank-you panel (replaces the form after sending). */
+.ks-rform__thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 10px;
+  text-align: center;
+}
+.ks-rform__thanks-title {
+  margin: 0;
+  color: #04264d;
+  font: 700 32px/41.6px var(--font-alt);
+}
+.ks-rform__thanks-title span {
+  display: block;
+  margin-top: 8px;
+  font: 400 18px/28px var(--font);
+}
+.ks-rform__thanks-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 80px;
+  padding: 32px 0;
+}
+.ks-rform__connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.ks-rform__connect p {
+  margin: 0;
+  color: #04264d;
+  font: 600 20px/28px var(--font-alt);
+}
+.ks-rform__social {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-rform__social a {
+  display: block;
+  color: #04264d;
+}
+
+@media (max-width: 767px) {
+  .ks-rform {
+    padding: 26px 0 20px;
+  }
+  .ks-rform .ks-wrap {
+    padding: 0 16px;
+  }
+  .ks-rform__eyebrow {
+    font-size: 12.8px;
+    line-height: 20.1px;
+  }
+  .ks-rform__heading {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+  .ks-rform__image {
+    display: none;
+  }
+  .ks-rform__form {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .ks-rform__field input {
+    padding: 12px;
+  }
+  .ks-rform__field textarea {
+    height: 100px;
+  }
+  .ks-rform .ks-rform__submit {
+    margin-top: 21px;
+    padding: 16px 24px;
+  }
+  .ks-rform__thanks-links {
+    gap: 16px;
+    padding: 24px 0;
+  }
+}

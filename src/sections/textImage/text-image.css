@@ -1,0 +1,85 @@
+/* Text and Image — measured from kanerika.com/submit-guest-blog/ ("Topics we welcome", 25d9fd8). */
+.ks-timg__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+/* 60% text (10px padding) / 40% image, as Elementor's 735 + 490 of 1240. */
+.ks-timg__text {
+  display: flex;
+  flex: 0 0 calc((100% - 16px) * 0.6);
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 10px;
+}
+.ks-timg__head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ks-timg__heading {
+  margin: 0;
+  color: #04264d;
+  font: 700 32px/40.3px var(--font-alt);
+  text-transform: capitalize;
+}
+.ks-timg__intro {
+  margin: 0;
+  color: #04264d;
+  font: 400 16px/16px var(--font);
+}
+.ks-timg__points {
+  margin: 0;
+  padding: 0 20px;
+  color: #04264d;
+  font: 400 16px/28px var(--font);
+  list-style: disc;
+}
+.ks-timg__points strong {
+  font-weight: 700;
+}
+.ks-timg__image {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ks-timg__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 767px) {
+  .ks-timg .ks-wrap {
+    padding: 0 24px;
+  }
+  .ks-timg__row {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+  }
+  .ks-timg__text {
+    flex-basis: auto;
+    padding: 0;
+  }
+  .ks-timg__head {
+    gap: 12px;
+  }
+  .ks-timg__heading {
+    font-size: 24px;
+    line-height: 30.2px;
+  }
+  .ks-timg__intro {
+    font-size: 14px;
+    line-height: 24px;
+  }
+  .ks-timg__points {
+    font-size: 15px;
+  }
+  .ks-timg__image {
+    flex: none;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+}

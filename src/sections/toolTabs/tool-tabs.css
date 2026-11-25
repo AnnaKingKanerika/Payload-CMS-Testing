@@ -1,0 +1,119 @@
+/* Tool Tabs — measured from kanerika.com (Elementor 29c64c0 / 5085ed5). Pill bar styles: flip-tabs.css (.ks-pills). */
+.ks-tools {
+  padding: 64px 0;
+  background-image: linear-gradient(135deg, rgba(255, 237, 233, 0.55) 0%, rgba(222, 231, 255, 0.55) 100%);
+}
+.ks-tools__panel {
+  display: grid;
+  grid-template-columns: 597fr 607fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas:
+    '. media'
+    'text media'
+    'action media'
+    '. media';
+  column-gap: 26px;
+  margin-top: 48px;
+  padding-left: 10px;
+}
+.ks-tools__panel[hidden] {
+  display: none;
+}
+.ks-tools__text {
+  grid-area: text;
+}
+.ks-tools__title {
+  margin: 0;
+  font: 700 32px/40.3px var(--font-alt);
+  text-transform: capitalize;
+  background: linear-gradient(80deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ks-tools__copy {
+  margin: 15px 0 0;
+  font: 400 16px/25.6px var(--font);
+  color: #04264d;
+}
+.ks-tools__copy--mob {
+  display: none;
+}
+.ks-tools__media {
+  grid-area: media;
+  display: flex;
+  align-items: center;
+}
+.ks-tools__media img {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.ks-tools__action {
+  grid-area: action;
+  margin-top: 40px;
+}
+.ks-tools__action .ks-btn {
+  gap: 14px;
+}
+
+@media (max-width: 767px) {
+  .ks-tools {
+    padding: 0 0 50px;
+  }
+  .ks-wrap.ks-tools__wrap {
+    padding: 0;
+  }
+  .ks-tools__pills .ks-pills__tab {
+    padding: 12px 10px;
+    font-size: 13px;
+    line-height: 19.5px;
+  }
+  .ks-tools__pills {
+    gap: 32px;
+  }
+  .ks-tools__panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas:
+      'text'
+      'media'
+      'action';
+    margin-top: 15px;
+    padding: 16px 24px 0;
+  }
+  .ks-tools__text {
+    text-align: center;
+  }
+  .ks-tools__title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .ks-tools__copy {
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .ks-tools__copy--desk {
+    display: none;
+  }
+  .ks-tools__copy--mob {
+    display: block;
+  }
+  .ks-tools__media {
+    margin-top: 17px;
+  }
+  .ks-tools__media img {
+    height: auto;
+    max-height: none;
+    border: 1px solid #b9c0cc;
+  }
+  .ks-tools__action {
+    margin-top: 32px;
+  }
+  .ks-tools__action .ks-btn {
+    width: 100%;
+    padding: 14px;
+  }
+}

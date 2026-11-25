@@ -1,0 +1,257 @@
+/*
+ * Page sections (src/sections): shared pieces. Measured from kanerika.com (Elementor):
+ * content width 1240px (1260px with 10px side padding), breakpoints 1024px (tablet) and 767px (mobile).
+ */
+
+.ks-section {
+  position: relative;
+}
+.ks-wrap {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+@media (max-width: 767px) {
+  .ks-wrap {
+    padding: 0 24px;
+  }
+}
+
+/* Hide on (Elementor Responsive > Hide on) */
+@media (min-width: 1025px) {
+  .ks-hide-desktop {
+    display: none !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .ks-hide-tablet {
+    display: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .ks-hide-mobile {
+    display: none !important;
+  }
+}
+
+/* Buttons: Space Grotesk 16/24 bold, 1px letter spacing, 16px 24px padding, 8px radius, arrow 10px after text. */
+.ks-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  font: 700 16px/24px var(--font-alt);
+  letter-spacing: 1px;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    filter 0.2s,
+    color 0.2s;
+}
+.ks-btn__arrow {
+  flex: none;
+  transition: transform 0.2s;
+}
+.ks-btn:hover .ks-btn__arrow,
+.ks-btn:focus-visible .ks-btn__arrow {
+  transform: translateX(3px);
+}
+.ks-btn--blue {
+  gap: 5px;
+  background: #1664df;
+}
+/* Live's blue buttons use a smaller arrow (11px wide, 5px after the text). */
+.ks-btn--blue .ks-btn__arrow {
+  width: 11px;
+  height: 10px;
+}
+.ks-btn--blue:hover {
+  background: #0f4fb5;
+}
+.ks-btn--gradient {
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+}
+.ks-btn--gradient:hover {
+  filter: brightness(1.08);
+}
+.ks-btn--orange {
+  padding: 17px 24px;
+  border: 1px solid #ff4f00;
+  background: #e45c1f;
+}
+.ks-btn--orange:hover {
+  background: #ff4f00;
+}
+.ks-btn--outline {
+  padding: 17px 24px;
+  border: 1px solid #fff;
+  background: transparent;
+}
+.ks-btn--outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+@media (max-width: 767px) {
+  .ks-btn {
+    padding: 12px 24px;
+  }
+  .ks-btn--orange,
+  .ks-btn--outline {
+    padding: 13px 24px;
+  }
+}
+
+/* Carousel (Carousel.tsx): cards per view and gap per screen size. */
+.ks-car {
+  --pv: var(--pv-d);
+  --gap: var(--gap-d);
+  position: relative;
+}
+@media (max-width: 1024px) {
+  .ks-car {
+    --pv: var(--pv-t);
+    --gap: var(--gap-t);
+  }
+}
+@media (max-width: 767px) {
+  .ks-car {
+    --pv: var(--pv-m);
+    --gap: var(--gap-m);
+  }
+}
+.ks-car__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--pv) - 1) * var(--gap)) / var(--pv));
+  column-gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ks-car__track::-webkit-scrollbar {
+  display: none;
+}
+.ks-car__slide {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.ks-car__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #04264d;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.ks-car__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ks-car__arrow--prev {
+  left: -48px;
+}
+.ks-car__arrow--next {
+  right: -48px;
+}
+.ks-car__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.ks-car__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c7d2e3;
+  cursor: pointer;
+}
+.ks-car__dot[aria-current='true'] {
+  background: #1664df;
+}
+
+/* YouTube poster with play button (media.tsx) */
+.ks-yt {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.ks-yt iframe,
+.ks-yt__poster,
+.ks-yt__poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.ks-yt__poster {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.ks-yt__poster img {
+  object-fit: cover;
+}
+.ks-yt__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+.ks-yt__poster:hover .ks-yt__play,
+.ks-yt__poster:focus-visible .ks-yt__play {
+  opacity: 1;
+}
+
+/* Entrance animation (Elementor "fadeInUp"), CSS only, skipped for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ks-reveal {
+      animation: ks-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes ks-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Sections with editable space above / below (fields.ts spacingField, ui.tsx spacingStyle). */
+.ks-space {
+  padding-top: var(--ks-pt);
+  padding-bottom: var(--ks-pb);
+}
+@media (max-width: 767px) {
+  .ks-space {
+    padding-top: var(--ks-pt-m);
+    padding-bottom: var(--ks-pb-m);
+  }
+}

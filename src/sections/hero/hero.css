@@ -1,0 +1,214 @@
+/* Hero Slider — measured from kanerika.com (Elementor 44f0213 / e396475). */
+.ks-hero {
+  position: relative;
+  overflow: hidden;
+  background: #0b1a4a;
+}
+.ks-hero__car,
+.ks-hero__car .ks-car__track {
+  height: 100%;
+}
+.ks-hero__car .ks-car__track {
+  scroll-snap-stop: always;
+}
+.ks-hero__slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 92vh;
+  height: 100%;
+}
+/* Elementor .hero_grad overlay */
+.ks-hero__slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(120deg, rgba(8, 59, 151, 0.49) 11.41%, rgba(3, 19, 49, 0.49) 97.2%);
+}
+.ks-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+.ks-hero__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 42px;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+.ks-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 60%;
+}
+.ks-hero__text--narrow {
+  width: 50%;
+}
+.ks-hero__logo {
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+.ks-hero__logo img {
+  display: block;
+  width: 200px;
+  height: auto;
+  max-height: 75px;
+  object-fit: contain;
+}
+.ks-hero__title {
+  margin: 0;
+  font: 600 45px/58.5px var(--font-alt);
+  color: #fff;
+}
+.ks-hero__sub {
+  margin: 0;
+  font: 400 16px/25.6px var(--font);
+  color: #fff;
+}
+
+/* Arrows 40px from the sides, dots 115px above the bottom (above the stat cards). */
+.ks-hero__car .ks-car__arrow {
+  color: #fff;
+}
+.ks-hero__car .ks-car__arrow--prev {
+  left: 40px;
+}
+.ks-hero__car .ks-car__arrow--next {
+  right: 40px;
+}
+.ks-hero__car .ks-car__dots {
+  position: absolute;
+  bottom: 115px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  margin: 0;
+}
+.ks-hero__car .ks-car__dot {
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.ks-hero__car .ks-car__dot[aria-current='true'] {
+  background: #fff;
+}
+
+.ks-hero__stats {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.ks-hero__stat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-top: 5px solid #8080ff;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(rgb(27, 79, 216) 24%, rgb(36, 45, 151) 80%);
+  color: #fff;
+}
+.ks-hero__stat strong {
+  font: 600 38px/40px var(--font);
+}
+.ks-hero__stat span {
+  font: 400 16px/16px var(--font);
+}
+
+@media (max-width: 1024px) {
+  .ks-hero__slide {
+    min-height: 80vh;
+  }
+  .ks-hero__text,
+  .ks-hero__text--narrow {
+    width: 70%;
+  }
+  .ks-hero__stat {
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 8px 14px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-hero__slide {
+    align-items: flex-start;
+    min-height: 85vh;
+  }
+  .ks-hero__content {
+    justify-content: center;
+    align-items: center;
+    gap: 34px;
+    min-height: 50vh;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .ks-hero__text,
+  .ks-hero__text--narrow {
+    align-items: center;
+    width: 100%;
+  }
+  .ks-hero__logo {
+    margin-bottom: 4px;
+    padding: 12px 16px;
+  }
+  .ks-hero__logo img {
+    width: 125px;
+    border-radius: 6px;
+  }
+  .ks-hero__title {
+    font-size: 25px;
+    line-height: 32.5px;
+  }
+  .ks-hero__car .ks-car__arrow {
+    display: none;
+  }
+  .ks-hero__car .ks-car__dots {
+    bottom: 20px;
+  }
+  .ks-hero__stats {
+    bottom: 50px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 90%;
+    padding: 0 28px;
+  }
+  .ks-hero__stat {
+    justify-content: center;
+    gap: 0;
+    padding: 7px;
+    border-radius: 16px;
+  }
+  .ks-hero__stat strong {
+    font-size: 26px;
+  }
+  .ks-hero__stat span {
+    line-height: 20.8px;
+  }
+}

@@ -1,0 +1,133 @@
+/* Table (two columns) — kanerika.com/submit-guest-blog/ "Writing guidelines" (HTML widget 9558034's own CSS). */
+.ks-gtable__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+.ks-gtable__heading {
+  margin: 0;
+  color: #04264d;
+  font: 700 32px/40.3px var(--font-alt);
+  text-transform: capitalize;
+}
+.ks-gtable__intro {
+  margin: 0;
+  color: #04264d;
+  font: 400 16px/25.6px var(--font);
+}
+.ks-gtable__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 16px;
+  font-family: var(--font);
+}
+.ks-gtable__table th,
+.ks-gtable__table td {
+  border: 1px solid #ddd;
+  color: #04264d;
+  text-align: left;
+}
+.ks-gtable__table th {
+  padding: 20px 44px;
+  background: #e9f4ff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.ks-gtable__table td {
+  padding: 20px 44px;
+  font-size: 14.4px;
+  line-height: 1.6;
+  vertical-align: top;
+}
+.ks-gtable__table td:first-child {
+  width: 200px;
+  font-weight: 600;
+}
+.ks-gtable__table tbody tr:nth-child(odd) {
+  background: #fff;
+}
+.ks-gtable__table tbody tr:nth-child(even) {
+  background: #e9f4ff;
+}
+@media (min-width: 990px) {
+  .ks-gtable__table th:first-child,
+  .ks-gtable__table td:first-child {
+    border-right: 0;
+    border-radius: 4px 0 0 4px;
+  }
+  .ks-gtable__table th:last-child,
+  .ks-gtable__table td:last-child {
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
+  }
+}
+
+/* Phones and small tablets: every row is a card, the item on a light-blue band. */
+@media (max-width: 768px) {
+  .ks-gtable__table,
+  .ks-gtable__table tbody,
+  .ks-gtable__table tr,
+  .ks-gtable__table td {
+    display: block;
+  }
+  .ks-gtable__table thead {
+    display: none;
+  }
+  .ks-gtable__table tr {
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+  }
+  .ks-gtable__table tr:last-child {
+    margin-bottom: 0;
+  }
+  .ks-gtable__table tbody tr:nth-child(even) {
+    background: #fff;
+  }
+  /* As live: each cell keeps its top and side lines; only the item band has a line below. */
+  .ks-gtable__table td {
+    width: 100%;
+    padding: 15px;
+    border-bottom: 0;
+  }
+  .ks-gtable__table td:first-child {
+    width: 100%;
+    border-bottom: 1px solid #ddd;
+    background: #e9f4ff;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .ks-gtable__table td:last-child {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .ks-gtable .ks-wrap {
+    padding: 0 16px;
+  }
+  /* Phones: heading and intro start at the left, as on live. */
+  .ks-gtable__head {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .ks-gtable__heading {
+    font-size: 24px;
+    line-height: 30.2px;
+  }
+}
+@media (max-width: 480px) {
+  .ks-gtable__table td {
+    padding: 12px;
+  }
+  .ks-gtable__table td:first-child {
+    font-size: 15px;
+  }
+  .ks-gtable__table td:last-child {
+    font-size: 14px;
+  }
+}

@@ -32,6 +32,10 @@ type ContentTypeArgs = {
   hasAuthor?: boolean
   /** ACF field groups: one box each below the editor, as WordPress shows them. */
   metaBoxes?: MetaBox[]
+  /** Extra fields in the main column, right below the content editor (e.g. Page Sections). */
+  mainFields?: Field[]
+  /** Boxes right below the title, above the content editor (e.g. Webinar Details). */
+  topBoxes?: MetaBox[]
   /** Extra fields in the sidebar's Summary panel (e.g. Parent Page, Template). */
   summaryFields?: Field[]
   /** Extra sidebar panels, placed right after Categories (e.g. Primary Category, Read time). */
@@ -80,6 +84,8 @@ export const createContentType = ({
   hasExcerpt = false,
   hasAuthor = false,
   metaBoxes = [],
+  mainFields = [],
+  topBoxes = [],
   summaryFields = [],
   sidebarFields = [],
   uniqueSlug = true,
@@ -149,7 +155,9 @@ export const createContentType = ({
       // A title that wraps onto more lines instead of scrolling (src/components/admin/CanvasTitle).
       admin: { ...titleField.admin, components: { Field: '/components/admin/CanvasTitle#CanvasTitle' } },
     } as Field,
+    ...topBoxes.map(toBox),
     { ...contentField, admin: { ...contentField.admin, className: 'kc-canvas-content' } } as Field,
+    ...mainFields,
     // Gutenberg's "Meta Boxes" bar: hides / shows the boxes below it (src/components/admin/MetaBoxes).
     {
       name: 'kcMetaBoxes',

@@ -2,6 +2,7 @@ import React from 'react'
 
 import type { Page } from '@/payload-types'
 import { faqBlockItems } from '@/blocks/faq/schema'
+import { RenderSections } from '@/sections/RenderSections'
 
 import { Breadcrumbs, FAQ, VideoEmbed } from '../blocks'
 import { Media } from '../Media'
@@ -11,6 +12,21 @@ export function PageTemplate({ page }: { page: Page }) {
   const parent = typeof page.parent === 'object' && page.parent ? page.parent : null
   const video = page.youtube_video_url || page.business_function_youtube_video_url || page.case_studies_video_url
   const hasAcfFaq = Boolean(page.faq_for_local_page && page.faq_field?.some((f) => f.faq_question))
+
+  // A page built from sections (Elementor-style): the sections are the page; any body text follows.
+  if (page.sections?.length) {
+    const hasBody = Boolean(page.content?.root?.children?.some((n) => JSON.stringify(n).includes('"text":"') || (n as { type?: string }).type !== 'paragraph'))
+    return (
+      <article className="ks-page">
+        <RenderSections sections={page.sections} />
+        {hasBody ? (
+          <div className="container container--narrow section">
+            <RichText data={page.content} />
+          </div>
+        ) : null}
+      </article>
+    )
+  }
 
   return (
     <article>

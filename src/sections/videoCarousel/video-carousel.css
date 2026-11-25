@@ -1,0 +1,218 @@
+/* Video Carousel — kanerika.com home "Watch What We've Built" (Elementor 9cf062d / 1aed61d, .section-gap). */
+/* 80px section padding + Elementor's 10px inner padding. The text and button sit vertically
+   centred beside the video carousel, as on live (the empty first and last rows share the space). */
+.ks-videos {
+  padding: 90px 0;
+}
+.ks-videos__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas:
+    '. media'
+    'text media'
+    'btn media'
+    '. media';
+  column-gap: 48px;
+}
+.ks-videos__text {
+  grid-area: text;
+}
+.ks-videos__title {
+  margin: 0 0 12px;
+  font: 700 32px/41.6px var(--font-alt);
+}
+/* Elementor .grad-text */
+.ks-videos__title span {
+  display: inline-block;
+  background: linear-gradient(80deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.ks-videos__p {
+  margin: 0 0 24px;
+  font: 400 16px/25.6px Inter, sans-serif;
+  color: #04264d;
+}
+.ks-videos__btn {
+  grid-area: btn;
+  margin-top: 12px;
+}
+.ks-videos__media {
+  grid-area: media;
+  min-width: 0;
+}
+.ks-videos__card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #0b1a4a;
+}
+.ks-videos__card iframe,
+.ks-videos__poster,
+.ks-videos__poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.ks-videos__poster {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.ks-videos__poster img {
+  object-fit: cover;
+}
+.ks-videos__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  opacity: 0.8;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s;
+}
+.ks-videos__poster:hover .ks-videos__play,
+.ks-videos__poster:focus-visible .ks-videos__play {
+  opacity: 1;
+}
+/* Arrows below the video, 100px either side of its centre: blue 40×32 buttons. The carousel box
+   is 375px tall as on live (335px video + 40px); the arrows reach 15px below it. */
+.ks-videos__car {
+  padding-bottom: 40px;
+}
+.ks-videos__car .ks-car__arrow {
+  top: auto;
+  bottom: -15px;
+  width: 40px;
+  height: 32px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #1877f2;
+  color: #fff;
+  transform: none;
+  transition: background-color 0.2s;
+}
+.ks-videos__car .ks-car__arrow:hover {
+  background: #004f98;
+}
+.ks-videos__car .ks-car__arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.ks-videos__car .ks-car__arrow--prev {
+  left: calc(50% - 120px);
+}
+.ks-videos__car .ks-car__arrow--next {
+  right: calc(50% - 120px);
+}
+
+@media (max-width: 1080px) and (min-width: 768px) {
+  .ks-videos {
+    padding: 58px 0;
+  }
+}
+
+/* Tablet: live keeps 37px at the sides (two 451px columns, 48px apart, at 1024). */
+@media (max-width: 1024px) and (min-width: 768px) {
+  .ks-videos .ks-videos__row {
+    padding: 0 37px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ks-videos {
+    padding: 50px 0;
+  }
+  .ks-videos__row {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas:
+      'text'
+      'media'
+      'btn';
+  }
+  .ks-videos__title {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+  .ks-videos__card {
+    border-radius: 6px;
+  }
+  .ks-videos__play {
+    width: 44px;
+    height: 44px;
+  }
+  /* Elementor hides the carousel arrows on phones (swipe instead). */
+  /* room for Elementor's (white, so invisible) pagination row */
+  .ks-videos__car {
+    padding-bottom: 30px;
+  }
+  .ks-videos__car .ks-car__arrow {
+    display: none;
+  }
+  .ks-videos__btn {
+    margin-top: 40px;
+  }
+  .ks-videos__btn .ks-btn {
+    width: 100%;
+    padding: 16px 12px;
+  }
+}
+
+/* Video popup (VideoCard): the YouTube player over a dark backdrop, 16:9, up to 1000px wide. */
+.ks-video-pop {
+  width: min(1000px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+.ks-video-pop::backdrop {
+  background: rgb(0 0 0 / 80%);
+}
+
+.ks-video-pop__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #000;
+}
+
+.ks-video-pop__frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ks-video-pop__close {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.ks-video-pop__close:hover,
+.ks-video-pop__close:focus-visible {
+  background: rgb(255 255 255 / 30%);
+}
