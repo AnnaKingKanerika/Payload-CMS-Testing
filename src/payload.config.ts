@@ -133,6 +133,9 @@ export default buildConfig({
     // limit would block large files). URLs stay /api/media/file/... as before.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      // The plugin's media columns (prefix, _objectKey) exist everywhere, also locally without a
+      // token, so local dev, migrations and Vercel share one schema.
+      alwaysInsertFields: true,
       collections: { media: true },
       token: process.env.BLOB_READ_WRITE_TOKEN,
       clientUploads: true,
