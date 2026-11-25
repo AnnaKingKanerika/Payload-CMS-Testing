@@ -6,6 +6,8 @@ import { isEmail, isFreeMail, submitDownload } from './submitDownload'
 
 type Props = {
   postId: number
+  /** Content type of postId (default posts); the checklist page uses this form too. */
+  collection?: 'posts' | 'checklists'
   title: string
   submitLabel: string
   consent: string
@@ -50,6 +52,7 @@ export function WhitepaperForm(props: Props) {
     try {
       await submitDownload({
         postId: props.postId,
+        collection: props.collection ?? 'posts',
         name: v('name'),
         email: v('email'),
         phone: v('phone'),

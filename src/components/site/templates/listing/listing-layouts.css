@@ -1,0 +1,698 @@
+/*
+ * Listing page layouts besides the card grid (src/collections/listingLayouts.ts): Events & Webinars,
+ * Glossary, Cards with sidebar. Sizes measured on kanerika.com at 1440px and 390px
+ * (Elementor archive templates 59955, 39719 and 42494). Content width 1240px (.ks-wrap).
+ */
+.blx {
+  color: #04264d;
+  font-family: var(--font);
+}
+
+.blx a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.blx ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Breadcrumbs: 43px band ---- */
+.blx-crumbs {
+  padding: 10px 0;
+}
+
+.blx-crumbs__nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  color: #979797;
+  font: 400 14.4px/23px var(--font-alt);
+}
+
+.blx-crumbs__nav span {
+  font-family: var(--font);
+}
+
+.blx-crumbs__nav a:hover {
+  color: #04264d;
+}
+
+@media (max-width: 767px) {
+  .blx-crumbs .ks-wrap {
+    padding: 0 16px;
+  }
+
+  .blx-crumbs__nav {
+    gap: 9px;
+  }
+}
+
+/* ======================= Events & Webinars ======================= */
+
+/* Banner carousel: 1240 x 496 (phones: full width x 350), 28px below; grey chevrons 20px inside. */
+.blx-ev-car {
+  padding-bottom: 28px;
+}
+
+.blx-ev-car__slide {
+  display: block;
+}
+
+.blx-ev-car__slide img {
+  display: block;
+  width: 100%;
+  height: 496px;
+  border-radius: 16px;
+  object-fit: fill;
+}
+
+.blx-ev-car__car .ks-car__arrow {
+  color: #bebebe;
+}
+
+.blx-ev-car__car .ks-car__arrow--prev {
+  left: 20px;
+}
+
+.blx-ev-car__car .ks-car__arrow--next {
+  right: 20px;
+}
+
+@media (max-width: 767px) {
+  .blx-ev-car__slide img {
+    height: 350px;
+    object-fit: cover;
+  }
+}
+
+/* Tabs and groups of webinar cards. */
+.blx-ev {
+  padding: 48px 0 58px;
+}
+
+.blx-ev__tablist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.blx-ev__tab {
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #f1f7ff;
+  color: #152c56;
+  font: 400 16px/25.6px var(--font);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.blx-ev__tab[aria-selected='true'] {
+  background: #0067e7;
+  color: #fff;
+}
+
+.blx-ev__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 35px;
+}
+
+.blx-ev__panel[hidden] {
+  display: none;
+}
+
+/* Elementor: 16px heading to cards and a 10px spacer + 16px after a group. */
+.blx-ev__group + .blx-ev__group {
+  margin-top: 10px;
+}
+
+.blx-ev__heading {
+  margin: 0 0 16px;
+  color: #04264d;
+  font: 600 16px/18.4px var(--font-alt);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* kanerika.com: the later headings ("Workshops") are a paragraph: 16px line, 28px to the cards. */
+.blx-ev__group + .blx-ev__group .blx-ev__heading {
+  margin-bottom: 28px;
+  line-height: 16px;
+}
+
+.blx-ev__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.blx-ev__more {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.blx-ev__more button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #1664df;
+  font: 700 16px/25.6px var(--font-alt);
+  cursor: pointer;
+}
+
+/* Webinar card (loop item 94762): 186px image, badges, 3-line title, date and time, outlined button. */
+.blx-wc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+
+.blx-wc__image {
+  height: 186px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.blx-wc__image img {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.blx-wc__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20.8px;
+}
+
+.blx-wc__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px !important;
+}
+
+.blx-wc__badge,
+.blx-wc__date,
+.blx-wc__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #04264d;
+  font: 400 14px/17.6px var(--font);
+}
+
+.blx-wc__badge img,
+.blx-wc__date img,
+.blx-wc__time img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.blx-wc__badge--accent {
+  color: #ff4f00;
+}
+
+.blx-wc__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.blx-wc__title {
+  height: 93.6px;
+  margin: 0;
+  overflow: hidden;
+  color: #04264d;
+  font: 600 24px/31.2px var(--font);
+}
+
+.blx-wc:hover .blx-wc__title {
+  color: #004f98;
+}
+
+.blx-wc__when {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.blx-wc__time {
+  gap: 4px;
+  padding: 10px;
+}
+
+/* Date and time each take half the row (Elementor: 50%); on phones the time drops to its own line. */
+.blx-wc__date,
+.blx-wc__time {
+  box-sizing: border-box;
+  flex: 0 1 50%;
+  min-width: 0;
+}
+
+.blx-wc__time img {
+  margin-right: 2px;
+}
+
+.blx-wc__zone {
+  line-height: 22.4px;
+}
+
+.blx-wc__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 16px 24px;
+  border: 1px solid #1664df;
+  border-radius: 8px;
+  color: #1664df;
+  font: 700 16px/24px var(--font-alt);
+  letter-spacing: 1px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.blx-wc:hover .blx-wc__btn {
+  background: #1664df;
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .blx-ev__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .blx-ev {
+    padding: 26px 0 40px;
+  }
+
+  .blx-ev .ks-wrap {
+    padding: 0 16px;
+  }
+
+  .blx-ev__tablist {
+    justify-content: stretch;
+  }
+
+  .blx-ev__tab {
+    flex: 1 1 auto;
+  }
+
+  .blx-ev__heading {
+    font-size: 20px;
+    line-height: 23px;
+  }
+
+  .blx-ev__group + .blx-ev__group .blx-ev__heading {
+    margin-bottom: 16px;
+    line-height: 20px;
+  }
+
+  .blx-ev__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blx-wc__title {
+    height: 78px;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .blx-wc__when {
+    flex-wrap: wrap;
+  }
+
+  .blx-wc__btn {
+    padding: 9.6px;
+  }
+}
+
+/* ======================= Glossary ======================= */
+
+/* Banner: 1220 x 350, text at the bottom left (phones: 323px, text at the top, own image). */
+.blx-gb {
+  padding: 10px 0 26px;
+}
+
+.blx-gb .ks-wrap {
+  padding: 0 20px;
+}
+
+.blx-gb__box {
+  display: flex;
+  min-height: var(--blx-h, 350px);
+  padding: 32px;
+  border-radius: 16px;
+  background: #deeeff var(--blx-bg) 50% 50% / cover no-repeat;
+}
+
+.blx-gb__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  width: 60%;
+  margin: 10px 0;
+  padding: 10px;
+}
+
+.blx-gb__eyebrow {
+  margin: 0;
+  font: 500 16px/20.8px var(--font);
+  text-transform: uppercase;
+}
+
+.blx-gb__heading {
+  margin: 0;
+  font: 700 45px/58.5px var(--font-alt);
+}
+
+/* A–Z bar and the letters. */
+.blx-gl {
+  padding: 20px 0 84px;
+}
+
+.blx-gl .ks-wrap {
+  padding: 0 20px;
+}
+
+.blx-gl__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.blx-gl__bar {
+  background: #fff;
+}
+
+.blx-gl__bar ul {
+  display: flex;
+  justify-content: space-between;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.blx-gl__bar li {
+  flex: none;
+  padding: 6.4px 8px;
+}
+
+.blx-gl__bar a {
+  display: block;
+  padding: 8px;
+  color: #004f98;
+  font: 500 24px/36px var(--font-alt);
+  text-transform: uppercase;
+}
+
+.blx-gl__bar a:hover {
+  color: #1664df;
+}
+
+.blx-gl__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border-bottom: 1px solid #2da5ff;
+  color: #073d73;
+  font: 700 32px/41.6px var(--font-alt);
+  list-style: none;
+  cursor: pointer;
+}
+
+.blx-gl__title::-webkit-details-marker {
+  display: none;
+}
+
+.blx-gl__item[open] > .blx-gl__title {
+  color: #004f98;
+}
+
+.blx-gl__title svg {
+  flex: none;
+}
+
+.blx-gl__item[open] .blx-gl__plus,
+.blx-gl__item:not([open]) .blx-gl__minus {
+  display: none;
+}
+
+.blx-gl__panel {
+  padding: 10px;
+}
+
+.blx-gl__terms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 50px;
+  padding: 10px !important;
+}
+
+.blx-gl__terms a {
+  display: block;
+  color: #073d73;
+  font: 700 20px/26px var(--font-alt);
+}
+
+.blx-gl__terms a:hover {
+  color: #1664df;
+}
+
+@media (max-width: 1024px) {
+  .blx-gb__text {
+    width: 75%;
+  }
+
+  .blx-gl__terms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .blx-gb .ks-wrap,
+  .blx-gl .ks-wrap {
+    padding: 0 26px;
+  }
+
+  .blx-gb__box {
+    min-height: var(--blx-h-m, 323px);
+    padding: 16px;
+    background-image: var(--blx-bg-m, var(--blx-bg));
+  }
+
+  .blx-gb__text {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .blx-gb__eyebrow {
+    font-size: 12.8px;
+    line-height: 16.6px;
+  }
+
+  .blx-gb__heading {
+    font-size: 32px;
+    line-height: 41.6px;
+  }
+
+  .blx-gl__bar {
+    box-shadow: 0 3px 7px rgb(0 0 0 / 5%);
+  }
+
+  .blx-gl__terms {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .blx-gl__terms a {
+    font-size: 19.2px;
+    line-height: 24.9px;
+  }
+}
+
+/* ======================= Cards with sidebar ======================= */
+
+.blx-sb {
+  padding: 32px 0;
+}
+
+.blx-sb__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 245px;
+  gap: 30px;
+}
+
+.blx-sb__main,
+.blx-sb__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px;
+}
+
+.blx-sb__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.blx-sb__empty {
+  margin: 0;
+  font: 400 16px/25.6px Inter, sans-serif;
+}
+
+/* Archive card: 185px image area (image at its own ratio), 2-line title and excerpt, Read More. */
+.blx-ac {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 16px;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+
+.blx-ac__image {
+  height: 185px;
+  overflow: hidden;
+}
+
+.blx-ac__image img {
+  display: block;
+  width: calc(100% + 1px);
+  height: auto;
+  aspect-ratio: 1200 / 425;
+  object-fit: cover;
+}
+
+.blx-ac__text {
+  padding: 0 20.8px;
+}
+
+.blx-ac__title {
+  display: -webkit-box;
+  height: 60.48px; /* always two lines' room, as on kanerika.com */
+  margin: 0 0 16px;
+  overflow: hidden;
+  color: #04264d;
+  font: 700 24px/30.24px var(--font);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.blx-ac__excerpt {
+  display: -webkit-box;
+  margin: 0 0 25px;
+  overflow: hidden;
+  font: 400 14px/21px Inter, sans-serif;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.blx-ac__more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14.4px/23.04px Inter, sans-serif;
+  letter-spacing: 0.1px;
+  text-transform: capitalize;
+}
+
+.blx-ac:hover .blx-ac__more {
+  color: #59c4ff;
+}
+
+.blx-sb__heading {
+  margin: 8px 0 16px;
+  color: #04264d;
+  font: 500 16px/24px var(--font);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.blx-sb__block + .blx-sb__block {
+  margin-top: 0;
+}
+
+.blx-sb__chips {
+  display: block;
+  font-size: 0;
+}
+
+.blx .blx-chip {
+  display: inline-block;
+  margin: 0 4px 8px 0;
+  padding: 12px 16px;
+  border-radius: 24px;
+  background: #ededed;
+  color: #04264d;
+  font: 500 13.6px/21.76px var(--font-alt);
+  vertical-align: top;
+}
+
+.blx .blx-chip:hover {
+  background: #deeeff;
+}
+
+@media (max-width: 1024px) {
+  .blx-sb__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .blx-sb {
+    padding: 0;
+  }
+
+  .blx-sb .ks-wrap {
+    padding: 0 16px;
+  }
+
+  .blx-sb__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .blx-sb__side {
+    order: -1;
+  }
+
+  .blx-sb__block--cats {
+    display: none;
+  }
+
+  .blx-ac__image {
+    height: 160px;
+  }
+
+  .blx-ac__title {
+    height: 50.4px;
+    font-size: 20px;
+    line-height: 25.2px;
+  }
+}

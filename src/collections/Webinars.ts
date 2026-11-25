@@ -1,15 +1,18 @@
 import { createContentType } from './createContentType'
-import { image, wysiwyg } from '../fields/shared'
+import { image } from '../fields/shared'
 import { urlField } from '../fields/url'
-import { whenFilled } from '../lib/admin/locationRules'
+import { hasWebinarStatus, whenFilled } from '../lib/admin/locationRules'
 
 const upcomingHelp = "Add Image Here if It's a Upcoming Webinar"
 
 const microsoftURL = urlField('microsoft_webinar_url', 'Microsoft Webinar Url')
 
 /**
- * WordPress: webinars (URL /events-and-webinars/{slug}/). ACF group "Webinar Fields", 13 fields,
- * with the ACF help texts, defaults and conditional logic.
+ * WordPress: webinars (URL /events-and-webinars/{slug}/), ACF group "Webinar Fields".
+ *
+ * Edit screen, top to bottom: title, Webinar Details (date, time, links), the Content (the whole
+ * text of the page, ACF Intro Text and Learn Pointers included), the listing carousel images, and
+ * Speakers last. The page banner is the Featured Image.
  */
 export const Webinars = createContentType({
   slug: 'webinars',
@@ -18,9 +21,72 @@ export const Webinars = createContentType({
   wpType: 'webinars',
   urlPrefix: '/events-and-webinars',
   taxonomies: ['webinar-statuses', 'domains', 'industries', 'services', 'tags', 'categories'],
+  topBoxes: [
+    {
+      label: 'Webinar Details',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'webinar_date',
+              label: 'Webinar Date',
+              type: 'date',
+              admin: { width: '25%', date: { pickerAppearance: 'dayOnly', displayFormat: 'MMMM d, yyyy' } },
+            },
+            {
+              name: 'start_time',
+              label: 'Start Time',
+              type: 'date',
+              admin: { width: '25%', date: { pickerAppearance: 'timeOnly', displayFormat: 'h:mm a' } },
+            },
+            {
+              name: 'end_time',
+              label: 'End Time',
+              type: 'date',
+              admin: { width: '25%', date: { pickerAppearance: 'timeOnly', displayFormat: 'h:mm a' } },
+            },
+            {
+              // ACF: default EST, shown when Start Time is set.
+              name: 'time_zone',
+              label: 'Time Zone',
+              type: 'text',
+              defaultValue: 'EST',
+              admin: { width: '25%', condition: whenFilled('start_time') },
+            },
+          ],
+        },
+        {
+          // Only for Microsoft webinars: shown when the "Microsoft" Webinar Status is ticked.
+          ...microsoftURL,
+          admin: {
+            ...microsoftURL.admin,
+            condition: hasWebinarStatus('microsoft'),
+            description: 'Shown because "Microsoft" is ticked under Webinar Status.',
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              ...urlField('webinar_video', 'On Demand Webinar Video'),
+              admin: { width: '60%', description: 'Opens in a new tab after the "Watch Now" form.' },
+            },
+            {
+              name: 'countdown',
+              label: 'Countdown',
+              type: 'date',
+              admin: { width: '40%', date: { pickerAppearance: 'dayAndTime', displayFormat: 'yyyy-MM-dd HH:mm:ss' } },
+            },
+          ],
+        },
+      ],
+    },
+  ],
   metaBoxes: [
     {
-      label: 'Webinar Fields',
+      label: 'Listing Carousel Images',
+      description: 'Upcoming webinars: the slides of the carousel on the Events & Webinars page. The webinar page itself uses the Featured Image as its banner.',
       fields: [
         {
           type: 'row',
@@ -29,53 +95,56 @@ export const Webinars = createContentType({
             { ...image('carousel_image_mobile', 'Carousel Image Mobile'), admin: { width: '50%', description: upcomingHelp } },
           ],
         },
+      ],
+    },
+    {
+      label: 'Speakers',
+      fields: [
         {
-          name: 'webinar_date',
-          label: 'Webinar Date',
-          type: 'date',
-          admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'MMMM d, yyyy' } },
+          // Copy-to-clipboard shortcode (src/components/admin/Shortcode): placed in the Content, the
+          // speakers show there instead of at the end of the page.
+          name: 'speakersShortcode',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: {
+                path: '/components/admin/Shortcode#Shortcode',
+                clientProps: {
+                  code: '[webinar_speakers]',
+                  help: 'The speakers show at the end of the page. To show them somewhere else, copy this shortcode into the Content, on a line of its own.',
+                },
+              },
+            },
+          },
         },
         {
-          // ACF: shown when Webinar Date is set.
-          ...microsoftURL,
-          admin: { ...microsoftURL.admin, condition: whenFilled('webinar_date'), placeholder: 'Only for Microsoft Webinars' },
+          name: 'speakers_heading',
+          label: 'Speakers heading',
+          type: 'text',
+          admin: { placeholder: 'Speakers' },
         },
         {
-          type: 'row',
+          name: 'speakers',
+          label: 'Speakers',
+          type: 'array',
+          labels: { singular: 'Speaker', plural: 'Speakers' },
+          admin: {
+            initCollapsed: true,
+            description: 'Shown at the end of the page, after the Content.',
+            components: { RowLabel: '/components/admin/RowLabel#RowLabel' },
+          },
           fields: [
             {
-              name: 'start_time',
-              label: 'Start Time',
-              type: 'date',
-              admin: { width: '33%', date: { pickerAppearance: 'timeOnly', displayFormat: 'h:mm a' } },
+              type: 'row',
+              fields: [
+                { ...image('photo', 'Photo'), admin: { width: '34%' } },
+                { name: 'name', label: 'Name', type: 'text', required: true, admin: { width: '33%' } },
+                { name: 'role', label: 'Role', type: 'text', admin: { width: '33%', placeholder: 'Director – Digital Transformation at Kanerika' } },
+              ],
             },
-            {
-              name: 'end_time',
-              label: 'End Time',
-              type: 'date',
-              admin: { width: '33%', date: { pickerAppearance: 'timeOnly', displayFormat: 'h:mm a' } },
-            },
-            {
-              // ACF: default EST, shown when Start Time is set.
-              name: 'time_zone',
-              label: 'Time Zone',
-              type: 'text',
-              defaultValue: 'EST',
-              admin: { width: '34%', condition: whenFilled('start_time') },
-            },
+            { name: 'bio', label: 'About', type: 'textarea' },
           ],
         },
-        {
-          name: 'countdown',
-          label: 'Countdown',
-          type: 'date',
-          admin: { date: { pickerAppearance: 'dayAndTime', displayFormat: 'yyyy-MM-dd HH:mm:ss' } },
-        },
-        wysiwyg('intro_text', 'Intro Text'),
-        image('speaker_photo', 'Speaker Photo'),
-        wysiwyg('speaker_title', 'Speaker Info'),
-        wysiwyg('learn_pointers', 'Learn Pointers'),
-        urlField('webinar_video', 'On Demand Webinar Video'),
       ],
     },
   ],

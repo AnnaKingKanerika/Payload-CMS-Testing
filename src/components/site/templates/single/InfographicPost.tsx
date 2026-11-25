@@ -53,7 +53,7 @@ const Chevron = () => (
  */
 export async function InfographicPost({ post, template }: { post: Post; template: SingleTemplate }) {
   const linker = await getLinker()
-  const categoryId = postCategoryId(post)
+  const categoryId = postCategoryId(post, linker)
   const category = categoryId ? linker.categories.get(categoryId) : undefined
   const preview = (post.infographic_preview_image ?? post.featuredImage) as MediaType | number | null | undefined
   const previewSrc = mediaURL(preview, 'large') ?? mediaURL(preview)

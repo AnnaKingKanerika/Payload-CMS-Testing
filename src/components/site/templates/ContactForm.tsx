@@ -1,13 +1,17 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
+
+import { readTracking } from '../tracking'
 
 /**
- * "Let’s Transform Your Business" form (Elementor template 662 "Get Started form"): name,
- * organization, phone, email, queries and the marketing consent. Sends to /next/form, which saves
- * the entry in Form Submissions.
+ * "Let’s Transform Your Business" form (Elementor template 662 "Get Started Form"): Full Name,
+ * Business Email, Callback Phone (optional), How Can We Help You, the marketing consent (ticked by
+ * default) and the visit's UTM / GCLID values. Sends to /next/form, which saves the entry in Form
+ * Submissions.
  */
 export function ContactForm({ consent, buttonLabel, formName }: { consent?: string | null; buttonLabel: string; formName: string }) {
+  const id = useId()
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [error, setError] = useState('')
 
@@ -26,6 +30,7 @@ export function ContactForm({ consent, buttonLabel, formName }: { consent?: stri
           form: formName,
           page: document.title,
           pageUrl: window.location.pathname,
+          tracking: readTracking(),
         }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
@@ -47,25 +52,45 @@ export function ContactForm({ consent, buttonLabel, formName }: { consent?: stri
   }
 
   return (
-    <form className="bl-form" onSubmit={submit}>
-      <input aria-label="Full name" autoComplete="name" maxLength={120} name="name" placeholder="Enter Your Full Name*" required />
-      <input aria-label="Organization name" autoComplete="organization" maxLength={160} name="organization" placeholder="Enter Your Organization Name*" required />
-      <input aria-label="Callback phone number" autoComplete="tel" maxLength={40} name="phone" placeholder="Best Callback Phone Number (With Country Code)" required type="tel" />
-      <input aria-label="Organization email" autoComplete="email" maxLength={160} name="email" placeholder="Enter Your Organization Email*" required type="email" />
-      <textarea aria-label="Your queries" className="bl-form__wide" maxLength={5000} name="message" placeholder="Your Queries*" required rows={4} />
+    <form className="gs-form" onSubmit={submit}>
+      <div className="gs-form__group">
+        <label className="gs-form__label gs-form__label--req" htmlFor={`${id}-name`}>
+          Full Name
+        </label>
+        <input autoComplete="name" id={`${id}-name`} maxLength={120} name="name" placeholder="Name" required />
+      </div>
+      <div className="gs-form__group">
+        <label className="gs-form__label gs-form__label--req" htmlFor={`${id}-email`}>
+          Business Email
+        </label>
+        <input autoComplete="email" id={`${id}-email`} maxLength={160} name="email" placeholder="name@company.com" required type="email" />
+      </div>
+      <div className="gs-form__group">
+        <label className="gs-form__label" htmlFor={`${id}-phone`}>
+          Callback Phone Number (with country code)
+        </label>
+        <input autoComplete="tel" id={`${id}-phone`} maxLength={40} name="phone" placeholder="+8556526374" type="tel" />
+      </div>
+      <div className="gs-form__group gs-form__group--message">
+        <label className="gs-form__label gs-form__label--req" htmlFor={`${id}-message`}>
+          How Can We Help You
+        </label>
+        <textarea id={`${id}-message`} maxLength={5000} name="message" placeholder="Queries" required rows={2} />
+      </div>
       {/* Left empty by people; bots fill it. */}
       <input aria-hidden="true" autoComplete="off" className="bl-form__trap" name="website" tabIndex={-1} />
       {consent ? (
-        <label className="bl-form__wide bl-form__consent">
-          <input name="consent" type="checkbox" /> {consent}
+        <label className="gs-form__consent">
+          <input defaultChecked name="consent" type="checkbox" />
+          <span>{consent}</span>
         </label>
       ) : null}
       {state === 'error' ? (
-        <p className="bl-form__wide bl-form__error" role="alert">
+        <p className="gs-form__error" role="alert">
           {error}
         </p>
       ) : null}
-      <button className="bl-form__wide bl-form__submit" disabled={state === 'sending'} type="submit">
+      <button className="gs-form__submit" disabled={state === 'sending'} type="submit">
         {state === 'sending' ? 'Sending…' : buttonLabel}
         <svg aria-hidden="true" height="14" viewBox="0 0 16 16" width="14">
           <path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />

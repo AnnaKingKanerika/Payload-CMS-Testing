@@ -885,10 +885,10 @@
   }
 }
 
-/* "Let’s Transform Your Business" form. */
+/* "Let’s Transform Your Business" form (Get Started Form container): no background, as on live. */
 .bl-contact {
   padding: 48px 0 58px;
-  background: linear-gradient(93.09deg, #deeeff -6.32%, #f6f2ff 60.48%, #fff9ec 101.12%);
+  background: #fff;
 }
 
 /* kanerika.com's contact section (Elementor template 662, the same on every page): 1240px wide. */
@@ -997,6 +997,130 @@
   cursor: wait;
 }
 
+/*
+ * Get Started form (Elementor template 662, measured on kanerika.com): stacked fields with labels
+ * above, 16px apart (12px on mobile); 48px inputs, a 115px message box (100px on mobile), the
+ * consent line, and a full-width 58px gradient button.
+ */
+.gs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Live centres the form column against the image beside it. */
+.bl-contact__row > .gs-form {
+  align-self: center;
+}
+
+.gs-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Live asks for Inter, which it does not load: visitors see the fallback sans-serif. */
+.gs-form__label {
+  color: #04264d;
+  font: 400 16px/16px Inter, sans-serif;
+}
+
+.gs-form__label--req::after {
+  content: '*';
+  padding-left: 7.6px;
+  color: red;
+}
+
+.gs-form input:not([type='checkbox']),
+.gs-form textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d0dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 16px/22.4px var(--font);
+}
+
+.gs-form input::placeholder,
+.gs-form textarea::placeholder {
+  color: #bbb;
+  font-size: 14.4px;
+  text-transform: capitalize;
+  opacity: 1;
+}
+
+.gs-form textarea {
+  height: 115px;
+  min-height: 115px;
+  padding: 18px 60px 50px 18px;
+  resize: vertical;
+}
+
+.gs-form input:focus,
+.gs-form textarea:focus {
+  border-color: #1664df;
+  outline: 2px solid rgb(22 100 223 / 20%);
+}
+
+.gs-form__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #04264d;
+  font: 400 12px/15.6px var(--font);
+}
+
+.gs-form__consent input {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 1px 0 0;
+}
+
+.gs-form__error {
+  margin: 0;
+  color: #c0262d;
+  font-size: 14px;
+}
+
+.gs-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  color: #fff;
+  font: 700 16px/25.6px var(--font-alt);
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.gs-form__submit:hover {
+  filter: brightness(1.08);
+}
+
+.gs-form__submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+@media (max-width: 767px) {
+  .gs-form {
+    gap: 12px;
+  }
+
+  .gs-form textarea {
+    height: 100px;
+    min-height: 100px;
+  }
+}
+
 @media (max-width: 1024px) {
   .bl-banner__text {
     width: 70%;
@@ -1091,7 +1215,7 @@
   }
 
   .bl-contact {
-    padding: 16px 0;
+    padding: 16px 0 26px;
   }
 
   .bl-contact > .container {
@@ -1099,7 +1223,7 @@
   }
 
   .bl-contact__heading {
-    margin: 20px 10px 43px;
+    margin: 20px 10px 42px;
     font-size: 24px;
     line-height: 31.2px;
   }

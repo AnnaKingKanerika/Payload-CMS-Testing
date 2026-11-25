@@ -60,6 +60,26 @@ const writeLog = (log: Log) => {
 const cache = <T>(name: string): T => JSON.parse(fs.readFileSync(path.resolve('wp-exports/cache', `${name}.json`), 'utf8'))
 const swapDomain = (s: string) => s.replace(/https?:\/\/(www\.)?kanerika\.com(?!\/wp-content)/gi, SITE_URL)
 
+const BLOCK = 'h[1-6]|p|ul|ol|li|table|thead|tbody|tr|td|th|blockquote|figure|figcaption|div|pre|hr|iframe|section|dl|dd|dt|address|form'
+/**
+ * WordPress's wpautop for classic-editor content (no block markup, e.g. older glossary terms):
+ * text separated by blank lines, or loose text between headings, becomes paragraphs, as WordPress
+ * shows it. Block-editor content is returned unchanged.
+ */
+function autop(html: string): string {
+  if (/<!--\s*wp:/.test(html) || !html.trim()) return html
+  const spaced = html
+    .replace(/\r\n?/g, '\n')
+    .replace(new RegExp(`(<(?:${BLOCK})[\\s/>])`, 'gi'), '\n\n$1')
+    .replace(new RegExp(`(</(?:${BLOCK})>)`, 'gi'), '$1\n\n')
+  return spaced
+    .split(/\n\s*\n/)
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .map((c) => (new RegExp(`^</?(?:${BLOCK})[\\s/>]`, 'i').test(c) ? c : `<p>${c.replace(/\n/g, '<br />')}</p>`))
+    .join('\n')
+}
+
 type LNode = { type?: string; children?: LNode[]; pending?: { src?: string }; [k: string]: unknown }
 
 /**
@@ -146,7 +166,7 @@ async function main() {
 
     // URL check before anything is written.
     const expected = new URL(wp.link).pathname
-    const cmsPath = docPath(linker, 'posts', { slug: wp.slug, categories, primary_category: null } as never)
+    const cmsPath = docPath(linker, 'posts', { slug: wp.slug, categories } as never)
     console.log(`    CMS URL:  ${cmsPath} ${cmsPath === expected ? '(same as live)' : '<< DIFFERENT'}`)
     if (cmsPath !== expected) throw new Error(`URL would change for #${wp.id}; nothing saved.`)
 
@@ -155,7 +175,7 @@ async function main() {
     const featured = media.get(wp.featured_media)
     const preview = acf.infographic_preview_image as { url?: string; alt?: string } | undefined
     const html = swapDomain(
-      (wp.content.raw ?? '')
+      autop(wp.content.raw ?? '')
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/\[[a-z_-]+[^\]]*\](?:[\s\S]*?\[\/[a-z_-]+\])?/gi, '')
         .replace(/<p>\s*<\/p>/g, ''),

@@ -12,6 +12,9 @@ import { faqBlockItems } from '@/blocks/faq/schema'
 import { InfographicPost } from './single/InfographicPost'
 import { BlogPost } from './single/BlogPost'
 import { WhitepaperPost } from './single/WhitepaperPost'
+import { GlossaryPost } from './single/GlossaryPost'
+import { ListingBlogPost } from './single/ListingBlogPost'
+import { NewsroomPost } from './single/NewsroomPost'
 
 /** Category ids of a post (ids or populated docs). */
 const categoryIds = (post: Post) =>
@@ -24,10 +27,13 @@ export async function PostTemplate({ post }: { post: Post }) {
   if (template?.layout === 'infographic') return <InfographicPost post={post} template={template} />
   if (template?.layout === 'whitepaper') return <WhitepaperPost post={post} template={template} />
   if (template?.layout === 'blog') return <BlogPost post={post} template={template} />
+  if (template?.layout === 'listing-blog') return <ListingBlogPost post={post} template={template} />
+  if (template?.layout === 'glossary') return <GlossaryPost post={post} template={template} />
+  if (template?.layout === 'newsroom') return <NewsroomPost post={post} template={template} />
 
   const linker = await getLinker()
   // The category the URL uses: primary category, else the lowest-ID one (WordPress's rule).
-  const categoryId = postCategoryId(post)
+  const categoryId = postCategoryId(post, linker)
   const category = categoryId ? linker.categories.get(categoryId) : undefined
   const toc = headingsOf(post.content)
   const hasAcfFaq = Boolean(post.faq_toggle_button && post.faq_data_v1?.some((f) => f.faq_question_v2))

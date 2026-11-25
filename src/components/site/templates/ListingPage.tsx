@@ -1,3 +1,4 @@
+import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSections'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
@@ -11,8 +12,10 @@ import { docPath } from '@/lib/site/routes'
 import { formatDate } from '../blocks'
 import { Media, mediaURL } from '../Media'
 import { SmartLink } from '../SmartLink'
-import { ContactForm } from './ContactForm'
 import { FilterSelect } from './FilterSelect'
+import { EventsListing } from './listing/EventsListing'
+import { GlossaryListing } from './listing/GlossaryListing'
+import { SidebarListing } from './listing/SidebarListing'
 import './listing-page.css'
 
 type Query = Record<string, string | string[] | undefined>
@@ -192,6 +195,10 @@ const SOURCES = ['posts', 'case-studies', 'data-sheets', 'checklists'] as const
  * (?industries=a,b&service=c&domain=d), so the grid works without JavaScript.
  */
 export async function ListingPage({ archive, query, template }: { archive: Archive; query: Query; template: ListingTemplate }) {
+  // Layouts other than the card grid (src/collections/listingLayouts.ts).
+  if (template.layout === 'events') return <EventsListing archive={archive} template={template} />
+  if (template.layout === 'glossary') return <GlossaryListing archive={archive} template={template} />
+  if (template.layout === 'sidebar') return <SidebarListing archive={archive} template={template} />
   const linker = await getLinker()
   const source = SOURCES.find((s) => s === template.source) ?? 'posts'
   const perPage = Math.min(48, Math.max(3, template.perPage || 6))
@@ -473,21 +480,7 @@ export async function ListingPage({ archive, query, template }: { archive: Archi
         </section>
       ) : null}
 
-      {form?.show ? (
-        <section className="bl-contact">
-          <div className="container">
-            {form.heading ? <h2 className="bl-contact__heading">{form.heading}</h2> : null}
-            <div className="bl-contact__row">
-              {form.image ? (
-                <div className="bl-contact__image">
-                  <Media media={form.image as MediaType} size="large" />
-                </div>
-              ) : null}
-              <ContactForm buttonLabel={form.buttonLabel || 'Submit'} consent={form.consent} formName={`${archive.term.name} page`} />
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {form?.show ? <GlobalContainer slug={GET_STARTED_CONTAINER} /> : null}
     </div>
   )
 }

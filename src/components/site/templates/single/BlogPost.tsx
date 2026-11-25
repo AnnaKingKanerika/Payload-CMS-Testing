@@ -1,3 +1,4 @@
+import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSections'
 import Link from 'next/link'
 import React from 'react'
 
@@ -10,8 +11,8 @@ import { formatDate } from '../../blocks'
 import { Media, mediaURL } from '../../Media'
 import { anchorId, headingsOf, plainText, RichText } from '../../RichText'
 import { SmartLink } from '../../SmartLink'
-import { ContactForm } from '../ContactForm'
 import { BlogToc } from './BlogToc'
+import { PostCard } from './articleParts'
 import { RelatedCarousel } from './RelatedCarousel'
 import '../listing-page.css'
 import './post-page.css'
@@ -66,13 +67,13 @@ async function relatedPosts(post: Post, categoryId: number | null, count: number
     depth: 1,
     draft,
     overrideAccess: true,
-    select: { title: true, slug: true, categories: true, primaryCategory: true, publishedAt: true, featuredImage: true } as never,
+    select: { title: true, slug: true, categories: true, publishedAt: true, featuredImage: true } as never,
   })
   return docs as Post[]
 }
 
 /** "15 min read": the post's Read time, else its words at 200 a minute (as kanerika.com counts). */
-const readTime = (post: Post) => {
+export const readTime = (post: Post) => {
   if (post.read_time && post.read_time > 0) return post.read_time
   const words = plainText(post.content as never).split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(words / 200))
@@ -109,10 +110,13 @@ function PersonBox({ heading, person: p, profileLabel }: { heading: string; pers
  * Post"; the banner; the content and its FAQ; the author and reviewer; related resources with a
  * "Write for Us" card; the contact section.
  */
-export async function BlogPost({ post, template }: { post: Post; template: SingleTemplate }) {
+export async function BlogPost({ post, template, variant = 'blog' }: { post: Post; template: SingleTemplate; variant?: 'blog' | 'listing' }) {
+  // "listing": Elementor Single Post #94495 ("Listing Blogs" posts): the title, meta line and banner
+  // span the page above the columns, and related posts are a 3-card grid.
+  const listing = variant === 'listing'
   const t = (template.blog ?? {}) as NonNullable<SingleTemplate['blog']>
   const linker = await getLinker()
-  const categoryId = postCategoryId(post)
+  const categoryId = postCategoryId(post, linker)
   const category = categoryId ? linker.categories.get(categoryId) : undefined
   const path = docPath(linker, 'posts', post)
   const shareUrl = encodeURIComponent(`${SITE}${path}`)
@@ -135,11 +139,47 @@ export async function BlogPost({ post, template }: { post: Post; template: Singl
         ...faqBlockItems(post.content),
       ])
     : null
-  const promo = t.promo
+  const promo = listing ? null : t.promo
   const contact = t.contact
 
+  const head = (
+    <>
+      <header className="bp-head">
+        <h1 className="bp-title">{post.title}</h1>
+        <div className="bp-meta">
+          <ul className="bp-meta__list">
+            <li>{readTime(post)} min read</li>
+            {post.publishedAt ? (
+              <li>
+                on <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+              </li>
+            ) : null}
+            {author ? (
+              <li>
+                <a className="bp-meta__author" href="#author-section">
+                  by {author.name}
+                </a>
+              </li>
+            ) : null}
+          </ul>
+          {t.guestLabel && t.guestUrl ? (
+            <SmartLink className="bp-guest" href={t.guestUrl}>
+              {t.guestLabel} <ArrowRight />
+            </SmartLink>
+          ) : null}
+        </div>
+      </header>
+
+      {post.featuredImage ? (
+        <div className="bp-banner">
+          <Media media={post.featuredImage as MediaType} priority size="large" />
+        </div>
+      ) : null}
+    </>
+  )
+
   return (
-    <article className="pp bp">
+    <article className={`pp bp${listing ? ' bp--listing' : ''}`}>
       <div className="container pp-wrap bp-wrap">
         <nav aria-label="Breadcrumb" className="pp-crumbs pp-crumbs--wp bp-crumbs">
           <Link href="/">Home</Link>
@@ -152,6 +192,8 @@ export async function BlogPost({ post, template }: { post: Post; template: Singl
           ) : null}
           <span aria-current="page">{post.title}</span>
         </nav>
+
+        {listing ? <div className="bp-top">{head}</div> : null}
 
         <div className="bp-cols">
           <aside className="bp-side">
@@ -197,37 +239,7 @@ export async function BlogPost({ post, template }: { post: Post; template: Singl
           </aside>
 
           <div className="bp-main">
-            <header className="bp-head">
-              <h1 className="bp-title">{post.title}</h1>
-              <div className="bp-meta">
-                <ul className="bp-meta__list">
-                  <li>{readTime(post)} min read</li>
-                  {post.publishedAt ? (
-                    <li>
-                      on <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-                    </li>
-                  ) : null}
-                  {author ? (
-                    <li>
-                      <a className="bp-meta__author" href="#author-section">
-                        by {author.name}
-                      </a>
-                    </li>
-                  ) : null}
-                </ul>
-                {t.guestLabel && t.guestUrl ? (
-                  <SmartLink className="bp-guest" href={t.guestUrl}>
-                    {t.guestLabel} <ArrowRight />
-                  </SmartLink>
-                ) : null}
-              </div>
-            </header>
-
-            {post.featuredImage ? (
-              <div className="bp-banner">
-                <Media media={post.featuredImage as MediaType} priority size="large" />
-              </div>
-            ) : null}
+            {listing ? null : head}
 
             <div className="bp-content">
               {/* One FAQPage per page: with the FAQ below, it also carries the FAQ blocks' questions. */}
@@ -267,7 +279,13 @@ export async function BlogPost({ post, template }: { post: Post; template: Singl
             <div
               className={`bp-related__row${!promo?.show ? ' bp-related__row--full' : !related.length ? ' bp-related__row--promo-only' : ''}`}
             >
-              {related.length ? (
+              {related.length && listing ? (
+                <div className="bp-grid">
+                  {related.slice(0, 3).map((r) => (
+                    <PostCard key={r.id} linker={linker} post={r} readMore={t.readMoreLabel} />
+                  ))}
+                </div>
+              ) : related.length ? (
                 <RelatedCarousel label={t.relatedHeading || 'Related resources'}>
                   {related.map((r) => (
                     <article className="bp-card" key={r.id}>
@@ -319,21 +337,7 @@ export async function BlogPost({ post, template }: { post: Post; template: Singl
         </section>
       ) : null}
 
-      {contact?.show ? (
-        <section className="bl-contact">
-          <div className="container">
-            {contact.heading ? <h2 className="bl-contact__heading">{contact.heading}</h2> : null}
-            <div className="bl-contact__row">
-              {contact.image ? (
-                <div className="bl-contact__image">
-                  <Media media={contact.image as MediaType} size="large" />
-                </div>
-              ) : null}
-              <ContactForm buttonLabel={contact.buttonLabel || 'Submit'} consent={contact.consent} formName="Blog post" />
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {contact?.show ? <GlobalContainer slug={GET_STARTED_CONTAINER} /> : null}
     </article>
   )
 }

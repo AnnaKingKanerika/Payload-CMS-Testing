@@ -60,12 +60,12 @@ export default async function ContentPage({ params, searchParams }: Props) {
       {preview ? (
         <PreviewBar path={docPath(linker, resolved.collection, resolved.doc as never)} status={resolved.doc._status} />
       ) : null}
-      <Template {...resolved} />
+      <Template {...resolved} query={await searchParams} />
     </>
   )
 }
 
-function Template(props: ContentDoc) {
+function Template(props: ContentDoc & { query?: Record<string, string | string[] | undefined> }) {
   switch (props.collection) {
     case 'posts':
       return <PostTemplate post={props.doc} />
@@ -78,6 +78,7 @@ function Template(props: ContentDoc) {
     case 'checklists':
     case 'data-sheets':
     case 'pillar-pages':
-      return <ResourceTemplate collection={props.collection} doc={props.doc} />
+      // Knowledge Hub pages show one linked article at a time: ?topic=<article slug>.
+      return <ResourceTemplate collection={props.collection} doc={props.doc} query={props.query} />
   }
 }

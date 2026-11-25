@@ -3,6 +3,7 @@ import type { CollectionAfterChangeHook, CollectionConfig, Field } from 'payload
 
 import { editorsOnly, publishedOrLoggedIn } from '../access'
 import { absolutePreviewURL } from './createContentType'
+import { listingLayoutField, listingLayoutTab } from './listingLayouts'
 
 /**
  * Reuse Templates ("@reuseTemplates"): site parts built once and shown on every page, such as the
@@ -364,12 +365,18 @@ const footerFields: Field[] = [
   linkList('legalLinks', 'Legal links'),
 ]
 
+/** The Get Started form is one Reusable Container shared by every page (src/sections/GlobalContainer.tsx). */
+const GET_STARTED_HELP =
+  'The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.'
+
 /** The kinds of items a listing page can list ("List items from"). */
 export const LISTING_SOURCES = [
   { label: 'Posts in these categories', value: 'posts' },
   { label: 'Case Studies', value: 'case-studies' },
   { label: 'Data Sheets', value: 'data-sheets' },
   { label: 'Checklists', value: 'checklists' },
+  { label: 'Events & Webinars', value: 'webinars' },
+  { label: 'Knowledge Hub (pillar pages)', value: 'pillar-pages' },
 ] as const
 
 /** Post page layouts, one per Elementor "Single" template of kanerika.com. */
@@ -377,6 +384,9 @@ export const SINGLE_LAYOUTS = [
   { label: 'Infographic (preview image, gated full infographic)', value: 'infographic' },
   { label: 'Whitepaper (banner, article, download form beside it)', value: 'whitepaper' },
   { label: 'Blog (table of contents, article, author, related posts)', value: 'blog' },
+  { label: 'Glossary (term definition)', value: 'glossary' },
+  { label: 'Newsroom (press release)', value: 'newsroom' },
+  { label: 'Listing blog (Elementor Single Post #94495, "top companies" lists)', value: 'listing-blog' },
 ] as const
 
 /** Shows a Post page field only for the given layout(s). */
@@ -401,6 +411,16 @@ const singleFields: Field[] = [
     admin: { description: 'Every post in these categories uses this layout. Their URLs do not change.' },
   },
   { name: 'layout', label: 'Layout', type: 'select', required: true, defaultValue: 'infographic', options: [...SINGLE_LAYOUTS] },
+  {
+    name: 'priority',
+    label: 'Priority',
+    type: 'number',
+    defaultValue: 0,
+    admin: {
+      description:
+        'For posts in the categories of two Post page templates: the higher number wins (e.g. “Listing Blogs” posts are also in “Blogs”, and use the Listing blog layout).',
+    },
+  },
   {
     name: 'gate',
     label: 'Download form',
@@ -437,10 +457,11 @@ const singleFields: Field[] = [
   },
   {
     // Blog post page (kanerika.com "blog details" 5614): the texts and links of its fixed parts.
+    // Also the "Listing blog" layout (Elementor Single Post #94495): same parts, laid out differently.
     name: 'blog',
     label: 'Blog post page',
     type: 'group',
-    admin: { condition: forLayout('blog') },
+    admin: { condition: forLayout('blog', 'listing-blog') },
     fields: [
       {
         type: 'collapsible',
@@ -533,15 +554,103 @@ const singleFields: Field[] = [
       },
       {
         name: 'contact',
-        label: 'Contact section (Let’s Transform Your Business)',
+        label: 'Get Started form (Let’s Transform Your Business)',
+        type: 'group',
+        admin: { description: GET_STARTED_HELP },
+        fields: [{ name: 'show', label: 'Show', type: 'checkbox', defaultValue: true }],
+      },
+    ],
+  },
+  {
+    // Glossary term page (Elementor "Glossary Single Page" 12377) and press release page
+    // (Elementor "newsroom-details" 50669): the texts and links of their fixed parts.
+    name: 'article',
+    label: 'Glossary / Newsroom page',
+    type: 'group',
+    admin: { condition: forLayout('glossary', 'newsroom') },
+    fields: [
+      {
+        type: 'collapsible',
+        label: 'Banner and share links',
+        admin: { condition: forLayout('glossary') },
+        fields: [
+          {
+            type: 'row',
+            fields: [
+              { name: 'eyebrow', label: 'Small text above the title', type: 'text', defaultValue: 'A-Z Glossary', admin: { width: '50%' } },
+              { name: 'shareLabel', label: 'Share text', type: 'text', defaultValue: 'Share this glossary', admin: { width: '50%' } },
+            ],
+          },
+          { name: 'bannerImage', label: 'Banner background image', type: 'upload', relationTo: 'media' },
+          {
+            type: 'row',
+            fields: [
+              { name: 'backLabel', label: 'Link under the text', type: 'text', defaultValue: 'Glossary terms', admin: { width: '50%' } },
+              { name: 'backUrl', label: 'Link', type: 'text', defaultValue: '/resources/glossary/', admin: { width: '50%' } },
+            ],
+          },
+        ],
+      },
+      {
+        name: 'related',
+        label: 'Latest posts (Glossary: “Other Resources” beside the text; Newsroom: “Recent blogs” under it)',
         type: 'group',
         fields: [
-          { name: 'show', label: 'Show', type: 'checkbox', defaultValue: true },
-          { name: 'heading', label: 'Heading', type: 'text', defaultValue: 'Let’s Transform Your Business' },
-          { name: 'image', label: 'Image', type: 'upload', relationTo: 'media' },
-          { name: 'consent', label: 'Consent checkbox text', type: 'textarea' },
-          { name: 'buttonLabel', label: 'Button text', type: 'text', defaultValue: 'Submit' },
+          {
+            type: 'row',
+            fields: [
+              { name: 'heading', label: 'Heading', type: 'text', admin: { width: '40%' } },
+              { name: 'count', label: 'Number of posts', type: 'number', defaultValue: 3, min: 1, max: 6, admin: { width: '20%' } },
+              { name: 'readMoreLabel', label: 'Card link text', type: 'text', defaultValue: 'Read More', admin: { width: '40%' } },
+            ],
+          },
+          { name: 'categories', label: 'Posts from these categories', type: 'relationship', relationTo: 'categories', hasMany: true },
+          {
+            type: 'row',
+            admin: { condition: forLayout('newsroom') },
+            fields: [
+              { name: 'viewAllLabel', label: '“View all” text', type: 'text', defaultValue: 'View all blogs', admin: { width: '50%' } },
+              { name: 'viewAllUrl', label: '“View all” link', type: 'text', defaultValue: '/blogs/', admin: { width: '50%' } },
+            ],
+          },
         ],
+      },
+      {
+        name: 'newsletter',
+        label: 'Newsletter box (Perspectives by Kanerika)',
+        type: 'group',
+        admin: { description: 'Sign-ups are saved in Form Submissions.' },
+        fields: [
+          {
+            type: 'row',
+            fields: [
+              { name: 'show', label: 'Show', type: 'checkbox', defaultValue: true, admin: { width: '15%' } },
+              { name: 'heading', label: 'Heading', type: 'text', defaultValue: 'Perspectives by Kanerika', admin: { width: '45%' } },
+              { name: 'buttonLabel', label: 'Button text', type: 'text', defaultValue: 'Subscribe', admin: { width: '40%' } },
+            ],
+          },
+          {
+            type: 'row',
+            fields: [
+              { name: 'text', label: 'Text', type: 'text', defaultValue: 'Insightful and thought-provoking content delivered weekly', admin: { width: '60%' } },
+              { name: 'placeholder', label: 'Email placeholder', type: 'text', defaultValue: 'Enter your email address', admin: { width: '40%' } },
+            ],
+          },
+          {
+            type: 'row',
+            fields: [
+              { name: 'note', label: 'Note under the button', type: 'text', defaultValue: 'Subscription implies consent to our privacy policy', admin: { width: '60%' } },
+              { name: 'formName', label: 'Form name in Form Submissions', type: 'text', defaultValue: 'Newsletter (Perspectives by Kanerika)', admin: { width: '40%' } },
+            ],
+          },
+        ],
+      },
+      {
+        name: 'contact',
+        label: 'Get Started form (Let’s Transform Your Business)',
+        type: 'group',
+        admin: { description: GET_STARTED_HELP },
+        fields: [{ name: 'show', label: 'Show', type: 'checkbox', defaultValue: true }],
       },
     ],
   },
@@ -619,6 +728,7 @@ const listingFields: Field[] = [
             required: true,
             admin: { description: 'For example Blogs, which is /resources/blogs/.' },
           },
+          listingLayoutField,
           {
             type: 'row',
             fields: [
@@ -707,6 +817,13 @@ const listingFields: Field[] = [
                   { name: 'height', label: 'Height (px)', type: 'number', min: 150, max: 700, admin: { width: '25%', description: 'Empty: 350.' } },
                 ],
               },
+              {
+                name: 'imageMobile',
+                label: 'Background image on phones',
+                type: 'upload',
+                relationTo: 'media',
+                admin: { description: 'Empty: the background image above.' },
+              },
             ],
           },
           { name: 'intro', label: 'Intro text', type: 'textarea', admin: { description: 'Centred paragraph under the banner. Empty hides it.' } },
@@ -771,36 +888,14 @@ const listingFields: Field[] = [
           },
           {
             name: 'contactForm',
-            label: 'Contact form',
+            label: 'Get Started form (Let’s Transform Your Business)',
             type: 'group',
-            admin: { description: '"Let’s Transform Your Business" form. Entries are saved in Form Submissions.' },
-            fields: [
-              {
-                type: 'row',
-                fields: [
-                  { name: 'show', label: 'Show the form', type: 'checkbox', defaultValue: false, admin: { width: '20%' } },
-                  { name: 'heading', label: 'Heading', type: 'text', defaultValue: 'Let’s Transform Your Business', admin: { width: '50%' } },
-                  { name: 'image', label: 'Image', type: 'upload', relationTo: 'media', admin: { width: '30%' } },
-                ],
-              },
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'consent',
-                    label: 'Consent checkbox text',
-                    type: 'text',
-                    defaultValue:
-                      'I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.',
-                    admin: { width: '75%' },
-                  },
-                  { name: 'buttonLabel', label: 'Button text', type: 'text', defaultValue: 'Submit', admin: { width: '25%' } },
-                ],
-              },
-            ],
+            admin: { description: GET_STARTED_HELP },
+            fields: [{ name: 'show', label: 'Show the form', type: 'checkbox', defaultValue: false }],
           },
         ],
       },
+      listingLayoutTab,
     ],
   },
 ]

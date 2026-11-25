@@ -1,0 +1,513 @@
+/*
+ * Webinar page (WebinarPage.tsx). Sizes measured on kanerika.com's webinar details pages
+ * (Elementor 55710 / 55797) at 1440 and 390 px.
+ */
+.wb {
+  color: #04264d;
+}
+
+/* Elementor boxed container: 1240px of content with 10px sides. */
+.wb .wb-wrap {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+/* Breadcrumbs: one wrapping line, links in Space Grotesk, the current page at 50%. */
+.wb-crumbs {
+  padding: 10px 0;
+  color: rgb(4 38 77 / 50%);
+  font: 400 14.4px/23.04px var(--font);
+}
+
+.wb-crumbs a {
+  color: #979797;
+  font-family: var(--font-alt);
+  text-decoration: none;
+}
+
+.wb-crumbs a:hover {
+  color: #1664df;
+}
+
+.wb-crumbs__sep {
+  display: inline-block;
+  margin: 0 12px;
+  vertical-align: -1px;
+}
+
+/* Content (75%) and form (25%), 16px apart. */
+.wb .wb-cols {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.wb-main {
+  display: flex;
+  flex: 0 0 calc((100% - 16px) * 0.75);
+  flex-direction: column;
+  gap: 30px;
+  min-width: 0;
+  padding-bottom: 64px;
+}
+
+.wb-side {
+  display: flex;
+  flex: 0 0 calc((100% - 16px) * 0.25);
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.wb-side__spacer {
+  height: 50px;
+}
+
+.wb .wb-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.wb .wb-title {
+  margin: 0;
+  color: #04264d;
+  font: 700 45px/51.75px var(--font-alt);
+}
+
+.wb .wb-sub,
+.wb .wb-h,
+.wb .wb-rt h2,
+.wb .wb-rt h3,
+.wb .wb-rt h4 {
+  margin: 0;
+  color: #004f98;
+  font: 700 20.8px/27.04px var(--font-alt);
+}
+
+.wb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+/* Date and time */
+.wb .wb-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 16px/25.6px var(--font);
+}
+
+.wb-when li {
+  display: flex;
+  align-items: center;
+}
+
+.wb-when svg {
+  flex: none;
+  color: #04264d;
+}
+
+.wb-when__cal {
+  margin-right: 4.5px;
+}
+
+.wb-when__clock {
+  margin-right: 5px;
+}
+
+.wb-when span {
+  padding-left: 5px;
+}
+
+/* Sections (Intro, Learn Pointers, Content): 32px apart, headings 16px from their text. */
+.wb-sec {
+  margin-bottom: 32px;
+}
+
+.wb .wb-rt {
+  display: flex;
+  flex-direction: column;
+  color: #04264d;
+  font: 400 16px/25.6px Inter, sans-serif;
+}
+
+.wb .wb-rt > * {
+  margin: 0;
+}
+
+.wb .wb-rt > p {
+  margin: 0 0 14.4px;
+}
+
+.wb .wb-rt > h2,
+.wb .wb-rt > h3,
+.wb .wb-rt > h4 {
+  margin: 0 0 16px;
+}
+
+.wb .wb-rt > :is(h2, h3, h4):not(:first-child) {
+  margin-top: 16px;
+}
+
+.wb .wb-rt ul,
+.wb .wb-rt ol {
+  margin: 0;
+  padding: 0 0 0 40px;
+}
+
+.wb .wb-rt li {
+  margin: 0;
+}
+
+.wb .wb-rt li::marker {
+  color: inherit;
+}
+
+/* Links in the text look like kanerika.com's: text colour, Space Grotesk, no underline. */
+.wb .wb-rt a {
+  color: inherit;
+  font-family: var(--font-alt);
+  text-decoration: none;
+}
+
+.wb .wb-rt a:hover {
+  color: #1664df;
+}
+
+/* Speakers: round photo (15% wide) beside the text, 30px apart. */
+.wb-speakers {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 40px 0;
+}
+
+.wb-speaker {
+  display: flex;
+  gap: 30px;
+}
+
+.wb-speaker__photo {
+  flex: 0 0 15%;
+}
+
+.wb .wb-speaker__photo img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 7px 4px rgb(4 38 77 / 10%);
+  object-fit: cover;
+}
+
+.wb-speaker__text {
+  flex: 1;
+  min-width: 0;
+  font: 400 16px/25.6px var(--font);
+}
+
+.wb .wb-speaker__text p {
+  margin: 0 0 14.4px;
+}
+
+.wb .wb-speaker__text .wb-rt {
+  font-family: var(--font);
+}
+
+/* Form box */
+.wb-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-box--register {
+  gap: 15px;
+}
+
+.wb-box--watch {
+  gap: 16px;
+  padding: 10px 10px 61px;
+}
+
+.wb .wb-box__title {
+  margin: 0;
+  color: #04264d;
+  font: 700 16px/24px var(--font);
+}
+
+.wb .wb-box--watch .wb-box__title {
+  line-height: 16px;
+}
+
+.wb-form {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -5px;
+}
+
+.wb-form__group {
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 0 5px;
+}
+
+.wb-form__group--half {
+  width: 50%;
+}
+
+.wb-form input:not([type='checkbox']),
+.wb-form select,
+.wb-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin: 0 0 14.4px;
+  padding: 8px 18px;
+  border: 1px solid #d0dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 14.4px/20.16px Inter, sans-serif;
+}
+
+.wb-form textarea {
+  height: auto;
+  min-height: 98.6px;
+  resize: vertical;
+}
+
+.wb-form select {
+  height: 41px;
+  padding-right: 30px;
+  color: #000;
+  line-height: 23.04px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.wb-form input::placeholder,
+.wb-form textarea::placeholder {
+  color: #9aa4b0;
+}
+
+.wb-form [aria-invalid='true'] {
+  border-color: #d63638 !important;
+}
+
+/* Elementor "caret down" after the select's text */
+.wb-form__select {
+  position: relative;
+  display: block;
+}
+
+.wb-form__select::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: 10px;
+  border-top: 6px solid #04264d;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  pointer-events: none;
+}
+
+.wb-form__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #04264d;
+  font: 400 11.2px/12px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.wb-form__consent input {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.wb-form__hp {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px !important;
+  height: 1px !important;
+}
+
+.wb-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: calc(100% - 10px);
+  margin: 12.8px 5px 0;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  color: #fff;
+  font: 700 16px/25.6px var(--font-alt);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.wb-form__submit:hover {
+  filter: brightness(1.08);
+}
+
+.wb-form__submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.wb-form__error {
+  display: block;
+  margin: -10px 0 4px;
+  color: #d63638;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wb-form__group--consent .wb-form__error {
+  margin: 4px 0 0;
+}
+
+.wb-form__msg {
+  width: 100%;
+  margin: 10px 5px 0;
+  font-size: 13px;
+}
+
+.wb-form__done {
+  color: #1f7a3a;
+}
+
+/* Tablet: 27px more space at the sides, smaller title and button, text 8px in from the banner. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .wb .wb-wrap {
+    padding-right: 37px;
+    padding-left: 37px;
+  }
+
+  .wb-main {
+    flex-basis: calc((100% - 16px) * 0.76);
+    gap: 20px;
+  }
+
+  .wb-side {
+    flex-basis: calc((100% - 16px) * 0.24);
+  }
+
+  .wb .wb-title {
+    font-size: 32px;
+    line-height: 36.8px;
+  }
+
+  .wb-body {
+    padding: 0 8px;
+  }
+
+  .wb-speakers {
+    padding: 40px 8px;
+  }
+
+  .wb .wb-form__submit {
+    padding: 11.2px;
+    font-size: 12px;
+    line-height: 19.2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .wb-crumbs {
+    padding: 10px 6.4px;
+  }
+
+  .wb .wb-cols {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wb-main,
+  .wb-side {
+    flex-basis: auto;
+  }
+
+  .wb-main {
+    gap: 20px;
+  }
+
+  .wb .wb-title {
+    font-size: 32px;
+    line-height: 36.8px;
+  }
+
+  .wb .wb-sub,
+  .wb .wb-h,
+  .wb .wb-rt h2,
+  .wb .wb-rt h3,
+  .wb .wb-rt h4 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .wb-speaker {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .wb-speaker__photo {
+    flex: none;
+    width: 30%;
+  }
+
+  .wb-box--watch {
+    padding: 0 0 59px;
+  }
+
+  .wb .wb-box--register .wb-box__title {
+    line-height: 20.16px;
+  }
+
+  .wb-form__group--half {
+    width: 100%;
+  }
+
+  .wb-form input:not([type='checkbox']),
+  .wb-form select,
+  .wb-form textarea {
+    margin-bottom: 11.2px;
+  }
+
+  .wb-form textarea {
+    min-height: 100px;
+  }
+}
+
+/* The form stays in view while scrolling (desktop and tablet), about 80px from the top: below the sticky site header. */
+@media (min-width: 768px) {
+  .wb .wb-cols:has(.wb-side--sticky) {
+    align-items: stretch;
+  }
+
+  .wb-side--sticky .wb-box {
+    position: sticky;
+    top: 80px;
+  }
+}

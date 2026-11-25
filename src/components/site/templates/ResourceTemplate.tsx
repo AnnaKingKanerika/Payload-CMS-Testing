@@ -2,70 +2,25 @@ import React from 'react'
 
 import type { Checklist, DataSheet, PillarPage } from '@/payload-types'
 
-import { Breadcrumbs, DownloadCTA } from '../blocks'
-import { Media } from '../Media'
-import { headingsOf, RichText } from '../RichText'
+import { ChecklistPage } from './resource/ChecklistPage'
+import { DatasheetPage } from './resource/DatasheetPage'
+import { KnowledgeHubPage } from './resource/KnowledgeHubPage'
 
-const crumbs: Record<string, { label: string; href: string }> = {
-  checklists: { label: 'Checklists', href: '/resources/checklists/' },
-  'data-sheets': { label: 'Datasheets', href: '/resources/datasheet/' },
-  'pillar-pages': { label: 'Knowledge Hub', href: '/knowledge-hub/ai-ml-gen-ai/' },
-}
-
-/** Checklists, datasheets and knowledge-hub pillar pages. */
+/**
+ * Checklists, datasheets and Knowledge Hub pillar pages, each laid out like its kanerika.com
+ * Elementor single template (src/components/site/templates/resource/).
+ */
 export function ResourceTemplate({
   collection,
   doc,
+  query = {},
 }: {
   collection: 'checklists' | 'data-sheets' | 'pillar-pages'
   doc: Checklist | DataSheet | PillarPage
+  query?: Record<string, string | string[] | undefined>
 }) {
-  const download =
-    'checklist_download_link' in doc
-      ? doc.checklist_download_link
-      : 'datasheet_download_link' in doc
-        ? doc.datasheet_download_link
-        : null
-  const toc = collection === 'pillar-pages' ? headingsOf(doc.content) : []
-
-  return (
-    <article>
-      <header className="hero">
-        <div className="container hero__split">
-          <div>
-            <Breadcrumbs items={[crumbs[collection], { label: doc.title }]} />
-            <p className="eyebrow eyebrow--light">{crumbs[collection].label}</p>
-            <h1>{doc.title}</h1>
-            {download ? (
-              <a href={download} className="btn btn--accent" target="_blank" rel="noopener noreferrer">
-                Download {collection === 'checklists' ? 'Checklist' : 'Datasheet'}
-              </a>
-            ) : null}
-          </div>
-          <Media media={doc.featuredImage} className="hero__image" priority />
-        </div>
-      </header>
-
-      <div className={`container section ${toc.length ? 'layout-sidebar' : 'container--narrow'}`}>
-        {toc.length ? (
-          <aside className="toc">
-            <nav aria-label="Table of contents">
-              <p className="toc__title">Table of Contents</p>
-              <ol>
-                {toc.map((h) => (
-                  <li key={h.id}>
-                    <a href={`#${h.id}`}>{h.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </aside>
-        ) : null}
-        <div className="article">
-          <RichText data={doc.content} />
-          <DownloadCTA href={download} label="Download Now" />
-        </div>
-      </div>
-    </article>
-  )
+  if (collection === 'checklists') return <ChecklistPage doc={doc as Checklist} />
+  if (collection === 'data-sheets') return <DatasheetPage doc={doc as DataSheet} />
+  const topic = Array.isArray(query.topic) ? query.topic[0] : query.topic
+  return <KnowledgeHubPage doc={doc as PillarPage} topic={topic} />
 }

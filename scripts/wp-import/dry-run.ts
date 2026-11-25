@@ -172,7 +172,7 @@ function urlParity(s: Snapshot) {
         const ids = (item.categories as number[] | undefined) ?? []
         const primary = ids.find((id) => categoryPath(linker, id) === catPathInURL) ?? cats.find((c) => categoryPath(linker, c.id) === catPathInURL)?.id
         if (!primary) note = `category path "${catPathInURL}" not found among WordPress categories`
-        cms = docPath(linker, 'posts', { slug: decodeURIComponent(item.slug), primaryCategory: primary ?? null, categories: ids })
+        cms = docPath(linker, 'posts', { slug: decodeURIComponent(item.slug), categories: ids })
       } else if (ct.cms === 'pages') {
         cms = decodeURIComponent(pagePath(item))
       } else {

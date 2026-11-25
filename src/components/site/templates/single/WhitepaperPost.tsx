@@ -32,7 +32,7 @@ const Calendar = () => (
  */
 export async function WhitepaperPost({ post, template }: { post: Post; template: SingleTemplate }) {
   const linker = await getLinker()
-  const categoryId = postCategoryId(post)
+  const categoryId = postCategoryId(post, linker)
   const category = categoryId ? linker.categories.get(categoryId) : undefined
   const banner = mediaURL(post.featuredImage, 'large') ?? mediaURL(post.featuredImage)
   const date = formatDate(post.publishedAt)

@@ -1,5 +1,13 @@
 import { createContentType } from './createContentType'
+import { image } from '../fields/shared'
 import { urlField } from '../fields/url'
+
+/** A PDF kept in Media; visitors get it after the download form (it opens in a new tab). */
+const pdfField = (name: string, label: string) => ({
+  ...image(name, label),
+  filterOptions: { mimeType: { equals: 'application/pdf' } },
+  admin: { description: 'Visitors get this file after filling in the download form (it opens in a new tab).' },
+})
 
 /** WordPress: checklist (URL /checklists/{slug}/). ACF group "Checklist". */
 export const Checklists = createContentType({
@@ -13,7 +21,12 @@ export const Checklists = createContentType({
   metaBoxes: [
     {
       label: 'Checklist',
-      fields: [urlField('checklist_download_link', 'Checklist Download Link', { required: true })],
+      fields: [
+        pdfField('checklist_pdf', 'Checklist PDF'),
+        urlField('checklist_download_link', 'Checklist Download Link', {
+          description: 'Only needed when the file is somewhere else. The PDF above is used first.',
+        }),
+      ],
     },
   ],
 })
@@ -29,7 +42,12 @@ export const DataSheets = createContentType({
   metaBoxes: [
     {
       label: 'Datasheet Custom Fields',
-      fields: [urlField('datasheet_download_link', 'Datasheet Download Link', { required: true })],
+      fields: [
+        pdfField('datasheet_pdf', 'Datasheet PDF'),
+        urlField('datasheet_download_link', 'Datasheet Download Link', {
+          description: 'Only needed when the file is somewhere else. The PDF above is used first.',
+        }),
+      ],
     },
   ],
 })
