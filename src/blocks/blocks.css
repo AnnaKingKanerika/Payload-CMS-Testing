@@ -1,3 +1,9 @@
+@import './library/text.css';
+@import './library/media.css';
+@import './library/design.css';
+@import './library/widgets.css';
+@import './library/embeds.css';
+
 /*
  * Selectors use two classes, so the website's article styles (.prose h2, .prose p) do not change
  * a block's spacing: it stays as in the editor preview.

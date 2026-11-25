@@ -1,0 +1,219 @@
+/*
+ * Styles of the text blocks (website and editor preview), in kanerika.com's blog style: navy text
+ * (#04264d), blue accents (#1664df), Schibsted Grotesk. Two classes per selector so the article's
+ * .prose rules do not change a block's spacing.
+ */
+
+/* Code */
+.kb-code.kb-code {
+  margin: 1.6em 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0f1b33;
+}
+
+.kb-code .kb-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  color: #9fb3d1;
+  font: 600 12px/1.4 var(--font, sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kb-code .kb-code__copy {
+  padding: 3px 10px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 6px;
+  background: transparent;
+  color: #dbe6f7;
+  font: 500 12px/1.4 var(--font, sans-serif);
+  text-transform: none;
+  cursor: pointer;
+}
+
+.kb-code .kb-code__copy:hover,
+.kb-code .kb-code__copy:focus-visible {
+  background: rgb(255 255 255 / 10%);
+}
+
+.kb-code .kb-code__pre {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: transparent;
+  color: #e6edf7;
+  font: 400 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.kb-code .kb-code__pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.kb-code .kb-code__caption {
+  padding: 8px 14px;
+  background: #0b1528;
+  color: #9fb3d1;
+  font-size: 13px;
+}
+
+/* Details */
+.kb-details.kb-details {
+  margin: 1.2em 0;
+  border: 1px solid #d0dae3;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.kb-details .kb-details__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  color: #04264d;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.kb-details .kb-details__summary::-webkit-details-marker {
+  display: none;
+}
+
+.kb-details .kb-details__summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #1664df;
+  border-bottom: 2px solid #1664df;
+  transform: rotate(45deg) translateY(-3px);
+  transition: transform 0.2s;
+}
+
+.kb-details[open] .kb-details__summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.kb-details .kb-details__body {
+  padding: 0 18px 16px;
+}
+
+.kb-details .kb-details__body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Math */
+.kb-math.kb-math {
+  margin: 1.6em 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.kb-math .kb-math__formula math {
+  color: #04264d;
+  font-size: 1.25em;
+}
+
+.kb-math .kb-math__caption {
+  margin-top: 6px;
+  color: #445678;
+  font-size: 14px;
+}
+
+/* Preformatted */
+.kb-pre.kb-pre {
+  margin: 1.6em 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid #e1e6ee;
+  border-radius: 10px;
+  background: #f6f8fb;
+  color: #04264d;
+  font: 400 14px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+
+/* Pullquote */
+.kb-pullquote.kb-pullquote {
+  --kb-pq-text: #04264d;
+  --kb-pq-border: #1664df;
+  margin: 2em 0;
+  padding: 28px 16px;
+  border-top: 4px solid var(--kb-pq-border);
+  border-bottom: 4px solid var(--kb-pq-border);
+  text-align: center;
+}
+
+.kb-pullquote .kb-pullquote__quote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.kb-pullquote .kb-pullquote__quote p {
+  margin: 0;
+  color: var(--kb-pq-text);
+  font: 600 1.55em/1.4 var(--font-alt, var(--font, sans-serif));
+}
+
+.kb-pullquote .kb-pullquote__cite {
+  margin-top: 14px;
+  color: #445678;
+  font-size: 0.9em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Poetry (Verse) */
+.kb-poetry.kb-poetry {
+  margin: 1.6em 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid #c8d5ea;
+}
+
+.kb-poetry .kb-poetry__verse {
+  color: #04264d;
+  font-style: italic;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.kb-poetry .kb-poetry__author {
+  margin-top: 10px;
+  color: #445678;
+  font-size: 0.92em;
+}
+
+/* Empty block (editor preview before the fields are filled). */
+.kb-empty.kb-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #c8d5ea;
+  border-radius: 8px;
+  color: #6b7a90;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .kb-pullquote .kb-pullquote__quote p {
+    font-size: 1.3em;
+  }
+
+  .kb-code .kb-code__pre,
+  .kb-pre.kb-pre {
+    font-size: 13px;
+  }
+}

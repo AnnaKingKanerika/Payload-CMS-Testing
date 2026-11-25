@@ -17,14 +17,21 @@ import type { Block, Field } from 'payload'
 import type React from 'react'
 
 import { Callout, CALLOUT_COLORS, type CalloutProps } from './callout/Callout'
+import { colorField } from './fields'
 import { CTA_COLORS, CTA_ICONS, CTACard, type CTACardProps } from './cta/CTACard'
 import { FAQ, type FAQProps } from './faq/FAQ'
 import { ReusablePreview } from './reusable/ReusablePreview'
+import { DESIGN_BLOCKS } from './library/design'
+import { EMBEDS_BLOCKS } from './library/embeds'
+import { MEDIA_BLOCKS } from './library/media'
+import { TEXT_BLOCKS } from './library/text'
+import { WIDGETS_BLOCKS } from './library/widgets'
 
 export const BLOCK_CATEGORIES = [
   { key: 'text', label: 'Text' },
   { key: 'media', label: 'Media' },
   { key: 'design', label: 'Design' },
+  { key: 'widgets', label: 'Widgets' },
   { key: 'embeds', label: 'Embeds' },
   { key: 'seo', label: 'SEO' },
   { key: 'custom', label: 'Custom' },
@@ -103,10 +110,25 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
         type: 'row',
         fields: [
           { name: 'label', label: 'Label', type: 'text', defaultValue: 'TL;DR', admin: { width: '50%', description: 'Small heading in capitals. Leave empty for none.' } },
-          { name: 'color', label: 'Colour', type: 'select', defaultValue: 'amber', options: [...CALLOUT_COLORS], admin: { width: '50%' } },
+          { name: 'color', label: 'Colour preset', type: 'select', defaultValue: 'amber', options: [...CALLOUT_COLORS], admin: { width: '50%' } },
         ],
       },
       { name: 'content', label: 'Text', type: 'richText' },
+      {
+        type: 'collapsible',
+        label: 'Custom colours',
+        admin: { initCollapsed: true, description: 'Optional: override the preset. Empty = the preset colour.' },
+        fields: [
+          {
+            type: 'row',
+            fields: [
+              colorField('backgroundColor', 'Background', { width: '33%' }),
+              colorField('borderColor', 'Border (left bar)', { width: '33%' }),
+              colorField('labelColor', 'Label', { width: '34%' }),
+            ],
+          },
+        ],
+      },
     ],
   },
   {
@@ -161,6 +183,12 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
       },
     ],
   },
+  // WordPress core blocks, one file per inserter category (src/blocks/library).
+  ...TEXT_BLOCKS,
+  ...MEDIA_BLOCKS,
+  ...DESIGN_BLOCKS,
+  ...WIDGETS_BLOCKS,
+  ...EMBEDS_BLOCKS,
 ]
 
 export const isBlockEntry = (e: RegistryEntry): e is BlockEntry => e.kind === 'block'

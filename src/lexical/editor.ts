@@ -1,8 +1,9 @@
-import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, EXPERIMENTAL_TableFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 
 import { payloadBlocks } from '@/blocks/registry'
 
 import { BlockInserterFeature } from './blockInserter/feature.server'
+import { PasteFixFeature } from './pasteFix/feature.server'
 
 /**
  * The editor of the posts' / pages' main content: Payload's default features, the registry's
@@ -10,7 +11,14 @@ import { BlockInserterFeature } from './blockInserter/feature.server'
  * default editor (payload.config.ts).
  */
 export const contentEditor = lexicalEditor({
-  features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: payloadBlocks() }), BlockInserterFeature()],
+  features: ({ defaultFeatures }) => [
+    ...defaultFeatures,
+    // Tables (block library "Table"): Payload's table editor, drawn on the website by its default converter.
+    EXPERIMENTAL_TableFeature(),
+    BlocksFeature({ blocks: payloadBlocks() }),
+    BlockInserterFeature(),
+    PasteFixFeature(),
+  ],
 })
 
 /**
@@ -18,5 +26,15 @@ export const contentEditor = lexicalEditor({
  * itself (a reusable block cannot contain one), and no sidebar.
  */
 export const reusableBlockEditor = lexicalEditor({
-  features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: payloadBlocks(['reusable']) })],
+  features: ({ defaultFeatures }) => [
+    ...defaultFeatures,
+    EXPERIMENTAL_TableFeature(),
+    BlocksFeature({ blocks: payloadBlocks(['reusable']) }),
+    PasteFixFeature(),
+  ],
+})
+
+/** Every other rich text field (payload.config.ts default): Payload's features + the paste fix. */
+export const defaultEditor = lexicalEditor({
+  features: ({ defaultFeatures }) => [...defaultFeatures, PasteFixFeature()],
 })

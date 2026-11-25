@@ -12,7 +12,10 @@ import {
   $getPreviousSelection,
   $getRoot,
   $getSelection,
+  $isDecoratorNode,
+  $isElementNode,
   $isParagraphNode,
+  RootNode,
   type LexicalEditor,
   type LexicalNode,
 } from '@payloadcms/richtext-lexical/lexical'
@@ -31,6 +34,15 @@ export type DropLine = { target: NonNullable<DropTarget>; top: number; left: num
  */
 const SLASH_ITEM: Record<string, string> = {
   image: 'upload',
+  // Text blocks (src/blocks/library/text.ts): Heading starts as an H2, the size is changed in the
+  // editor's toolbar. Table opens Payload's "rows / columns" dialog.
+  heading: 'heading-2',
+  list: 'unorderedList',
+  'numbered-list': 'orderedList',
+  checklist: 'checklist',
+  quote: 'blockquote',
+  table: 'table',
+  separator: 'horizontalRule',
 }
 
 const $topLevelOf = (node: LexicalNode | null | undefined): LexicalNode | null =>
@@ -41,12 +53,20 @@ const $topLevelOf = (node: LexicalNode | null | undefined): LexicalNode | null =
  * once focus moves to the sidebar (a click or Enter on a box).
  */
 let lastBlockKey: string | null = null
+/**
+ * The block the cursor was in at the last update. Only a change of it moves lastBlockKey, so a
+ * block inserted from the sidebar (which does not move the cursor) stays the insertion point:
+ * blocks inserted one after another land in that order, as in WordPress.
+ */
+let lastCursorKey: string | null = null
 
 export function registerSelectionTracker(editor: LexicalEditor) {
   return editor.registerUpdateListener(({ editorState }) => {
     editorState.read(() => {
       const top = $topLevelOf($getSelection()?.getNodes()[0])
-      if (top) lastBlockKey = top.getKey()
+      const key = top?.getKey() ?? null
+      if (key && key !== lastCursorKey) lastBlockKey = key
+      lastCursorKey = key
     })
   })
 }
@@ -92,6 +112,22 @@ export function registerInsertHistory(editor: LexicalEditor) {
 }
 
 /**
+ * Keeps an empty paragraph after a block that ends the content (a block, image, line or table),
+ * so there is always a line to click and type below it, as WordPress's "type / to choose a block".
+ * The paragraph is merged into the change that caused it (one Undo).
+ */
+export function registerTrailingParagraph(editor: LexicalEditor) {
+  return editor.registerNodeTransform(RootNode, (root) => {
+    const last = root.getLastChild()
+    if (!last) return
+    const typable = $isElementNode(last) && !$isDecoratorNode(last) && last.getType() !== 'table'
+    if (typable) return
+    $addUpdateTag(HISTORY_MERGE_TAG)
+    root.append($createParagraphNode())
+  })
+}
+
+/**
  * Inserts a registry entry: at the drop target, or after the selected block when clicked.
  * Each insert is one editor update, so Undo / Redo take it back in one step.
  */
@@ -109,6 +145,8 @@ export function insertEntry(editor: LexicalEditor, editorConfig: SanitizedClient
       },
       { discrete: true },
     )
+    // The next block clicked in the sidebar goes after this one.
+    if (key) lastBlockKey = key
     // Registered after the insert is committed, so only Payload's follow-up update is merged.
     if (key) {
       awaitingDefaults.add(key)

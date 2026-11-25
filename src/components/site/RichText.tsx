@@ -14,14 +14,23 @@ import { BLOCK_REGISTRY, isBlockEntry } from '@/blocks/registry'
 import { faqBlockItems, faqPageSchema, jsonLd } from '@/blocks/faq/schema'
 
 import { mediaURL } from './Media'
+import { WIDGET_RENDERERS } from './widgets'
 import '@/blocks/blocks.css'
 
-/** Editor blocks (src/blocks/registry.ts): each rendered by its registry Component, as in the editor. */
+/**
+ * Editor blocks (src/blocks/registry.ts): each rendered by its registry Component, as in the editor.
+ * Widgets that list the site's content (latest posts, archives, terms, RSS, Custom HTML…) have a
+ * website renderer of their own (src/components/site/widgets); their registry Component is only
+ * the editor view.
+ */
 const blockConverters = Object.fromEntries(
   BLOCK_REGISTRY.filter(isBlockEntry).map((e) => [
     e.slug,
-    ({ node }: { node: { fields: Record<string, unknown> } }) =>
-      e.slug === 'reusable' ? <ReusableBlock template={node.fields.template} /> : <e.Component {...node.fields} />,
+    ({ node }: { node: { fields: Record<string, unknown> } }) => {
+      if (e.slug === 'reusable') return <ReusableBlock template={node.fields.template} />
+      const Widget = WIDGET_RENDERERS[e.slug]
+      return Widget ? <>{Widget(node.fields)}</> : <e.Component {...node.fields} />
+    },
   ]),
 )
 

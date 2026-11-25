@@ -1,5 +1,11 @@
 import React from 'react'
 
+import { DESIGN_ICONS } from './library/design.icons'
+import { EMBEDS_ICONS } from './library/embeds.icons'
+import { MEDIA_ICONS } from './library/media.icons'
+import { TEXT_ICONS } from './library/text.icons'
+import { WIDGETS_ICONS } from './library/widgets.icons'
+
 /** Icons of the block library (24×24, stroke), by the `icon` name used in the registry. */
 const PATHS: Record<string, React.ReactNode> = {
   paragraph: <path d="M13 4v16M17 4v16M19 4H9.5a4.5 4.5 0 0 0 0 9H13" />,
@@ -43,6 +49,9 @@ const PATHS: Record<string, React.ReactNode> = {
   ),
 }
 
+/** Icons of the WordPress core blocks (src/blocks/library). */
+const LIBRARY_ICONS: Record<string, React.ReactNode> = { ...TEXT_ICONS, ...MEDIA_ICONS, ...DESIGN_ICONS, ...WIDGETS_ICONS, ...EMBEDS_ICONS }
+
 export function BlockIcon({ name, size = 24 }: { name: string; size?: number }) {
   return (
     <svg
@@ -56,7 +65,7 @@ export function BlockIcon({ name, size = 24 }: { name: string; size?: number }) 
       viewBox="0 0 24 24"
       width={size}
     >
-      {PATHS[name] ?? PATHS.block}
+      {PATHS[name] ?? LIBRARY_ICONS[name] ?? PATHS.block}
     </svg>
   )
 }

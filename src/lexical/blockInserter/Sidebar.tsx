@@ -11,7 +11,7 @@ import { createPortal } from 'react-dom'
 import { BlockIcon } from '@/blocks/icons'
 import { BLOCK_CATEGORIES, type InserterItem } from '@/blocks/registry'
 
-import { dropLineAt, insertEntry, registerInsertHistory, registerSelectionTracker, type DropLine } from './insert'
+import { dropLineAt, insertEntry, registerInsertHistory, registerSelectionTracker, registerTrailingParagraph, type DropLine } from './insert'
 import { INSERTER_PREFERENCE, inserterStore, useInserter } from './store'
 import './sidebar.scss'
 
@@ -138,6 +138,8 @@ export const BlockInserterSidebar: PluginComponent<InserterClientProps> = ({ cli
   useEffect(() => registerInsertHistory(editor), [editor])
   // Remembers the block the cursor was last in: a click / Enter on a box inserts after it.
   useEffect(() => registerSelectionTracker(editor), [editor])
+  // Always a line to type on after a block that ends the content.
+  useEffect(() => registerTrailingParagraph(editor), [editor])
 
   // Open / closed: saved per user (Payload preferences).
   useEffect(() => {
