@@ -1,0 +1,110 @@
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+import { getSingleTemplate } from '@/lib/site/data'
+
+/**
+ * Receives the website's contact form ("Let’s Transform Your Business") and saves the entry in
+ * Form Submissions. Plain checks only: required fields, lengths, an email shape, a hidden
+ * "website" field that people leave empty (bots fill it) and a few posts per minute per address.
+ */
+
+const recent = new Map<string, number[]>()
+const LIMIT = 5
+const WINDOW_MS = 60_000
+
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+
+export async function POST(request: Request): Promise<Response> {
+  let body: Record<string, unknown>
+  try {
+    body = (await request.json()) as Record<string, unknown>
+  } catch {
+    return Response.json({ ok: false, error: 'Please fill in the form again.' }, { status: 400 })
+  }
+
+  // Bots fill every field, people never see this one: pretend it worked.
+  if (text(body.website, 200)) return Response.json({ ok: true })
+
+  const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
+  const now = Date.now()
+  const times = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
+  if (times.length >= LIMIT) {
+    return Response.json({ ok: false, error: 'Too many messages in a short time. Please try again in a minute.' }, { status: 429 })
+  }
+
+  // Download forms (Post page templates, e.g. "See Full Infographic"): name + organization email,
+  // then the visitor gets the post's download link, which is not in the page itself.
+  if (body.kind === 'download') return download(body, ip, times, now)
+
+  const entry = {
+    name: text(body.name, 120),
+    organization: text(body.organization, 160),
+    phone: text(body.phone, 40),
+    email: text(body.email, 160),
+    message: text(body.message, 5000),
+    form: text(body.form, 80) || 'Contact form',
+    page: text(body.page, 200),
+    pageUrl: text(body.pageUrl, 500),
+    consent: body.consent === true,
+  }
+  if (!entry.name || !entry.organization || !entry.phone || !entry.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
+    return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
+  }
+
+  recent.set(ip, [...times, now])
+  const payload = await getPayload({ config })
+  await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+  return Response.json({ ok: true })
+}
+
+/** Addresses the download forms refuse, as on kanerika.com. */
+const FREE_MAIL = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com']
+
+/** Files given out by the download forms, first match wins: a chosen PDF, then a link field. */
+const DOWNLOAD_FILES = ['infographic_pdf', 'whitepaper_pdf'] as const
+const DOWNLOAD_FIELDS = ['infographics_download_link'] as const
+
+async function download(body: Record<string, unknown>, ip: string, times: number[], now: number): Promise<Response> {
+  const entry = {
+    name: text(body.name, 120),
+    email: text(body.email, 160),
+    // Whitepaper form: mobile number and company too (required there).
+    phone: text(body.phone, 40) || undefined,
+    organization: text(body.organization, 160) || undefined,
+    form: text(body.form, 80) || 'Download form',
+    page: text(body.page, 200),
+    pageUrl: text(body.pageUrl, 500),
+    consent: body.consent === true,
+  }
+  if (!entry.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
+    return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
+  }
+  const postId = Number(body.postId)
+  if (!Number.isInteger(postId)) return Response.json({ ok: false, error: 'Please reload the page and try again.' }, { status: 400 })
+
+  const payload = await getPayload({ config })
+  const post = (await payload
+    .find({ collection: 'posts', where: { and: [{ id: { equals: postId } }, { _status: { equals: 'published' } }] }, depth: 1, limit: 1, overrideAccess: true })
+    .then((r) => r.docs[0])
+    .catch(() => null)) as Record<string, unknown> | null
+  const fileUrl = DOWNLOAD_FILES.map((f) => post?.[f] as { url?: string | null } | number | null | undefined)
+    .map((m) => (m && typeof m === 'object' ? m.url : null))
+    .find((v): v is string => typeof v === 'string' && v.length > 0)
+  const url = fileUrl ?? DOWNLOAD_FIELDS.map((f) => post?.[f]).find((v): v is string => typeof v === 'string' && v.length > 0)
+  if (!post || !url) return Response.json({ ok: false, error: 'This download is not available.' }, { status: 404 })
+
+  // The rules come from the post's Post page template, not from the browser.
+  const categories = ((post.categories as unknown[]) ?? []).map((c) => (c && typeof c === 'object' ? (c as { id: number }).id : c)).filter((c): c is number => typeof c === 'number')
+  const template = await getSingleTemplate(categories)
+  if (template?.layout === 'whitepaper' && (!entry.phone || !entry.organization)) {
+    return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
+  }
+  if (template?.gate?.businessEmailOnly !== false && FREE_MAIL.includes(entry.email.split('@')[1].toLowerCase())) {
+    return Response.json({ ok: false, error: 'Please use your organization email.' }, { status: 400 })
+  }
+
+  recent.set(ip, [...times, now])
+  await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+  return Response.json({ ok: true, url })
+}

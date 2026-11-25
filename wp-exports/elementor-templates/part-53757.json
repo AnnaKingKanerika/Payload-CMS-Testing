@@ -1,0 +1,240 @@
+{
+ "id": 53757,
+ "title": "Whitepaper form",
+ "type": "container",
+ "content": [
+  {
+   "id": "d21fdd2",
+   "elType": "container",
+   "settings": {
+    "flex_gap": {
+     "column": "30",
+     "row": "30",
+     "isLinked": true,
+     "unit": "px",
+     "size": 30
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "css_classes": "webinar-sticky",
+    "padding_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "74310ae",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "css_classes": "contact-section"
+     },
+     "elements": [
+      {
+       "id": "9625f81",
+       "elType": "widget",
+       "settings": {
+        "content_width": "full",
+        "form_name": "Whitepaper Form",
+        "form_fields": [
+         {
+          "custom_id": "your_name",
+          "placeholder": "Your Full Name*",
+          "dynamic": {
+           "active": true
+          },
+          "_id": "68ad27d",
+          "required": "true"
+         },
+         {
+          "custom_id": "org_email",
+          "placeholder": "Work Email*",
+          "dynamic": {
+           "active": true
+          },
+          "_id": "a6ffbad",
+          "required": "true",
+          "field_type": "email"
+         },
+         {
+          "custom_id": "mobile_no",
+          "required": "true",
+          "placeholder": "Mobile Number*",
+          "_id": "1e70a23",
+          "field_type": "tel"
+         },
+         {
+          "custom_id": "org_name",
+          "required": "true",
+          "placeholder": "Your Company*",
+          "_id": "e603829"
+         },
+         {
+          "_id": "bf2de32",
+          "field_type": "hidden",
+          "custom_id": "page",
+          "__dynamic__": {
+           "field_value": "[elementor-tag id=\"1109a4c\" name=\"page-title\" settings=\"%7B%7D\"]"
+          }
+         },
+         {
+          "_id": "21da3f8",
+          "field_type": "acceptance",
+          "inline_list": "elementor-subgroup-inline",
+          "custom_id": "agree",
+          "required": "true",
+          "acceptance_text": "I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime."
+         },
+         {
+          "_id": "a830eb7",
+          "field_type": "recaptcha_v3",
+          "custom_id": "field_a830eb7"
+         },
+         {
+          "_id": "37f34d9",
+          "field_type": "honeypot",
+          "custom_id": "field_37f34d9"
+         },
+         {
+          "_id": "4e6fb66",
+          "field_type": "hidden",
+          "custom_id": "pdf_shortcode",
+          "__dynamic__": {
+           "field_value": "[elementor-tag id=\"0f1ede6\" name=\"shortcode\" settings=\"%7B%22shortcode%22%3A%22%5Bwhitepaper_pdf_link%5D%22%7D\"]"
+          }
+         },
+         {
+          "_id": "d03864f",
+          "field_type": "hidden",
+          "custom_id": "page_title",
+          "__dynamic__": {
+           "field_value": "[elementor-tag id=\"34743c1\" name=\"page-title\" settings=\"%7B%7D\"]"
+          }
+         }
+        ],
+        "step_next_label": "Next",
+        "step_previous_label": "Previous",
+        "button_text": "Download Now",
+        "button_css_id": "btn_submit",
+        "submit_actions": [
+         "save-to-database",
+         "email",
+         "email2",
+         "redirect"
+        ],
+        "email_to": "redacted@example.com",
+        "email_subject": "New message from Kanerika",
+        "email_content": "Full Name: [field id=\"your_name\"] <br>\nWork Email: [field id=\"org_email\"] <br>\nMobile Number: [field id=\"mobile_no\"] <br>\nCompany: [field id=\"org_name\"] <br>\nWhitepaper Name: [field id=\"page\"]<br>",
+        "email_from": "redacted@example.com",
+        "email_from_name": "Kanerika",
+        "email_to_2": "[field id=\"org_email\"]",
+        "email_subject_2": "Thank You for Downloading Our whitepaper",
+        "email_content_2": "<h2>Hi [field id=\"your_name\"],</h2>\n \n<p>We appreciater your interest in our whitepaper, “[field id=\"page_title\"]” and hope you find it insightful.<p>\n \n<p>If you'd like to revisit it later, you can download it anytime using the link below:</br>\n \n[whitepaper_pdf output=\"link\" text=\"Download Whitepaper\"]<p>\n \n<p>If you're exploring ways to improve operations, solve challenges, or unlock new opportunities—we're here to help.</p>\n \n<p>We specialze in Agentic AI, Machine Learning, Data Analytics & Integration, Data Governance, and Data Migration Services.</p>\n </br>\n\n<a href=\"https://kanerika.com/contact-us/?utm_source=website+menu&utm_medium=cta&utm_campaign=lead+tracking\">Schedule a Free Consultation Today!</br></br>\n<img src=\"https://kanerika.com/wp-content/uploads/2024/09/New-Emailer-Perspective-by-Kanerika-Footer-new.jpg\" style=\"margin:auto;width:100%;height:auto;\">\n</a>\n\n \n<p>Best regards,</br>\nKanerika Team</p>",
+        "email_from_2": "redacted@example.com",
+        "email_from_name_2": "Kanerika",
+        "email_reply_to_2": "redacted@example.com",
+        "mailchimp_fields_map": [],
+        "drip_fields_map": [],
+        "activecampaign_fields_map": [],
+        "getresponse_fields_map": [],
+        "convertkit_fields_map": [],
+        "mailerlite_fields_map": [],
+        "success_message": "Your submission was successful.",
+        "error_message": "Your submission failed because of an error.",
+        "server_message": "Your submission failed because of a server error.",
+        "invalid_message": "Your submission failed because the form is invalid.",
+        "required_field_message": "This field is required.",
+        "_css_classes": "service-contect-form elem-form",
+        "form_metadata": [
+         "date",
+         "time",
+         "page_url"
+        ],
+        "__dynamic__": {
+         "email_subject": "[elementor-tag id=\"c3eef4e\" name=\"site-title\" settings=\"%7B%22before%22%3A%22Whitepaper%20request%20from%20%22%2C%22after%22%3A%22%20Website%22%7D\"]",
+         "redirect_to": "[elementor-tag id=\"1a5a955\" name=\"acf-url\" settings=\"%7B%22key%22%3A%22field_669618cf4cc0d%3Awhitepaper_pdf%22%7D\"]"
+        },
+        "row_gap": {
+         "unit": "px",
+         "size": 5,
+         "sizes": []
+        },
+        "form_validation": "custom",
+        "tnp_fields_map": [
+         {
+          "remote_id": "consent",
+          "remote_label": "Consent checkbox",
+          "remote_type": "text",
+          "_id": "8a2a4c0"
+         },
+         {
+          "remote_id": "email",
+          "remote_label": "Email",
+          "remote_type": "email",
+          "remote_required": true,
+          "_id": "4f29437"
+         },
+         {
+          "remote_id": "name",
+          "remote_label": "First Name",
+          "remote_type": "text",
+          "_id": "42bad90"
+         },
+         {
+          "remote_id": "surname",
+          "remote_label": "Last Name",
+          "remote_type": "text",
+          "_id": "c667fb9"
+         },
+         {
+          "remote_id": "listset",
+          "remote_label": "Set of lists",
+          "remote_type": "text",
+          "_id": "45e17d8"
+         }
+        ],
+        "email_to_cc": "redacted@example.com"
+       },
+       "elements": [],
+       "widgetType": "form"
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "7b9e204",
+     "elType": "widget",
+     "settings": {
+      "space": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      }
+     },
+     "elements": [],
+     "widgetType": "spacer"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

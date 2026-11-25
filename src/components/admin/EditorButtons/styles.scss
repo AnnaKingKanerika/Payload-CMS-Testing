@@ -1,0 +1,30 @@
+// Editor toolbar: labelled Preview button and the "Scheduled" badge before Publish.
+.kc-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #2271b1;
+  border-radius: 3px;
+  background: #fff;
+  color: #2271b1;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: #f0f6fc;
+    color: #135e96;
+  }
+}
+
+.kc-scheduled-badge {
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: #fcf9e8;
+  color: #614a00;
+  font-size: 12px;
+  white-space: nowrap;
+}

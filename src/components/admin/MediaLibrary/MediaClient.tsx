@@ -1,0 +1,566 @@
+'use client'
+
+import { Gutter, Link, useConfig, useListDrawerContext, useModal } from '@payloadcms/ui'
+import { useRouter } from 'next/navigation'
+import React, { useEffect, useRef, useState } from 'react'
+
+import { AttachmentDetails } from './AttachmentDetails'
+import { PickerLayout } from './Picker'
+import { takeReplaceTarget } from './replaceTarget'
+import {
+  filtersToSearch,
+  filtersToWhere,
+  PAGE_SIZE,
+  toMediaItem,
+  toQueryParams,
+  TYPE_OPTIONS,
+  type MediaData,
+  type MediaFilters,
+  type MediaItem,
+} from './shared'
+
+const cls = 'kc-media'
+
+type Upload = { name: string; state: 'uploading' | 'done' | 'error'; message?: string }
+type Notice = { kind: 'success' | 'error'; text: string } | null
+
+const formatSize = (bytes?: number | null) => {
+  if (!bytes) return ''
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+const formatDate = (iso: string) =>
+  iso ? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
+
+/** Label for files without a preview, e.g. "PDF", "MP4". */
+const extLabel = (item: MediaItem) => (item.filename.split('.').pop() ?? item.mimeType.split('/').pop() ?? 'file').toUpperCase()
+
+export function MediaClient({ data }: { data: MediaData }) {
+  const router = useRouter()
+  const { config } = useConfig()
+  const api = `${config.serverURL || ''}${config.routes.api}/media`
+  // Opened as a picker (an upload field's "Choose from existing", the editor's Image block):
+  // clicking a file chooses it, and filters change in place instead of navigating away.
+  const drawer = useListDrawerContext()
+  const picker = Boolean(drawer?.isInDrawer && drawer.onSelect)
+  const { closeModal } = useModal()
+  /** Picker: the file clicked (shown in Attachment details; "Select" confirms it). */
+  const [picked, setPicked] = useState<MediaItem | null>(null)
+  const [pickerTab, setPickerTab] = useState<'library' | 'upload'>('library')
+  const [filters, setFilters] = useState<MediaFilters>(data.filters)
+  useEffect(() => setFilters(data.filters), [data.filters])
+
+  // Opened by an image's "Replace": start with that image highlighted and its details shown.
+  useEffect(() => {
+    if (!picker) return
+    const filename = takeReplaceTarget()
+    if (!filename) return
+    const loaded = data.items.find((i) => i.filename === filename)
+    if (loaded) {
+      setPicked(loaded)
+      return
+    }
+    let alive = true
+    fetch(`${api}?where[filename][equals]=${encodeURIComponent(filename)}&limit=1&depth=1`, { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : { docs: [] }))
+      .then((body: { docs?: Parameters<typeof toMediaItem>[0][] }) => {
+        const doc = body.docs?.[0]
+        if (!alive || !doc) return
+        const item = toMediaItem(doc)
+        // Not among the first files loaded: show it first so it can be seen highlighted.
+        setItems((prev) => (prev.some((i) => i.id === item.id) ? prev : [item, ...prev]))
+        setPicked(item)
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+    // Runs once, when the picker opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const [items, setItems] = useState<MediaItem[]>(data.items)
+  const [hasMore, setHasMore] = useState(data.hasMore)
+  const [page, setPage] = useState(1)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [bulk, setBulk] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [uploaderOpen, setUploaderOpen] = useState(false)
+  const [uploads, setUploads] = useState<Upload[]>([])
+  const [dragging, setDragging] = useState(false)
+  const [notice, setNotice] = useState<Notice>(null)
+  const [busy, setBusy] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+  /** Index of the item open in Attachment details, or null. */
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+
+  // New server data (filters changed, upload or delete finished): start over from page 1.
+  useEffect(() => {
+    setItems(data.items)
+    setHasMore(data.hasMore)
+    setPage(1)
+    setSelected(new Set())
+  }, [data.items, data.hasMore])
+
+  /** One page of items for the given filters, from the REST API. */
+  const fetchPage = async (f: MediaFilters, pageNo: number) => {
+    const params = toQueryParams(filtersToWhere(f), 'where')
+    params.set('limit', String(PAGE_SIZE))
+    params.set('page', String(pageNo))
+    params.set('depth', '1')
+    params.set('sort', '-createdAt')
+    const res = await fetch(`${api}?${params}`, { credentials: 'include' })
+    return (await res.json()) as { docs: Parameters<typeof toMediaItem>[0][]; hasNextPage: boolean }
+  }
+
+  /** Reloads page 1 in place (picker mode, where the page address must not change). */
+  const reload = async (f: MediaFilters) => {
+    try {
+      const body = await fetchPage(f, 1)
+      setItems(body.docs.map(toMediaItem))
+      setHasMore(body.hasNextPage)
+      setPage(1)
+    } catch {
+      setNotice({ kind: 'error', text: 'Could not load the media files. Try again.' })
+    }
+  }
+
+  const go = (change: Partial<MediaFilters>) => {
+    const next = { ...filters, ...change }
+    if (picker) {
+      setFilters(next)
+      void reload(next)
+    } else router.push(`${data.baseHref}${filtersToSearch(next)}`)
+  }
+
+  // --- Load more (WordPress grid loads 80 at a time) ---
+  const loadMore = async () => {
+    setLoadingMore(true)
+    try {
+      const body = await fetchPage(filters, page + 1)
+      setItems((prev) => [...prev, ...body.docs.map(toMediaItem)])
+      setHasMore(body.hasNextPage)
+      setPage((p) => p + 1)
+    } catch {
+      setNotice({ kind: 'error', text: 'Could not load more items. Try again.' })
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
+  // --- Upload (drag and drop or Select Files) ---
+  const uploadFiles = async (files: FileList | File[]) => {
+    const list = Array.from(files)
+    if (!list.length) return
+    setUploaderOpen(true)
+    setUploads(list.map((f) => ({ name: f.name, state: 'uploading' })))
+    let ok = 0
+    let lastUploaded: MediaItem | null = null
+    for (let i = 0; i < list.length; i++) {
+      const file = list[i]
+      const form = new FormData()
+      form.append('file', file)
+      // No alt text or title here: the server fills both in on upload (Media collection hooks).
+      try {
+        const res = await fetch(api, { method: 'POST', credentials: 'include', body: form })
+        const body = (await res.json().catch(() => ({}))) as { errors?: { message: string }[]; doc?: Parameters<typeof toMediaItem>[0] }
+        if (!res.ok || body.errors?.length) throw new Error(body.errors?.map((e) => e.message).join(' ') || 'Upload failed.')
+        if (body.doc) lastUploaded = toMediaItem(body.doc)
+        ok++
+        setUploads((prev) => prev.map((u, j) => (j === i ? { ...u, state: 'done' } : u)))
+      } catch (e) {
+        setUploads((prev) =>
+          prev.map((u, j) => (j === i ? { ...u, state: 'error', message: e instanceof Error ? e.message : 'Upload failed.' } : u)),
+        )
+      }
+    }
+    if (ok) {
+      setNotice({ kind: 'success', text: `${ok} ${ok === 1 ? 'file' : 'files'} uploaded. Alt text and titles were filled in automatically; check them in Attachment details.` })
+      if (picker) {
+        // Back to the library with the new file selected, ready to confirm.
+        await reload(filters)
+        setPickerTab('library')
+        if (lastUploaded) setPicked(lastUploaded)
+      } else router.refresh()
+    }
+  }
+
+  // --- Bulk select + delete ---
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
+  const deleteSelected = async () => {
+    const ids = [...selected]
+    if (!ids.length) return
+    if (!window.confirm(`You are about to permanently delete ${ids.length} ${ids.length === 1 ? 'item' : 'items'} from your site. This cannot be undone.`)) return
+    setBusy(true)
+    const params = new URLSearchParams()
+    ids.forEach((id, i) => params.set(`where[id][in][${i}]`, id))
+    try {
+      const res = await fetch(`${api}?${params}`, { method: 'DELETE', credentials: 'include' })
+      const body = (await res.json().catch(() => ({}))) as { errors?: { message: string }[] }
+      if (!res.ok || body.errors?.length) throw new Error(body.errors?.map((e) => e.message).join(' ') || 'Delete failed.')
+      setNotice({ kind: 'success', text: `${ids.length} ${ids.length === 1 ? 'item' : 'items'} permanently deleted.` })
+      setBulk(false)
+      router.refresh()
+    } catch (e) {
+      setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'Delete failed.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Picker: hands the file to the field / editor that opened the library. */
+  const choose = (item: MediaItem) => {
+    const id = /^\d+$/.test(item.id) ? Number(item.id) : item.id
+    drawer.onSelect?.({ collectionSlug: 'media', doc: { ...item, id }, docID: String(item.id) })
+  }
+
+  const openItem = (item: MediaItem) => {
+    if (picker) return setPicked(item)
+    if (bulk) toggle(item.id)
+    else setOpenIndex(items.findIndex((i) => i.id === item.id))
+  }
+
+  /** Delete permanently from Attachment details, then show the next item (or close). */
+  const deleteOne = async (item: MediaItem) => {
+    if (!window.confirm(`You are about to permanently delete "${item.title}" from your site. This cannot be undone.`)) return
+    try {
+      const res = await fetch(`${api}/${item.id}`, { method: 'DELETE', credentials: 'include' })
+      const body = (await res.json().catch(() => ({}))) as { errors?: { message: string }[] }
+      if (!res.ok || body.errors?.length) throw new Error(body.errors?.map((e) => e.message).join(' ') || 'Delete failed.')
+      const index = items.findIndex((i) => i.id === item.id)
+      const rest = items.filter((i) => i.id !== item.id)
+      setItems(rest)
+      setOpenIndex(rest.length ? Math.min(index, rest.length - 1) : null)
+      setNotice({ kind: 'success', text: `"${item.title}" permanently deleted.` })
+      router.refresh()
+    } catch (e) {
+      setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'Delete failed.' })
+    }
+  }
+
+  const openItemData = openIndex !== null ? items[openIndex] : undefined
+
+  const uploader = (
+        <div
+          className={`${cls}__uploader${dragging ? ` ${cls}__uploader--drag` : ''}`}
+          onDragLeave={() => setDragging(false)}
+          onDragOver={(e) => {
+            e.preventDefault()
+            setDragging(true)
+          }}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            void uploadFiles(e.dataTransfer.files)
+          }}
+        >
+          <button aria-label="Close uploader" className={`${cls}__uploader-close`} onClick={() => setUploaderOpen(false)} type="button">
+            ×
+          </button>
+          <p className={`${cls}__uploader-title`}>Drop files to upload</p>
+          <p>or</p>
+          <button className={`${cls}__button`} onClick={() => fileInput.current?.click()} type="button">
+            Select Files
+          </button>
+          <input
+            accept="image/*,video/*,application/pdf"
+            hidden
+            multiple
+            onChange={(e) => {
+              if (e.target.files) void uploadFiles(e.target.files)
+              e.target.value = ''
+            }}
+            ref={fileInput}
+            type="file"
+          />
+          <p className={`${cls}__uploader-note`}>Images, videos and PDF files.</p>
+          {data.limits.length ? (
+            <p className={`${cls}__uploader-note`}>
+              Maximum upload file size: {data.limits.join(' · ')}
+              {data.bypassLimits ? ' (these limits do not apply to you)' : ''}
+            </p>
+          ) : null}
+          {uploads.length ? (
+            <ul className={`${cls}__uploads`}>
+              {uploads.map((u, i) => (
+                <li className={`${cls}__upload ${cls}__upload--${u.state}`} key={`${u.name}-${i}`}>
+                  <span>{u.name}</span>
+                  <span>{u.state === 'uploading' ? 'Uploading…' : u.state === 'done' ? 'Done' : u.message}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+  )
+
+  if (picker) {
+    return (
+      <PickerLayout
+        canCreate={data.canCreate}
+        close={() => {
+          if (drawer.drawerSlug) closeModal(drawer.drawerSlug)
+          else [...document.querySelectorAll<HTMLButtonElement>('.drawer--is-open .drawer__close')].pop()?.click()
+        }}
+        confirm={(item) => {
+          const chosen = item ?? picked
+          if (chosen) choose(chosen)
+        }}
+        filters={filters}
+        go={go}
+        hasMore={hasMore}
+        items={items}
+        loadMore={loadMore}
+        loadingMore={loadingMore}
+        months={data.months}
+        notice={notice}
+        onNoticeClose={() => setNotice(null)}
+        onPick={setPicked}
+        onSaved={(item) => {
+          setItems((prev) => prev.map((i) => (i.id === item.id ? item : i)))
+          setPicked(item)
+        }}
+        picked={picked}
+        setTab={setPickerTab}
+        tab={pickerTab}
+        totalDocs={data.totalDocs}
+        uploader={uploader}
+        api={api}
+      />
+    )
+  }
+
+  return (
+    <Gutter className={cls}>
+      <div className={`${cls}__head`}>
+        <h1>Media Library</h1>
+        {data.canCreate ? (
+          <button className={`${cls}__button`} onClick={() => setUploaderOpen((v) => !v)} type="button">
+            Add Media File
+          </button>
+        ) : null}
+      </div>
+
+      {notice ? (
+        <div className={`${cls}__notice ${cls}__notice--${notice.kind}`} role="status">
+          <p>{notice.text}</p>
+          <button aria-label="Dismiss" onClick={() => setNotice(null)} type="button">
+            ×
+          </button>
+        </div>
+      ) : null}
+
+      {uploaderOpen && data.canCreate ? uploader : null}
+
+      <div className={`${cls}__toolbar`}>
+        <div className={`${cls}__toolbar-left`}>
+          <div className={`${cls}__views`} role="group" aria-label="View mode">
+            <button
+              aria-label="List view"
+              aria-pressed={filters.mode === 'list'}
+              className={`${cls}__view${filters.mode === 'list' ? ` ${cls}__view--on` : ''}`}
+              onClick={() => go({ mode: 'list' })}
+              type="button"
+            >
+              <svg aria-hidden="true" height="22" viewBox="0 0 20 20" width="22">
+                <path d="M2 4h16v2H2zm0 5h16v2H2zm0 5h16v2H2z" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              aria-label="Grid view"
+              aria-pressed={filters.mode === 'grid'}
+              className={`${cls}__view${filters.mode === 'grid' ? ` ${cls}__view--on` : ''}`}
+              onClick={() => go({ mode: 'grid' })}
+              type="button"
+            >
+              <svg aria-hidden="true" height="22" viewBox="0 0 20 20" width="22">
+                <path d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+            </button>
+          </div>
+
+          {bulk ? (
+            <>
+              <button
+                className={`${cls}__button ${cls}__button--danger`}
+                disabled={busy || selected.size === 0}
+                onClick={deleteSelected}
+                type="button"
+              >
+                Delete permanently{selected.size ? ` (${selected.size})` : ''}
+              </button>
+              <button
+                className={`${cls}__button`}
+                onClick={() => {
+                  setBulk(false)
+                  setSelected(new Set())
+                }}
+                type="button"
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <select aria-label="Filter by type" onChange={(e) => go({ type: e.target.value as MediaFilters['type'] })} value={filters.type}>
+                {TYPE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Filter by date" onChange={(e) => go({ m: e.target.value })} value={filters.m}>
+                <option value="">All dates</option>
+                {data.months.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              {data.canDelete && !picker ? (
+                <button className={`${cls}__button`} onClick={() => setBulk(true)} type="button">
+                  Bulk select
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        <form
+          className={`${cls}__search`}
+          onSubmit={(e) => {
+            e.preventDefault()
+            go({ s: String(new FormData(e.currentTarget).get('s') ?? '').trim() })
+          }}
+          role="search"
+        >
+          <label htmlFor={`${cls}-search`}>Search media</label>
+          <input defaultValue={filters.s} id={`${cls}-search`} key={filters.s} name="s" type="search" />
+        </form>
+      </div>
+
+      {items.length === 0 ? (
+        <p className={`${cls}__empty`}>No media items found.</p>
+      ) : filters.mode === 'grid' ? (
+        <ul className={`${cls}__grid${bulk ? ` ${cls}__grid--bulk` : ''}`}>
+          {items.map((item) => {
+            const isSelected = selected.has(item.id)
+            return (
+              <li key={item.id}>
+                <button
+                  aria-label={bulk ? `Select ${item.title}` : `Edit ${item.title}`}
+                  aria-pressed={bulk ? isSelected : undefined}
+                  className={`${cls}__tile${isSelected ? ` ${cls}__tile--selected` : ''}`}
+                  onClick={() => openItem(item)}
+                  title={item.filename}
+                  type="button"
+                >
+                  {item.thumb ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img alt="" loading="lazy" src={item.thumb} />
+                  ) : (
+                    <span className={`${cls}__file`}>
+                      <svg aria-hidden="true" height="44" viewBox="0 0 24 24" width="44">
+                        <path d="M6 2h8l5 5v15H6z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                        <path d="M14 2v5h5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                      </svg>
+                      <span>{extLabel(item)}</span>
+                    </span>
+                  )}
+                  <span className={`${cls}__tile-title`}>{item.title}</span>
+                  {bulk ? <span aria-hidden="true" className={`${cls}__check`}>✓</span> : null}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className={`${cls}__table-wrap`}>
+          <table className={`${cls}__table`}>
+            <thead>
+              <tr>
+                {bulk ? <th className={`${cls}__col-check`} scope="col" /> : null}
+                <th scope="col">File</th>
+                <th scope="col">Alt text</th>
+                <th scope="col">Type</th>
+                <th scope="col">Size</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr className={selected.has(item.id) ? `${cls}__row--selected` : undefined} key={item.id}>
+                  {bulk ? (
+                    <td className={`${cls}__col-check`}>
+                      <input aria-label={`Select ${item.title}`} checked={selected.has(item.id)} onChange={() => toggle(item.id)} type="checkbox" />
+                    </td>
+                  ) : null}
+                  <td>
+                    <div className={`${cls}__file-cell`}>
+                      {item.thumb ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img alt="" loading="lazy" src={item.thumb} />
+                      ) : (
+                        <span className={`${cls}__file-chip`}>{extLabel(item)}</span>
+                      )}
+                      <div>
+                        {picker ? (
+                          <button className={`${cls}__pick`} onClick={() => setPicked(item)} type="button">
+                            <strong>{item.title}</strong>
+                          </button>
+                        ) : (
+                          <Link href={`${data.editBase}/${item.id}`} prefetch={false}>
+                            <strong>{item.title}</strong>
+                          </Link>
+                        )}
+                        <span className={`${cls}__muted`}>{item.filename}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{item.alt || <span className={`${cls}__warn`}>Missing</span>}</td>
+                  <td>{item.mimeType}</td>
+                  <td>{formatSize(item.filesize)}</td>
+                  <td>{formatDate(item.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className={`${cls}__footer`}>
+        <p>
+          Showing {items.length.toLocaleString('en-US')} of {data.totalDocs.toLocaleString('en-US')} media items
+        </p>
+        {hasMore ? (
+          <button className={`${cls}__button ${cls}__button--primary`} disabled={loadingMore} onClick={loadMore} type="button">
+            {loadingMore ? 'Loading…' : 'Load more'}
+          </button>
+        ) : null}
+      </div>
+      {openItemData ? (
+        <AttachmentDetails
+          api={api}
+          canDelete={data.canDelete}
+          editHref={data.editBase}
+          hasNext={openIndex! < items.length - 1}
+          hasPrev={openIndex! > 0}
+          item={openItemData}
+          onClose={() => setOpenIndex(null)}
+          onDelete={deleteOne}
+          onNext={() => setOpenIndex((i) => (i === null ? i : Math.min(i + 1, items.length - 1)))}
+          onPrev={() => setOpenIndex((i) => (i === null ? i : Math.max(i - 1, 0)))}
+          onSaved={(next) => setItems((prev) => prev.map((i) => (i.id === next.id ? next : i)))}
+          usersBase={data.usersBase}
+        />
+      ) : null}
+    </Gutter>
+  )
+}

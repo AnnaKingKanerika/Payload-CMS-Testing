@@ -1,0 +1,5459 @@
+{
+ "id": 39719,
+ "title": "Glossary",
+ "type": "archive",
+ "conditions": [
+  "include/archive/category/88"
+ ],
+ "page_settings": {
+  "custom_css": ".glossary-acod h2.elementor-heading-title {\r\n    color: var(--e-global-color-de6706c);\r\n    font-family: var(--e-global-typography-e47f4e7-font-family), Sans-serif;\r\n    font-size: var(--e-global-typography-e47f4e7-font-size);\r\n    font-weight: var(--e-global-typography-e47f4e7-font-weight);\r\n    line-height: var(--e-global-typography-e47f4e7-line-height);\r\n    letter-spacing: var(--e-global-typography-e47f4e7-letter-spacing);\r\n    word-spacing: var(--e-global-typography-e47f4e7-word-spacing);\r\n}"
+ },
+ "content": [
+  {
+   "id": "2db8e14",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "2b37eed",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "17fcc42",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        },
+        "_background_color_stop_widescreen": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_color_stop_tablet": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_color_stop_mobile": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_color_b_stop_widescreen": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_color_b_stop_tablet": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_color_b_stop_mobile": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_gradient_angle_widescreen": {
+         "unit": "deg",
+         "size": "",
+         "sizes": []
+        },
+        "_background_gradient_angle_tablet": {
+         "unit": "deg",
+         "size": "",
+         "sizes": []
+        },
+        "_background_gradient_angle_mobile": {
+         "unit": "deg",
+         "size": "",
+         "sizes": []
+        },
+        "_background_gradient_position_widescreen": "center center",
+        "_background_gradient_position_tablet": "center center",
+        "_background_gradient_position_mobile": "center center",
+        "_background_hover_color_stop_widescreen": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_color_stop_tablet": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_color_stop_mobile": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_color_b_stop_widescreen": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_color_b_stop_tablet": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_color_b_stop_mobile": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_gradient_angle_widescreen": {
+         "unit": "deg",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_gradient_angle_tablet": {
+         "unit": "deg",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_gradient_angle_mobile": {
+         "unit": "deg",
+         "size": "",
+         "sizes": []
+        },
+        "_background_hover_gradient_position_widescreen": "center center",
+        "_background_hover_gradient_position_tablet": "center center",
+        "_background_hover_gradient_position_mobile": "center center"
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "3c485d5",
+   "elType": "container",
+   "settings": {
+    "css_classes": "blog-banner px-1 py-sm-0",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "1bac0d4",
+     "elType": "container",
+     "settings": {
+      "flex_gap_mobile": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      }
+     },
+     "elements": [
+      {
+       "id": "53bc42e",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "background_background": "classic",
+        "background_overlay_image": {
+         "url": "",
+         "id": "",
+         "size": "",
+         "alt": "case-study-banner",
+         "source": "library"
+        },
+        "background_overlay_position": "center center",
+        "background_overlay_repeat": "no-repeat",
+        "background_overlay_opacity": {
+         "unit": "px",
+         "size": 0.3,
+         "sizes": []
+        },
+        "css_classes": " sm-p-1 h-banner h-mobile-banner grad4 bdr-rad1 p-2  match-width",
+        "background_image": {
+         "url": "https://kanerika.com/wp-content/uploads/2024/07/glossary.jpg",
+         "id": 50160,
+         "size": "",
+         "alt": "",
+         "source": "library"
+        },
+        "background_overlay_size": "cover",
+        "background_position": "center center",
+        "background_repeat": "no-repeat",
+        "background_size": "cover",
+        "background_image_mobile": {
+         "url": "https://kanerika.com/wp-content/uploads/2024/06/Glossary-400-x-400.jpg",
+         "id": 62352,
+         "size": "",
+         "alt": "Glossary",
+         "source": "library"
+        },
+        "flex_gap": {
+         "column": "",
+         "row": "",
+         "isLinked": true,
+         "unit": "px",
+         "size": null
+        },
+        "flex_gap_mobile": {
+         "column": "0",
+         "row": "0",
+         "isLinked": true,
+         "unit": "px",
+         "size": 0
+        }
+       },
+       "elements": [
+        {
+         "id": "5f60ec2",
+         "elType": "container",
+         "settings": {
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": 60
+          },
+          "flex_gap": {
+           "column": "5",
+           "row": "5",
+           "isLinked": true,
+           "unit": "px",
+           "size": 5
+          },
+          "_flex_size": "none",
+          "_element_width": "initial",
+          "flex_align_items_mobile": "flex-start",
+          "_flex_align_self_mobile": "center",
+          "flex_justify_content": "flex-end"
+         },
+         "elements": [
+          {
+           "id": "22ff9c5",
+           "elType": "widget",
+           "settings": {
+            "title": "A-Z Glossary",
+            "header_size": "h6",
+            "typography_typography": "custom",
+            "_css_classes": "sub-heading mb-0",
+            "__globals__": {
+             "title_color": "globals/colors?id=secondary"
+            },
+            "align_mobile": "left",
+            "_background_color_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_color_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_color_b_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_color_b_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_gradient_angle_tablet": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_background_gradient_angle_mobile": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_b_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_b_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_gradient_angle_tablet": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_gradient_angle_mobile": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_animation": "fadeInUp",
+            "_animation_delay": 300
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "ed9e232",
+           "elType": "widget",
+           "settings": {
+            "title": "Definitions for <br>Every Term",
+            "__globals__": {
+             "title_color": "globals/colors?id=text",
+             "typography_typography": ""
+            },
+            "_element_width": "inherit",
+            "_element_custom_width": {
+             "unit": "%",
+             "size": ""
+            },
+            "_flex_size": "none",
+            "align_mobile": "left",
+            "title_color": "#04264D",
+            "typography_font_size": {
+             "unit": "px",
+             "size": 45,
+             "sizes": []
+            },
+            "typography_font_size_tablet": {
+             "unit": "px",
+             "size": 32,
+             "sizes": []
+            },
+            "typography_font_size_mobile": {
+             "unit": "px",
+             "size": 25,
+             "sizes": []
+            },
+            "typography_font_weight": "700",
+            "_background_color_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_color_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_color_b_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_color_b_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_gradient_angle_tablet": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_background_gradient_angle_mobile": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_b_stop_tablet": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_color_b_stop_mobile": {
+             "unit": "%",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_gradient_angle_tablet": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_background_hover_gradient_angle_mobile": {
+             "unit": "deg",
+             "size": "",
+             "sizes": []
+            },
+            "_animation": "fadeInUp",
+            "_animation_delay": 400,
+            "header_size": "h1"
+           },
+           "elements": [],
+           "widgetType": "heading"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "62359a1",
+     "elType": "widget",
+     "settings": {
+      "content_width": "full",
+      "html": "<script>\r\n\r\nwindow.addEventListener('load', () => {\r\nsetTimeout(function () {\r\n\r\nlet scrollOffset = 130; /* scroll offset from the top of title */\r\n\r\nconst tabsAccordionToggleTitles = document.querySelectorAll('.e-n-accordion-item-title, .e-n-tab-title, .elementor-tab-title');\r\n\r\nconst clickTitleWithAnchor = (anchor) => {\r\ntabsAccordionToggleTitles.forEach(title => {\r\nif (title.querySelector(`#${anchor}`) != null || title.id === anchor || (title.closest('details') && title.closest('details').id === anchor)) {\r\nif (title.getAttribute('aria-expanded') !== 'true' && !title.classList.contains('elementor-active')) title.click();\r\nlet timing = 0;\r\nlet scrollTarget = title;\r\nif (getComputedStyle(title.closest('.elementor-element')).getPropertyValue('--n-tabs-direction') == 'row') scrollTarget = title.closest('.elementor-element');\r\nif (title.closest('.e-n-accordion, .elementor-accordion-item, .elementor-toggle-item')) {\r\ntiming = 400;\r\n}\r\nsetTimeout(function () {\r\njQuery('html, body').animate({\r\nscrollTop: jQuery(scrollTarget).offset().top - scrollOffset,\r\n}, 'slow');\r\n}, timing);\r\n}\r\n});\r\n};\r\n\r\ndocument.addEventListener('click', (event) => {\r\nif (event.target.closest('a') && event.target.closest('a').href.includes('#')) {\r\nconst anchor = extractAnchor(event.target.closest('a').href);\r\nif (anchor && isAnchorInTitles(anchor, tabsAccordionToggleTitles)) {\r\nevent.preventDefault();\r\nclickTitleWithAnchor(anchor);\r\n}\r\n}\r\n});\r\n\r\nconst currentAnchor = extractAnchor(window.location.href);\r\nif (currentAnchor) {\r\nclickTitleWithAnchor(currentAnchor);\r\n}\r\n\r\nfunction extractAnchor(url) {\r\nconst match = url.match(/#([^?]+)/);\r\nreturn match ? match[1] : null;\r\n};\r\n\r\nfunction isAnchorInTitles(anchor, titles) {\r\nreturn Array.from(titles).some(title => {\r\nreturn title.querySelector(`#${anchor}`) !== null || title.id === anchor || (title.closest('details') && title.closest('details').id === anchor);\r\n});\r\n};\r\n\r\n}, 300);\r\n});\r\n</script>\r\n"
+     },
+     "elements": [],
+     "widgetType": "html"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "f6a2b63",
+   "elType": "container",
+   "settings": {
+    "_title": "Content",
+    "css_classes": "pb-2 glossary-sec sm-px-1 md-px-1",
+    "flex_gap_mobile": {
+     "column": "0",
+     "row": "0",
+     "isLinked": false,
+     "unit": "px",
+     "size": 0
+    },
+    "custom_css": ".header.elementor-sticky--effects {\r\n    box-shadow: none !important;\r\n}"
+   },
+   "elements": [
+    {
+     "id": "8863bf1",
+     "elType": "container",
+     "settings": {
+      "hide_widescreen": "hidden-widescreen",
+      "hide_desktop": "hidden-desktop",
+      "hide_tablet": "hidden-tablet",
+      "hide_mobile": "hidden-mobile"
+     },
+     "elements": [
+      {
+       "id": "bfa6103",
+       "elType": "widget",
+       "settings": {
+        "skin": "minimal",
+        "placeholder": "Search...",
+        "button_text": "Search",
+        "border_radius": {
+         "unit": "px",
+         "size": 8,
+         "sizes": []
+        },
+        "__globals__": {
+         "input_background_color": "globals/colors?id=92b9c16"
+        }
+       },
+       "elements": [],
+       "widgetType": "search-form"
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "4f6abf5",
+     "elType": "container",
+     "settings": [],
+     "elements": [
+      {
+       "id": "2024514",
+       "elType": "container",
+       "settings": {
+        "background_background": "classic",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "motion_fx_motion_fx_scrolling": "yes",
+        "motion_fx_translateY_effect": "yes",
+        "motion_fx_translateY_speed": {
+         "unit": "px",
+         "size": 0,
+         "sizes": []
+        },
+        "motion_fx_range": "viewport",
+        "sticky": "top",
+        "sticky_parent": "yes",
+        "__globals__": {
+         "background_color": "globals/colors?id=d4c6faa"
+        },
+        "motion_fx_translateX_speed": {
+         "unit": "px",
+         "size": 0,
+         "sizes": []
+        },
+        "css_classes": "alpha-sec",
+        "sticky_offset": 75,
+        "sticky_effects_offset": 120
+       },
+       "elements": [
+        {
+         "id": "fd5e772",
+         "elType": "widget",
+         "widgetType": "mega-menu",
+         "settings": {
+          "menu_items": [
+           {
+            "item_title": "A",
+            "_id": "c557393",
+            "item_link": {
+             "url": "#a",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           {
+            "item_title": "B",
+            "_id": "71ebada",
+            "item_link": {
+             "url": "#b",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           {
+            "item_title": "C",
+            "_id": "bda39a1",
+            "item_link": {
+             "url": "#c",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           {
+            "item_title": "D",
+            "item_link": {
+             "url": "#d",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "aa079c7"
+           },
+           {
+            "item_title": "e",
+            "item_link": {
+             "url": "#e",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "a41bafb"
+           },
+           {
+            "item_title": "f",
+            "item_link": {
+             "url": "#f",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "74e5483"
+           },
+           {
+            "item_title": "g",
+            "item_link": {
+             "url": "#g",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "e980db9"
+           },
+           {
+            "item_title": "h",
+            "item_link": {
+             "url": "#h",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "1bd925e"
+           },
+           {
+            "_id": "ad0afe8",
+            "item_title": "i",
+            "item_link": {
+             "url": "#i",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           {
+            "item_title": "j",
+            "item_link": {
+             "url": "#j",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "b0fd84f"
+           },
+           {
+            "item_title": "k",
+            "item_link": {
+             "url": "#k",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "80d57ad"
+           },
+           {
+            "item_title": "l",
+            "item_link": {
+             "url": "#l",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "1c2626e"
+           },
+           {
+            "item_title": "m",
+            "item_link": {
+             "url": "#m",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "6c57f99"
+           },
+           {
+            "_id": "a652c57",
+            "item_title": "n",
+            "item_link": {
+             "url": "#n",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           {
+            "item_title": "o",
+            "item_link": {
+             "url": "#o",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "07d6cfc"
+           },
+           {
+            "item_title": "p",
+            "item_link": {
+             "url": "#p",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "a49b548"
+           },
+           {
+            "item_title": "q",
+            "item_link": {
+             "url": "#q",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "7bb1eaf"
+           },
+           {
+            "item_title": "r",
+            "item_link": {
+             "url": "#r",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "95a0df0"
+           },
+           {
+            "item_title": "s",
+            "item_link": {
+             "url": "#s",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "015b14a"
+           },
+           {
+            "item_title": "t",
+            "item_link": {
+             "url": "#t",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "829d75c"
+           },
+           {
+            "item_title": "u",
+            "item_link": {
+             "url": "#u",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "a341a6f"
+           },
+           {
+            "item_title": "v",
+            "item_link": {
+             "url": "#v",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "2779280"
+           },
+           {
+            "item_title": "w",
+            "item_link": {
+             "url": "#w",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "277a48a"
+           },
+           {
+            "item_title": "x",
+            "item_link": {
+             "url": "#x",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "50733fc"
+           },
+           {
+            "item_title": "y",
+            "item_link": {
+             "url": "#y",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "34e0da4"
+           },
+           {
+            "item_title": "z",
+            "item_link": {
+             "url": "#z",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "_id": "8a3a251"
+           }
+          ],
+          "menu_item_title_typography_typography": "custom",
+          "menu_item_title_typography_font_family": "Space Grotesk",
+          "menu_item_title_typography_font_size": {
+           "unit": "rem",
+           "size": 1.5,
+           "sizes": []
+          },
+          "menu_item_title_typography_font_weight": "500",
+          "menu_item_title_typography_text_transform": "uppercase",
+          "menu_item_title_text_color_normal": "#004F98",
+          "menu_item_title_background_color_background": "classic",
+          "menu_item_title_background_color_color": "#FFFFFF",
+          "menu_item_title_background_color_hover_background": "classic",
+          "menu_item_title_background_color_hover_color": "#EFF7FF",
+          "menu_item_title_text_color_active": "#FFFFFF",
+          "menu_item_title_background_color_active_color": "#004F98",
+          "_css_classes": "alpha-list",
+          "motion_fx_translateY_speed": {
+           "unit": "px",
+           "size": 1,
+           "sizes": []
+          },
+          "motion_fx_range": "viewport",
+          "sticky_offset": 100,
+          "__globals__": {
+           "menu_item_title_background_color_color": "globals/colors?id=d4c6faa",
+           "menu_item_title_background_color_hover_color": "globals/colors?id=c21d99e",
+           "menu_item_title_background_color_active_color": "globals/colors?id=primary",
+           "menu_item_title_text_color_active": "globals/colors?id=d4c6faa",
+           "menu_item_title_text_color_normal": "globals/colors?id=primary",
+           "menu_item_title_typography_typography": ""
+          },
+          "breakpoint_selector": "none",
+          "menu_name": "Menu",
+          "horizontal_scroll_tablet": "enable",
+          "horizontal_scroll_mobile": "enable",
+          "menu_item_title_typography_font_size_tablet": {
+           "unit": "rem",
+           "size": "",
+           "sizes": []
+          },
+          "menu_item_title_typography_font_size_mobile": {
+           "unit": "rem",
+           "size": "",
+           "sizes": []
+          }
+         },
+         "elements": [
+          {
+           "id": "cdcd32f",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #1"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "be15691",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #2"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "29f010b",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #3"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "92cbe20",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #3"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "9105b05",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #3"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "e5728dc",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #3"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "9f8231d",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #3"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "6d683e2",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #3"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "1f179dd",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #9"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "42458e6",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #9"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "8aad33a",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #9"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "17a343b",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #9"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "d9ec668",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #9"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "7a66456",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "0492eb4",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "d81b454",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "23b5b9f",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "9ccc00c",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "9f40744",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "bf54337",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "60c5c28",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "3bfc3fc",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "9936d58",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "d86d46f",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "dbd9993",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          },
+          {
+           "id": "8e50f11",
+           "elType": "container",
+           "settings": {
+            "_title": "Item #14"
+           },
+           "elements": [],
+           "isInner": true,
+           "isLocked": true
+          }
+         ]
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "60b63ce",
+       "elType": "widget",
+       "widgetType": "nested-accordion",
+       "settings": {
+        "items": [
+         {
+          "item_title": "A",
+          "_id": "f3daed7",
+          "element_css_id": "a"
+         },
+         {
+          "item_title": "B",
+          "_id": "e95e3ac",
+          "element_css_id": "b"
+         },
+         {
+          "item_title": "C",
+          "_id": "9a319b0",
+          "element_css_id": "c"
+         },
+         {
+          "_id": "bf89c85",
+          "item_title": "D",
+          "element_css_id": "d"
+         },
+         {
+          "_id": "b210b38",
+          "item_title": "E",
+          "element_css_id": "e"
+         },
+         {
+          "_id": "de5094a",
+          "item_title": "F",
+          "element_css_id": "f"
+         },
+         {
+          "_id": "7d62128",
+          "item_title": "G",
+          "element_css_id": "g"
+         },
+         {
+          "_id": "1f7788d",
+          "item_title": "H",
+          "element_css_id": "h"
+         },
+         {
+          "_id": "389cfdc",
+          "item_title": "I",
+          "element_css_id": "i"
+         },
+         {
+          "item_title": "J",
+          "element_css_id": "j",
+          "_id": "ed2d733"
+         },
+         {
+          "_id": "f2bb9db",
+          "item_title": "K",
+          "element_css_id": "k"
+         },
+         {
+          "item_title": "l",
+          "element_css_id": "l",
+          "_id": "0c68f2c"
+         },
+         {
+          "_id": "082fd2a",
+          "item_title": "M",
+          "element_css_id": "m"
+         },
+         {
+          "_id": "d2bf069",
+          "item_title": "N",
+          "element_css_id": "n"
+         },
+         {
+          "item_title": "o",
+          "element_css_id": "o",
+          "_id": "ff578da"
+         },
+         {
+          "_id": "df1cf03",
+          "item_title": "P",
+          "element_css_id": "p"
+         },
+         {
+          "_id": "655d182",
+          "item_title": "Q",
+          "element_css_id": "q"
+         },
+         {
+          "_id": "09a3f73",
+          "item_title": "R",
+          "element_css_id": "r"
+         },
+         {
+          "item_title": "S",
+          "_id": "9d1e99c",
+          "element_css_id": "s"
+         },
+         {
+          "item_title": "T",
+          "_id": "94743de",
+          "element_css_id": "t"
+         },
+         {
+          "item_title": "U",
+          "_id": "8e94422",
+          "element_css_id": "u"
+         },
+         {
+          "item_title": "V",
+          "_id": "92a95bc",
+          "element_css_id": "v"
+         },
+         {
+          "item_title": "W",
+          "_id": "3ceeef6",
+          "element_css_id": "w"
+         },
+         {
+          "item_title": "X",
+          "element_css_id": "x",
+          "_id": "daa8623"
+         },
+         {
+          "item_title": "Y",
+          "element_css_id": "y",
+          "_id": "9df8f70"
+         },
+         {
+          "item_title": "Z",
+          "element_css_id": "z",
+          "_id": "d3abd3a"
+         }
+        ],
+        "accordion_item_title_position_horizontal": "stretch",
+        "accordion_item_title_icon_position": "end",
+        "accordion_border_normal_border": "solid",
+        "accordion_border_normal_width": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "1",
+         "left": "0",
+         "isLinked": false
+        },
+        "content_border_border": "none",
+        "__globals__": {
+         "title_typography_typography": "globals/typography?id=5fcdf08",
+         "normal_title_color": "globals/colors?id=de6706c",
+         "accordion_border_normal_color": "globals/colors?id=1f3791d"
+        },
+        "_title": "Accordion",
+        "_css_classes": "glossary-acod"
+       },
+       "elements": [
+        {
+         "id": "c27afce",
+         "elType": "container",
+         "settings": {
+          "_title": "item #1",
+          "content_width": "full"
+         },
+         "elements": [
+          {
+           "id": "f6f4aca",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch"
+           },
+           "elements": [
+            {
+             "id": "f0b7598",
+             "elType": "widget",
+             "settings": {
+              "title": "Agile Development",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/agile-development/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "1c9d3c3",
+             "elType": "widget",
+             "settings": {
+              "title": "Artifical Intelligence",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/artificial-intelligence/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "dffc066",
+             "elType": "widget",
+             "settings": {
+              "title": "Autonomous Vehicles",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/autonomous-vehicles/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "07c2b18",
+             "elType": "widget",
+             "settings": {
+              "title": "Automated Machine Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/automated-machine-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "fc604e4",
+             "elType": "widget",
+             "settings": {
+              "title": "Anomaly Detection",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/anomaly-detection/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "0ee07fe",
+             "elType": "widget",
+             "settings": {
+              "title": "API Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/api-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "d4810b2",
+             "elType": "widget",
+             "settings": {
+              "content_width": "full",
+              "title": "Augmented Reality",
+              "link": {
+               "url": "/glossary/augmented-reality/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "3709f9b",
+             "elType": "widget",
+             "settings": {
+              "content_width": "full",
+              "title": "Automation Anywhere",
+              "link": {
+               "url": "/glossary/automation-anywhere/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "194ed6a",
+             "elType": "widget",
+             "settings": {
+              "content_width": "full",
+              "title": "API Integration",
+              "link": {
+               "url": "/glossary/api-integration/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f258e63",
+             "elType": "widget",
+             "settings": {
+              "content_width": "full",
+              "title": "AIOps",
+              "link": {
+               "url": "/glossary/aiops/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "769b570",
+         "elType": "container",
+         "settings": {
+          "_title": "item #2",
+          "content_width": "full"
+         },
+         "elements": [
+          {
+           "id": "2c03aca",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            },
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch"
+           },
+           "elements": [
+            {
+             "id": "d7a53d1",
+             "elType": "widget",
+             "settings": {
+              "title": "Big Data Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/big-data-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "496f4d6",
+             "elType": "widget",
+             "settings": {
+              "title": "Business Intelligence",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/blogs/business-intelligence/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "bf75de4",
+             "elType": "widget",
+             "settings": {
+              "title": "Business Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/business-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "55fa4fa",
+             "elType": "widget",
+             "settings": {
+              "title": "Business Continuity Planning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "content_width": "full",
+              "link": {
+               "url": "/glossary/business-continuity-planning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "830773f",
+             "elType": "widget",
+             "settings": {
+              "title": "Blue Prism",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "content_width": "full",
+              "link": {
+               "url": "/glossary/blue-prism/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "e0c408e",
+             "elType": "widget",
+             "settings": {
+              "title": "Business Process Modeling",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "content_width": "full",
+              "link": {
+               "url": "/glossary/business-process-modeling/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "a59b92a",
+         "elType": "container",
+         "settings": {
+          "_title": "item #3",
+          "content_width": "full"
+         },
+         "elements": [
+          {
+           "id": "5ea8068",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch"
+           },
+           "elements": [
+            {
+             "id": "b1be7c9",
+             "elType": "widget",
+             "settings": {
+              "title": "Critical Data",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/critical-data/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "a7da3e9",
+             "elType": "widget",
+             "settings": {
+              "title": "Computer Vision",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/computer-vision/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "952a6f0",
+             "elType": "widget",
+             "settings": {
+              "title": "Convolutional Neural Networks",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/convolutional-neural-networks/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "73a3a28",
+             "elType": "widget",
+             "settings": {
+              "title": "Customer Data Platform",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/customer-data-platform/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "09a631d",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Storage",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-storage/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "64415a3",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Hosting",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-hosting/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f6510f3",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Backup",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-backup/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "509d6c7",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Infrastructure",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-infrastructure/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "66070f2",
+             "elType": "widget",
+             "settings": {
+              "title": "Common Gateway Interface",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/common-gateway-interface/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "e2ba542",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Foundry",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-foundry/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "797a807",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Access Security Brokers",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-access-security-brokers/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "6715665",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Computing",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-computing/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "692fd36",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Security",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-security/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "31cfd55",
+             "elType": "widget",
+             "settings": {
+              "title": "Competitive Intelligence",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/competitive-intelligence/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "bae5cdd",
+             "elType": "widget",
+             "settings": {
+              "title": "Cloud Security Posture Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/cloud-security-posture-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "571e79b",
+             "elType": "widget",
+             "settings": {
+              "title": "Customer Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/customer-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c1b77c1",
+             "elType": "widget",
+             "settings": {
+              "title": "Customer Relationship Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/customer-relationship-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "6659d7b",
+             "elType": "widget",
+             "settings": {
+              "title": "Change Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/change-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "76e257d",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #4"
+         },
+         "elements": [
+          {
+           "id": "2be904a",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch"
+           },
+           "elements": [
+            {
+             "id": "35db6ba",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Accuracy",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-accuracy/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "948ebf1",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Architecture",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "https://kanerika.com/services/data-architecture/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "4861fbd",
+             "elType": "widget",
+             "settings": {
+              "title": "Data cleaning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-cleaning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "15ca9d9",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Enrichment",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-enrichment/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "6d718c2",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Mining",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-mining/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b3622a3",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Warehouse",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-warehouse/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "293037e",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Replication",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/database-replication/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "28c755c",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Validation",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-validation/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "858f629",
+             "elType": "widget",
+             "settings": {
+              "title": "Database Replication",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/database-replication/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "361a2f3",
+             "elType": "widget",
+             "settings": {
+              "title": "Decision Trees",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/decision-trees/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "850e506",
+             "elType": "widget",
+             "settings": {
+              "title": "DataOps",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/dataops/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "a44f5a2",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Processing",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-processing/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "ceb5bbd",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Aggregation",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-aggregation/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "9e1891e",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Science",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-science/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "a92825f",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Analysis",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary-data-analysis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "d734e3c",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Lake",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary-data-lake/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "3e550c8",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "d68d3c7",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Centers",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-centers/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "a12a189",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Modeling",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-modeling/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "50e0a24",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Privacy",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-privacy/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f348bc0",
+             "elType": "widget",
+             "settings": {
+              "title": "Deepfake Technology",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/deepfake-technology/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "65a8f38",
+             "elType": "widget",
+             "settings": {
+              "title": "Database Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/database-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "e69554b",
+             "elType": "widget",
+             "settings": {
+              "title": "DevSecOps",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/devsecops/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "978fba6",
+             "elType": "widget",
+             "settings": {
+              "title": "Descriptive Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/descriptive-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "0942446",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Encryption",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-encryption/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "104c2d5",
+             "elType": "widget",
+             "settings": {
+              "title": "Deep Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/deep-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "02d4967",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Mart",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-mart/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "24d3b41",
+             "elType": "widget",
+             "settings": {
+              "title": "Distributed System",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/distributed-system/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f3d88fd",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Masking",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-masking/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "49c1310",
+             "elType": "widget",
+             "settings": {
+              "title": "Demand Forecasting",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/demand-forecasting/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b0930e4",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Curation",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-curation/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "16cae0c",
+             "elType": "widget",
+             "settings": {
+              "title": "Desktop-as-a-Service",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/desktop-as-a-service/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c6a0df8",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Streaming",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-streaming/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "56f2c4c",
+             "elType": "widget",
+             "settings": {
+              "title": "Decision Support System ",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/decision-support-system/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "4442dd6",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Sovereignity",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-sovereignty/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "019a61f",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Synchronization",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-synchronization/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "0f06fcd",
+             "elType": "widget",
+             "settings": {
+              "title": "Data Infrastructure",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/data-infrastructure/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "d08b608",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #5"
+         },
+         "elements": [
+          {
+           "id": "ecb314b",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "dbeff7c",
+             "elType": "widget",
+             "settings": {
+              "title": "Ensemble Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/ensemble-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "d83bbfd",
+             "elType": "widget",
+             "settings": {
+              "title": "ETL",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/etl/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c729d78",
+             "elType": "widget",
+             "settings": {
+              "title": "ELT",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/elt/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "bda5865",
+             "elType": "widget",
+             "settings": {
+              "title": "Edge Computing",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/edge-computing/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "5b70622",
+             "elType": "widget",
+             "settings": {
+              "title": "Enterprise Resource Planning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/enterprise-resource-planning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "3aedbec",
+             "elType": "widget",
+             "settings": {
+              "title": "Enterprise Risk Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/enterprise-risk-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "412e145",
+             "elType": "widget",
+             "settings": {
+              "title": "Enterprise Asset Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/enterprise-asset-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "7015e53",
+             "elType": "widget",
+             "settings": {
+              "title": "Enterprise Security",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/enterprise-security/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "d6d67f9",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #6"
+         },
+         "elements": [
+          {
+           "id": "9e695d1",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "ad30f5c",
+             "elType": "widget",
+             "settings": {
+              "title": "Feature Engineering",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/feature-engineering/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c752086",
+             "elType": "widget",
+             "settings": {
+              "title": "Financial Planning and Analysis",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/financial-planning-and-analysis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "caa635f",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #7"
+         },
+         "elements": [
+          {
+           "id": "31dc72a",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "80414af",
+             "elType": "widget",
+             "settings": {
+              "title": "Generative AI",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/generative-ai/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "764f158",
+             "elType": "widget",
+             "settings": {
+              "title": "Generative Adversarial Networks",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/generative-adversarial-networks/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "5c15e69",
+             "elType": "widget",
+             "settings": {
+              "title": "Gradient Boosting Machines",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/gradient-boosting-machines/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "a795b73",
+         "elType": "container",
+         "settings": {
+          "_title": "h"
+         },
+         "elements": [
+          {
+           "id": "2c947fa",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "1aecc12",
+             "elType": "widget",
+             "settings": {
+              "title": "Hyperautomation",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/hyperautomation/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f2e70f8",
+             "elType": "widget",
+             "settings": {
+              "title": "Hyperparameter Turning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/hyperparameter-tuning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "017254f",
+             "elType": "widget",
+             "settings": {
+              "title": "Hadoop",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/hadoop/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "2a00598",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #9"
+         },
+         "elements": [
+          {
+           "id": "68d2656",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "367688e",
+             "elType": "widget",
+             "settings": {
+              "title": "Image Recognition",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/image-recognition/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "329197c",
+             "elType": "widget",
+             "settings": {
+              "title": "Infrastructure as a Service",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/infrastructure-as-a-service/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "88812f4",
+             "elType": "widget",
+             "settings": {
+              "title": "IT Governance   ",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/it-governance/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f0802c4",
+             "elType": "widget",
+             "settings": {
+              "title": "IT Service Desk",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/it-service-desk/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "9c1883c",
+             "elType": "widget",
+             "settings": {
+              "title": "IT Service Management",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/it-service-management/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "1cfff4f",
+         "elType": "container",
+         "settings": {
+          "_title": "J"
+         },
+         "elements": [
+          {
+           "id": "665d1a5",
+           "elType": "container",
+           "settings": {
+            "_title": "Glossary j",
+            "container_type": "grid",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            },
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid"
+           },
+           "elements": [],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "cecacd6",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #10"
+         },
+         "elements": [
+          {
+           "id": "42e631d",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "9bdabe2",
+             "elType": "widget",
+             "settings": {
+              "title": "Kubernetes",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/kubernetes/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "ec89926",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #10"
+         },
+         "elements": [
+          {
+           "id": "a1f225a",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "6432c25",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #11"
+         },
+         "elements": [
+          {
+           "id": "0d497d9",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "6776901",
+             "elType": "widget",
+             "settings": {
+              "title": "Machine Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/machine-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b2264bb",
+             "elType": "widget",
+             "settings": {
+              "title": "Machine Learning Pipelines",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/machine-learning-pipelines/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c82eba3",
+             "elType": "widget",
+             "settings": {
+              "title": "Machine Learning APIs",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/machine-learning-apis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "5636b73",
+             "elType": "widget",
+             "settings": {
+              "title": "ML Model Deployment",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/ml-model-deployment/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "d2ad570",
+             "elType": "widget",
+             "settings": {
+              "title": "Model Evaluation Metrics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/model-evaluation-metrics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "4f8af99",
+             "elType": "widget",
+             "settings": {
+              "title": "Microsoft Azure",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/microsoft-azure/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "2d77f64",
+             "elType": "widget",
+             "settings": {
+              "title": "Model Training",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/model-training/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "630190d",
+             "elType": "widget",
+             "settings": {
+              "title": "Metaverse",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/metaverse/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "ea67e09",
+             "elType": "widget",
+             "settings": {
+              "title": "Metadata",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/metadata/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "a3ed4ae",
+             "elType": "widget",
+             "settings": {
+              "title": "ML Frameworks",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/ml-frameworks/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "a6c8843",
+             "elType": "widget",
+             "settings": {
+              "title": "Manufacturing Execution System",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/manufacturing-execution-system/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "63a6045",
+             "elType": "widget",
+             "settings": {
+              "title": "Management Information Base ",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/management-information-base/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "6168963",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #12"
+         },
+         "elements": [
+          {
+           "id": "dfe1292",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "5b88ffc",
+             "elType": "widget",
+             "settings": {
+              "title": "Natural Language Processing",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/natural-language-processing/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "9495882",
+             "elType": "widget",
+             "settings": {
+              "title": "Neural Networks",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/recurrent-neural-networks/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c15af21",
+             "elType": "widget",
+             "settings": {
+              "title": "Network Analysis",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/network-analysis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "091e8ab",
+             "elType": "widget",
+             "settings": {
+              "title": "Neural Style Transfer",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/neural-style-transfer/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "8a27d48",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #12"
+         },
+         "elements": [
+          {
+           "id": "4fc2179",
+           "elType": "container",
+           "settings": {
+            "_title": "Glossary N",
+            "container_type": "grid",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            },
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid"
+           },
+           "elements": [],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "cdd65c1",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #13"
+         },
+         "elements": [
+          {
+           "id": "fc3758f",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "0bcfd07",
+             "elType": "widget",
+             "settings": {
+              "title": "Power BI",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/power-bi/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "94778ac",
+             "elType": "widget",
+             "settings": {
+              "title": "Proof of Concept",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/proof-of-concept/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "2f5e036",
+             "elType": "widget",
+             "settings": {
+              "title": "Pytorch",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/pytorch/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "612135b",
+             "elType": "widget",
+             "settings": {
+              "title": "Predictive Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "https://kanerika.com/services/predictive-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "7ca8bc6",
+             "elType": "widget",
+             "settings": {
+              "title": "Predictive Modeling",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/predictive-modeling/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "1938de0",
+             "elType": "widget",
+             "settings": {
+              "title": "Prescriptive Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/prescriptive-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "cb61975",
+             "elType": "widget",
+             "settings": {
+              "title": "Private Cloud",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/private-cloud/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "f2b554f",
+             "elType": "widget",
+             "settings": {
+              "title": "Prompt Engineering",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/prompt-engineering/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "33fede3",
+             "elType": "widget",
+             "settings": {
+              "title": "Platform as a Service",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/platform-as-a-service/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "ed89ca9",
+             "elType": "widget",
+             "settings": {
+              "title": "Predictive Maintenance",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/predictive-maintenance/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "7ca672d",
+             "elType": "widget",
+             "settings": {
+              "title": "Process Mapping",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/process-mapping/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "a5f2dee",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #14"
+         },
+         "elements": [
+          {
+           "id": "0ac328c",
+           "elType": "container",
+           "settings": {
+            "_title": "Glossary Q"
+           },
+           "elements": [
+            {
+             "id": "103c437",
+             "elType": "container",
+             "settings": {
+              "container_type": "grid",
+              "presetTitle": "Grid",
+              "presetIcon": "eicon-container-grid",
+              "grid_gaps": {
+               "column": "50",
+               "row": "50",
+               "isLinked": true,
+               "unit": "px"
+              },
+              "grid_justify_items": "stretch",
+              "grid_rows_grid": {
+               "unit": "fr",
+               "size": 1,
+               "sizes": []
+              }
+             },
+             "elements": [
+              {
+               "id": "87d3693",
+               "elType": "widget",
+               "settings": {
+                "title": "Quantitative Analysis",
+                "header_size": "h4",
+                "_flex_align_self": "center",
+                "__globals__": {
+                 "title_color": "globals/colors?id=de6706c",
+                 "typography_typography": "globals/typography?id=e47f4e7"
+                },
+                "link": {
+                 "url": "/glossary/quantitative-analysis/",
+                 "is_external": "",
+                 "nofollow": "",
+                 "custom_attributes": ""
+                }
+               },
+               "elements": [],
+               "widgetType": "heading"
+              },
+              {
+               "id": "83349d6",
+               "elType": "widget",
+               "settings": {
+                "title": "Quantum Computing",
+                "header_size": "h4",
+                "_flex_align_self": "center",
+                "__globals__": {
+                 "title_color": "globals/colors?id=de6706c",
+                 "typography_typography": "globals/typography?id=e47f4e7"
+                },
+                "link": {
+                 "url": "/glossary/quantum-computing/",
+                 "is_external": "",
+                 "nofollow": "",
+                 "custom_attributes": ""
+                },
+                "content_width": "full"
+               },
+               "elements": [],
+               "widgetType": "heading"
+              },
+              {
+               "id": "6057c49",
+               "elType": "widget",
+               "settings": {
+                "title": "Quality Management Systems",
+                "header_size": "h4",
+                "_flex_align_self": "center",
+                "__globals__": {
+                 "title_color": "globals/colors?id=de6706c",
+                 "typography_typography": "globals/typography?id=e47f4e7"
+                },
+                "link": {
+                 "url": "/glossary/quality-management-systems/",
+                 "is_external": "",
+                 "nofollow": "",
+                 "custom_attributes": ""
+                },
+                "content_width": "full"
+               },
+               "elements": [],
+               "widgetType": "heading"
+              }
+             ],
+             "isInner": true
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "17d9c50",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #15"
+         },
+         "elements": [
+          {
+           "id": "39e9395",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "50f3e4f",
+             "elType": "widget",
+             "settings": {
+              "title": "Raw Data",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/raw-data/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "34d44ab",
+             "elType": "widget",
+             "settings": {
+              "title": "Robotic Process Automation",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/robotic-process-automation/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "e5b96f0",
+             "elType": "widget",
+             "settings": {
+              "title": "Robotics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/robotics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "3c423dd",
+             "elType": "widget",
+             "settings": {
+              "title": "Reinforcement Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/reinforcement-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b74eb0d",
+             "elType": "widget",
+             "settings": {
+              "title": "Recurrent Neural Networks",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/recurrent-neural-networks/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "4d030b8",
+             "elType": "widget",
+             "settings": {
+              "title": "Regression Analysis",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/regression-analysis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "0107f3f",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #16"
+         },
+         "elements": [
+          {
+           "id": "02f5c89",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "220a844",
+             "elType": "widget",
+             "settings": {
+              "title": "Structured Data",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/structured-data/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "0d9b0e5",
+             "elType": "widget",
+             "settings": {
+              "title": "Snowflake",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/snowflake/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "6023a49",
+             "elType": "widget",
+             "settings": {
+              "title": "Sentiment Analysis",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/sentiment-analysis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "c6fd435",
+             "elType": "widget",
+             "settings": {
+              "title": "Supervised Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/supervised-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "34239f2",
+             "elType": "widget",
+             "settings": {
+              "title": "Support Vector Machines",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/support-vector-machines/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "db4c269",
+             "elType": "widget",
+             "settings": {
+              "title": "Statistical Analysis",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "content_width": "full",
+              "link": {
+               "url": "/glossary/statistical-analysis/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "5f70d36",
+             "elType": "widget",
+             "settings": {
+              "title": "Serverless Computing",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/serverless-computing/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b84ee30",
+             "elType": "widget",
+             "settings": {
+              "title": "Software as a service",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/software-as-a-service/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "7f06402",
+             "elType": "widget",
+             "settings": {
+              "title": "Server-based Computing",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/server-based-computing/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "cba5269",
+             "elType": "widget",
+             "settings": {
+              "title": "Speech Recognition",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/speech-recognition/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "6eaadd3",
+             "elType": "widget",
+             "settings": {
+              "title": "Synthetic Data",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/synthetic-data/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "bc21030",
+             "elType": "widget",
+             "settings": {
+              "title": "Supply Chain Planning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/supply-chain-planning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "8d0dd57",
+             "elType": "widget",
+             "settings": {
+              "title": "Shadow IT",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/shadow-it/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "7f895d9",
+             "elType": "widget",
+             "settings": {
+              "title": "Service Oriented Architecture",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/service-oriented-architecture/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "1e29e13",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #17"
+         },
+         "elements": [
+          {
+           "id": "07335a8",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "98774f0",
+             "elType": "widget",
+             "settings": {
+              "title": "Transfer Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/transfer-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "0bd8812",
+             "elType": "widget",
+             "settings": {
+              "title": "Text Mining",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/text-mining/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "2a9e0b7",
+             "elType": "widget",
+             "settings": {
+              "title": "Time Series Forecasting",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/time-series-forecasting/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b5be93d",
+             "elType": "widget",
+             "settings": {
+              "title": "Text Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/text-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              },
+              "content_width": "full"
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "6eeb709",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #18"
+         },
+         "elements": [
+          {
+           "id": "5ee6e23",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "e4a629a",
+             "elType": "widget",
+             "settings": {
+              "title": "UiPath",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/uipath/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "b5acea1",
+             "elType": "widget",
+             "settings": {
+              "title": "Unstructured data",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/unstructured-data/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            },
+            {
+             "id": "69d02e7",
+             "elType": "widget",
+             "settings": {
+              "title": "Unsupervised Learning",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/unsupervised-learning/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "ad3d04e",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #19"
+         },
+         "elements": [
+          {
+           "id": "d5e0702",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "7df5b60",
+             "elType": "widget",
+             "settings": {
+              "title": "Variational Autoencoders",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/variational-autoencoders/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "57592df",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #20"
+         },
+         "elements": [
+          {
+           "id": "ece2878",
+           "elType": "container",
+           "settings": {
+            "container_type": "grid",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid",
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            }
+           },
+           "elements": [
+            {
+             "id": "ed8074a",
+             "elType": "widget",
+             "settings": {
+              "title": "Web Analytics",
+              "header_size": "h4",
+              "_flex_align_self": "center",
+              "__globals__": {
+               "title_color": "globals/colors?id=de6706c",
+               "typography_typography": "globals/typography?id=e47f4e7"
+              },
+              "link": {
+               "url": "/glossary/web-analytics/",
+               "is_external": "",
+               "nofollow": "",
+               "custom_attributes": ""
+              }
+             },
+             "elements": [],
+             "widgetType": "heading"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "c13d1d8",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #20"
+         },
+         "elements": [
+          {
+           "id": "9bd3216",
+           "elType": "container",
+           "settings": {
+            "_title": "Glossary W",
+            "container_type": "grid",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            },
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid"
+           },
+           "elements": [],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "63766a7",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #20"
+         },
+         "elements": [
+          {
+           "id": "f129ca1",
+           "elType": "container",
+           "settings": {
+            "_title": "Glossary W",
+            "container_type": "grid",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            },
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid"
+           },
+           "elements": [],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        },
+        {
+         "id": "bc534a5",
+         "elType": "container",
+         "settings": {
+          "_title": "Item #20"
+         },
+         "elements": [
+          {
+           "id": "1b6626a",
+           "elType": "container",
+           "settings": {
+            "_title": "Glossary W",
+            "container_type": "grid",
+            "grid_rows_grid": {
+             "unit": "fr",
+             "size": 1,
+             "sizes": []
+            },
+            "grid_gaps": {
+             "column": "50",
+             "row": "50",
+             "isLinked": true,
+             "unit": "px"
+            },
+            "grid_justify_items": "stretch",
+            "presetTitle": "Grid",
+            "presetIcon": "eicon-container-grid"
+           },
+           "elements": [],
+           "isInner": true
+          }
+         ],
+         "isInner": true,
+         "isLocked": true
+        }
+       ]
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

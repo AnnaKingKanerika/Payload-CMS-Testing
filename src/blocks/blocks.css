@@ -1,0 +1,279 @@
+/*
+ * Selectors use two classes, so the website's article styles (.prose h2, .prose p) do not change
+ * a block's spacing: it stays as in the editor preview.
+ *
+ * Styles of the editor blocks (src/blocks/registry.ts). Loaded by the website (RichText) and by
+ * the editor preview (BlockPreview), so a block looks the same in both. Values are written out
+ * (not the site's CSS variables) because the admin does not load the site's stylesheet.
+ */
+
+/* FAQ */
+.kb-faq {
+  margin: 40px 0;
+  color: #04264d;
+}
+
+.kb-faq .kb-faq__title {
+  margin: 0 0 20px;
+  color: #04264d;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.kb-faq .kb-faq__item {
+  margin-bottom: 12px;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.kb-faq__q {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.kb-faq__q::-webkit-details-marker {
+  display: none;
+}
+
+.kb-faq__q::after {
+  content: '+';
+  color: #1664df;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.kb-faq__item[open] .kb-faq__q::after {
+  content: '–';
+}
+
+.kb-faq__a {
+  padding: 0 22px 18px;
+  line-height: 1.7;
+}
+
+.kb-faq .kb-faq__a p {
+  margin: 0 0 0.8em;
+}
+
+.kb-faq .kb-faq__a p:last-child {
+  margin-bottom: 0;
+}
+
+.kb-faq__empty {
+  margin: 0;
+  padding: 18px 22px;
+  border: 1px dashed #c3c4c7;
+  border-radius: 12px;
+  color: #757575;
+}
+
+/* Editor only: a block that failed to render. */
+.kb-preview__error {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 3px solid #d63638;
+  background: #fcf0f1;
+  color: #8a2424;
+  font-size: 13px;
+}
+
+/* Callout: a coloured section with a label (the "TL;DR" box). */
+.kb-callout {
+  --kb-c-border: #ffb100;
+  --kb-c-bg: #fff8e7;
+  --kb-c-label: #b76a00;
+  margin: 1.6em 0;
+  padding: 1.1em 1.4em 1.15em;
+  border-left: 6px solid var(--kb-c-border);
+  border-radius: 10px;
+  background: var(--kb-c-bg);
+  color: #04264d;
+}
+
+.kb-callout--blue {
+  --kb-c-border: #004f98;
+  --kb-c-bg: #f0f6ff;
+  --kb-c-label: #004f98;
+}
+
+.kb-callout--purple {
+  --kb-c-border: #8c48ff;
+  --kb-c-bg: #f6f0ff;
+  --kb-c-label: #6a2fd6;
+}
+
+.kb-callout--green {
+  --kb-c-border: #16a34a;
+  --kb-c-bg: #effaf3;
+  --kb-c-label: #13803b;
+}
+
+.kb-callout--grey {
+  --kb-c-border: #64748b;
+  --kb-c-bg: #f5f7fa;
+  --kb-c-label: #475569;
+}
+
+.kb-callout .kb-callout__label {
+  margin: 0 0 0.7em;
+  color: var(--kb-c-label);
+  font-size: 1.15em;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.kb-callout .kb-callout__body {
+  font-size: 1.02em;
+  line-height: 1.55;
+}
+
+.kb-callout .kb-callout__body p {
+  margin: 0 0 0.7em;
+}
+
+.kb-callout .kb-callout__body > :last-child,
+.kb-callout .kb-callout__body p:last-child {
+  margin-bottom: 0;
+}
+
+.kb-callout .kb-callout__body a {
+  color: #1664df;
+}
+
+.kb-callout .kb-callout__empty {
+  margin: 0;
+  color: #757575;
+}
+
+/* CTA card: white card, coloured border, icon, label, title, text and button. */
+.kb-cta {
+  --kb-cta: #8c48ff;
+  --kb-cta-icon: #ff5f3d;
+  max-width: 825px;
+  margin: 2.5em auto;
+  padding: 1.75em;
+  border-left: 6px solid var(--kb-cta);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(4, 38, 77, 0.08);
+  color: #04264d;
+}
+
+.kb-cta--brown {
+  --kb-cta: #b45309;
+  --kb-cta-icon: #b45309;
+}
+
+.kb-cta--slate {
+  --kb-cta: #475569;
+  --kb-cta-icon: #475569;
+}
+
+.kb-cta--blue {
+  --kb-cta: #1664df;
+  --kb-cta-icon: #1e56a8;
+}
+
+.kb-cta--navy {
+  --kb-cta: #004f98;
+  --kb-cta-icon: #004f98;
+}
+
+.kb-cta--orange {
+  --kb-cta: #ff5f3d;
+  --kb-cta-icon: #ff5f3d;
+}
+
+.kb-cta .kb-cta__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 0 1em;
+  border-radius: 50%;
+  background: var(--kb-cta-icon);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  color: #fff;
+}
+
+.kb-cta .kb-cta__eyebrow {
+  margin: 0 0 0.4em;
+  color: var(--kb-cta);
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.kb-cta .kb-cta__title {
+  margin: 0 0 0.5em;
+  color: #04264d;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.kb-cta .kb-cta__title--empty {
+  color: #757575;
+  font-weight: 400;
+}
+
+.kb-cta .kb-cta__text {
+  margin: 0 0 0.9em;
+  color: #555;
+  font-size: 0.88em;
+}
+
+.kb-cta .kb-cta__button {
+  display: inline-block;
+  padding: 0.55em 1.3em;
+  border-radius: 4px;
+  background: var(--kb-cta);
+  color: #fff;
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.kb-cta .kb-cta__button:hover {
+  filter: brightness(1.1);
+}
+
+/* Reusable block (editor): which saved block it is, with a link to edit it. */
+.kb-reusable--editor {
+  padding: 4px 12px 12px;
+  border: 1px dashed #8c48ff;
+  border-radius: 8px;
+}
+
+.kb-reusable .kb-reusable__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 4px;
+  color: #6a2fd6;
+  font-size: 12px;
+}
+
+.kb-reusable .kb-reusable__bar a {
+  color: #3858e9;
+}
+
+.kb-reusable__empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed #c3c4c7;
+  border-radius: 8px;
+  color: #757575;
+}

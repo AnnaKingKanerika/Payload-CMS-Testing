@@ -1,0 +1,710 @@
+{
+ "id": 56071,
+ "title": "Knowledge Hub",
+ "type": "single-post",
+ "conditions": [
+  "include/singular/in_category/844"
+ ],
+ "content": [
+  {
+   "id": "77802db",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "padding": {
+     "unit": "px",
+     "top": "16",
+     "right": "0",
+     "bottom": "16",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "9d52b3c",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "5a86953",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        }
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "52c383b",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "row",
+    "flex_gap": {
+     "unit": "px",
+     "size": null,
+     "column": "",
+     "row": "",
+     "isLinked": true
+    },
+    "css_classes": "pb-sm-0 pillar-head",
+    "_title": "hero-section",
+    "padding": {
+     "unit": "px",
+     "top": "24",
+     "right": "0",
+     "bottom": "24",
+     "left": "0",
+     "isLinked": false
+    },
+    "background_background": "classic",
+    "background_image": {
+     "url": "",
+     "id": "",
+     "size": "",
+     "alt": "",
+     "source": "library"
+    },
+    "background_position": "center center",
+    "background_repeat": "no-repeat",
+    "background_size": "cover",
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "f503b5f",
+     "elType": "container",
+     "settings": {
+      "flex_align_items": "flex-start",
+      "css_classes": " pt-0  pillar-list   pb-sm-0",
+      "flex_gap": {
+       "column": "0",
+       "row": "0",
+       "isLinked": false,
+       "unit": "px",
+       "size": 0
+      },
+      "content_width": "full",
+      "background_background": "classic",
+      "_title": "Left Container",
+      "padding": {
+       "unit": "px",
+       "top": "20",
+       "right": "0",
+       "bottom": "20",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "e8359da",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "column",
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": ""
+        },
+        "flex_justify_content": "center",
+        "flex_gap": {
+         "column": "0",
+         "row": "0",
+         "isLinked": false,
+         "unit": "px",
+         "size": 0
+        },
+        "css_classes": "sm-px-1 p-econ",
+        "_title": "Heading",
+        "flex_justify_content_mobile": "flex-start",
+        "flex_gap_mobile": {
+         "column": "",
+         "row": "",
+         "isLinked": true,
+         "unit": "px",
+         "size": null
+        }
+       },
+       "elements": [
+        {
+         "id": "1cd2ea7",
+         "elType": "widget",
+         "settings": {
+          "title": "Kanerika Knowledge Hub",
+          "header_size": "h6",
+          "align": "left",
+          "align_mobile": "left",
+          "_css_classes": " sub-heading",
+          "_animation": "fadeInUp",
+          "_animation_delay": 400,
+          "typography_typography": "custom",
+          "typography_font_family": "Space Grotesk",
+          "typography_letter_spacing_mobile": {
+           "unit": "px",
+           "size": 1,
+           "sizes": []
+          },
+          "__globals__": {
+           "title_color": "globals/colors?id=text"
+          },
+          "typography_line_height": {
+           "unit": "em",
+           "size": "",
+           "sizes": []
+          },
+          "typography_word_spacing": {
+           "unit": "em",
+           "size": "",
+           "sizes": []
+          }
+         },
+         "elements": [],
+         "widgetType": "heading"
+        },
+        {
+         "id": "ec53683",
+         "elType": "widget",
+         "settings": {
+          "title": "Explore Tech Insights, Trends, and Innovations",
+          "align": "left",
+          "_css_classes": "heading",
+          "_animation": "fadeInUp",
+          "_animation_delay": 650,
+          "typography_typography": "custom",
+          "align_mobile": "left",
+          "__globals__": {
+           "title_color": "globals/colors?id=text"
+          },
+          "typography_line_height": {
+           "unit": "em",
+           "size": "",
+           "sizes": []
+          },
+          "typography_word_spacing": {
+           "unit": "em",
+           "size": "",
+           "sizes": []
+          },
+          "header_size": "h1"
+         },
+         "elements": [],
+         "widgetType": "heading"
+        },
+        {
+         "id": "ce0127c",
+         "elType": "widget",
+         "settings": {
+          "space": {
+           "unit": "px",
+           "size": 38,
+           "sizes": []
+          },
+          "space_mobile": {
+           "unit": "px",
+           "size": 16,
+           "sizes": []
+          }
+         },
+         "elements": [],
+         "widgetType": "spacer"
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "76b5b38",
+       "elType": "widget",
+       "settings": {
+        "classic_item_ratio": {
+         "unit": "px",
+         "size": 0.5,
+         "sizes": []
+        },
+        "classic_show_excerpt": "",
+        "classic_meta_data": [],
+        "classic_meta_separator": "///",
+        "classic_show_read_more": "",
+        "classic_read_more_text": "Read More »",
+        "cards_meta_separator": "•",
+        "cards_read_more_text": "Read More »",
+        "full_content_meta_separator": "///",
+        "pagination_page_limit": "5",
+        "pagination_prev_label": "&laquo; Previous",
+        "pagination_next_label": "Next &raquo;",
+        "text": "Load More",
+        "load_more_no_posts_custom_message": "No more posts to show",
+        "classic_title_tag": "h5",
+        "posts_order": "asc",
+        "pagination_type": "prev_next",
+        "classic_masonry": "yes",
+        "classic_thumbnail_size_size": "full",
+        "classic_column_gap": {
+         "unit": "px",
+         "size": 20,
+         "sizes": []
+        },
+        "classic_row_gap": {
+         "unit": "px",
+         "size": 20,
+         "sizes": []
+        },
+        "classic_alignment": "center",
+        "_padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "10",
+         "bottom": "0",
+         "left": "10",
+         "isLinked": false
+        },
+        "__globals__": {
+         "classic_title_color": "globals/colors?id=text"
+        },
+        "classic_columns": "4",
+        "classic_image_spacing": {
+         "unit": "px",
+         "size": 14,
+         "sizes": []
+        },
+        "_element_width": "inherit",
+        "classic_open_new_tab": "yes",
+        "posts_include": [
+         "terms"
+        ],
+        "posts_include_term_ids": [
+         "844"
+        ],
+        "_css_classes": "pillar_page_menu",
+        "_element_custom_width": {
+         "unit": "%",
+         "size": 80,
+         "sizes": []
+        },
+        "posts_post_type": "knowledge-hub",
+        "_padding_mobile": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "_margin_mobile": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "016",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [],
+       "widgetType": "posts"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "51411c1",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 0,
+     "column": "0",
+     "row": "0",
+     "isLinked": true
+    },
+    "_title": "Pillar Content",
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "3fd3422",
+     "elType": "widget",
+     "settings": {
+      "space": {
+       "unit": "px",
+       "size": 38,
+       "sizes": []
+      },
+      "space_mobile": {
+       "unit": "px",
+       "size": 16,
+       "sizes": []
+      }
+     },
+     "elements": [],
+     "widgetType": "spacer"
+    },
+    {
+     "id": "a919e06",
+     "elType": "widget",
+     "settings": {
+      "html": "<script>\r\n  // \tRedirects all the blog links\r\n  document.querySelectorAll(\".blog-content a\").forEach(function (anchor) {\r\n    anchor.setAttribute(\"target\", \"_blank\");\r\n  });\r\n  \r\n    //   Toggle Section Open Class\r\n  document.addEventListener(\"DOMContentLoaded\", function () {\r\n    const subMobile = document.querySelector(\".sub_mobile\");\r\n    const elementorToc = document.querySelector(\".elementor_toc\");\r\n    const listSubs = document.querySelectorAll(\".sub-toc-h2 li\"); // Selecting all list items\r\n\r\n    if (subMobile && elementorToc) {\r\n      // Toggle the class on subMobile click\r\n      subMobile.addEventListener(\"click\", function () {\r\n        elementorToc.classList.toggle(\"acc_open\");\r\n        subMobile.classList.toggle(\"acc_open\");\r\n      });\r\n    }\r\n    \r\n  });\r\n  \r\n\r\n  //   Blog Showing script\r\n  document.addEventListener(\"DOMContentLoaded\", function () {\r\n    const blogs = document.querySelectorAll(\".pillar-page-blogs h3\");\r\n    const tocList = document.querySelector(\r\n      \"#elementor_tableOfContent_knowledge_hub ul\"\r\n    );\r\n    const blogContents = document.querySelector(\"#Blog_Contents\");\r\n    let currentSlug = null;\r\n\r\n    if (!tocList || !blogContents) return;\r\n\r\n    tocList.innerHTML = \"\";\r\n    let firstSlug = null;\r\n    let activeItem = null;\r\n    let activeSubToc = null;\r\n\r\n    blogs.forEach((blog, index) => {\r\n      const link = blog.querySelector(\"a\");\r\n      if (link) {\r\n        const url = new URL(link.href);\r\n        const pathSegments = url.pathname\r\n          .split(\"/\")\r\n          .filter((segment) => segment);\r\n        const slug = pathSegments.pop();\r\n        if (index === 0) firstSlug = slug;\r\n\r\n        const li = document.createElement(\"li\");\r\n        li.className = \"toc_list\";\r\n        li.dataset.slug = slug;\r\n\r\n        const arrowIcon = `<svg width=\"7\" height=\"12\" viewBox=\"0 0 7 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\r\n      <path d=\"M1 11L6 6L1 1\" stroke=\"black\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n          </svg>`;\r\n\r\n        li.innerHTML = `<a href=\"#\" data-slug=\"${slug}\">${arrowIcon} ${blog.textContent}</a>`;\r\n        tocList.appendChild(li);\r\n\r\n        li.querySelector(\"a\").addEventListener(\"click\", function (event) {\r\n          event.preventDefault();\r\n          if (currentSlug !== slug) {\r\n            currentSlug = slug;\r\n            fetchBlogContent(slug, li);\r\n            // Add scroll to top functionality\r\n            window.scrollTo({ top: 540, behavior: \"smooth\" });\r\n             if(window.innerWidth < 768){\r\n            window.scrollTo({ top: 480, behavior: \"smooth\" });\r\n        }\r\n          } else {\r\n            toggleSubToc(li);\r\n          }\r\n        });\r\n      }\r\n    });\r\n\r\n    function fetchBlogContent(slug, clickedItem = null) {\r\n      showLoader();\r\n      fetch(`/wp-json/wp/v2/posts?slug=${slug}&_embed`)\r\n        .then((response) => response.json())\r\n        .then((posts) => {\r\n          if (posts.length > 0) {\r\n            const post = posts[0];\r\n            blogContents.innerHTML = `<div class=\"blog-content\">\r\n      <h1 class=\"blog_post_title\">${post.title.rendered}</h1>\r\n      <div class=\"main_container\">${post.content.rendered}</div>\r\n          </div>`;\r\n            removePreviousSubToc();\r\n            generateSubToc(clickedItem);\r\n          } else {\r\n            blogContents.innerHTML = `<p>Error: Blog content not found.</p>`;\r\n          }\r\n          updateActiveItem(clickedItem);\r\n        })\r\n        .catch((error) => {\r\n          console.error(\"Error fetching blog:\", error);\r\n          blogContents.innerHTML = `<p>Error loading blog content.</p>`;\r\n          updateActiveItem(clickedItem);\r\n        })\r\n        .finally(() => hideLoader());\r\n    }\r\n\r\n    function generateSubToc(parentLi) {\r\n      if (!parentLi) return;\r\n\r\n\r\n      let subTocList = document.createElement(\"ul\");\r\n      subTocList.classList.add(\"sub-toc-h2\");\r\n\r\n      const headings = blogContents.querySelectorAll(\r\n        \".main_container > h2, .main_container > h3\"\r\n      );\r\n      let lastH2Item = null;\r\n\r\n      headings.forEach((heading) => {\r\n        if (!heading.textContent.trim()) return;\r\n        const id = heading.textContent\r\n          .trim()\r\n          .toLowerCase()\r\n          .replace(/\\s+/g, \"-\");\r\n        heading.id = id;\r\n        heading.style.scrollMarginTop = \"115px\";\r\n        if(window.innerWidth < 768){\r\n            heading.style.scrollMarginTop = \"145px\";\r\n        }\r\n\r\n        const subLi = document.createElement(\"li\");\r\n        subLi.innerHTML = `<a href=\"#${id}\">${heading.textContent}</a>`;\r\n\r\n        subLi.querySelector(\"a\").addEventListener(\"click\", function () {\r\n          document.querySelectorAll(\".sub-toc-h2 li\").forEach((item) => {\r\n            item.classList.remove(\"active\");\r\n          });\r\n          subLi.classList.add(\"active\");\r\n        });\r\n\r\n        if (heading.tagName === \"H2\") {\r\n          lastH2Item = subLi;\r\n          subTocList.appendChild(subLi);\r\n        } else if (heading.tagName === \"H3\") {\r\n          if (lastH2Item) {\r\n            let nestedUl = lastH2Item.querySelector(\"ul\");\r\n            if (!nestedUl) {\r\n              nestedUl = document.createElement(\"ul\");\r\n              nestedUl.classList.add(\"sub-toc-h3\");\r\n              lastH2Item.appendChild(nestedUl);\r\n            }\r\n            nestedUl.appendChild(subLi);\r\n          } else {\r\n            subTocList.appendChild(subLi);\r\n          }\r\n        }\r\n      });\r\n\r\n      if (subTocList.children.length > 0) {\r\n        parentLi.appendChild(subTocList);\r\n        activeSubToc = subTocList;\r\n\r\n        const h2Arrow = parentLi.querySelector(\".arrow-icon\");\r\n        if (h2Arrow) h2Arrow.classList.add(\"has-content\");\r\n      }\r\n    }\r\n\r\n    function removePreviousSubToc() {\r\n      if (activeSubToc) {\r\n        activeSubToc.remove();\r\n        activeSubToc = null;\r\n      }\r\n    }\r\n\r\n    function toggleSubToc(parentLi) {\r\n      let subToc = parentLi.querySelector(\".sub-toc-h2\");\r\n      let arrow = parentLi.querySelector(\".arrow-icon\");\r\n\r\n      document.querySelectorAll(\".toc_list\").forEach((item) => {\r\n        if (item !== parentLi) item.classList.remove(\"active\");\r\n      });\r\n\r\n      if (subToc) {\r\n        subToc.classList.toggle(\"open\");\r\n        parentLi.classList.toggle(\"active\");\r\n        if (arrow) {\r\n          arrow.style.transform = subToc.classList.contains(\"open\")\r\n            ? \"rotate(90deg)\"\r\n            : \"rotate(0deg)\";\r\n        }\r\n      }\r\n    }\r\n\r\n    function updateActiveItem(clickedItem) {\r\n      if (activeItem) {\r\n        activeItem.classList.remove(\"active\");\r\n        activeItem.classList.remove(\"active-sidebar-link\"); // Remove the active sidebar link class\r\n      }\r\n      if (clickedItem) {\r\n        clickedItem.classList.add(\"active\");\r\n        clickedItem.classList.add(\"active-sidebar-link\"); // Add the active sidebar link class\r\n        activeItem = clickedItem;\r\n      }\r\n    }\r\n\r\n    function showLoader() {\r\n      const loaderContainer = document.createElement(\"div\");\r\n      loaderContainer.className = \"loader-container\";\r\n      blogContents.appendChild(loaderContainer);\r\n    }\r\n\r\n    function hideLoader() {\r\n      const loaderContainer = blogContents.querySelector(\".loader-container\");\r\n      if (loaderContainer) {\r\n        loaderContainer.remove();\r\n      }\r\n    }\r\n\r\n    if (firstSlug) {\r\n      fetchBlogContent(firstSlug, tocList.querySelector(\".toc_list\"));\r\n    }\r\n  });\r\n\r\n  // Add a chevron arrow icon to the subCategory section\r\n  document.addEventListener(\"DOMContentLoaded\", function () {\r\n    const subMobileContainer = document.querySelector(\r\n      \".sub_mobile .elementor-widget-container\"\r\n    );\r\n\r\n    if (subMobileContainer) {\r\n      const iconWrapper = document.createElement(\"div\");\r\n      iconWrapper.classList.add(\"mobile_icon\");\r\n\r\n      iconWrapper.innerHTML = `\r\n                  <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\r\n                      <path d=\"M6 9l6 6 6-6\" stroke=\"black\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n                  </svg>\r\n              `;\r\n      subMobileContainer.appendChild(iconWrapper);\r\n    }\r\n  });\r\n  \r\n\r\n  // Section add a class when reach to the top\r\n  document.addEventListener(\"DOMContentLoaded\", function () {\r\n    const sidebar = document.querySelector(\".Sidebar_Knowledge_hub\");\r\n    const sidebarInitialTop =\r\n      sidebar.getBoundingClientRect().top + window.scrollY;\r\n\r\n    window.addEventListener(\"scroll\", function () {\r\n      const sidebarTop = sidebar.getBoundingClientRect().top;\r\n      if (sidebarTop <= 0) {\r\n        sidebar.classList.add(\"sticky_sidebar\");\r\n      } else if (window.scrollY < sidebarInitialTop) {\r\n        sidebar.classList.remove(\"sticky_sidebar\");\r\n      }\r\n    });\r\n  });\r\n  \r\n  \r\n//   list Active\r\n document.addEventListener(\"DOMContentLoaded\", function () {\r\n    // Get the current page URL\r\n    const currentPageURL = new URL(window.location.href).pathname;\r\n\r\n    // Select all article elements within the specific category\r\n    const articles = document.querySelectorAll('.pillar_page_menu article');\r\n\r\n    articles.forEach(article => {\r\n        const link = article.querySelector('.elementor-post__thumbnail__link');\r\n\r\n        if (link) {\r\n            const articleURL = new URL(link.href, window.location.origin).pathname;\r\n\r\n            if (currentPageURL === articleURL) {\r\n                article.classList.add('active');\r\n\r\n                const articleAnch = article.querySelector('.elementor-post__title a');\r\n                if (articleAnch) {\r\n                    articleAnch.removeAttribute('href');\r\n                }\r\n            }\r\n        }\r\n    });\r\n\r\n    // Mobile Active classList\r\n    const pillar_page_menu = document.querySelector(\".pillar_page_menu\");\r\n\r\n    articles.forEach((article) => {\r\n        article.addEventListener(\"click\", () => {\r\n            if (article.classList.contains(\"active\")) {\r\n                pillar_page_menu.classList.toggle(\"active_menu\");\r\n            }\r\n        });\r\n    });\r\n});\r\n\r\n\t\r\n\t\r\n</script>\r\n"
+     },
+     "elements": [],
+     "widgetType": "html"
+    },
+    {
+     "id": "d253892",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "row",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "flex_gap_mobile": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      },
+      "_title": "Container"
+     },
+     "elements": [
+      {
+       "id": "e50e67e",
+       "elType": "container",
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 30,
+         "sizes": []
+        },
+        "flex_direction": "column",
+        "padding_mobile": {
+         "unit": "px",
+         "top": "0",
+         "right": "024",
+         "bottom": "0",
+         "left": "24",
+         "isLinked": false
+        },
+        "_title": "Sidebar Container"
+       },
+       "elements": [
+        {
+         "id": "4bbc414",
+         "elType": "widget",
+         "settings": {
+          "__dynamic__": {
+           "title": "[elementor-tag id=\"\" name=\"post-title\" settings=\"%7B%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22fallback%22%3A%22%22%7D\"]"
+          },
+          "title": "Add Your Heading Text Here",
+          "header_size": "h2",
+          "hide_tablet": "hidden-tablet",
+          "hide_mobile": "hidden-mobile"
+         },
+         "elements": [],
+         "widgetType": "theme-post-title"
+        },
+        {
+         "id": "1379832",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "column",
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": ""
+          },
+          "flex_gap": {
+           "column": "0",
+           "row": "0",
+           "isLinked": false,
+           "unit": "px",
+           "size": 0
+          },
+          "css_classes": "py-sm-0   py-1 sm-px-small  Sidebar_Knowledge_hub",
+          "sticky": "top",
+          "sticky_on": [
+           "desktop"
+          ],
+          "sticky_offset": 100,
+          "sticky_parent": "yes",
+          "_title": "sidebar",
+          "padding_mobile": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": [
+          {
+           "id": "06fb3d8",
+           "elType": "widget",
+           "settings": {
+            "title": "Subcategory",
+            "header_size": "p",
+            "typography_typography": "custom",
+            "typography_font_family": "Schibsted Grotesk",
+            "typography_text_transform": "uppercase",
+            "_css_classes": "sub_mobile",
+            "align_mobile": "left",
+            "typography_line_height": {
+             "unit": "em",
+             "size": "",
+             "sizes": []
+            },
+            "typography_word_spacing": {
+             "unit": "em",
+             "size": "",
+             "sizes": []
+            }
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "5110088",
+           "elType": "container",
+           "settings": {
+            "content_width": "full",
+            "_title": "Table Of Content",
+            "margin": {
+             "unit": "px",
+             "top": "0",
+             "right": "0",
+             "bottom": "0",
+             "left": "0",
+             "isLinked": false
+            },
+            "padding": {
+             "unit": "px",
+             "top": "0",
+             "right": "0",
+             "bottom": "0",
+             "left": "0",
+             "isLinked": false
+            },
+            "flex_direction_mobile": "column",
+            "css_classes": "elementor_toc",
+            "flex_gap_mobile": {
+             "column": "",
+             "row": "",
+             "isLinked": true,
+             "unit": "px",
+             "size": null
+            },
+            "padding_mobile": {
+             "unit": "px",
+             "top": "0",
+             "right": "0",
+             "bottom": "0",
+             "left": "20",
+             "isLinked": false
+            }
+           },
+           "elements": [
+            {
+             "id": "b8d50dd",
+             "elType": "widget",
+             "settings": {
+              "icon_list": [
+               {
+                "text": "List Name",
+                "selected_icon": {
+                 "value": "",
+                 "library": ""
+                },
+                "_id": "a06770b"
+               }
+              ],
+              "_margin": {
+               "unit": "px",
+               "top": "-5",
+               "right": "0",
+               "bottom": "0",
+               "left": "0",
+               "isLinked": false
+              },
+              "_element_id": "elementor_tableOfContent_knowledge_hub"
+             },
+             "elements": [],
+             "widgetType": "icon-list"
+            }
+           ],
+           "isInner": true
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "6c90590",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "column",
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": "66.6666"
+        },
+        "_title": "Blog Content",
+        "padding_mobile": {
+         "unit": "px",
+         "top": "0",
+         "right": "024",
+         "bottom": "0",
+         "left": "24",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "4bdcf53",
+         "elType": "widget",
+         "settings": {
+          "hide_widescreen": "hidden-widescreen",
+          "hide_desktop": "hidden-desktop",
+          "hide_tablet": "hidden-tablet",
+          "hide_mobile": "hidden-mobile",
+          "_padding_mobile": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": [],
+         "widgetType": "theme-post-content"
+        },
+        {
+         "id": "3390622",
+         "elType": "container",
+         "settings": {
+          "content_width": "full",
+          "_title": "Blog Posts",
+          "flex_justify_content": "center",
+          "flex_align_items": "center",
+          "_element_id": "Blog_Contents",
+          "padding_mobile": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": [],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "7ed4be0",
+     "elType": "widget",
+     "settings": {
+      "space": {
+       "unit": "px",
+       "size": 60,
+       "sizes": []
+      },
+      "space_mobile": {
+       "unit": "px",
+       "size": 20,
+       "sizes": []
+      }
+     },
+     "elements": [],
+     "widgetType": "spacer"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0b55af5",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "row",
+    "_title": "Newsletter",
+    "hide_widescreen": "hidden-widescreen",
+    "hide_desktop": "hidden-desktop",
+    "hide_tablet": "hidden-tablet",
+    "hide_mobile": "hidden-mobile"
+   },
+   "elements": [
+    {
+     "id": "6cc084c",
+     "elType": "widget",
+     "settings": {
+      "content_width": "full",
+      "shortcode": "[elementor-template id=\"55561\"]",
+      "hide_mobile": "hidden-mobile"
+     },
+     "elements": [],
+     "widgetType": "shortcode"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

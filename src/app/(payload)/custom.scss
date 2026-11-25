@@ -1,0 +1,201 @@
+// Global admin styles (loaded on every admin page).
+
+// ---------------------------------------------------------------------------
+// Gutenberg-style editor for the WordPress content types.
+// Layout comes from createContentType: title + content + ACF boxes in the main column,
+// Summary / Featured image / Excerpt / taxonomies in the sidebar.
+// ---------------------------------------------------------------------------
+$content-types: posts, pages, case-studies, checklists, data-sheets, pillar-pages, webinars;
+
+$gb-border: #e0e0e0;
+$gb-text: #1e1e1e;
+$gb-muted: #757575;
+$gb-canvas: 840px;
+
+@each $type in $content-types {
+  .collection-edit--#{$type} {
+    // The title is edited in place on the canvas, so Payload's page heading is not needed.
+    .doc-header {
+      display: none;
+    }
+
+    // Top toolbar (status, Save Draft, Preview, Publish) on white with a hairline, like Gutenberg.
+    .doc-controls {
+      background: #fff;
+      border-bottom: 1px solid $gb-border;
+    }
+
+    // Canvas: white, content centred at Gutenberg's width.
+    .document-fields__edit {
+      background: #fff;
+    }
+
+    .document-fields__fields {
+      max-width: $gb-canvas;
+      margin-inline: auto;
+      width: 100%;
+    }
+
+    // Sidebar: Gutenberg's settings panel, white with a left border.
+    .document-fields__sidebar-wrap {
+      --sidebar-wrap-width: 300px;
+      --sidebar-wrap-min-width: 300px;
+      background: #fff;
+      border-left: 1px solid $gb-border;
+    }
+
+    .document-fields__sidebar-fields {
+      gap: 0;
+      padding: 0;
+    }
+
+    // Each sidebar field or panel = one Gutenberg panel, separated by hairlines.
+    .document-fields__sidebar-fields > .render-fields > .field-type {
+      margin: 0;
+      padding: 16px;
+      border-bottom: 1px solid $gb-border;
+    }
+
+    .document-fields__sidebar-fields .field-label {
+      color: $gb-text;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  }
+}
+
+// Title: big, borderless, "Add title" placeholder.
+.kc-canvas-title {
+  margin-bottom: 8px;
+
+  .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  input {
+    height: auto;
+    padding: 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: $gb-text;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.25;
+
+    &::placeholder {
+      color: #bbb;
+    }
+
+    &:focus,
+    &:hover {
+      border: 0;
+      box-shadow: none;
+    }
+  }
+}
+
+// Content: a borderless writing area with comfortable type, like the block canvas.
+.kc-canvas-content {
+  margin-bottom: 40px;
+
+  > .field-label,
+  .rich-text-lexical__label-row {
+    display: none;
+  }
+
+  .editor,
+  .rich-text-lexical__wrap,
+  .ContentEditable__root {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .ContentEditable__root {
+    min-height: 320px;
+    color: $gb-text;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+}
+
+// ACF field groups below the editor: WordPress meta boxes (white box, grey header bar).
+.kc-metabox {
+  margin-bottom: 16px;
+
+  > .collapsible {
+    border: 1px solid #c3c4c7;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .collapsible__toggle-wrap {
+    border-bottom: 1px solid #c3c4c7;
+    border-radius: 0;
+    background: #fff;
+    padding: 10px 12px;
+  }
+
+  .collapsible__header-wrap,
+  .collapsible__toggle-wrap .row-label {
+    color: $gb-text;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .collapsible__content {
+    padding: 16px 12px;
+  }
+}
+
+// Sidebar panels made of several fields (Summary): no box, just Gutenberg's panel heading.
+.kc-panel {
+  > .collapsible {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .collapsible__toggle-wrap {
+    padding: 0 0 12px;
+    background: transparent;
+  }
+
+  .collapsible__header-wrap,
+  .collapsible__toggle-wrap .row-label {
+    color: $gb-text;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .collapsible__content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0;
+  }
+}
+
+// The SEO box (plugin-seo's "SEO" group, below the ACF boxes): same look as a meta box.
+@each $type in $content-types {
+  .collection-edit--#{$type} .document-fields__fields > .render-fields > .group-field {
+    margin-top: 8px;
+    padding: 16px 12px;
+    border: 1px solid #c3c4c7;
+    background: #fff;
+  }
+}
+
+// The collection's note ("WordPress post type: post · URL: …") under the title: not needed while
+// editing. The page header sits outside the editor's wrapper, so the rule looks for the editor.
+@each $type in $content-types {
+  body:has(.collection-edit--#{$type}) .doc-header__after-header {
+    display: none;
+  }
+}

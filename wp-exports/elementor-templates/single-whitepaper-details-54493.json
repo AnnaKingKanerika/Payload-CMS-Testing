@@ -1,0 +1,402 @@
+{
+ "id": 54493,
+ "title": "whitepaper-details",
+ "type": "single-post",
+ "conditions": [
+  "include/singular/in_category/116"
+ ],
+ "content": [
+  {
+   "id": "73cf8d3",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "cd2da76",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "fd74077",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        }
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "f6f80a3",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "row",
+    "css_classes": "webinars p-econ",
+    "_title": "Container"
+   },
+   "elements": [
+    {
+     "id": "0dc6d0e",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 75,
+       "sizes": []
+      },
+      "_title": "whitepaper Content",
+      "width_tablet": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": "",
+       "sizes": []
+      },
+      "flex_gap": {
+       "column": "30",
+       "row": "30",
+       "isLinked": true,
+       "unit": "px",
+       "size": 30
+      },
+      "flex_gap_tablet": {
+       "column": "20",
+       "row": "20",
+       "isLinked": true,
+       "unit": "px",
+       "size": 20
+      },
+      "css_classes": "pb-2  pb-sm-0 white-left  sm-px-1"
+     },
+     "elements": [
+      {
+       "id": "bfe1288",
+       "elType": "container",
+       "settings": {
+        "min_height": {
+         "unit": "px",
+         "size": 450,
+         "sizes": []
+        },
+        "flex_justify_content": "flex-start",
+        "flex_align_items": "flex-start",
+        "background_background": "classic",
+        "css_classes": "bdr-rad1 p-econ  white_paper_featureImage",
+        "_title": "Banner",
+        "__dynamic__": {
+         "background_image": "[elementor-tag id=\"1d98e99\" name=\"post-featured-image\" settings=\"%7B%7D\"]"
+        },
+        "background_repeat": "no-repeat",
+        "background_size": "cover",
+        "flex_gap": {
+         "column": "30",
+         "row": "30",
+         "isLinked": true,
+         "unit": "px",
+         "size": 30
+        },
+        "flex_gap_mobile": {
+         "column": "20",
+         "row": "20",
+         "isLinked": true,
+         "unit": "px",
+         "size": 20
+        },
+        "background_position_mobile": "center center"
+       },
+       "elements": [
+        {
+         "id": "695e4bb",
+         "elType": "widget",
+         "settings": {
+          "space_tablet": {
+           "unit": "px",
+           "size": 20,
+           "sizes": []
+          },
+          "space_mobile": {
+           "unit": "px",
+           "size": 0,
+           "sizes": []
+          },
+          "hide_mobile": "hidden-mobile",
+          "content_width": "full"
+         },
+         "elements": [],
+         "widgetType": "spacer"
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "9190fa8",
+       "elType": "container",
+       "settings": {
+        "_title": "Time & Detail",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "css_classes": "md-px-small"
+       },
+       "elements": [
+        {
+         "id": "90d814d",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "row",
+          "flex_justify_content": "flex-start",
+          "flex_align_items": "center",
+          "padding": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": true
+          },
+          "_title": "Date & Time",
+          "content_width": "full"
+         },
+         "elements": [
+          {
+           "id": "4a95f09",
+           "elType": "widget",
+           "settings": {
+            "view": "inline",
+            "icon_list": [
+             {
+              "text": "List Item #1",
+              "selected_icon": {
+               "value": {
+                "url": "https://kanerika.com/wp-content/uploads/2024/05/calendar.svg",
+                "id": 3818
+               },
+               "library": "svg"
+              },
+              "_id": "a674664",
+              "__dynamic__": {
+               "text": "[elementor-tag id=\"564f649\" name=\"post-date\" settings=\"%7B%7D\"]"
+              }
+             }
+            ],
+            "icon_size": {
+             "unit": "px",
+             "size": 18,
+             "sizes": []
+            }
+           },
+           "elements": [],
+           "widgetType": "icon-list"
+          }
+         ],
+         "isInner": true
+        },
+        {
+         "id": "aa3b65f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "_css_classes": "white-content"
+         },
+         "elements": [],
+         "widgetType": "theme-post-content"
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "07c91b5",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 25,
+       "sizes": []
+      },
+      "_title": "Sticky Form",
+      "css_classes": "pos-relative p-econ",
+      "motion_fx_motion_fx_scrolling": "yes",
+      "motion_fx_translateY_effect": "yes",
+      "motion_fx_translateY_speed": {
+       "unit": "px",
+       "size": 0,
+       "sizes": []
+      },
+      "motion_fx_translateY_affectedRange": {
+       "unit": "%",
+       "size": "",
+       "sizes": {
+        "start": 0,
+        "end": 24
+       }
+      },
+      "motion_fx_opacity_level": {
+       "unit": "px",
+       "size": 100,
+       "sizes": []
+      },
+      "motion_fx_opacity_range": {
+       "unit": "%",
+       "size": "",
+       "sizes": {
+        "start": 0,
+        "end": 46
+       }
+      },
+      "motion_fx_range": "viewport",
+      "sticky": "top",
+      "sticky_offset": 80,
+      "sticky_parent": "yes"
+     },
+     "elements": [
+      {
+       "id": "aba2029",
+       "elType": "widget",
+       "settings": {
+        "content_width": "full",
+        "title": "Download Your Whitepaper Now",
+        "header_size": "h1",
+        "align": "center",
+        "__globals__": {
+         "typography_typography": ""
+        },
+        "__dynamic__": [],
+        "typography_typography": "custom",
+        "typography_font_family": "Space Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 1.25,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": 1.1,
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": 1.3,
+         "sizes": []
+        },
+        "typography_font_weight": "700",
+        "typography_line_height": {
+         "unit": "rem",
+         "size": 1.6,
+         "sizes": []
+        }
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "8613ec5",
+       "elType": "widget",
+       "settings": {
+        "template_id": "53757",
+        "sticky_offset": 100,
+        "motion_fx_translateY_speed": {
+         "unit": "px",
+         "size": 7.2,
+         "sizes": []
+        },
+        "motion_fx_translateY_affectedRange": {
+         "unit": "%",
+         "size": "",
+         "sizes": {
+          "start": 25,
+          "end": 91
+         }
+        },
+        "sticky_effects_offset": 50
+       },
+       "elements": [],
+       "widgetType": "template"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "e0ef348",
+   "elType": "container",
+   "settings": {
+    "css_classes": "kan-resource-nav",
+    "padding": {
+     "unit": "px",
+     "top": "24",
+     "right": "20",
+     "bottom": "24",
+     "left": "20",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "76fd4fd",
+     "elType": "widget",
+     "settings": {
+      "show_label": "yes",
+      "prev_label": "Previous whitepaper",
+      "next_label": "Next whitepaper",
+      "show_arrow": "yes",
+      "show_title": "yes",
+      "show_borders": "yes",
+      "label_color": "#445678",
+      "arrow_color": "#1664DF",
+      "in_same_term": [
+       "post"
+      ],
+      "post_taxonomy": "category"
+     },
+     "elements": [],
+     "widgetType": "post-navigation"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

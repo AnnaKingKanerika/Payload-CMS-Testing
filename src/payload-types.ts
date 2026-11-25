@@ -67,35 +67,83 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    posts: Post;
+    pages: Page;
+    'case-studies': CaseStudy;
+    checklists: Checklist;
+    'data-sheets': DataSheet;
+    'pillar-pages': PillarPage;
+    webinars: Webinar;
+    'reuse-templates': ReuseTemplate;
+    'form-submissions': FormSubmission;
+    categories: Category;
+    tags: Tag;
+    domains: Domain;
+    industries: Industry;
+    services: Service;
+    'webinar-statuses': WebinarStatus;
     media: Media;
+    users: User;
+    redirects: Redirect;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
+    checklists: ChecklistsSelect<false> | ChecklistsSelect<true>;
+    'data-sheets': DataSheetsSelect<false> | DataSheetsSelect<true>;
+    'pillar-pages': PillarPagesSelect<false> | PillarPagesSelect<true>;
+    webinars: WebinarsSelect<false> | WebinarsSelect<true>;
+    'reuse-templates': ReuseTemplatesSelect<false> | ReuseTemplatesSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    domains: DomainsSelect<false> | DomainsSelect<true>;
+    industries: IndustriesSelect<false> | IndustriesSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    'webinar-statuses': WebinarStatusesSelect<false> | WebinarStatusesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'general-settings': GeneralSetting;
+    permalinks: Permalink;
+    'media-settings': MediaSetting;
+  };
+  globalsSelect: {
+    'general-settings': GeneralSettingsSelect<false> | GeneralSettingsSelect<true>;
+    permalinks: PermalinksSelect<false> | PermalinksSelect<true>;
+    'media-settings': MediaSettingsSelect<false> | MediaSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -118,11 +166,141 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Content type: post · URL: /{primary category}/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  reviewed_by?: (number | null) | User;
+  post_date_standard?: string | null;
+  read_time?: number | null;
+  youtube_video_link?: string | null;
+  faq_toggle_button?: boolean | null;
+  faq_data_v1?:
+    | {
+        faq_question_v2?: string | null;
+        faq_answer_v2?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  faq_shortcode_v2?: string | null;
+  spotlight_banner?: (number | null) | Media;
+  /**
+   * The full infographic. Visitors get it after filling in the download form (it opens in a new tab).
+   */
+  infographic_pdf?: (number | null) | Media;
+  /**
+   * Only needed when the file is somewhere else. The PDF above is used first.
+   */
+  infographics_download_link?: string | null;
+  /**
+   * Shown on the post page with its lower part blurred. Empty: the featured image is used.
+   */
+  infographic_preview_image?: (number | null) | Media;
+  infographic_about?: string | null;
+  whitepaper_pdf?: (number | null) | Media;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  author?: (number | null) | User;
+  featuredImage?: (number | null) | Media;
+  /**
+   * Shown in listings and search results.
+   */
+  excerpt?: string | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * The main category. Used as the first part of the post URL.
+   */
+  primaryCategory?: (number | null) | Category;
+  tags?: (number | Tag)[] | null;
+  domains?: (number | Domain)[] | null;
+  industries?: (number | Industry)[] | null;
+  services?: (number | Service)[] | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name?: string | null;
+  role?: ('administrator' | 'editor' | 'author' | 'seo-team') | null;
+  team_name?: string | null;
+  designation?: string | null;
+  author_profile_picture?: (number | null) | Media;
+  author_linkedin_url?: string | null;
+  /**
+   * Shown in the author box under the posts this person wrote or reviewed.
+   */
+  bio?: string | null;
+  lastLoginAt?: string | null;
+  wpId?: number | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -148,8 +326,16 @@ export interface User {
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
-  alt: string;
+  id: number;
+  /**
+   * Describe the purpose of the image. Filled in automatically on upload.
+   */
+  alt?: string | null;
+  title?: string | null;
+  caption?: string | null;
+  description?: string | null;
+  uploadedBy?: (number | null) | User;
+  wpId?: number | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -161,13 +347,1236 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Taxonomy: category
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Category;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: tag
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: domain
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "domains".
+ */
+export interface Domain {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Domain;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: industry
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries".
+ */
+export interface Industry {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Industry;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: service
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Service;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Content type: page
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  faq_for_local_page?: boolean | null;
+  /**
+   * Use this shortcode after adding the FAQ's 👉 [faq_accordion]
+   */
+  faq_field?:
+    | {
+        faq_question?: string | null;
+        faq_answer?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  service_page_tag?: boolean | null;
+  service_name?: string | null;
+  service_description?: string | null;
+  /**
+   * Enter multiple service types separated by a comma (,)
+   */
+  service_types?: string | null;
+  business_function_youtube_video_url?: string | null;
+  youtube_video_url?: string | null;
+  case_studies_video_url?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  author?: (number | null) | User;
+  parent?: (number | null) | Page;
+  /**
+   * Built from parent + slug.
+   */
+  path?: string | null;
+  menu_order?: number | null;
+  /**
+   * Page template name (kept from the old site).
+   */
+  template?: string | null;
+  featuredImage?: (number | null) | Media;
+  /**
+   * Shown in listings and search results.
+   */
+  excerpt?: string | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Content type: case-study · URL: /case-studies/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-studies".
+ */
+export interface CaseStudy {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  banner_subtitle?: string | null;
+  counter_1_number?: string | null;
+  counter_1_text?: string | null;
+  counter_2_number?: string | null;
+  counter_2_text?: string | null;
+  counter_3_number?: string | null;
+  counter_3_text?: string | null;
+  overview?: (number | null) | Media;
+  overview_title?: string | null;
+  overview_text?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  challenges_and_solutions_subtitle?: string | null;
+  challenges_and_solutions_title?: string | null;
+  challenges_and_solutions_paragraph?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  challenges_title?: string | null;
+  solutions_title?: string | null;
+  challenges_list?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  solutions_list?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * oEmbed URL (YouTube, Vimeo, ...)
+   */
+  add_case_study_video?: string | null;
+  technological_arsenal_title?: string | null;
+  technological_arsenal_image_1?: (number | null) | Media;
+  technological_arsenal_image_2?: (number | null) | Media;
+  technological_arsenal_image_3?: (number | null) | Media;
+  technological_arsenal_image_4?: (number | null) | Media;
+  technological_arsenal_image_5?: (number | null) | Media;
+  business_impact_subtitle?: string | null;
+  business_impact_title?: string | null;
+  business_impact_image?: (number | null) | Media;
+  business_impact_list?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  why_kanerika?: string | null;
+  why_kanerika_image?: (number | null) | Media;
+  why_kanerika_text?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  testimonial_content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  testimonial_image?: (number | null) | Media;
+  testimonial_name?: string | null;
+  testimonial_title?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  featuredImage?: (number | null) | Media;
+  categories?: (number | Category)[] | null;
+  read_time?: number | null;
+  tags?: (number | Tag)[] | null;
+  domains?: (number | Domain)[] | null;
+  industries?: (number | Industry)[] | null;
+  services?: (number | Service)[] | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Content type: checklist · URL: /checklists/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "checklists".
+ */
+export interface Checklist {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  checklist_download_link: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  author?: (number | null) | User;
+  featuredImage?: (number | null) | Media;
+  categories?: (number | Category)[] | null;
+  tags?: (number | Tag)[] | null;
+  domains?: (number | Domain)[] | null;
+  industries?: (number | Industry)[] | null;
+  services?: (number | Service)[] | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Content type: datasheet-page · URL: /datasheets/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "data-sheets".
+ */
+export interface DataSheet {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  datasheet_download_link: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  featuredImage?: (number | null) | Media;
+  categories?: (number | Category)[] | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Content type: knowledge-hub · URL: /knowledge-hub/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pillar-pages".
+ */
+export interface PillarPage {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  featuredImage?: (number | null) | Media;
+  categories?: (number | Category)[] | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Content type: webinars · URL: /events-and-webinars/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webinars".
+ */
+export interface Webinar {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Add Image Here if It's a Upcoming Webinar
+   */
+  carousel_image?: (number | null) | Media;
+  /**
+   * Add Image Here if It's a Upcoming Webinar
+   */
+  carousel_image_mobile?: (number | null) | Media;
+  webinar_date?: string | null;
+  microsoft_webinar_url?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
+  time_zone?: string | null;
+  countdown?: string | null;
+  intro_text?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  speaker_photo?: (number | null) | Media;
+  speaker_title?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  learn_pointers?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  webinar_video?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  publishedAt?: string | null;
+  featuredImage?: (number | null) | Media;
+  webinarStatus?: (number | WebinarStatus)[] | null;
+  domains?: (number | Domain)[] | null;
+  industries?: (number | Industry)[] | null;
+  services?: (number | Service)[] | null;
+  tags?: (number | Tag)[] | null;
+  categories?: (number | Category)[] | null;
+  wpId?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Schema type, e.g. BlogPosting, WebPage.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Taxonomy: webinar status
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webinar-statuses".
+ */
+export interface WebinarStatus {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | WebinarStatus;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Header, footer, listing and post pages, reusable blocks and other parts used across the site. Edit and publish once; every page using it updates.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reuse-templates".
+ */
+export interface ReuseTemplate {
+  id: number;
+  title: string;
+  templateType: 'header' | 'footer' | 'listing' | 'single' | 'block';
+  /**
+   * The published template of this type with this ticked is shown on every page.
+   */
+  isDefault?: boolean | null;
+  header?: {
+    /**
+     * Leave empty to use the Kanerika logo (public/brand/kanerika-logo.svg).
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Top-level items. Items with tabs open a mega menu on click: tabs on the left, cards on the right.
+     */
+    menu?:
+      | {
+          label: string;
+          /**
+           * For items without a mega menu, e.g. Home.
+           */
+          url?: string | null;
+          /**
+           * One tab shows its cards without the tab list (like Industries).
+           */
+          groups?:
+            | {
+                /**
+                 * Left list. Empty = heading.
+                 */
+                tabLabel?: string | null;
+                /**
+                 * The tab becomes a link instead of showing cards.
+                 */
+                tabUrl?: string | null;
+                heading?: string | null;
+                subheading?: string | null;
+                columns?: ('1' | '2' | '3') | null;
+                /**
+                 * Shown above the cards with a divider, e.g. the FLIP logo, tagline and "Explore FLIP".
+                 */
+                intro?: {
+                  icon?: (number | null) | Media;
+                  text?: string | null;
+                  buttonLabel?: string | null;
+                  buttonUrl?: string | null;
+                };
+                items?:
+                  | {
+                      label: string;
+                      url: string;
+                      description?: string | null;
+                      icon?: (number | null) | Media;
+                      id?: string | null;
+                    }[]
+                  | null;
+                links?:
+                  | {
+                      label: string;
+                      url: string;
+                      id?: string | null;
+                    }[]
+                  | null;
+                id?: string | null;
+              }[]
+            | null;
+          /**
+           * Shown under the tab list of this mega menu.
+           */
+          promo?: {
+            title?: string | null;
+            url?: string | null;
+            buttonLabel?: string | null;
+            image?: (number | null) | Media;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    cta?: {
+      label?: string | null;
+      url?: string | null;
+    };
+    /**
+     * Next to the header button: "CALL/TEXT US NOW" and the number.
+     */
+    call?: {
+      title?: string | null;
+      display?: string | null;
+      number?: string | null;
+    };
+    /**
+     * Opened by the search icon in the header.
+     */
+    search?: {
+      placeholder?: string | null;
+      quickLinks?:
+        | {
+            label: string;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    mobileButtons?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+    mobile?: {
+      phoneLabel?: string | null;
+      phoneNumber?: string | null;
+      quickLinks?:
+        | {
+            label: string;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+      promo?: {
+        title?: string | null;
+        url?: string | null;
+        buttonLabel?: string | null;
+      };
+    };
+  };
+  footer?: {
+    /**
+     * Leave empty to use the white Kanerika logo (public/brand/kanerika-logo-white.svg).
+     */
+    logo?: (number | null) | Media;
+    about?: string | null;
+    /**
+     * The form appears only when "Form action URL" is set (the service that stores sign-ups).
+     */
+    newsletter?: {
+      heading?: string | null;
+      placeholder?: string | null;
+      buttonLabel?: string | null;
+      formAction?: string | null;
+    };
+    socialLinks?:
+      | {
+          platform: 'linkedin' | 'x' | 'youtube' | 'instagram' | 'facebook';
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+    columns?:
+      | {
+          title: string;
+          inline?: boolean | null;
+          links?:
+            | {
+                label: string;
+                url: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    badges?:
+      | {
+          label: string;
+          url?: string | null;
+          side?: ('left' | 'right') | null;
+          image: number | Media;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * {year} becomes the current year.
+     */
+    copyright?: string | null;
+    legalLinks?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  listing?: {
+    /**
+     * For example Blogs, which is /resources/blogs/.
+     */
+    categories: (number | Category)[];
+    source?: ('posts' | 'case-studies' | 'data-sheets' | 'checklists') | null;
+    perPage?: number | null;
+    /**
+     * Empty: Blog card for posts, Case study card for case studies.
+     */
+    cardStyle?: ('blog' | 'resource' | 'case' | 'info') | null;
+    /**
+     * Resource cards: leave empty for cards without a button (as on Newsroom).
+     */
+    cardButtonLabel?: string | null;
+    /**
+     * For example "A Visual Guide to Transformative Technologies". Empty: none.
+     */
+    gridHeading?: string | null;
+    /**
+     * Shows the 3 newest posts above the grid. Empty hides the section.
+     */
+    latestHeading?: string | null;
+    /**
+     * Industry buttons (several can be chosen) and dropdowns above the grid.
+     */
+    filters?: {
+      show?: boolean | null;
+      industries?: boolean | null;
+      services?: boolean | null;
+      domains?: boolean | null;
+      servicesLabel?: string | null;
+      domainsLabel?: string | null;
+    };
+    /**
+     * Rounded banner under the breadcrumbs. Empty heading hides it.
+     */
+    banner?: {
+      eyebrow?: string | null;
+      heading?: string | null;
+      image?: (number | null) | Media;
+      /**
+       * Empty: no button.
+       */
+      buttonLabel?: string | null;
+      /**
+       * #listing-grid jumps to the grid.
+       */
+      buttonUrl?: string | null;
+      /**
+       * Empty: 350.
+       */
+      height?: number | null;
+    };
+    /**
+     * Centred paragraph under the banner. Empty hides it.
+     */
+    intro?: string | null;
+    /**
+     * Empty heading hides it.
+     */
+    cta?: {
+      heading?: string | null;
+      text?: string | null;
+      buttonLabel?: string | null;
+      buttonUrl?: string | null;
+    };
+    /**
+     * Empty list hides the section.
+     */
+    videos?: {
+      heading?: string | null;
+      channel?: string | null;
+      items?:
+        | {
+            title: string;
+            url: string;
+            date?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
+     * "Let’s Transform Your Business" form. Entries are saved in Form Submissions.
+     */
+    contactForm?: {
+      show?: boolean | null;
+      heading?: string | null;
+      image?: (number | null) | Media;
+      consent?: string | null;
+      buttonLabel?: string | null;
+    };
+  };
+  single?: {
+    /**
+     * Every post in these categories uses this layout. Their URLs do not change.
+     */
+    categories: (number | Category)[];
+    layout: 'infographic' | 'whitepaper' | 'blog';
+    /**
+     * After the form is sent, the post’s PDF opens in a new tab. Entries are saved in Form Submissions. Infographic: the button opens the form in a popup. Whitepaper: the form sits beside the article.
+     */
+    gate?: {
+      buttonLabel?: string | null;
+      heading?: string | null;
+      submitLabel?: string | null;
+      consent?: string | null;
+      /**
+       * Refuses Gmail, Yahoo, Outlook, Hotmail, AOL and iCloud addresses, as on kanerika.com.
+       */
+      businessEmailOnly?: boolean | null;
+      formName?: string | null;
+    };
+    blog?: {
+      tocTitle?: string | null;
+      shareLabel?: string | null;
+      preferredSource?: boolean | null;
+      guestLabel?: string | null;
+      guestUrl?: string | null;
+      authoredBy?: string | null;
+      reviewedBy?: string | null;
+      profileLabel?: string | null;
+      relatedHeading?: string | null;
+      relatedCount?: number | null;
+      readMoreLabel?: string | null;
+      viewAllLabel?: string | null;
+      viewAllUrl?: string | null;
+      promo?: {
+        show?: boolean | null;
+        label?: string | null;
+        title?: string | null;
+        url?: string | null;
+        image?: (number | null) | Media;
+      };
+      contact?: {
+        show?: boolean | null;
+        heading?: string | null;
+        image?: (number | null) | Media;
+        consent?: string | null;
+        buttonLabel?: string | null;
+      };
+    };
+    /**
+     * The column beside the post (“Read Your Blogs”): the newest posts of the chosen categories.
+     */
+    sidebar?: {
+      show?: boolean | null;
+      heading?: string | null;
+      count?: number | null;
+      buttonLabel?: string | null;
+      categories?: (number | Category)[] | null;
+    };
+    navigation?: {
+      show?: boolean | null;
+      prevLabel?: string | null;
+      nextLabel?: string | null;
+    };
+  };
+  /**
+   * Build the section here with any blocks (Callout, CTA card, FAQ, …). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.
+   */
+  block?: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Entries sent from the website’s forms. They are saved by the website, not typed in here.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  name: string;
+  organization?: string | null;
+  email: string;
+  phone?: string | null;
+  message?: string | null;
+  form?: string | null;
+  page?: string | null;
+  pageUrl?: string | null;
+  consent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'case-studies';
+          value: number | CaseStudy;
+        } | null)
+      | ({
+          relationTo: 'checklists';
+          value: number | Checklist;
+        } | null)
+      | ({
+          relationTo: 'data-sheets';
+          value: number | DataSheet;
+        } | null)
+      | ({
+          relationTo: 'pillar-pages';
+          value: number | PillarPage;
+        } | null)
+      | ({
+          relationTo: 'webinars';
+          value: number | Webinar;
+        } | null);
+    url?: string | null;
+  };
+  type: '301' | '302';
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -181,23 +1590,179 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'case-studies';
+        value: number | CaseStudy;
+      } | null)
+    | ({
+        relationTo: 'checklists';
+        value: number | Checklist;
+      } | null)
+    | ({
+        relationTo: 'data-sheets';
+        value: number | DataSheet;
+      } | null)
+    | ({
+        relationTo: 'pillar-pages';
+        value: number | PillarPage;
+      } | null)
+    | ({
+        relationTo: 'webinars';
+        value: number | Webinar;
+      } | null)
+    | ({
+        relationTo: 'reuse-templates';
+        value: number | ReuseTemplate;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: number | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'domains';
+        value: number | Domain;
+      } | null)
+    | ({
+        relationTo: 'industries';
+        value: number | Industry;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'webinar-statuses';
+        value: number | WebinarStatus;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +1772,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +1795,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,9 +1803,871 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  reviewed_by?: T;
+  post_date_standard?: T;
+  read_time?: T;
+  youtube_video_link?: T;
+  faq_toggle_button?: T;
+  faq_data_v1?:
+    | T
+    | {
+        faq_question_v2?: T;
+        faq_answer_v2?: T;
+        id?: T;
+      };
+  faq_shortcode_v2?: T;
+  spotlight_banner?: T;
+  infographic_pdf?: T;
+  infographics_download_link?: T;
+  infographic_preview_image?: T;
+  infographic_about?: T;
+  whitepaper_pdf?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  author?: T;
+  featuredImage?: T;
+  excerpt?: T;
+  categories?: T;
+  primaryCategory?: T;
+  tags?: T;
+  domains?: T;
+  industries?: T;
+  services?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  faq_for_local_page?: T;
+  faq_field?:
+    | T
+    | {
+        faq_question?: T;
+        faq_answer?: T;
+        id?: T;
+      };
+  service_page_tag?: T;
+  service_name?: T;
+  service_description?: T;
+  service_types?: T;
+  business_function_youtube_video_url?: T;
+  youtube_video_url?: T;
+  case_studies_video_url?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  author?: T;
+  parent?: T;
+  path?: T;
+  menu_order?: T;
+  template?: T;
+  featuredImage?: T;
+  excerpt?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-studies_select".
+ */
+export interface CaseStudiesSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  banner_subtitle?: T;
+  counter_1_number?: T;
+  counter_1_text?: T;
+  counter_2_number?: T;
+  counter_2_text?: T;
+  counter_3_number?: T;
+  counter_3_text?: T;
+  overview?: T;
+  overview_title?: T;
+  overview_text?: T;
+  challenges_and_solutions_subtitle?: T;
+  challenges_and_solutions_title?: T;
+  challenges_and_solutions_paragraph?: T;
+  challenges_title?: T;
+  solutions_title?: T;
+  challenges_list?: T;
+  solutions_list?: T;
+  add_case_study_video?: T;
+  technological_arsenal_title?: T;
+  technological_arsenal_image_1?: T;
+  technological_arsenal_image_2?: T;
+  technological_arsenal_image_3?: T;
+  technological_arsenal_image_4?: T;
+  technological_arsenal_image_5?: T;
+  business_impact_subtitle?: T;
+  business_impact_title?: T;
+  business_impact_image?: T;
+  business_impact_list?: T;
+  why_kanerika?: T;
+  why_kanerika_image?: T;
+  why_kanerika_text?: T;
+  testimonial_content?: T;
+  testimonial_image?: T;
+  testimonial_name?: T;
+  testimonial_title?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  featuredImage?: T;
+  categories?: T;
+  read_time?: T;
+  tags?: T;
+  domains?: T;
+  industries?: T;
+  services?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "checklists_select".
+ */
+export interface ChecklistsSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  checklist_download_link?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  author?: T;
+  featuredImage?: T;
+  categories?: T;
+  tags?: T;
+  domains?: T;
+  industries?: T;
+  services?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "data-sheets_select".
+ */
+export interface DataSheetsSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  datasheet_download_link?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  featuredImage?: T;
+  categories?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pillar-pages_select".
+ */
+export interface PillarPagesSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  featuredImage?: T;
+  categories?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webinars_select".
+ */
+export interface WebinarsSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  carousel_image?: T;
+  carousel_image_mobile?: T;
+  webinar_date?: T;
+  microsoft_webinar_url?: T;
+  start_time?: T;
+  end_time?: T;
+  time_zone?: T;
+  countdown?: T;
+  intro_text?: T;
+  speaker_photo?: T;
+  speaker_title?: T;
+  learn_pointers?: T;
+  webinar_video?: T;
+  generateSlug?: T;
+  slug?: T;
+  publishedAt?: T;
+  featuredImage?: T;
+  webinarStatus?: T;
+  domains?: T;
+  industries?: T;
+  services?: T;
+  tags?: T;
+  categories?: T;
+  wpId?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        focusKeyphrase?: T;
+        canonical?: T;
+        robots?:
+          | T
+          | {
+              noindex?: T;
+              nofollow?: T;
+            };
+        og?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+            };
+        schemaType?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reuse-templates_select".
+ */
+export interface ReuseTemplatesSelect<T extends boolean = true> {
+  title?: T;
+  templateType?: T;
+  isDefault?: T;
+  header?:
+    | T
+    | {
+        logo?: T;
+        menu?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              groups?:
+                | T
+                | {
+                    tabLabel?: T;
+                    tabUrl?: T;
+                    heading?: T;
+                    subheading?: T;
+                    columns?: T;
+                    intro?:
+                      | T
+                      | {
+                          icon?: T;
+                          text?: T;
+                          buttonLabel?: T;
+                          buttonUrl?: T;
+                        };
+                    items?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                          description?: T;
+                          icon?: T;
+                          id?: T;
+                        };
+                    links?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              promo?:
+                | T
+                | {
+                    title?: T;
+                    url?: T;
+                    buttonLabel?: T;
+                    image?: T;
+                  };
+              id?: T;
+            };
+        cta?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        call?:
+          | T
+          | {
+              title?: T;
+              display?: T;
+              number?: T;
+            };
+        search?:
+          | T
+          | {
+              placeholder?: T;
+              quickLinks?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        mobileButtons?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+            };
+        mobile?:
+          | T
+          | {
+              phoneLabel?: T;
+              phoneNumber?: T;
+              quickLinks?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              promo?:
+                | T
+                | {
+                    title?: T;
+                    url?: T;
+                    buttonLabel?: T;
+                  };
+            };
+      };
+  footer?:
+    | T
+    | {
+        logo?: T;
+        about?: T;
+        newsletter?:
+          | T
+          | {
+              heading?: T;
+              placeholder?: T;
+              buttonLabel?: T;
+              formAction?: T;
+            };
+        socialLinks?:
+          | T
+          | {
+              platform?: T;
+              url?: T;
+              id?: T;
+            };
+        columns?:
+          | T
+          | {
+              title?: T;
+              inline?: T;
+              links?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        badges?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              side?: T;
+              image?: T;
+              id?: T;
+            };
+        copyright?: T;
+        legalLinks?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+            };
+      };
+  listing?:
+    | T
+    | {
+        categories?: T;
+        source?: T;
+        perPage?: T;
+        cardStyle?: T;
+        cardButtonLabel?: T;
+        gridHeading?: T;
+        latestHeading?: T;
+        filters?:
+          | T
+          | {
+              show?: T;
+              industries?: T;
+              services?: T;
+              domains?: T;
+              servicesLabel?: T;
+              domainsLabel?: T;
+            };
+        banner?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              image?: T;
+              buttonLabel?: T;
+              buttonUrl?: T;
+              height?: T;
+            };
+        intro?: T;
+        cta?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              buttonLabel?: T;
+              buttonUrl?: T;
+            };
+        videos?:
+          | T
+          | {
+              heading?: T;
+              channel?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    url?: T;
+                    date?: T;
+                    id?: T;
+                  };
+            };
+        contactForm?:
+          | T
+          | {
+              show?: T;
+              heading?: T;
+              image?: T;
+              consent?: T;
+              buttonLabel?: T;
+            };
+      };
+  single?:
+    | T
+    | {
+        categories?: T;
+        layout?: T;
+        gate?:
+          | T
+          | {
+              buttonLabel?: T;
+              heading?: T;
+              submitLabel?: T;
+              consent?: T;
+              businessEmailOnly?: T;
+              formName?: T;
+            };
+        blog?:
+          | T
+          | {
+              tocTitle?: T;
+              shareLabel?: T;
+              preferredSource?: T;
+              guestLabel?: T;
+              guestUrl?: T;
+              authoredBy?: T;
+              reviewedBy?: T;
+              profileLabel?: T;
+              relatedHeading?: T;
+              relatedCount?: T;
+              readMoreLabel?: T;
+              viewAllLabel?: T;
+              viewAllUrl?: T;
+              promo?:
+                | T
+                | {
+                    show?: T;
+                    label?: T;
+                    title?: T;
+                    url?: T;
+                    image?: T;
+                  };
+              contact?:
+                | T
+                | {
+                    show?: T;
+                    heading?: T;
+                    image?: T;
+                    consent?: T;
+                    buttonLabel?: T;
+                  };
+            };
+        sidebar?:
+          | T
+          | {
+              show?: T;
+              heading?: T;
+              count?: T;
+              buttonLabel?: T;
+              categories?: T;
+            };
+        navigation?:
+          | T
+          | {
+              show?: T;
+              prevLabel?: T;
+              nextLabel?: T;
+            };
+      };
+  block?:
+    | T
+    | {
+        content?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  name?: T;
+  organization?: T;
+  email?: T;
+  phone?: T;
+  message?: T;
+  form?: T;
+  page?: T;
+  pageUrl?: T;
+  consent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "domains_select".
+ */
+export interface DomainsSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries_select".
+ */
+export interface IndustriesSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webinar-statuses_select".
+ */
+export interface WebinarStatusesSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  title?: T;
+  caption?: T;
+  description?: T;
+  uploadedBy?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  team_name?: T;
+  designation?: T;
+  author_profile_picture?: T;
+  author_linkedin_url?: T;
+  bio?: T;
+  lastLoginAt?: T;
+  wpId?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,21 +2688,20 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "redirects_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  type?: T;
   updatedAt?: T;
   createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -284,6 +2710,37 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -318,6 +2775,644 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Site-wide settings.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "general-settings".
+ */
+export interface GeneralSetting {
+  id: number;
+  siteTitle?: string | null;
+  /**
+   * In a few words, explain what this site is about.
+   */
+  tagline?: string | null;
+  /**
+   * The icon browsers show in tabs and bookmarks. Use a square image of at least 512 × 512 pixels.
+   */
+  siteIcon?: (number | null) | Media;
+  siteLanguage?:
+    | (
+        | 'en-US'
+        | 'en-GB'
+        | 'en-IN'
+        | 'en-AU'
+        | 'en-CA'
+        | 'hi-IN'
+        | 'fr-FR'
+        | 'de-DE'
+        | 'es-ES'
+        | 'pt-BR'
+        | 'ja-JP'
+        | 'ar'
+      )
+    | null;
+  /**
+   * Choose a city in the same timezone as you.
+   */
+  timezone?:
+    | (
+        | 'UTC'
+        | 'Africa/Abidjan'
+        | 'Africa/Accra'
+        | 'Africa/Addis_Ababa'
+        | 'Africa/Algiers'
+        | 'Africa/Asmera'
+        | 'Africa/Bamako'
+        | 'Africa/Bangui'
+        | 'Africa/Banjul'
+        | 'Africa/Bissau'
+        | 'Africa/Blantyre'
+        | 'Africa/Brazzaville'
+        | 'Africa/Bujumbura'
+        | 'Africa/Cairo'
+        | 'Africa/Casablanca'
+        | 'Africa/Ceuta'
+        | 'Africa/Conakry'
+        | 'Africa/Dakar'
+        | 'Africa/Dar_es_Salaam'
+        | 'Africa/Djibouti'
+        | 'Africa/Douala'
+        | 'Africa/El_Aaiun'
+        | 'Africa/Freetown'
+        | 'Africa/Gaborone'
+        | 'Africa/Harare'
+        | 'Africa/Johannesburg'
+        | 'Africa/Juba'
+        | 'Africa/Kampala'
+        | 'Africa/Khartoum'
+        | 'Africa/Kigali'
+        | 'Africa/Kinshasa'
+        | 'Africa/Lagos'
+        | 'Africa/Libreville'
+        | 'Africa/Lome'
+        | 'Africa/Luanda'
+        | 'Africa/Lubumbashi'
+        | 'Africa/Lusaka'
+        | 'Africa/Malabo'
+        | 'Africa/Maputo'
+        | 'Africa/Maseru'
+        | 'Africa/Mbabane'
+        | 'Africa/Mogadishu'
+        | 'Africa/Monrovia'
+        | 'Africa/Nairobi'
+        | 'Africa/Ndjamena'
+        | 'Africa/Niamey'
+        | 'Africa/Nouakchott'
+        | 'Africa/Ouagadougou'
+        | 'Africa/Porto-Novo'
+        | 'Africa/Sao_Tome'
+        | 'Africa/Tripoli'
+        | 'Africa/Tunis'
+        | 'Africa/Windhoek'
+        | 'America/Adak'
+        | 'America/Anchorage'
+        | 'America/Anguilla'
+        | 'America/Antigua'
+        | 'America/Araguaina'
+        | 'America/Argentina/La_Rioja'
+        | 'America/Argentina/Rio_Gallegos'
+        | 'America/Argentina/Salta'
+        | 'America/Argentina/San_Juan'
+        | 'America/Argentina/San_Luis'
+        | 'America/Argentina/Tucuman'
+        | 'America/Argentina/Ushuaia'
+        | 'America/Aruba'
+        | 'America/Asuncion'
+        | 'America/Bahia'
+        | 'America/Bahia_Banderas'
+        | 'America/Barbados'
+        | 'America/Belem'
+        | 'America/Belize'
+        | 'America/Blanc-Sablon'
+        | 'America/Boa_Vista'
+        | 'America/Bogota'
+        | 'America/Boise'
+        | 'America/Buenos_Aires'
+        | 'America/Cambridge_Bay'
+        | 'America/Campo_Grande'
+        | 'America/Cancun'
+        | 'America/Caracas'
+        | 'America/Catamarca'
+        | 'America/Cayenne'
+        | 'America/Cayman'
+        | 'America/Chicago'
+        | 'America/Chihuahua'
+        | 'America/Ciudad_Juarez'
+        | 'America/Coral_Harbour'
+        | 'America/Cordoba'
+        | 'America/Costa_Rica'
+        | 'America/Coyhaique'
+        | 'America/Creston'
+        | 'America/Cuiaba'
+        | 'America/Curacao'
+        | 'America/Danmarkshavn'
+        | 'America/Dawson'
+        | 'America/Dawson_Creek'
+        | 'America/Denver'
+        | 'America/Detroit'
+        | 'America/Dominica'
+        | 'America/Edmonton'
+        | 'America/Eirunepe'
+        | 'America/El_Salvador'
+        | 'America/Fort_Nelson'
+        | 'America/Fortaleza'
+        | 'America/Glace_Bay'
+        | 'America/Godthab'
+        | 'America/Goose_Bay'
+        | 'America/Grand_Turk'
+        | 'America/Grenada'
+        | 'America/Guadeloupe'
+        | 'America/Guatemala'
+        | 'America/Guayaquil'
+        | 'America/Guyana'
+        | 'America/Halifax'
+        | 'America/Havana'
+        | 'America/Hermosillo'
+        | 'America/Indiana/Knox'
+        | 'America/Indiana/Marengo'
+        | 'America/Indiana/Petersburg'
+        | 'America/Indiana/Tell_City'
+        | 'America/Indiana/Vevay'
+        | 'America/Indiana/Vincennes'
+        | 'America/Indiana/Winamac'
+        | 'America/Indianapolis'
+        | 'America/Inuvik'
+        | 'America/Iqaluit'
+        | 'America/Jamaica'
+        | 'America/Jujuy'
+        | 'America/Juneau'
+        | 'America/Kentucky/Monticello'
+        | 'America/Kralendijk'
+        | 'America/La_Paz'
+        | 'America/Lima'
+        | 'America/Los_Angeles'
+        | 'America/Louisville'
+        | 'America/Lower_Princes'
+        | 'America/Maceio'
+        | 'America/Managua'
+        | 'America/Manaus'
+        | 'America/Marigot'
+        | 'America/Martinique'
+        | 'America/Matamoros'
+        | 'America/Mazatlan'
+        | 'America/Mendoza'
+        | 'America/Menominee'
+        | 'America/Merida'
+        | 'America/Metlakatla'
+        | 'America/Mexico_City'
+        | 'America/Miquelon'
+        | 'America/Moncton'
+        | 'America/Monterrey'
+        | 'America/Montevideo'
+        | 'America/Montserrat'
+        | 'America/Nassau'
+        | 'America/New_York'
+        | 'America/Nome'
+        | 'America/Noronha'
+        | 'America/North_Dakota/Beulah'
+        | 'America/North_Dakota/Center'
+        | 'America/North_Dakota/New_Salem'
+        | 'America/Ojinaga'
+        | 'America/Panama'
+        | 'America/Paramaribo'
+        | 'America/Phoenix'
+        | 'America/Port-au-Prince'
+        | 'America/Port_of_Spain'
+        | 'America/Porto_Velho'
+        | 'America/Puerto_Rico'
+        | 'America/Punta_Arenas'
+        | 'America/Rankin_Inlet'
+        | 'America/Recife'
+        | 'America/Regina'
+        | 'America/Resolute'
+        | 'America/Rio_Branco'
+        | 'America/Santarem'
+        | 'America/Santiago'
+        | 'America/Santo_Domingo'
+        | 'America/Sao_Paulo'
+        | 'America/Scoresbysund'
+        | 'America/Sitka'
+        | 'America/St_Barthelemy'
+        | 'America/St_Johns'
+        | 'America/St_Kitts'
+        | 'America/St_Lucia'
+        | 'America/St_Thomas'
+        | 'America/St_Vincent'
+        | 'America/Swift_Current'
+        | 'America/Tegucigalpa'
+        | 'America/Thule'
+        | 'America/Tijuana'
+        | 'America/Toronto'
+        | 'America/Tortola'
+        | 'America/Vancouver'
+        | 'America/Whitehorse'
+        | 'America/Winnipeg'
+        | 'America/Yakutat'
+        | 'Antarctica/Casey'
+        | 'Antarctica/Davis'
+        | 'Antarctica/DumontDUrville'
+        | 'Antarctica/Macquarie'
+        | 'Antarctica/Mawson'
+        | 'Antarctica/McMurdo'
+        | 'Antarctica/Palmer'
+        | 'Antarctica/Rothera'
+        | 'Antarctica/Syowa'
+        | 'Antarctica/Troll'
+        | 'Antarctica/Vostok'
+        | 'Arctic/Longyearbyen'
+        | 'Asia/Aden'
+        | 'Asia/Almaty'
+        | 'Asia/Amman'
+        | 'Asia/Anadyr'
+        | 'Asia/Aqtau'
+        | 'Asia/Aqtobe'
+        | 'Asia/Ashgabat'
+        | 'Asia/Atyrau'
+        | 'Asia/Baghdad'
+        | 'Asia/Bahrain'
+        | 'Asia/Baku'
+        | 'Asia/Bangkok'
+        | 'Asia/Barnaul'
+        | 'Asia/Beirut'
+        | 'Asia/Bishkek'
+        | 'Asia/Brunei'
+        | 'Asia/Calcutta'
+        | 'Asia/Chita'
+        | 'Asia/Colombo'
+        | 'Asia/Damascus'
+        | 'Asia/Dhaka'
+        | 'Asia/Dili'
+        | 'Asia/Dubai'
+        | 'Asia/Dushanbe'
+        | 'Asia/Famagusta'
+        | 'Asia/Gaza'
+        | 'Asia/Hebron'
+        | 'Asia/Hong_Kong'
+        | 'Asia/Hovd'
+        | 'Asia/Irkutsk'
+        | 'Asia/Jakarta'
+        | 'Asia/Jayapura'
+        | 'Asia/Jerusalem'
+        | 'Asia/Kabul'
+        | 'Asia/Kamchatka'
+        | 'Asia/Karachi'
+        | 'Asia/Katmandu'
+        | 'Asia/Khandyga'
+        | 'Asia/Krasnoyarsk'
+        | 'Asia/Kuala_Lumpur'
+        | 'Asia/Kuching'
+        | 'Asia/Kuwait'
+        | 'Asia/Macau'
+        | 'Asia/Magadan'
+        | 'Asia/Makassar'
+        | 'Asia/Manila'
+        | 'Asia/Muscat'
+        | 'Asia/Nicosia'
+        | 'Asia/Novokuznetsk'
+        | 'Asia/Novosibirsk'
+        | 'Asia/Omsk'
+        | 'Asia/Oral'
+        | 'Asia/Phnom_Penh'
+        | 'Asia/Pontianak'
+        | 'Asia/Pyongyang'
+        | 'Asia/Qatar'
+        | 'Asia/Qostanay'
+        | 'Asia/Qyzylorda'
+        | 'Asia/Rangoon'
+        | 'Asia/Riyadh'
+        | 'Asia/Saigon'
+        | 'Asia/Sakhalin'
+        | 'Asia/Samarkand'
+        | 'Asia/Seoul'
+        | 'Asia/Shanghai'
+        | 'Asia/Singapore'
+        | 'Asia/Srednekolymsk'
+        | 'Asia/Taipei'
+        | 'Asia/Tashkent'
+        | 'Asia/Tbilisi'
+        | 'Asia/Tehran'
+        | 'Asia/Thimphu'
+        | 'Asia/Tokyo'
+        | 'Asia/Tomsk'
+        | 'Asia/Ulaanbaatar'
+        | 'Asia/Urumqi'
+        | 'Asia/Ust-Nera'
+        | 'Asia/Vientiane'
+        | 'Asia/Vladivostok'
+        | 'Asia/Yakutsk'
+        | 'Asia/Yekaterinburg'
+        | 'Asia/Yerevan'
+        | 'Atlantic/Azores'
+        | 'Atlantic/Bermuda'
+        | 'Atlantic/Canary'
+        | 'Atlantic/Cape_Verde'
+        | 'Atlantic/Faeroe'
+        | 'Atlantic/Madeira'
+        | 'Atlantic/Reykjavik'
+        | 'Atlantic/South_Georgia'
+        | 'Atlantic/St_Helena'
+        | 'Atlantic/Stanley'
+        | 'Australia/Adelaide'
+        | 'Australia/Brisbane'
+        | 'Australia/Broken_Hill'
+        | 'Australia/Darwin'
+        | 'Australia/Eucla'
+        | 'Australia/Hobart'
+        | 'Australia/Lindeman'
+        | 'Australia/Lord_Howe'
+        | 'Australia/Melbourne'
+        | 'Australia/Perth'
+        | 'Australia/Sydney'
+        | 'Europe/Amsterdam'
+        | 'Europe/Andorra'
+        | 'Europe/Astrakhan'
+        | 'Europe/Athens'
+        | 'Europe/Belgrade'
+        | 'Europe/Berlin'
+        | 'Europe/Bratislava'
+        | 'Europe/Brussels'
+        | 'Europe/Bucharest'
+        | 'Europe/Budapest'
+        | 'Europe/Busingen'
+        | 'Europe/Chisinau'
+        | 'Europe/Copenhagen'
+        | 'Europe/Dublin'
+        | 'Europe/Gibraltar'
+        | 'Europe/Guernsey'
+        | 'Europe/Helsinki'
+        | 'Europe/Isle_of_Man'
+        | 'Europe/Istanbul'
+        | 'Europe/Jersey'
+        | 'Europe/Kaliningrad'
+        | 'Europe/Kiev'
+        | 'Europe/Kirov'
+        | 'Europe/Lisbon'
+        | 'Europe/Ljubljana'
+        | 'Europe/London'
+        | 'Europe/Luxembourg'
+        | 'Europe/Madrid'
+        | 'Europe/Malta'
+        | 'Europe/Mariehamn'
+        | 'Europe/Minsk'
+        | 'Europe/Monaco'
+        | 'Europe/Moscow'
+        | 'Europe/Oslo'
+        | 'Europe/Paris'
+        | 'Europe/Podgorica'
+        | 'Europe/Prague'
+        | 'Europe/Riga'
+        | 'Europe/Rome'
+        | 'Europe/Samara'
+        | 'Europe/San_Marino'
+        | 'Europe/Sarajevo'
+        | 'Europe/Saratov'
+        | 'Europe/Simferopol'
+        | 'Europe/Skopje'
+        | 'Europe/Sofia'
+        | 'Europe/Stockholm'
+        | 'Europe/Tallinn'
+        | 'Europe/Tirane'
+        | 'Europe/Ulyanovsk'
+        | 'Europe/Vaduz'
+        | 'Europe/Vatican'
+        | 'Europe/Vienna'
+        | 'Europe/Vilnius'
+        | 'Europe/Volgograd'
+        | 'Europe/Warsaw'
+        | 'Europe/Zagreb'
+        | 'Europe/Zurich'
+        | 'Indian/Antananarivo'
+        | 'Indian/Chagos'
+        | 'Indian/Christmas'
+        | 'Indian/Cocos'
+        | 'Indian/Comoro'
+        | 'Indian/Kerguelen'
+        | 'Indian/Mahe'
+        | 'Indian/Maldives'
+        | 'Indian/Mauritius'
+        | 'Indian/Mayotte'
+        | 'Indian/Reunion'
+        | 'Pacific/Apia'
+        | 'Pacific/Auckland'
+        | 'Pacific/Bougainville'
+        | 'Pacific/Chatham'
+        | 'Pacific/Easter'
+        | 'Pacific/Efate'
+        | 'Pacific/Enderbury'
+        | 'Pacific/Fakaofo'
+        | 'Pacific/Fiji'
+        | 'Pacific/Funafuti'
+        | 'Pacific/Galapagos'
+        | 'Pacific/Gambier'
+        | 'Pacific/Guadalcanal'
+        | 'Pacific/Guam'
+        | 'Pacific/Honolulu'
+        | 'Pacific/Kiritimati'
+        | 'Pacific/Kosrae'
+        | 'Pacific/Kwajalein'
+        | 'Pacific/Majuro'
+        | 'Pacific/Marquesas'
+        | 'Pacific/Midway'
+        | 'Pacific/Nauru'
+        | 'Pacific/Niue'
+        | 'Pacific/Norfolk'
+        | 'Pacific/Noumea'
+        | 'Pacific/Pago_Pago'
+        | 'Pacific/Palau'
+        | 'Pacific/Pitcairn'
+        | 'Pacific/Ponape'
+        | 'Pacific/Port_Moresby'
+        | 'Pacific/Rarotonga'
+        | 'Pacific/Saipan'
+        | 'Pacific/Tahiti'
+        | 'Pacific/Tarawa'
+        | 'Pacific/Tongatapu'
+        | 'Pacific/Truk'
+        | 'Pacific/Wake'
+        | 'Pacific/Wallis'
+      )
+    | null;
+  dateFormat?: ('F j, Y' | 'Y-m-d' | 'm/d/Y' | 'd/m/Y' | 'custom') | null;
+  timeFormat?: ('g:i a' | 'g:i A' | 'H:i' | 'custom') | null;
+  /**
+   * Date format characters, e.g. "D, M j Y".
+   */
+  customDateFormat?: string | null;
+  /**
+   * PHP time characters, e.g. "h:i A".
+   */
+  customTimeFormat?: string | null;
+  weekStartsOn?: ('sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday') | null;
+  /**
+   * One word, e.g. "team-login" makes the login page /team-login. Leave empty to keep /admin/login.
+   */
+  loginURL?: string | null;
+  /**
+   * Redirect URL when someone tries to access the /admin page while not logged in. A path such as /404 or a full URL. Leave empty to show a "not found" page. Only used when a Login URL is set.
+   */
+  redirectionURL?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Choose the URL structure of posts, and the bases of category, tag and content type URLs. Changing these changes existing URLs: add redirects for links people already use.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "permalinks".
+ */
+export interface Permalink {
+  id: number;
+  structure?: ('day-name' | 'month-name' | 'numeric' | 'post-name' | 'custom') | null;
+  customStructure?: string | null;
+  /**
+   * Category archives: https://kanerika.com/{category base}/{category}/
+   */
+  categoryBase?: string | null;
+  /**
+   * Tag archives: https://kanerika.com/{tag base}/{tag}/
+   */
+  tagBase?: string | null;
+  /**
+   * The first part of the URL of each content type, e.g. /case-studies/{slug}/.
+   */
+  bases?: {
+    /**
+     * https://kanerika.com/case-studies/sample-case-studie/
+     */
+    caseStudiesBase?: string | null;
+    /**
+     * https://kanerika.com/checklists/sample-checklist/
+     */
+    checklistsBase?: string | null;
+    /**
+     * https://kanerika.com/datasheets/sample-data-sheet/
+     */
+    dataSheetsBase?: string | null;
+    /**
+     * https://kanerika.com/knowledge-hub/sample-pillar-page/
+     */
+    pillarPagesBase?: string | null;
+    /**
+     * https://kanerika.com/events-and-webinars/sample-webinar/
+     */
+    webinarsBase?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Maximum upload size for each file type, in megabytes. Leave a field empty for no limit. "Other" applies to any format of that kind not listed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-settings".
+ */
+export interface MediaSetting {
+  id: number;
+  images?: {
+    jpg?: number | null;
+    png?: number | null;
+    webp?: number | null;
+    svg?: number | null;
+    gif?: number | null;
+    avif?: number | null;
+    other?: number | null;
+  };
+  videos?: {
+    mp4?: number | null;
+    webm?: number | null;
+    mov?: number | null;
+    ogv?: number | null;
+    other?: number | null;
+  };
+  documents?: {
+    pdf?: number | null;
+  };
+  bypassRoles?: ('administrator' | 'editor' | 'author' | 'seo-team')[] | null;
+  bypassUsers?: (number | User)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "general-settings_select".
+ */
+export interface GeneralSettingsSelect<T extends boolean = true> {
+  siteTitle?: T;
+  tagline?: T;
+  siteIcon?: T;
+  siteLanguage?: T;
+  timezone?: T;
+  dateFormat?: T;
+  timeFormat?: T;
+  customDateFormat?: T;
+  customTimeFormat?: T;
+  weekStartsOn?: T;
+  loginURL?: T;
+  redirectionURL?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "permalinks_select".
+ */
+export interface PermalinksSelect<T extends boolean = true> {
+  structure?: T;
+  customStructure?: T;
+  categoryBase?: T;
+  tagBase?: T;
+  bases?:
+    | T
+    | {
+        caseStudiesBase?: T;
+        checklistsBase?: T;
+        dataSheetsBase?: T;
+        pillarPagesBase?: T;
+        webinarsBase?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-settings_select".
+ */
+export interface MediaSettingsSelect<T extends boolean = true> {
+  images?:
+    | T
+    | {
+        jpg?: T;
+        png?: T;
+        webp?: T;
+        svg?: T;
+        gif?: T;
+        avif?: T;
+        other?: T;
+      };
+  videos?:
+    | T
+    | {
+        mp4?: T;
+        webm?: T;
+        mov?: T;
+        ogv?: T;
+        other?: T;
+      };
+  documents?:
+    | T
+    | {
+        pdf?: T;
+      };
+  bypassRoles?: T;
+  bypassUsers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
@@ -326,6 +3421,51 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'case-studies';
+          value: number | CaseStudy;
+        } | null)
+      | ({
+          relationTo: 'checklists';
+          value: number | Checklist;
+        } | null)
+      | ({
+          relationTo: 'data-sheets';
+          value: number | DataSheet;
+        } | null)
+      | ({
+          relationTo: 'pillar-pages';
+          value: number | PillarPage;
+        } | null)
+      | ({
+          relationTo: 'webinars';
+          value: number | Webinar;
+        } | null);
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,0 +1,584 @@
+{
+ "id": 74799,
+ "title": "Video Page Archive",
+ "type": "archive",
+ "conditions": [
+  "include/archive/category/656"
+ ],
+ "page_settings": {
+  "custom_css": ".glossary-acod h2.elementor-heading-title {\r\n    color: var(--e-global-color-de6706c);\r\n    font-family: var(--e-global-typography-e47f4e7-font-family), Sans-serif;\r\n    font-size: var(--e-global-typography-e47f4e7-font-size);\r\n    font-weight: var(--e-global-typography-e47f4e7-font-weight);\r\n    line-height: var(--e-global-typography-e47f4e7-line-height);\r\n    letter-spacing: var(--e-global-typography-e47f4e7-letter-spacing);\r\n    word-spacing: var(--e-global-typography-e47f4e7-word-spacing);\r\n}"
+ },
+ "content": [
+  {
+   "id": "3742ba3f",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "2bf5e81b",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "7b258699",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        }
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "1b5d79f7",
+   "elType": "container",
+   "settings": {
+    "css_classes": "blog-banner px-1 py-sm-0",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "flex_gap_mobile": {
+     "column": "0",
+     "row": "0",
+     "isLinked": true,
+     "unit": "px",
+     "size": 0
+    }
+   },
+   "elements": [
+    {
+     "id": "1afc8216",
+     "elType": "container",
+     "settings": {
+      "flex_gap_tablet": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      }
+     },
+     "elements": [
+      {
+       "id": "1fbbb4f",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "background_overlay_image": {
+         "url": "https://kanerika.com/wp-content/uploads/2024/05/banner_hexagon.png",
+         "id": 5154,
+         "size": "",
+         "alt": "",
+         "source": "library"
+        },
+        "background_overlay_position": "center right",
+        "background_overlay_repeat": "no-repeat",
+        "background_overlay_opacity": {
+         "unit": "px",
+         "size": 0.05,
+         "sizes": []
+        },
+        "css_classes": "bdr-rad1 p-2  h-banner h-mobile-banner h-banner-vid-mob",
+        "animation": "fadeIn",
+        "animation_delay": 400,
+        "background_image": {
+         "url": "https://kanerika.com/wp-content/uploads/2026/11/Video-Library-banner-image.webp",
+         "id": 196920,
+         "size": "",
+         "alt": "Video Library banner image",
+         "source": "library"
+        },
+        "background_position": "center center",
+        "background_repeat": "no-repeat",
+        "background_size": "cover",
+        "background_image_mobile": {
+         "url": "https://kanerika.com/wp-content/uploads/2026/11/Video-Library-banner-image-mobile.webp",
+         "id": 196915,
+         "size": "",
+         "alt": "Video page banner image for mobile",
+         "source": "library"
+        },
+        "background_size_mobile": "cover",
+        "flex_gap_tablet": {
+         "column": "0",
+         "row": "0",
+         "isLinked": true,
+         "unit": "px",
+         "size": 0
+        },
+        "background_background": "classic"
+       },
+       "elements": [
+        {
+         "id": "24c1e6f",
+         "elType": "container",
+         "settings": {
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": 65
+          },
+          "flex_gap": {
+           "column": "20",
+           "row": "20",
+           "isLinked": true,
+           "unit": "px",
+           "size": 20
+          },
+          "_flex_size": "none",
+          "_element_width": "initial",
+          "flex_align_items_mobile": "flex-start",
+          "_flex_align_self_mobile": "center",
+          "flex_gap_mobile": {
+           "column": "20",
+           "row": "20",
+           "isLinked": true,
+           "unit": "px",
+           "size": 20
+          }
+         },
+         "elements": [
+          {
+           "id": "73fc1b3b",
+           "elType": "widget",
+           "settings": {
+            "title": "Video Hub",
+            "header_size": "h6",
+            "typography_typography": "custom",
+            "_css_classes": "sub-heading mb-0",
+            "__globals__": {
+             "title_color": "globals/colors?id=secondary"
+            },
+            "align_mobile": "left",
+            "_animation": "fadeInUp",
+            "_animation_delay": 200
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "2dad0d1c",
+           "elType": "widget",
+           "settings": {
+            "title": "Visual Insights: Our Solutions at Work",
+            "__globals__": {
+             "title_color": "globals/colors?id=text",
+             "typography_typography": ""
+            },
+            "_element_width": "initial",
+            "_element_custom_width": {
+             "unit": "px",
+             "size": 438
+            },
+            "_flex_size": "none",
+            "align_mobile": "left",
+            "title_color": "#04264D",
+            "typography_font_size": {
+             "unit": "px",
+             "size": 45,
+             "sizes": []
+            },
+            "typography_font_size_tablet": {
+             "unit": "px",
+             "size": 32,
+             "sizes": []
+            },
+            "typography_font_size_mobile": {
+             "unit": "px",
+             "size": 25,
+             "sizes": []
+            },
+            "typography_font_weight": "700",
+            "_animation": "fadeInUp",
+            "_animation_delay": 300,
+            "header_size": "h1",
+            "_element_width_mobile": "inherit",
+            "_element_width_tablet": "initial",
+            "_element_custom_width_tablet": {
+             "unit": "px",
+             "size": 240,
+             "sizes": []
+            },
+            "_css_classes": "videoHeading",
+            "custom_css": "@media only screen and (min-width: 1530px){\n    .videoHeading{\n        max-width: 438px !important;\n    }\n}"
+           },
+           "elements": [],
+           "widgetType": "heading"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "5543b6a",
+   "elType": "container",
+   "settings": {
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "__globals__": {
+     "background_color": ""
+    },
+    "css_classes": "vid-section pagi-new section-bg-gap sm-px-1",
+    "background_color": "#EFF7FF"
+   },
+   "elements": [
+    {
+     "id": "2cf8030",
+     "elType": "widget",
+     "widgetType": "nested-tabs",
+     "settings": {
+      "content_width": "full",
+      "tabs": [
+       {
+        "tab_title": "Case Studies",
+        "_id": "c9ccec5"
+       },
+       {
+        "tab_title": "Product Demos",
+        "_id": "30446bf"
+       },
+       {
+        "tab_title": "Migration",
+        "_id": "4b26760"
+       },
+       {
+        "tab_title": "Pre-Migration Utility",
+        "_id": "5797021"
+       },
+       {
+        "tab_title": "Leaders Speak",
+        "_id": "7bad125",
+        "element_id": "leaders-speak"
+       },
+       {
+        "_id": "c277ee5",
+        "tab_title": "AI Agents"
+       },
+       {
+        "tab_title": "AI, Analytics & Automation",
+        "_id": "5577eb7"
+       }
+      ],
+      "tabs_justify_horizontal": "start",
+      "tabs_title_space_between": {
+       "unit": "px",
+       "size": 8,
+       "sizes": []
+      },
+      "tabs_title_spacing": {
+       "unit": "px",
+       "size": 34,
+       "sizes": []
+      },
+      "tabs_title_background_color_background": "classic",
+      "tabs_title_background_color_color": "#FFFFFF",
+      "tabs_title_border_border": "solid",
+      "tabs_title_border_color": "#D7D7D7",
+      "tabs_title_background_color_hover_color": "#FFFFFF",
+      "tabs_title_border_hover_border": "none",
+      "tabs_title_border_hover_width": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "tabs_title_border_hover_color": "#1877F2",
+      "tabs_title_background_color_active_color": "#FFFFFF",
+      "tabs_title_border_active_width": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "03",
+       "left": "0",
+       "isLinked": false
+      },
+      "title_text_color": "#04264D",
+      "_css_classes": "playist-tab-main-cus-css",
+      "tabs_title_transition_duration": {
+       "unit": "px",
+       "size": 0.2,
+       "sizes": []
+      },
+      "custom_css": ".playist-tab-main-cus-css .e-n-tabs-heading{\n    padding: 0;\n}\n\n.playist-tab-main-cus-css button:focus{\n    outline: none !important;\n}\n\n.playist-tab-main-cus-css .e-n-tab-title{\n    border-radius: 8px;\n    border: 1px solid #d7d7d7;\n}\n\n.playist-tab-main-cus-css .e-n-tab-title[aria-selected=\"true\"] .e-n-tab-title-text{\n    font-weight: 600;\n}\n\n.playist-tab-main-cus-css .e-n-tabs{\n    position: static;\n}\n\n.playist-tab-main-cus-css .e-n-tabs-heading{\n        position: sticky;\n        top: 100px;\n        z-index: 10;\n        background: #fff;\n}\n\n@media (max-width: 640px){\n    .playist-tab-main-cus-css .e-n-tabs-heading {\n        position: sticky;\n        top: 63px;\n    }\n}",
+      "tabs_direction": "block-start",
+      "tabs_justify_vertical": "start",
+      "tabs_width": {
+       "unit": "%",
+       "size": 20,
+       "sizes": []
+      },
+      "title_alignment": "center",
+      "title_typography_typography": "custom",
+      "title_typography_font_family": "Schibsted Grotesk",
+      "title_typography_font_size": {
+       "unit": "rem",
+       "size": 1,
+       "sizes": []
+      },
+      "title_typography_font_weight": "500",
+      "title_typography_line_height": {
+       "unit": "custom",
+       "size": "",
+       "sizes": []
+      },
+      "title_typography_line_height_mobile": {
+       "unit": "rem",
+       "size": "",
+       "sizes": []
+      },
+      "__globals__": {
+       "title_typography_typography": "",
+       "tabs_title_border_active_color": "globals/colors?id=3418c8e",
+       "title_text_color_active": "globals/colors?id=d4c6faa",
+       "title_text_color_hover": "globals/colors?id=d4c6faa"
+      },
+      "horizontal_scroll_mobile": "enable",
+      "breakpoint_selector": "none",
+      "tabs_title_border_width": {
+       "unit": "px",
+       "top": "1",
+       "right": "1",
+       "bottom": "1",
+       "left": "1",
+       "isLinked": true
+      },
+      "tabs_title_border_radius": {
+       "unit": "px",
+       "top": "12",
+       "right": "12",
+       "bottom": "12",
+       "left": "12",
+       "isLinked": true
+      },
+      "padding": {
+       "unit": "px",
+       "top": "8",
+       "right": "18",
+       "bottom": "8",
+       "left": "18",
+       "isLinked": false
+      },
+      "sticky_offset": 120,
+      "sticky_parent": "yes"
+     },
+     "elements": [
+      {
+       "id": "3bcffb3",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #1",
+        "content_width": "full",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "b6f15f0",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">Case Studies</h2><p>[youtube-feed feed=3]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      },
+      {
+       "id": "992f7c2",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #2",
+        "content_width": "full",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "c8916bc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">Product Demos</h2><p>[youtube-feed feed=4]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      },
+      {
+       "id": "4c30e4b",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #3",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "f4224dc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">MIGRATION</h2><p>[youtube-feed feed=18]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      },
+      {
+       "id": "be21745",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #8",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "98bd6e0",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">Pre-Migration Utility</h2><p>[youtube-feed feed=20]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      },
+      {
+       "id": "5fc79ce",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #7",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "7c57e01",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">Leaders Speak</h2><p>[youtube-feed feed=17]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      },
+      {
+       "id": "b4efa1f",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #8",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "668c9b2",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">AI Agents</h2><p>[youtube-feed feed=19]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      },
+      {
+       "id": "35e6119",
+       "elType": "container",
+       "settings": {
+        "_title": "Tab #8",
+        "css_classes": "tab_height"
+       },
+       "elements": [
+        {
+         "id": "5b96889",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<h2 style=\"color: #04264d;\">AI, Analytics &amp; Automation</h2><p>[youtube-feed feed=21]</p>",
+          "ssp_feed_hidden": ""
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true,
+       "isLocked": true
+      }
+     ]
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

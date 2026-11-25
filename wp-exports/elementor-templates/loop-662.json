@@ -1,0 +1,337 @@
+{
+ "id": 662,
+ "title": "Get Started form",
+ "type": "section",
+ "content": [
+  {
+   "id": "c643dca",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "flex_gap": {
+     "unit": "px",
+     "size": 32,
+     "column": "32",
+     "row": "32",
+     "isLinked": true
+    },
+    "css_classes": "grad1 contact-section sm-p-1 py-3",
+    "_element_id": "schedule"
+   },
+   "elements": [
+    {
+     "id": "235fcb1",
+     "elType": "container",
+     "settings": {
+      "flex_direction": "column",
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": ""
+      },
+      "flex_gap": {
+       "column": "0",
+       "row": "0",
+       "isLinked": false,
+       "unit": "px",
+       "size": 0
+      }
+     },
+     "elements": [
+      {
+       "id": "4112137",
+       "elType": "widget",
+       "settings": {
+        "title": "Let’s Transform Your Business",
+        "align": "center",
+        "typography_typography": "custom",
+        "_css_classes": "heading ",
+        "__globals__": {
+         "title_color": "globals/colors?id=2326081"
+        }
+       },
+       "elements": [],
+       "widgetType": "heading"
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "141b59e",
+     "elType": "container",
+     "settings": {
+      "flex_direction": "row",
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": ""
+      },
+      "flex_gap": {
+       "column": "40",
+       "row": "40",
+       "isLinked": true,
+       "unit": "px",
+       "size": 40
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "fae4bcb",
+       "elType": "container",
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 40
+        },
+        "_flex_size": "none",
+        "_element_width": "initial",
+        "hide_mobile": "hidden-mobile",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "1c989c3",
+         "elType": "widget",
+         "settings": {
+          "image": {
+           "url": "https://kanerika.com/wp-content/uploads/2026/11/1-2.webp",
+           "id": 195799,
+           "size": "",
+           "alt": "get started today",
+           "source": "library"
+          },
+          "image_size": "medium_large",
+          "width": {
+           "unit": "%",
+           "size": 100,
+           "sizes": []
+          },
+          "caption_source": "attachment",
+          "hide_mobile": "hidden-mobile"
+         },
+         "elements": [],
+         "widgetType": "image"
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "500e7b9",
+       "elType": "container",
+       "settings": {
+        "flex_gap": {
+         "column": "0",
+         "row": "0",
+         "isLinked": true,
+         "unit": "px",
+         "size": 0
+        },
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 60,
+         "sizes": []
+        },
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "c61df89",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "form_name": "Contact Form - Get Started Form",
+          "form_fields": [
+           {
+            "custom_id": "your_name",
+            "placeholder": "Enter Your Full Name*",
+            "dynamic": {
+             "active": true
+            },
+            "_id": "68ad27d",
+            "required": "true",
+            "width": "50"
+           },
+           {
+            "custom_id": "org_name",
+            "required": "true",
+            "placeholder": "Enter Your Organization Name*",
+            "width": "50",
+            "_id": "1e70a23"
+           },
+           {
+            "custom_id": "field_173431b",
+            "required": "true",
+            "placeholder": "Best Callback Phone Number (With Country Code)",
+            "width": "50",
+            "_id": "173431b"
+           },
+           {
+            "custom_id": "org_email",
+            "placeholder": "Enter Your Organization Email*",
+            "dynamic": {
+             "active": true
+            },
+            "_id": "a6ffbad",
+            "required": "true",
+            "field_type": "email",
+            "width": "50"
+           },
+           {
+            "_id": "44eab52",
+            "field_type": "textarea",
+            "placeholder": "Your Queries*",
+            "custom_id": "enquiry",
+            "required": "true",
+            "rows": 2
+           },
+           {
+            "_id": "bf2de32",
+            "field_type": "hidden",
+            "custom_id": "page",
+            "__dynamic__": {
+             "field_value": "[elementor-tag id=\"1109a4c\" name=\"page-title\" settings=\"%7B%7D\"]"
+            },
+            "field_label": "Page Title"
+           },
+           {
+            "_id": "f1acfea",
+            "field_type": "recaptcha_v3",
+            "custom_id": "field_f1acfea"
+           },
+           {
+            "_id": "2d52a92",
+            "field_type": "acceptance",
+            "required": "true",
+            "acceptance_text": "I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.",
+            "custom_id": "field_2d52a92"
+           }
+          ],
+          "step_next_label": "Next",
+          "step_previous_label": "Previous",
+          "button_text": "Submit",
+          "button_css_id": "btn_submit",
+          "submit_actions": [
+           "save-to-database",
+           "email",
+           "email2"
+          ],
+          "email_to": "redacted@example.com",
+          "email_subject": "Contact Request from Website",
+          "email_content": "Full Name: [field id=\"your_name\"] <br>\nOrganisation Email: [field id=\"org_email\"] <br>\nOrganisation Name: [field id=\"org_name\"] <br>\nEnquiry: [field id=\"enquiry\"]",
+          "email_from": "redacted@example.com",
+          "email_from_name": "Kanerika",
+          "email_to_2": "[field id=\"org_email\"]",
+          "email_subject_2": "Thank you for connecting with Kanerika",
+          "email_content_2": "<h2> Hello [field id=\"your_name\"], </h2>\nWe have recieved your contact request. We will be in touch with your shortly. <br>",
+          "email_from_2": "redacted@example.com",
+          "email_from_name_2": "Kanerika",
+          "email_reply_to_2": "redacted@example.com",
+          "mailchimp_fields_map": [],
+          "drip_fields_map": [],
+          "activecampaign_fields_map": [],
+          "getresponse_fields_map": [],
+          "convertkit_fields_map": [],
+          "mailerlite_fields_map": [],
+          "success_message": "Your submission was successful.",
+          "error_message": "Your submission failed because of an error.",
+          "server_message": "Your submission failed because of a server error.",
+          "invalid_message": "Your submission failed because the form is invalid.",
+          "required_field_message": "This field is required.",
+          "_css_classes": "footer-form service-contect-form elem-form popup-form",
+          "form_metadata": [
+           "date",
+           "time",
+           "page_url"
+          ],
+          "__dynamic__": [],
+          "form_validation": "custom",
+          "tnp_fields_map": [
+           {
+            "remote_id": "consent",
+            "remote_label": "Consent checkbox",
+            "remote_type": "text",
+            "_id": "b709400"
+           },
+           {
+            "remote_id": "email",
+            "remote_label": "Email",
+            "remote_type": "email",
+            "remote_required": true,
+            "_id": "461781d"
+           },
+           {
+            "remote_id": "name",
+            "remote_label": "First Name",
+            "remote_type": "text",
+            "_id": "2879ffb"
+           },
+           {
+            "remote_id": "surname",
+            "remote_label": "Last Name",
+            "remote_type": "text",
+            "_id": "9f3c65e"
+           },
+           {
+            "remote_id": "listset",
+            "remote_label": "Set of lists",
+            "remote_type": "text",
+            "_id": "8e9f127"
+           }
+          ],
+          "label_typography_typography": "custom",
+          "label_typography_font_family": "Space Grotesk",
+          "__globals__": {
+           "label_typography_typography": "globals/typography?id=secondary",
+           "html_typography_typography": "globals/typography?id=secondary",
+           "field_typography_typography": "globals/typography?id=secondary"
+          },
+          "email_to_cc": "redacted@example.com",
+          "column_gap": {
+           "unit": "px",
+           "size": 16,
+           "sizes": []
+          },
+          "row_gap": {
+           "unit": "px",
+           "size": 8,
+           "sizes": []
+          }
+         },
+         "elements": [],
+         "widgetType": "form"
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

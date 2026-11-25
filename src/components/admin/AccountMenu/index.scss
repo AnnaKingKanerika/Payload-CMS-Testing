@@ -1,0 +1,247 @@
+// Header avatar + account dropdown.
+
+.kc-account__trigger {
+  display: inline-flex;
+  border-radius: 50%;
+  transition: box-shadow 0.15s ease;
+
+  &--open {
+    box-shadow: 0 0 0 2px var(--theme-elevation-250);
+  }
+}
+
+.kc-account__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--theme-elevation-150);
+  color: var(--theme-elevation-800);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &--sm {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  &--lg {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+.kc-account__menu {
+  position: fixed;
+  z-index: 1000;
+  width: 270px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 6px);
+  background: var(--theme-elevation-0);
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 0.12),
+    0 2px 6px rgb(0 0 0 / 0.08);
+  color: var(--theme-text);
+  animation: kc-account-in 0.12s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes kc-account-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kc-account__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 12px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+  margin-bottom: 6px;
+}
+
+.kc-account__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.kc-account__name {
+  font-weight: 600;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kc-account__email {
+  font-size: 12px;
+  color: var(--theme-elevation-600);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kc-account__role {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-700);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.kc-account__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.kc-account__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--style-radius-s, 4px);
+  color: var(--theme-text);
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--theme-elevation-100);
+    outline: none;
+  }
+
+  &--danger {
+    color: var(--theme-error-500);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--theme-error-50);
+    }
+  }
+}
+
+.kc-account__icon {
+  flex-shrink: 0;
+}
+
+// Colour scheme picker: one compact row, a 3 × 3 swatch grid under it when opened.
+.kc-account__schemes {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+
+.kc-account__scheme-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+}
+
+.kc-account__scheme-toggle-label {
+  flex: 1;
+}
+
+.kc-account__scheme-current {
+  color: var(--theme-elevation-600);
+  font-size: 12px;
+}
+
+.kc-account__chevron {
+  flex-shrink: 0;
+  color: var(--theme-elevation-500);
+  transition: transform 0.15s ease;
+
+  &--open {
+    transform: rotate(180deg);
+  }
+}
+
+.kc-account__swatches {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 2px;
+
+  span {
+    flex: 1;
+  }
+
+  &--mini {
+    width: 28px;
+    height: 10px;
+    flex-shrink: 0;
+  }
+}
+
+.kc-account__scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px 6px 2px;
+}
+
+.kc-account__scheme {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--style-radius-s, 4px);
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--theme-elevation-100);
+    outline: none;
+  }
+}
+
+.kc-account__scheme--active {
+  border-color: var(--kc-scheme-highlight, #3858e9);
+  background: var(--theme-elevation-50);
+}
+
+.kc-account__scheme-name {
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.kc-account__scheme--active .kc-account__scheme-name {
+  font-weight: 600;
+}

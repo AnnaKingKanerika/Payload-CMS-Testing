@@ -1,0 +1,120 @@
+[
+  {
+    "id": 156369,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Checklist",
+    "conditions": [
+      "include/singular/in_category/2094"
+    ]
+  },
+  {
+    "id": 103763,
+    "status": "publish",
+    "type": "single-post",
+    "title": "In person Event",
+    "conditions": [
+      "include/singular/in_post_tag/1105"
+    ]
+  },
+  {
+    "id": 94495,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Elementor Single Post #94495",
+    "conditions": [
+      "include/singular/in_category/929"
+    ]
+  },
+  {
+    "id": 91276,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Datasheet Page",
+    "conditions": [
+      "include/singular/datasheet-page",
+      "include/singular/in_category/869"
+    ]
+  },
+  {
+    "id": 90073,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Infographic Single Page",
+    "conditions": [
+      "include/singular/in_category/705"
+    ]
+  },
+  {
+    "id": 56071,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Knowledge Hub",
+    "conditions": [
+      "include/singular/in_category/844"
+    ]
+  },
+  {
+    "id": 55797,
+    "status": "publish",
+    "type": "single-post",
+    "title": "ondemand-webinar-details",
+    "conditions": [
+      "include/singular/in_webinar-status/485"
+    ]
+  },
+  {
+    "id": 55710,
+    "status": "publish",
+    "type": "single-post",
+    "title": "ongoing-webinar-details",
+    "conditions": [
+      "include/singular/webinars"
+    ]
+  },
+  {
+    "id": 54650,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Case Study Template-single-post",
+    "conditions": [
+      "include/singular/case-study"
+    ]
+  },
+  {
+    "id": 54493,
+    "status": "publish",
+    "type": "single-post",
+    "title": "whitepaper-details",
+    "conditions": [
+      "include/singular/in_category/116"
+    ]
+  },
+  {
+    "id": 50669,
+    "status": "publish",
+    "type": "single-post",
+    "title": "newsroom-details",
+    "conditions": [
+      "include/singular/in_category/110"
+    ]
+  },
+  {
+    "id": 12377,
+    "status": "publish",
+    "type": "single-post",
+    "title": "Glossary Single Page",
+    "conditions": [
+      "include/singular/in_category/88"
+    ]
+  },
+  {
+    "id": 5614,
+    "status": "publish",
+    "type": "single-post",
+    "title": "blog-details",
+    "conditions": [
+      "include/singular/in_category/16"
+    ]
+  }
+]

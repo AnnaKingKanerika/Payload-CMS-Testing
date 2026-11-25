@@ -1,0 +1,433 @@
+{
+ "id": 90073,
+ "title": "Infographic Single Page",
+ "type": "single-post",
+ "conditions": [
+  "include/singular/in_category/705"
+ ],
+ "content": [
+  {
+   "id": "75c0600e",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "fd07b5",
+     "elType": "widget",
+     "settings": {
+      "_padding": {
+       "unit": "px",
+       "top": "10",
+       "right": "0",
+       "bottom": "10",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [],
+     "widgetType": "breadcrumbs"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "3ac2c70b",
+   "elType": "container",
+   "settings": {
+    "boxed_width_widescreen": {
+     "unit": "%",
+     "size": "",
+     "sizes": []
+    },
+    "boxed_width_tablet": {
+     "unit": "%",
+     "size": "",
+     "sizes": []
+    },
+    "boxed_width_mobile": {
+     "unit": "%",
+     "size": "",
+     "sizes": []
+    },
+    "flex_direction": "row",
+    "flex_gap": {
+     "column": "100",
+     "row": "100",
+     "isLinked": true,
+     "unit": "px",
+     "size": 100
+    },
+    "_element_id": "infographic"
+   },
+   "elements": [
+    {
+     "id": "2b3096e7",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "flex_direction": "column",
+      "_title": "Right",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "6ae07a3f",
+       "elType": "container",
+       "settings": {
+        "width": {
+         "unit": "%",
+         "size": 98.698
+        },
+        "flex_gap": {
+         "column": "10",
+         "row": "10",
+         "isLinked": true,
+         "unit": "px",
+         "size": 10
+        },
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "_flex_size": "none",
+        "_element_width": "initial"
+       },
+       "elements": [
+        {
+         "id": "615d30a6",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "title": "Superagency<span></span>",
+          "__globals__": {
+           "title_color": "globals/colors?id=primary",
+           "typography_typography": "globals/typography?id=5fcdf08"
+          },
+          "__dynamic__": {
+           "title": "[elementor-tag id=\"053435a\" name=\"post-title\" settings=\"%7B%7D\"]"
+          },
+          "header_size": "h1"
+         },
+         "elements": [],
+         "widgetType": "heading"
+        },
+        {
+         "id": "981786d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "title": "Superagency refers to the next stage of AI-driven workplace transformation, where AI tools go beyond automation to act as proactive, intelligent assistants that enhance decision-making, creativity, and productivity. Unlike traditional AI, which automates tasks based on predefined rules, Superagency AI dynamically adapts, learns, and optimizes workflows in real-time.",
+          "__globals__": {
+           "title_color": "globals/colors?id=text"
+          },
+          "__dynamic__": {
+           "title": "[elementor-tag id=\"7bbe95d\" name=\"acf-text\" settings=\"%7B%22key%22%3A%22field_680a2501fd19b%3Ainfographic_about%22%7D\"]"
+          },
+          "header_size": "div",
+          "typography_typography": "custom",
+          "typography_font_family": "Schibsted Grotesk",
+          "typography_font_size": {
+           "unit": "px",
+           "size": 16,
+           "sizes": []
+          },
+          "typography_font_weight": "400",
+          "typography_line_height": {
+           "unit": "px",
+           "size": 24,
+           "sizes": []
+          }
+         },
+         "elements": [],
+         "widgetType": "heading"
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "3292597a",
+       "elType": "widget",
+       "settings": {
+        "content_width": "full",
+        "button_type": "info",
+        "text": "See Full Infographic",
+        "__dynamic__": {
+         "link": "[elementor-tag id=\"5543288\" name=\"popup\" settings=\"%7B%22popup%22%3A%2277880%22%7D\"]"
+        },
+        "_margin": {
+         "unit": "px",
+         "top": "32",
+         "right": "0",
+         "bottom": "60",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [],
+       "widgetType": "button"
+      },
+      {
+       "id": "120df3f3",
+       "elType": "container",
+       "settings": {
+        "width": {
+         "unit": "%",
+         "size": 70,
+         "sizes": []
+        },
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "6298ee27",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "image": {
+           "url": "",
+           "id": "",
+           "size": "",
+           "alt": "superagency",
+           "source": "library"
+          },
+          "image_size": "full",
+          "css_filters_blur": {
+           "unit": "px",
+           "size": 3,
+           "sizes": []
+          },
+          "_css_classes": "info_img_pre",
+          "custom_css": "/* Target the specific image widget with the custom class */\r\n.info_img_pre{\r\n  position: relative;\r\n  overflow: hidden;\r\n}\r\n\r\n/* Style the image itself */\r\n.info_img_pre img {\r\n  width: 100%;\r\n  height: auto;\r\n  display: block;\r\n}\r\n\r\n/* Add a pseudo-element overlay to blur the bottom half */\r\n.info_img_pre::before {\r\n  content: \"\";\r\n  position: absolute;\r\n  bottom: 0; /* Start halfway down */\r\n  left: 0;\r\n  width: 100%;\r\n  height: 70%; /* Cover the bottom half */\r\n  background: rgba(255, 255, 255, 0.2);\r\n  background-image: inherit;\r\n  backdrop-filter: blur(8px);\r\n  -webkit-backdrop-filter: blur(8px);\r\n  pointer-events: none;\r\n}\r\n\r\n#infographic .info_img_pre::after {\r\n    content: none !important;\r\n}",
+          "image_custom_dimension": {
+           "width": "",
+           "height": "200"
+          },
+          "height": {
+           "unit": "%",
+           "size": "",
+           "sizes": []
+          },
+          "height_widescreen": {
+           "unit": "vh",
+           "size": "",
+           "sizes": []
+          },
+          "height_tablet": {
+           "unit": "vh",
+           "size": "",
+           "sizes": []
+          },
+          "height_mobile": {
+           "unit": "vh",
+           "size": "",
+           "sizes": []
+          },
+          "object-fit": "contain",
+          "object-position": "top center",
+          "_mask_size": "cover",
+          "__dynamic__": {
+           "image": "[elementor-tag id=\"0176536\" name=\"acf-image\" settings=\"%7B%22key%22%3A%22field_680a24d1fd19a%3Ainfographic_preview_image%22%7D\"]"
+          },
+          "image_border_radius": {
+           "unit": "px",
+           "top": "16",
+           "right": "16",
+           "bottom": "16",
+           "left": "16",
+           "isLinked": true
+          }
+         },
+         "elements": [],
+         "widgetType": "image"
+        },
+        {
+         "id": "66293134",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "button_type": "info",
+          "text": "See Full Infographic",
+          "__dynamic__": {
+           "link": "[elementor-tag id=\"5543288\" name=\"popup\" settings=\"%7B%22popup%22%3A%2277880%22%7D\"]"
+          },
+          "_css_classes": "py-3"
+         },
+         "elements": [],
+         "widgetType": "button"
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "430ea839",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": 45,
+       "sizes": []
+      },
+      "width_widescreen": {
+       "unit": "%",
+       "size": "",
+       "sizes": []
+      },
+      "width_tablet": {
+       "unit": "%",
+       "size": "",
+       "sizes": []
+      },
+      "width_mobile": {
+       "unit": "%",
+       "size": "",
+       "sizes": []
+      },
+      "min_height": {
+       "unit": "vh",
+       "size": 100,
+       "sizes": []
+      },
+      "min_height_widescreen": {
+       "unit": "vh",
+       "size": "",
+       "sizes": []
+      },
+      "min_height_tablet": {
+       "unit": "vh",
+       "size": "",
+       "sizes": []
+      },
+      "min_height_mobile": {
+       "unit": "vh",
+       "size": "",
+       "sizes": []
+      },
+      "overflow": "auto",
+      "sticky": "top",
+      "sticky_offset": 90,
+      "sticky_parent": "yes",
+      "_title": "Read"
+     },
+     "elements": [
+      {
+       "id": "55176c2e",
+       "elType": "widget",
+       "settings": {
+        "title": "Read Your Blogs",
+        "header_size": "p"
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "19f33ec1",
+       "elType": "widget",
+       "settings": {
+        "content_width": "full",
+        "template_id": "77851",
+        "columns": 1,
+        "posts_per_page": 3,
+        "equal_height": "yes",
+        "alternate_templates": [
+         {
+          "_id": "a9e9c5e"
+         }
+        ],
+        "pagination_page_limit": "5",
+        "pagination_prev_label": "Previous",
+        "pagination_next_label": "Next",
+        "text": "Load More",
+        "load_more_no_posts_custom_message": "No more posts to show",
+        "nothing_found_message_text": "It seems we can’t find what you’re looking for.",
+        "post_query_include": [
+         "terms"
+        ],
+        "post_query_include_term_ids": [
+         "16"
+        ],
+        "_css_classes": "overflow_scroll"
+       },
+       "elements": [],
+       "widgetType": "loop-grid"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "70e870e",
+   "elType": "container",
+   "settings": {
+    "css_classes": "kan-resource-nav",
+    "padding": {
+     "unit": "px",
+     "top": "24",
+     "right": "20",
+     "bottom": "24",
+     "left": "20",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "39915e2",
+     "elType": "widget",
+     "settings": {
+      "prev_label": "Previous infographic",
+      "next_label": "Next infographic",
+      "label_color": "#445678",
+      "arrow_color": "#1664DF",
+      "in_same_term": [
+       "post"
+      ],
+      "post_taxonomy": "category"
+     },
+     "elements": [],
+     "widgetType": "post-navigation"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "4bafb031",
+   "elType": "container",
+   "settings": [],
+   "elements": [
+    {
+     "id": "3c1cf3ee",
+     "elType": "widget",
+     "settings": [],
+     "elements": [],
+     "widgetType": "spacer"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

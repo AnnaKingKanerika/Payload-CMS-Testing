@@ -1,0 +1,232 @@
+import type { Access, CollectionConfig, Condition, Field, PayloadRequest } from 'payload'
+
+import { editorsOrOwnDocs, loggedIn, publishedOrLoggedIn } from '../access'
+import type { WPListConfig } from '../components/admin/ListView/shared'
+import { dropScheduleOnPublish } from '../lib/admin/schedule'
+import { previewURL } from '../lib/site/routes'
+import {
+  authorField,
+  contentField,
+  excerptField,
+  featuredImageField,
+  publishedAtField,
+  slug,
+  taxonomyColumns,
+  taxonomyFields,
+  titleField,
+  wpIdField,
+  type Taxonomy,
+} from '../fields/shared'
+
+type ContentTypeArgs = {
+  slug: string
+  singular: string
+  plural: string
+  /** WordPress post type key, shown to editors for orientation. */
+  wpType: string
+  /** URL prefix on kanerika.com, e.g. "/case-studies". Empty for posts and pages. */
+  urlPrefix?: string
+  taxonomies: Taxonomy[]
+  /** WordPress "supports": excerpt and author only where WordPress has them. */
+  hasExcerpt?: boolean
+  hasAuthor?: boolean
+  /** ACF field groups: one box each below the editor, as WordPress shows them. */
+  metaBoxes?: MetaBox[]
+  /** Extra fields in the sidebar's Summary panel (e.g. Parent Page, Template). */
+  summaryFields?: Field[]
+  /** Extra sidebar panels, placed right after Categories (e.g. Primary Category, Read time). */
+  sidebarFields?: Field[]
+  uniqueSlug?: boolean
+  overrides?: Partial<CollectionConfig>
+}
+
+/** One ACF field group, shown as a box below the editor. */
+export type MetaBox = {
+  /** The ACF group's title in WordPress. */
+  label: string
+  description?: string
+  /** ACF location rule, e.g. inCategory('blogs') or childOf('/services/'). Not set: always shown. */
+  condition?: Condition
+  fields: Field[]
+}
+
+const toBox = (box: MetaBox): Field => ({
+  type: 'collapsible',
+  label: box.label,
+  admin: {
+    initCollapsed: false,
+    description: box.description,
+    condition: box.condition,
+    className: 'kc-metabox',
+  },
+  fields: box.fields,
+})
+
+/**
+ * Builds a WordPress-style content type laid out like the Gutenberg editor:
+ * - main column: big title, the content editor, then one box per ACF field group;
+ *   the SEO plugin adds its "SEO" box at the end (payload.config.ts, tabbedUI off);
+ * - sidebar: Summary (URL slug, publish date, author…), Featured image, Excerpt,
+ *   then Categories, Tags and the other taxonomies.
+ * Collapsible boxes and the sidebar are layout only: field names and stored data are unchanged.
+ */
+export const createContentType = ({
+  slug: collectionSlug,
+  singular,
+  plural,
+  wpType,
+  urlPrefix,
+  taxonomies,
+  hasExcerpt = false,
+  hasAuthor = false,
+  metaBoxes = [],
+  summaryFields = [],
+  sidebarFields = [],
+  uniqueSlug = true,
+  overrides = {},
+}: ContentTypeArgs): CollectionConfig => ({
+  slug: collectionSlug,
+  labels: { singular, plural },
+  admin: {
+    useAsTitle: 'title',
+    group: 'Content',
+    defaultColumns: ['title', 'slug', '_status', 'publishedAt', 'updatedAt'],
+    description: `Content type: ${wpType}${urlPrefix ? ` · URL: ${urlPrefix}/{slug}/` : ''}`,
+    // WordPress-style list screen (src/components/admin/ListView), configured below in `custom`.
+    components: {
+      views: {
+        list: { Component: '/components/admin/ListView#ListView' },
+      },
+      // Editor toolbar: labelled Preview, and Publish whose arrow menu has Save Draft,
+      // Schedule Publish, Switch to Draft and Cancel schedule (src/components/admin/EditorButtons).
+      edit: {
+        PreviewButton: '/components/admin/EditorButtons#PreviewButton',
+        PublishButton: '/components/admin/EditorButtons#PublishButton',
+        // Full-screen editing: "All Posts" back button, side menu closed while editing, Inter font
+        // (src/components/admin/EditorChrome).
+        beforeDocumentControls: ['/components/admin/EditorChrome#EditorChrome'],
+      },
+    },
+    custom: {
+      wpList: {
+        hasAuthor,
+        hasExcerpt,
+        taxonomies: taxonomyColumns(taxonomies),
+      } satisfies WPListConfig,
+    },
+    // "Preview" button: opens the page on the website, drafts included.
+    preview: (doc, { req }) => absolutePreviewURL(req, collectionSlug, doc?.id as number | undefined),
+    // Live Preview: the website side by side with the editor, refreshed on every autosave.
+    livePreview: {
+      url: ({ data, req }) => absolutePreviewURL(req, collectionSlug, data?.id),
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 390, height: 844 },
+        { label: 'Tablet', name: 'tablet', width: 820, height: 1180 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
+  },
+  access: {
+    read: publishedOrLoggedIn,
+    create: loggedIn,
+    update: seoTeamOrEditorsOrOwnDocs(hasAuthor),
+    delete: editorsOrOwnDocsIfAuthored(hasAuthor),
+  },
+  // WordPress Trash: "Trash" sets deletedAt (hidden from the site and lists, restorable);
+  // only "Delete Permanently" in the Trash view removes a document for good.
+  trash: true,
+  versions: {
+    // schedulePublish: WordPress's Scheduled status (Publish menu > Schedule, and Quick Edit in the list).
+    // showSaveDraftButton: a "Save Draft" button next to Publish, also with autosave on.
+    drafts: { autosave: { interval: 2000, showSaveDraftButton: true }, schedulePublish: true },
+    maxPerDoc: 50,
+  },
+  fields: [
+    // Main column: big in-place title and the content editor, styled as Gutenberg's canvas
+    // (src/app/(payload)/custom.scss).
+    {
+      ...titleField,
+      // A title that wraps onto more lines instead of scrolling (src/components/admin/CanvasTitle).
+      admin: { ...titleField.admin, components: { Field: '/components/admin/CanvasTitle#CanvasTitle' } },
+    } as Field,
+    { ...contentField, admin: { ...contentField.admin, className: 'kc-canvas-content' } } as Field,
+    // Gutenberg's "Meta Boxes" bar: hides / shows the boxes below it (src/components/admin/MetaBoxes).
+    {
+      name: 'kcMetaBoxes',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/MetaBoxes#MetaBoxesToggle' } },
+    },
+    ...metaBoxes.map(toBox),
+
+    // Sidebar (Gutenberg "Post" panel)
+    {
+      type: 'collapsible',
+      label: 'Summary',
+      admin: { position: 'sidebar', initCollapsed: false, className: 'kc-panel' },
+      fields: [
+        slug({ unique: uniqueSlug }),
+        publishedAtField,
+        ...(hasAuthor ? [authorField] : []),
+        ...summaryFields,
+      ],
+    },
+    { ...featuredImageField, admin: { ...featuredImageField.admin, position: 'sidebar' } } as Field,
+    ...(hasExcerpt
+      ? [{ ...excerptField, admin: { ...excerptField.admin, position: 'sidebar', description: 'Shown in listings and search results.' } } as Field]
+      : []),
+    ...withAfterCategories(taxonomyFields(taxonomies), sidebarFields),
+    wpIdField,
+  ],
+  ...overrides,
+  hooks: {
+    ...overrides.hooks,
+    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish],
+  },
+})
+
+/**
+ * The preview URL on this server. Absolute, so the Live Preview iframe and its messages
+ * use the same origin as the admin, locally and on Vercel.
+ */
+export function absolutePreviewURL(
+  req: PayloadRequest,
+  collection: string,
+  id: number | string | undefined,
+): string | null {
+  const path = previewURL(collection, id)
+  if (!path) return null
+  const configured = process.env.NEXT_PUBLIC_SERVER_URL || req.payload.config.serverURL
+  if (configured) return `${configured.replace(/\/$/, '')}${path}`
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  if (!host) return path
+  const proto =
+    req.headers.get('x-forwarded-proto')?.split(',')[0] ??
+    (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https')
+  return `${proto}://${host}${path}`
+}
+
+/** Puts extra sidebar panels right after Categories (or at the end when there is none). */
+function withAfterCategories(taxonomies: Field[], extra: Field[]): Field[] {
+  const i = taxonomies.findIndex((f) => 'name' in f && f.name === 'categories')
+  if (i < 0) return [...taxonomies, ...extra]
+  return [...taxonomies.slice(0, i + 1), ...extra, ...taxonomies.slice(i + 1)]
+}
+
+/** Collections without an author field cannot use the "own documents" rule. */
+function editorsOrOwnDocsIfAuthored(hasAuthor: boolean): Access {
+  return hasAuthor
+    ? editorsOrOwnDocs
+    : ({ req }) => {
+        const role = (req.user as { role?: string } | null)?.role
+        return role === 'administrator' || role === 'editor'
+      }
+}
+
+/** Update rule: the delete rule, plus the SEO team, who edit SEO metadata on any document. */
+function seoTeamOrEditorsOrOwnDocs(hasAuthor: boolean): Access {
+  const base = editorsOrOwnDocsIfAuthored(hasAuthor)
+  return (args) => {
+    if ((args.req.user as { role?: string } | null)?.role === 'seo-team') return true
+    return base(args)
+  }
+}

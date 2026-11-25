@@ -1,0 +1,691 @@
+{
+ "id": 59894,
+ "title": "Newsroom Template",
+ "type": "archive",
+ "conditions": [
+  "include/archive/category/110"
+ ],
+ "page_settings": {
+  "custom_css": ".glossary-acod h2.elementor-heading-title {\r\n    color: var(--e-global-color-de6706c);\r\n    font-family: var(--e-global-typography-e47f4e7-font-family), Sans-serif;\r\n    font-size: var(--e-global-typography-e47f4e7-font-size);\r\n    font-weight: var(--e-global-typography-e47f4e7-font-weight);\r\n    line-height: var(--e-global-typography-e47f4e7-line-height);\r\n    letter-spacing: var(--e-global-typography-e47f4e7-letter-spacing);\r\n    word-spacing: var(--e-global-typography-e47f4e7-word-spacing);\r\n}"
+ },
+ "content": [
+  {
+   "id": "8bbc070",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "72de7d3",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "236a37b",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        },
+        "align_mobile": "left"
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "c0cacda",
+   "elType": "container",
+   "settings": {
+    "css_classes": "blog-banner px-1 py-sm-0",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "flex_gap_mobile": {
+     "column": "0",
+     "row": "0",
+     "isLinked": true,
+     "unit": "px",
+     "size": 0
+    }
+   },
+   "elements": [
+    {
+     "id": "6928fb2",
+     "elType": "container",
+     "settings": {
+      "flex_gap_mobile": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      }
+     },
+     "elements": [
+      {
+       "id": "4a0357c",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "background_background": "classic",
+        "background_overlay_image": {
+         "url": "https://kanerika.com/wp-content/uploads/2024/05/banner.jpg",
+         "id": 6858,
+         "size": "",
+         "alt": "case-study-banner",
+         "source": "library"
+        },
+        "background_overlay_position": "center center",
+        "background_overlay_repeat": "no-repeat",
+        "background_overlay_opacity": {
+         "unit": "px",
+         "size": 0.3,
+         "sizes": []
+        },
+        "css_classes": " sm-p-1 h-banner h-mobile-banner grad4 bdr-rad1 p-2  match-width",
+        "background_image": {
+         "url": "https://kanerika.com/wp-content/uploads/2024/07/newsroom.jpg",
+         "id": 50161,
+         "size": "",
+         "alt": "",
+         "source": "library"
+        },
+        "background_overlay_size": "cover",
+        "background_position": "center center",
+        "background_repeat": "no-repeat",
+        "background_size": "cover",
+        "animation": "fadeIn",
+        "animation_delay": 40,
+        "background_image_mobile": {
+         "url": "https://kanerika.com/wp-content/uploads/2024/07/Newsroom-400-x-400.jpg",
+         "id": 62354,
+         "size": "",
+         "alt": "Newsroom",
+         "source": "library"
+        },
+        "flex_gap_mobile": {
+         "column": "0",
+         "row": "0",
+         "isLinked": true,
+         "unit": "px",
+         "size": 0
+        }
+       },
+       "elements": [
+        {
+         "id": "7aa3a0b",
+         "elType": "container",
+         "settings": {
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": 70
+          },
+          "flex_gap": {
+           "column": "20",
+           "row": "20",
+           "isLinked": true,
+           "unit": "px",
+           "size": 20
+          },
+          "_flex_size": "none",
+          "_element_width": "initial",
+          "flex_align_items_mobile": "flex-start",
+          "_flex_align_self_mobile": "center",
+          "flex_justify_content": "flex-end",
+          "flex_gap_mobile": {
+           "column": "5",
+           "row": "5",
+           "isLinked": true,
+           "unit": "px",
+           "size": 5
+          }
+         },
+         "elements": [
+          {
+           "id": "dabafdd",
+           "elType": "widget",
+           "settings": {
+            "title": "Knowledge hub",
+            "header_size": "h6",
+            "typography_typography": "custom",
+            "_css_classes": "sub-heading mb-0",
+            "__globals__": {
+             "title_color": "globals/colors?id=secondary"
+            },
+            "align_mobile": "left",
+            "_animation": "fadeInUp",
+            "_animation_delay": 300
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "e93e8a9",
+           "elType": "widget",
+           "settings": {
+            "title": "News & PR",
+            "__globals__": {
+             "title_color": "globals/colors?id=text",
+             "typography_typography": ""
+            },
+            "_element_width": "inherit",
+            "_element_custom_width": {
+             "unit": "%",
+             "size": ""
+            },
+            "_flex_size": "none",
+            "align_mobile": "left",
+            "title_color": "#04264D",
+            "typography_font_size": {
+             "unit": "px",
+             "size": 45,
+             "sizes": []
+            },
+            "typography_font_size_tablet": {
+             "unit": "px",
+             "size": 32,
+             "sizes": []
+            },
+            "typography_font_size_mobile": {
+             "unit": "px",
+             "size": 25,
+             "sizes": []
+            },
+            "typography_font_weight": "700",
+            "_animation": "fadeInUp",
+            "_animation_delay": 400,
+            "header_size": "h1"
+           },
+           "elements": [],
+           "widgetType": "heading"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0080e12",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "css_classes": "pb-sm-0 py-3 cta-blue-band sm-px-1"
+   },
+   "elements": [
+    {
+     "id": "2847645",
+     "elType": "container",
+     "settings": [],
+     "elements": [
+      {
+       "id": "643d129",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "flex_wrap": "wrap",
+        "flex_gap": {
+         "unit": "px",
+         "size": 0,
+         "column": "0",
+         "row": "0"
+        },
+        "background_background": "classic",
+        "border_radius": {
+         "unit": "px",
+         "top": "16",
+         "right": "16",
+         "bottom": "16",
+         "left": "16",
+         "isLinked": true
+        },
+        "__globals__": {
+         "background_color": ""
+        },
+        "css_classes": "p-3 md-p-1 sm-p-small p-econ",
+        "animation": "fadeInUp",
+        "animation_delay": 400,
+        "background_color": "#1850B5",
+        "flex_direction_tablet": "column"
+       },
+       "elements": [
+        {
+         "id": "bc0ab7e",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "column",
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": "66.6666"
+          },
+          "flex_justify_content": "center",
+          "flex_align_items": "flex-start",
+          "flex_gap": {
+           "column": "10",
+           "row": "10",
+           "isLinked": true,
+           "unit": "px",
+           "size": 10
+          },
+          "width_tablet": {
+           "unit": "%",
+           "size": 100,
+           "sizes": []
+          },
+          "width_mobile": {
+           "unit": "%",
+           "size": "",
+           "sizes": []
+          },
+          "flex_align_items_tablet": "center"
+         },
+         "elements": [
+          {
+           "id": "f920684",
+           "elType": "widget",
+           "settings": {
+            "title": "Perspectives by Kanerika ",
+            "align": "left",
+            "__globals__": {
+             "title_color": "globals/colors?id=d4c6faa"
+            },
+            "align_tablet": "center"
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "7f97b47",
+           "elType": "widget",
+           "settings": {
+            "editor": "Insightful and thought-provoking content delivered weekly",
+            "__globals__": {
+             "text_color": "globals/colors?id=d4c6faa"
+            },
+            "typography_typography": "custom",
+            "typography_font_family": "Schibsted Grotesk",
+            "typography_font_size": {
+             "unit": "rem",
+             "size": 1,
+             "sizes": []
+            },
+            "typography_font_weight": "400",
+            "typography_line_height": {
+             "unit": "custom",
+             "size": "",
+             "sizes": []
+            },
+            "typography_line_height_mobile": {
+             "unit": "rem",
+             "size": "",
+             "sizes": []
+            },
+            "align_tablet": "center"
+           },
+           "elements": [],
+           "widgetType": "text-editor"
+          }
+         ],
+         "isInner": true
+        },
+        {
+         "id": "2e00dd5",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "column",
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": "33.3333"
+          },
+          "flex_justify_content": "center",
+          "width_tablet": {
+           "unit": "%",
+           "size": 100,
+           "sizes": []
+          },
+          "width_mobile": {
+           "unit": "%",
+           "size": "",
+           "sizes": []
+          }
+         },
+         "elements": [
+          {
+           "id": "5f48681",
+           "elType": "widget",
+           "settings": {
+            "button_type": "info",
+            "text": "Get great content",
+            "align": "right",
+            "background_background": "",
+            "align_mobile": "center",
+            "_css_classes": "home-banner",
+            "link": {
+             "url": "#main-footer",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "align_tablet": "center"
+           },
+           "elements": [],
+           "widgetType": "button"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "5bebe01",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "flex_gap": {
+     "column": "0",
+     "row": "50",
+     "isLinked": false,
+     "unit": "px",
+     "size": 0
+    },
+    "css_classes": "md-pt-0 sm-px-1 pt-0  py-3 blog-list-filter case-study-loop news-listing",
+    "_title": "Container",
+    "animation": "fadeInUp",
+    "animation_delay": 500,
+    "flex_gap_mobile": {
+     "column": "0",
+     "row": "0",
+     "isLinked": false,
+     "unit": "px",
+     "size": 0
+    }
+   },
+   "elements": [
+    {
+     "id": "4c82423",
+     "elType": "container",
+     "settings": {
+      "flex_direction": "row",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "hide_desktop": "hidden-desktop",
+      "hide_tablet": "hidden-tablet",
+      "hide_mobile": "hidden-mobile"
+     },
+     "elements": [
+      {
+       "id": "c9e729b",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 76.048
+        },
+        "_flex_size": "none",
+        "_element_width": "initial"
+       },
+       "elements": [
+        {
+         "id": "7efd93f",
+         "elType": "widget",
+         "settings": {
+          "skin": "minimal",
+          "placeholder": "Search...",
+          "button_text": "Search",
+          "border_radius": {
+           "unit": "px",
+           "size": 8,
+           "sizes": []
+          },
+          "input_background_color": "#F6F6F6",
+          "size": {
+           "unit": "px",
+           "size": 55,
+           "sizes": []
+          },
+          "_element_width": "inherit",
+          "_element_custom_width": {
+           "unit": "%",
+           "size": 23.304
+          },
+          "_flex_size": "none"
+         },
+         "elements": [],
+         "widgetType": "search-form"
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "1eaadf5",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "e44ec10",
+     "elType": "container",
+     "settings": {
+      "flex_gap": {
+       "column": "0",
+       "row": "50",
+       "isLinked": false,
+       "unit": "px",
+       "size": 0
+      },
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": ""
+      },
+      "_flex_size": "none",
+      "_element_width": "initial"
+     },
+     "elements": [
+      {
+       "id": "e982bc2",
+       "elType": "widget",
+       "settings": {
+        "template_id": "39221",
+        "alternate_templates": [
+         {
+          "template_id": null,
+          "_id": "6adab25"
+         }
+        ],
+        "pagination_page_limit": "10000",
+        "pagination_prev_label": "<",
+        "pagination_next_label": ">",
+        "text": "View More",
+        "load_more_no_posts_custom_message": "No more posts to show",
+        "nothing_found_message_text": "It seems we can’t find what you’re looking for.",
+        "post_query_include": [
+         "terms"
+        ],
+        "post_query_include_term_ids": [
+         "110"
+        ],
+        "equal_height": "yes",
+        "columns": 3,
+        "post_query_exclude": [],
+        "post_query_exclude_term_ids": [],
+        "selected_icon": {
+         "value": "fas fa-arrow-down",
+         "library": "fa-solid"
+        },
+        "icon_align": "right",
+        "_css_classes": " pagi-new  blog-title",
+        "pagination_type": "numbers_and_prev_next",
+        "pagination_spacing_top": {
+         "unit": "px",
+         "size": 50,
+         "sizes": []
+        },
+        "columns_tablet": 3,
+        "pagination_spacing_top_tablet": {
+         "unit": "px",
+         "size": 32,
+         "sizes": []
+        },
+        "pagination_spacing_top_mobile": {
+         "unit": "px",
+         "size": 32,
+         "sizes": []
+        },
+        "column_gap": {
+         "unit": "rem",
+         "size": 2,
+         "sizes": []
+        },
+        "column_gap_tablet": {
+         "unit": "rem",
+         "size": 1.25,
+         "sizes": []
+        },
+        "column_gap_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "row_gap": {
+         "unit": "rem",
+         "size": 2,
+         "sizes": []
+        },
+        "row_gap_tablet": {
+         "unit": "rem",
+         "size": 1.25,
+         "sizes": []
+        },
+        "row_gap_mobile": {
+         "unit": "rem",
+         "size": 2,
+         "sizes": []
+        },
+        "pagination_load_type": "ajax"
+       },
+       "elements": [],
+       "widgetType": "loop-grid"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "cbfeaa3",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "content_width": "full",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "margin": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "33d6298",
+     "elType": "widget",
+     "settings": {
+      "shortcode": "[elementor-template id=\"662\"]"
+     },
+     "elements": [],
+     "widgetType": "shortcode"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

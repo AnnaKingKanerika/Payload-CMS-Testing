@@ -1,0 +1,310 @@
+/*
+ * Site footer (Reuse Templates > Footer). Same layout as the Elementor "Global Footer 2":
+ * navy (#04264D) background, 48px gaps, 7-column link grid with 14px bold headings and
+ * scrolling long lists (265px), Company row, badges split by a divider, legal bar.
+ */
+.kf {
+  background: #04264d;
+  color: #fff;
+  font-family: var(--font);
+  padding: 64px 0 40px;
+}
+
+.kf a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.kf ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kf__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* Logo + about text | newsletter + social */
+.kf__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.kf__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.kf__logo {
+  width: auto;
+  height: 52px;
+  align-self: flex-start;
+}
+
+.kf__about {
+  width: 68%;
+  min-width: 280px;
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.25rem;
+}
+
+.kf__news {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.kf__news-text {
+  margin: 0;
+}
+
+.kf__form {
+  display: flex;
+  gap: 8px;
+}
+
+.kf__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font: inherit;
+}
+
+.kf__form button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #004f98;
+  color: #fff;
+  font: 700 1rem var(--font-alt, var(--font));
+  cursor: pointer;
+}
+
+.kf__form button:hover {
+  background: #073d73;
+}
+
+.kf__social {
+  display: flex;
+  gap: 20px;
+  color: #eff7ff;
+}
+
+.kf__social a {
+  display: block;
+  transition: transform 0.2s;
+}
+
+.kf__social a:hover {
+  transform: scale(1.1);
+}
+
+.kf__social svg {
+  width: 23.5px;
+  height: 23.5px;
+}
+
+/* Link grid: 7 columns (4 on tablet, 2 on phones). */
+.kf__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: -24px;
+}
+
+.kf__col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 20px;
+}
+
+.kf__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 160%;
+}
+
+.kf__links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 265px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-size: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.kf__links:hover {
+  scrollbar-color: #fff transparent;
+}
+
+.kf__links::-webkit-scrollbar {
+  width: 4px;
+}
+
+.kf__links::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.kf__links:hover::-webkit-scrollbar-thumb {
+  background: #fff;
+}
+
+.kf__links a:hover,
+.kf__inline a:hover {
+  color: #fff9ec;
+  text-decoration: underline;
+}
+
+.kf__row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kf__inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+}
+
+/* Badges and legal bar */
+.kf__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.kf__accreditations {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.kf-badges {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  align-items: center;
+  gap: 12px;
+}
+
+.kf-badges--right {
+  justify-items: center;
+  gap: 24px;
+}
+
+.kf-badges img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 58px;
+  object-fit: contain;
+}
+
+.kf-badges--right img {
+  height: 80px;
+}
+
+.kf__divider {
+  align-self: stretch;
+  width: 1px;
+  min-height: 58px;
+  background: #fff;
+}
+
+.kf__legal {
+  display: flex;
+  align-items: center;
+  gap: 0 2.5rem;
+  color: #eff7ff;
+  font: 400 1rem var(--font-alt, var(--font));
+}
+
+.kf__copyright {
+  margin: 0;
+}
+
+.kf__inline--legal {
+  gap: 8px 2.5rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 1200px) {
+  .kf__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .kf__head {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .kf__accreditations {
+    flex-wrap: wrap;
+  }
+
+  .kf__logo {
+    height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .kf {
+    padding: 48px 0 32px;
+  }
+
+  .kf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 0;
+    margin-top: 0;
+  }
+
+  .kf__about {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .kf__divider {
+    display: none;
+  }
+
+  .kf-badges {
+    grid-template-columns: repeat(2, auto);
+    justify-items: start;
+    gap: 24px;
+  }
+
+  .kf-badges img {
+    height: 50px;
+  }
+
+  .kf__legal {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .kf__inline--legal {
+    gap: 8px 1rem;
+  }
+}

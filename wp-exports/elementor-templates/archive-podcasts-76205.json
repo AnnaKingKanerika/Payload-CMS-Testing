@@ -1,0 +1,2494 @@
+{
+ "id": 76205,
+ "title": "Podcast Page Archive",
+ "type": "archive",
+ "conditions": [
+  "include/archive/category/680"
+ ],
+ "page_settings": {
+  "eael_ext_toc_title": "Table of Contents"
+ },
+ "content": [
+  {
+   "id": "61f1362",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "0b614bc",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "a908f78",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        }
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "6383921",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "row",
+    "flex_gap": {
+     "unit": "px",
+     "size": 50,
+     "column": "50",
+     "row": "50",
+     "isLinked": true
+    },
+    "css_classes": "service-section pt-2  main-inner-banner pb-0",
+    "_title": "service-banner",
+    "flex_gap_mobile": {
+     "column": "20",
+     "row": "20",
+     "isLinked": true,
+     "unit": "px",
+     "size": 20
+    }
+   },
+   "elements": [
+    {
+     "id": "892f6c5",
+     "elType": "container",
+     "settings": {
+      "flex_direction": "column",
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": "50"
+      },
+      "flex_gap": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      },
+      "css_classes": "ser-right",
+      "animation_delay": 400
+     },
+     "elements": [
+      {
+       "id": "6510951",
+       "elType": "widget",
+       "settings": {
+        "title": "TechTalk",
+        "header_size": "h6",
+        "_css_classes": "sub-heading",
+        "__globals__": {
+         "typography_typography": "globals/typography?id=037c947"
+        },
+        "_animation_delay": 400
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "3497f3b",
+       "elType": "widget",
+       "settings": {
+        "title": "Expert Perspectives on Transformative Business Technologies",
+        "align": "left",
+        "_css_classes": "heading",
+        "header_size": "h1",
+        "__globals__": {
+         "title_color": "globals/colors?id=accent"
+        },
+        "typography_typography": "custom",
+        "_animation_delay": 600,
+        "_margin": {
+         "unit": "px",
+         "top": "10",
+         "right": "0",
+         "bottom": "20",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "23990ae",
+       "elType": "widget",
+       "settings": {
+        "_css_classes": "md-hide",
+        "hide_tablet": "hidden-tablet",
+        "hide_mobile": "hidden-mobile"
+       },
+       "elements": [],
+       "widgetType": "spacer"
+      },
+      {
+       "id": "b1979d4",
+       "elType": "widget",
+       "settings": {
+        "text": "Start Listening",
+        "selected_icon": {
+         "value": "fas fa-arrow-right",
+         "library": "fa-solid"
+        },
+        "icon_align": "right",
+        "__globals__": {
+         "background_color": ""
+        },
+        "button_type": "warning",
+        "_flex_align_self": "flex-start",
+        "link": {
+         "url": "#spoti-grid-play-cus-id",
+         "is_external": "",
+         "nofollow": "",
+         "custom_attributes": ""
+        },
+        "_animation_delay": 1000,
+        "button_text_color": "#FFFFFF"
+       },
+       "elements": [],
+       "widgetType": "button"
+      },
+      {
+       "id": "ceea26b",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "content_width": "full",
+        "flex_direction_mobile": "row",
+        "flex_gap_mobile": {
+         "column": "",
+         "row": "",
+         "isLinked": true,
+         "unit": "em",
+         "size": null
+        },
+        "css_classes": "two-btn-ser-page-ctr",
+        "flex_gap": {
+         "column": "4",
+         "row": "4",
+         "isLinked": true,
+         "unit": "em",
+         "size": 4
+        },
+        "flex_gap_widescreen": {
+         "column": "",
+         "row": "",
+         "isLinked": true,
+         "unit": "em",
+         "size": null
+        },
+        "flex_gap_tablet": {
+         "column": "",
+         "row": "",
+         "isLinked": true,
+         "unit": "em",
+         "size": null
+        },
+        "hide_widescreen": "hidden-widescreen",
+        "hide_desktop": "hidden-desktop",
+        "hide_tablet": "hidden-tablet",
+        "hide_mobile": "hidden-mobile"
+       },
+       "elements": [
+        {
+         "id": "ce55c96",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "button_type": "warning",
+          "text": "Request Proposal",
+          "link": {
+           "url": "https://test-web.kanerika.com/meet",
+           "is_external": "",
+           "nofollow": "",
+           "custom_attributes": ""
+          },
+          "selected_icon": {
+           "value": "fas fa-arrow-right",
+           "library": "fa-solid"
+          },
+          "icon_align": "row-reverse",
+          "background_color": "#0056AA",
+          "_flex_align_self": "flex-start",
+          "_css_classes": "lets-talk"
+         },
+         "elements": [],
+         "widgetType": "button"
+        },
+        {
+         "id": "22104e4",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "text": "See in action",
+          "selected_icon": {
+           "value": "fas fa-arrow-right",
+           "library": "fa-solid"
+          },
+          "icon_align": "row-reverse",
+          "background_color": "#04264D",
+          "_flex_align_self": "center",
+          "__dynamic__": {
+           "link": "[elementor-tag id=\"c5371e2\" name=\"popup\" settings=\"%7B%22popup%22%3A%2266738%22%7D\"]"
+          },
+          "button_type": "success",
+          "content_align": "space-between",
+          "_css_classes": "see-in-act-btn"
+         },
+         "elements": [],
+         "widgetType": "button"
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "547bd77",
+       "elType": "container",
+       "settings": {
+        "content_width": "full",
+        "margin": {
+         "unit": "rem",
+         "top": "2",
+         "right": "0",
+         "bottom": "2",
+         "left": "0",
+         "isLinked": false
+        },
+        "margin_widescreen": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "margin_tablet": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "margin_mobile": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        }
+       },
+       "elements": [
+        {
+         "id": "71d1da0",
+         "elType": "container",
+         "settings": {
+          "container_type": "grid",
+          "presetTitle": "Grid",
+          "presetIcon": "eicon-container-grid",
+          "content_width": "full",
+          "grid_columns_grid": {
+           "unit": "fr",
+           "size": 4,
+           "sizes": []
+          },
+          "grid_columns_grid_mobile": {
+           "unit": "fr",
+           "size": 4,
+           "sizes": []
+          },
+          "grid_rows_grid_mobile": {
+           "unit": "fr",
+           "size": 2,
+           "sizes": []
+          },
+          "padding": {
+           "unit": "px",
+           "top": "10",
+           "right": "10",
+           "bottom": "10",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": [
+          {
+           "id": "a3cd570",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76208,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/YouTube_Logo_2017-1.png"
+            },
+            "image_size": "medium",
+            "link_to": "custom",
+            "link": {
+             "url": "https://youtube.com/playlist?list=PLU2Yp0XoEB6YeayulmYWZ63tPOXit4iGz&si=UgJNcflQMRWDATKt",
+             "is_external": "on",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "473bb72",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76209,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/Spotify_logo_with_text-1.png"
+            },
+            "image_size": "medium",
+            "link_to": "custom",
+            "link": {
+             "url": "https://open.spotify.com/show/0W8JgebHNXKemxf3qh5r4t?si=93fcab9e841a4a05",
+             "is_external": "on",
+             "nofollow": "",
+             "custom_attributes": ""
+            }
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "ea4a2c1",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76210,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/Deezer_logo_2023-1.png"
+            },
+            "image_size": "medium"
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "b173483",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76211,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/Pocket_Casts_logo-1.png"
+            },
+            "image_size": "medium"
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "4ceafe2",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76212,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/Layer_1.png"
+            },
+            "image_size": "medium"
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "6f78d72",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76213,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/pngegg-1.png"
+            },
+            "image_size": "medium"
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "02b27c4",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76214,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/Podchaser-Logo-Icon-Text-Large-Dark-1.png"
+            },
+            "image_size": "medium"
+           },
+           "elements": [],
+           "widgetType": "image"
+          },
+          {
+           "id": "9f6f69e",
+           "elType": "widget",
+           "settings": {
+            "content_width": "full",
+            "image": {
+             "id": 76215,
+             "url": "https://kanerika.com/wp-content/uploads/2024/10/logo-1.png"
+            },
+            "image_size": "medium"
+           },
+           "elements": [],
+           "widgetType": "image"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "05f09d3",
+     "elType": "container",
+     "settings": {
+      "flex_direction": "column",
+      "content_width": "full",
+      "width": {
+       "unit": "%",
+       "size": "50"
+      },
+      "animation": "fadeInUp",
+      "animation_delay": 500,
+      "css_classes": "img-vid-cont"
+     },
+     "elements": [
+      {
+       "id": "eed57ee",
+       "elType": "widget",
+       "settings": {
+        "content_width": "full",
+        "image": {
+         "id": 76216,
+         "url": "https://kanerika.com/wp-content/uploads/2024/10/Group-3977.png"
+        },
+        "_css_classes": "ser-img-cus"
+       },
+       "elements": [],
+       "widgetType": "image"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "2ff9d6a",
+   "elType": "container",
+   "settings": {
+    "content_width": "full",
+    "background_background": "classic",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "__globals__": {
+     "background_color": "globals/colors?id=c21d99e"
+    },
+    "css_classes": "vid-section pagi-new section-bg-gap sm-px-1",
+    "_title": "Podcast Section"
+   },
+   "elements": [
+    {
+     "id": "ece64d8",
+     "elType": "container",
+     "settings": {
+      "background_background": "classic",
+      "__globals__": {
+       "background_color": ""
+      },
+      "flex_gap": {
+       "column": "0",
+       "row": "30",
+       "isLinked": false,
+       "unit": "px",
+       "size": 0
+      }
+     },
+     "elements": [
+      {
+       "id": "01ac129",
+       "elType": "widget",
+       "settings": {
+        "title": "Hear from Kanerika's Data &amp; AI Experts",
+        "align": "center",
+        "__globals__": {
+         "title_color": "globals/colors?id=secondary",
+         "typography_typography": ""
+        },
+        "_animation": "fadeInUp",
+        "_animation_delay": 400,
+        "title_color": "#04264D",
+        "typography_typography": "custom",
+        "typography_font_family": "Space Grotesk",
+        "typography_font_weight": "700"
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "03418c3",
+       "elType": "container",
+       "settings": {
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "animation": "fadeInUp",
+        "animation_delay": 500,
+        "css_classes": "vl-cta"
+       },
+       "elements": [
+        {
+         "id": "bd61429",
+         "elType": "widget",
+         "settings": {
+          "shortcode": "[youtube-feed feed=22]"
+         },
+         "elements": [],
+         "widgetType": "shortcode"
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "2ad38ee",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "background_background": "classic",
+    "content_width": "full",
+    "padding": {
+     "unit": "rem",
+     "top": "3",
+     "right": "0",
+     "bottom": "3",
+     "left": "0",
+     "isLinked": false
+    },
+    "padding_widescreen": {
+     "unit": "rem",
+     "top": "",
+     "right": "",
+     "bottom": "",
+     "left": "",
+     "isLinked": true
+    },
+    "padding_tablet": {
+     "unit": "rem",
+     "top": "",
+     "right": "",
+     "bottom": "",
+     "left": "",
+     "isLinked": true
+    },
+    "padding_mobile": {
+     "unit": "rem",
+     "top": "",
+     "right": "",
+     "bottom": "",
+     "left": "",
+     "isLinked": true
+    },
+    "_title": "Listing Page"
+   },
+   "elements": [
+    {
+     "id": "1ccc540",
+     "elType": "container",
+     "settings": {
+      "flex_direction": "row"
+     },
+     "elements": [
+      {
+       "id": "0fd09e7",
+       "elType": "container",
+       "settings": {
+        "content_width": "full",
+        "width": {
+         "unit": "%",
+         "size": 100,
+         "sizes": []
+        },
+        "flex_align_items": "center",
+        "flex_gap": {
+         "column": "8",
+         "row": "8",
+         "isLinked": true,
+         "unit": "px",
+         "size": 8
+        },
+        "flex_gap_mobile": {
+         "column": "10",
+         "row": "10",
+         "isLinked": true,
+         "unit": "px",
+         "size": 10
+        }
+       },
+       "elements": [
+        {
+         "id": "b3779d4",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "title": "Stay Ahead With Insights On Top Technology Trends ",
+          "title_color": "#1664DF",
+          "align": "center",
+          "_element_custom_width": {
+           "unit": "%",
+           "size": 60,
+           "sizes": []
+          }
+         },
+         "elements": [],
+         "widgetType": "heading"
+        },
+        {
+         "id": "de00fcc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "editor": "<p>Explore the latest innovations and tech megatrends that are reshaping industries across the globe. From AI to automation and beyond, we break down how these advancements can drive business growth and transform operations. Stay informed on the cutting-edge technology that’s influencing the future of work, and learn how to leverage these insights to benefit your business today.</p>",
+          "text_color": "#152C56",
+          "ssp_feed_hidden": "",
+          "align": "center",
+          "_element_width": "initial",
+          "_element_custom_width": {
+           "unit": "%",
+           "size": 100,
+           "sizes": []
+          },
+          "_element_custom_width_mobile": {
+           "unit": "%",
+           "size": 100,
+           "sizes": []
+          }
+         },
+         "elements": [],
+         "widgetType": "text-editor"
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "5981f81",
+     "elType": "container",
+     "settings": [],
+     "elements": [
+      {
+       "id": "96d75e8",
+       "elType": "container",
+       "settings": {
+        "presetTitle": "Container",
+        "presetIcon": "eicon-container",
+        "content_width": "full",
+        "grid_columns_grid": {
+         "unit": "fr",
+         "size": 2,
+         "sizes": []
+        },
+        "_element_id": "spoti-grid-play-cus-id",
+        "padding": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "custom_css": ".load_more_cont{\n    width: 100%;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n}\n\n#load-more-spoti{\n    background: transparent;\n    border: none;\n    color: #04264D;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    gap: 6px;\n}\n\n#load-more-spoti svg{\n    width: 12px;\n    fill: #04264D;\n}\n\n#spoti-grid-play-cus-id{\n    display: flex;\n    flex-direction: row;\n    flex-wrap: wrap;\n}\n\n#spoti-grid-play-cus-id .elementor-widget-html{\n    width: 600px;\n}\n"
+       },
+       "elements": [
+        {
+         "id": "55ebf9a",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0wcpU36wLyX5Zi0R22thO9?utm_source=generator&si=c4f2a0994bac4d27\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "3b5a930",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4JFGEeYrouocsNthEPXzHY?utm_source=generator&si=6af34cccd8354c76\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e1d5a14",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7m2dJFWe4e11xkYKd8TAbI?utm_source=generator&si=f2b2c28de5574b58\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c6243e9",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2iFjwL7BWjHB1giYDZBldy?utm_source=generator&si=f8006f0e42ba4c1e\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "3ceb98d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3e1C0Df3oDZSmRb6pEfoDk?utm_source=generator&si=621b983813fc4cdb\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a813428",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4guQJZY99WITk4P1PHdOS6?utm_source=generator&si=3560589447e54589\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ee50980",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2aiQJViLIHUX7B3g6BGSEB?utm_source=generator&si=202fd9a2ccb64bed\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "1b9b063",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3AIgWIn2Wv2s2P9gIBjCNU?utm_source=generator&si=ee83657fc0b64924\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "7ff84ea",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5gwiLyKBAlJnS3L9MHhMa3?utm_source=generator&si=3aec56730e074fd7\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "35c7335",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0QF9AT88eNHSRjvBk7OsoG?utm_source=generator&si=509b511eddc840a1\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "b31eeb7",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5WPw7CkNtR4yrgUbej26L5?utm_source=generator&si=019b522c4efb4331\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "5d4b6fb",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2JAZ8pXtgg7zk50BSFNA7R?utm_source=generator&si=82084e2a99c34f5e\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f22fc0c",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/639iAn0coZGR9FSpAYDQ4W?utm_source=generator&si=cb88dc0bf6cd4153\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2a37482",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6HyJtrCWG94io9qvdZR4Ha?utm_source=generator&si=5987e72dc5d34d1a\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "de03c53",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4K2es4Mt96iDh6f318exnI?utm_source=generator&si=ca3c739e443e44b6\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f80e496",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2oYAOqNcbtFfpwfP05Ulfu?utm_source=generator&si=351661c08aac4741\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "fcc5ebc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/27yiZ3wBWfw47KNrbghTmb?utm_source=generator&si=d3440865b8ad4341\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "514d467",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6bCq0u8GyK4KeNNRxVS6I6?utm_source=generator&si=3114ccd1bab54b22\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "5fb0687",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5gVa2vqiCLz0JSgKYIf7us?utm_source=generator&si=9c6553bfdec34224\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8213165",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6iDfDKYshAX6elBJaavb5c?utm_source=generator&si=909c09502a014513\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "5ab8c1b",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/49mo2fn7FRq0FR35UD40Zb?utm_source=generator&si=25945ae65df84a91\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "15665b7",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5qdY7WNfAL2tz4ipVXD0u2?utm_source=generator&si=74a2c7890b1f497d\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "5b6b0a5",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2wsgsKAjTXhI37oeHxUmoh?utm_source=generator&si=16ca6550424b401b\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "844f8a3",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/09ri1aXBEU4oiRPYeQs6W2?utm_source=generator&si=f4c67edbcbe9448f\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c47e18d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5A4t27Ggnya41LftI8tsqW?utm_source=generator&si=917281d8ea5a464e\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "103f2f9",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7lGpHZ3Xt4fe5wJQPummcX?utm_source=generator&si=9aad8268b8604d22\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "1c74464",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0q5mpK3glZuGfflkxN0Yyg?utm_source=generator&si=a021c7668df14231\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d04e6ed",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6HCeglfC52ztCkz8xtGiA9?utm_source=generator&si=46eeb32f18744e99\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "b919d87",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6553V3s26gKxVUHBqcarVx?utm_source=generator&si=1f5085d0eba6403b\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f8b85df",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0sdEieCtqOM7FJM2GMjiJ7?utm_source=generator&si=db81b55e055c479f\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "9abbfd3",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/66AUlOSvKGQFakqYhAd3I9?utm_source=generator&si=926b52a705c44277\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d943ffe",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4VIUT20A4hb77sJxH9IfaT?utm_source=generator&si=1a8fac66f5de40c9\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ffbdd62",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6ln0te65SYeH1IAKk60tPl?utm_source=generator&si=12dce981f7c5424a\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "cbdcf29",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2f1GJr91WQj0D2A3GvEsuA?utm_source=generator&si=77c811ac586543af\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "0468634",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5ddQgaIagjZBFwepFFVcll?utm_source=generator&si=9f9a32a2122e403b\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8d1077e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6E38dCIFmjKPUOVu1AWHR5?utm_source=generator&si=f599aa02665c4722\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d518ff8",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0Xl14yPVfqFExRM9LfnPlC?utm_source=generator&si=cbcdc963cb4a4b0e\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "63503a9",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5soncReF4SLdgAwqIH6Rq2?utm_source=generator&si=604cdfef49c24d31\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "aed70e9",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3xsIWiTpGmUoh6CXWTjIxN?utm_source=generator&si=f81e848228ba47dd\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "674a051",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/41dSIw0qoctZ3TGHqZwKRG?utm_source=generator&si=c35c28f72b3a4e45\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "1f390d7",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6XilQ9pKmsDr0gHyG1RWtb?utm_source=generator&si=621d712ad992400c\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f406737",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/635WankWedjztPgyPAQlSa?utm_source=generator&si=e642c47304564f49\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a14140e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4oClpM01tiG1flvnKdF2OB?utm_source=generator&si=028d8785b0424ec9\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2eae0da",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6PNTWB1BqQ1kIaJPjv3IAj?utm_source=generator&si=c205ceebf6c04ce7\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ae7ede2",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3skP3Pbc0eSR5brczUw58G?utm_source=generator&si=f378489730cf4513\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e0e9cbc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3hYZLWpilBttZfaqhjBtrB?utm_source=generator&si=7e7bec570a324278\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "1571749",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1ce1tuSzVRihkAkY2lABpE?utm_source=generator&si=ab09d6f8d4714a5d\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "560cac5",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3DqMgg39iQyodL9DYRnPfF?utm_source=generator&si=3e9d60146aad4360\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e19d8db",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0jNtqGpJT7X4tx3c3Vp5Um?utm_source=generator&si=4ba219d34e1542c4\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "511faa2",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5JeKkTKP2FhdcYiTzi1kdb?utm_source=generator&si=0d14c9e433064ea7\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8fadf02",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6wRfF2577txG8dgz7lTJpA?utm_source=generator&si=3da945e5b1224e0c\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "0c69424",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1KntxXCpGGygcDUKq36bf1?utm_source=generator&si=43665132cf614fa6\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "195e3bb",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/07viiGyKcwtUKIK28oISt5?utm_source=generator&si=b114d70d9bd94a90\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f5d817d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6DmZZHP31LyQHtnEK0TKx0?utm_source=generator&si=53ce558706624539\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c782b78",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5IoerqSVOa2cQ3txUIOriy?utm_source=generator&si=b021ee2002c74bdc\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c6c286f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0aqxDz3vDJ2F3zVRFx33ur?utm_source=generator&si=4d46e58051e54483\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e7d7586",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3siWg7thaKhNIvFkJ4q0XW?utm_source=generator&si=a9141bfed20b4ded\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f5e95db",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6gpEXofHULENtqXps88aoB?utm_source=generator&si=130dfd624eae42ce\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "29aea60",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4Mmt5la7zNweXKlBE7YMxD?utm_source=generator&si=b5b685e1e3d748cf\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c745d5d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/79uMslV4BDZIk5giXeGHff?utm_source=generator&si=ae64478ee68f48c5\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8ea3c13",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0i1RrzX7luMVZyxnEDbwWD?utm_source=generator&si=169eaf8f7ced47bb\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "4f67d45",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7K8jtrlyJnu8k4FICvsHBH?utm_source=generator&si=ff3641e5972a43aa\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "092c295",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6ctzck6o4zOSsQKJMntP0N?utm_source=generator&si=bbee7f6906064613\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "be95216",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6PmcrkU8zaqHeOy09JjnOA?utm_source=generator&si=66b62014a7dd4819\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "343b4b7",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7c2uUpUOZ59S8QilZLlN14?utm_source=generator&si=9c10013f5fbd4e5f\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "fb0e4e6",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3pfsOmnp0QaZh6kYpLtmWj?utm_source=generator&si=3dbbc515a09640da\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f7b1f00",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6xoPrJHfDFMbG19cJ53OVk?utm_source=generator&si=4fb1f516f15a4dde\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "9a72be1",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4t8DguTWHwdmghURK1Z3ox?utm_source=generator&si=8c47989a41004f63\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a20321f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0ARApRxpzIVgalSJia7aKb?utm_source=generator&si=2f4faa836a324b09\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8bcdc0a",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0eOriaWgQwKEYj1WweiFMP?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "74c9a3a",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6sZyOcsU9rTheAzdMMymvN?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "6b9e5e3",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/14aFHdhlePMU3Iov0jWUkY?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e12a237",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5maOaBqNoh8JIx5qR90e5V?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "4ec519c",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1dYIc9tHlINjbwiBmN2Z3B?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d25004b",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7JmrXPctrhYgTpQ5TKDT4c?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d44bf29",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4TUPBuZVx8d2aTGcSzGyz5?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "625f975",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1YFYVhtZ77JOCYf74Bjc6h?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "72bbde5",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1kF5ZQ5H82VHbDOl6gSa20?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a71284d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6alHFIB8i7R7m9vvPGk4Ot?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "830312c",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/73wLCdtgilME0uVY5gapIO?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "16a7e75",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1Udaqd5bMEp1gykpidvOZw?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2fac473",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3lsHjFANiBGzvkbqtXsFUo?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "6295a7c",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7rDozqJPQeBRn6PUxgQQ8M?utm_source=generator&theme=0\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a25f5ce",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1M8Bf1YqySkhuQKqnwBo0B?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "f4994a0",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7IN1ikiLkccuR2o4OzUtXX?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ebfc96e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1R1CU0Lj1rzNUC6Hg3raQj?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "96446a0",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/74ogyFdC9PdqjtwTp0JK3H?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d0ba41b",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1L4Y2uFYIQ4gtJyTLrc70N?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ea14b1d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5Lu8EEQgmYn0fpAHX9ovxS?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d6f6dc4",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3ALLkx15GfIbMpBgRG04kF?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "06c8b41",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0tqJRnnJmwvOrONXLYsHNU?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a5a8936",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7rKHcynLEDjXbjGSObfNxr?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "59139a8",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6JSTD3TSk5XDOEFOYNCNac?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e2a5167",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4Is7XL2WwYk2jQPuiUtCYt?utm_source=generator&theme=0\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c079839",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1SCFARdUFUCjQ44vgcMht7?utm_source=generator&theme=0\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "537fd82",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/79pqvLUS84izs3WjBCG8j9?utm_source=generator&theme=0\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8fcbe5e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3ULKAzwQcoc9T7kOnm8FD8?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8785d68",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0ilIaUo5scd0QAnFM1xcft?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "90ad177",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2myrd0P5MxH74EqG6nWHqO?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "c908d50",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4G67wAwTy5VKwCL2i4lMbI?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "4835e23",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3sgbUyqRbeWDsWK8lCKqFZ?utm_source=generator&theme=0\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "cfb6c47",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5J5BLVZ7Iptes4ICP6sQyk?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2c445bc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1VhF9xb3PsGNJGa6WMR5WW?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "84134ed",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2NIgIdKopp5dS9edu9qHjX?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "af72e1d",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0oM9YoE2icRTn56UwKOys3?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2fa23a0",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4BC7dAQBv0PBCwDFStM7Ce?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "4ee0df8",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5w6eJVcfZSX6WdzvTHihUS?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ef57f93",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5qQLrSTUamxdMAP92Nzsk1?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "6934622",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/670BpCbAsHFDOIu8ameek8?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "731ed18",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4cihGiMd6oQGIqHklisqL9?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ec73844",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2i34J01jhhExzcnakM51eg?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "656db27",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4puV1H5H532eUKjfgSZOG1?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "555b9c0",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7HJjuBpRdYaRRHHP6iemwY?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "680ea82",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6FXEIyVLo2k7BSQlGSlZvU?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "6a413e3",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0JE7dNGm7rXTt7uMNO0QhT?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>",
+          "_title": "HTML"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "bed0764",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6Xh1wkh43UVc522rxxuG0k?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "b34fbc4",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/52MHd5dxSIn9o5IYe3hggk?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a51c0f9",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe data-testid=\"embed-iframe\" style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2oiD9adnhkqFXj1radlZjT?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "29b6ad4",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3mngxazoUzDJYSfovmBwkA?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "327619a",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1mw4zHbFXvN3DAsHPi2kh9?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "5677638",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2IU8CMKrb5JofUXrPRO4DT?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "507d83e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1FTEBDjXqouosaRT1WwZfE?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2fdbe3e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2DqLnlZbmGCt0zbP3ynCRX?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "4512259",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/65Z0byP32Ld22OwUlriJxY?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "071d1c1",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0jamBdJaJqA3yjLyW7rvTb?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a5769de",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6K9pxUqpfd07SAPqFlfsYO?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d63c527",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4OUcEAhU3NI0RviyxTPTZy?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "02c3296",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/06irEvF2nIJUaXWN5o9GIu?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "1a33000",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2oFsmMMJoCzXdyDZTEUAIt?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "41496cc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/01e1MUvYYrUGAiqTDJTtoP?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "ce5dbfc",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/5ptZQJdjzSTtpARbwm96fZ?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "fb4796e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/719yAJLeAD3d6jH5SSXb4t?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "91ef13a",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2fgek5hQOU6lUrzqhDNjNV?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "a765a80",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3z8R3hLxsoulP1y4uG2WE5?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "83dd015",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4kY7URun4VEJIf8EhX07tx?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "82aef1f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3rGjK0BG7Sftq6X8cxbSsr?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "24c35a9",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/1zZiM7FmuPUdnzv4n5VNKs?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e6775b5",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3w6U39RSGiPdAIxOAhOwtg?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "9258633",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0twqglJ8rWfX9DHReHMMNw?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "19edd0c",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/2kexD8gydQIcQI3JcDMQPW?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d6ceede",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0VkvkzY2fhMxRpZlYcFTT5?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "56c7174",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3EjdNqoC6AM54M3UficFhS?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2079c7c",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4UD1h8I1hKJFoCPiagIxiR?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "300f8bd",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4hp6jgSaVSN6yWIlx1q66E?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "36e4d70",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3VVqOKAN7iTMnNAzc91vHi?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2d74c0f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6H9YgQtLQ8qvzQsNx9luWh?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e251da2",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7mkCOV6urn6hKCkcSNKGl3?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "d2ea8da",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/6vXYWppm8rxbgSjxb5GxZM?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "498974e",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/36VZAycFaa0Dm3BVkZnkAR?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "8166b02",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/51LUyaJVfFCwonwJnx7xcP?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "864df5f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0Wsy9bs7iOLG141LXHlLm9?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "41283c3",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/0DspXfUgTTNVCkkimYAKMD?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "9927cca",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/3DVOfOCWo3bkM9lWorYfpI?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "e9a4c7f",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/04CTW2xmFNbZtnpIxE8d2z?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "adb1654",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/4jt5TyBs1WzEUpWATT5873?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        },
+        {
+         "id": "2a36c03",
+         "elType": "widget",
+         "settings": {
+          "content_width": "full",
+          "html": "<iframe style=\"border-radius:12px\" src=\"https://open.spotify.com/embed/episode/7Iy6dUchIQ1AN2Am78Yw2X?utm_source=generator\" width=\"100%\" height=\"152\" frameBorder=\"0\" allowfullscreen=\"\" allow=\"autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture\" loading=\"lazy\"></iframe>"
+         },
+         "elements": [],
+         "widgetType": "html"
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "6cc2b98",
+     "elType": "widget",
+     "settings": {
+      "html": "<div class=\"load_more_cont\">\r\n    <button id=\"load-more-spoti\">\r\n        <span>Load More</span>\r\n        <svg aria-hidden=\"true\" class=\"e-font-icon-svg e-fas-arrow-right\" viewBox=\"0 0 448 512\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3z\"></path></svg>\r\n    </button>\r\n</div>\r\n\r\n<script>\r\ndocument.addEventListener(\"DOMContentLoaded\", function () {\r\n  const items = document.querySelectorAll(\"#spoti-grid-play-cus-id .elementor-widget-html\");\r\n  const loadMoreBtn = document.getElementById(\"load-more-spoti\");\r\n  let itemsToShow = 10;\r\n\r\n  // Hide all except first 10\r\n  items.forEach((item, index) => {\r\n    if (index >= itemsToShow) {\r\n      item.style.display = \"none\";\r\n    }\r\n  });\r\n\r\n  loadMoreBtn.addEventListener(\"click\", function () {\r\n    itemsToShow += 10;\r\n    items.forEach((item, index) => {\r\n      if (index < itemsToShow) {\r\n        item.style.display = \"block\";\r\n      }\r\n    });\r\n\r\n    // Hide button if no more items\r\n    if (itemsToShow >= items.length) {\r\n      loadMoreBtn.style.display = \"none\";\r\n    }\r\n  });\r\n});\r\n</script>\r\n"
+     },
+     "elements": [],
+     "widgetType": "html"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "6621c2a",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "content_width": "full",
+    "_title": "Getting Started Form"
+   },
+   "elements": [
+    {
+     "id": "4c64cf4",
+     "elType": "widget",
+     "settings": {
+      "template_id": "662"
+     },
+     "elements": [],
+     "widgetType": "template"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

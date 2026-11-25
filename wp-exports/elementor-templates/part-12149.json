@@ -1,0 +1,361 @@
+{
+ "id": 12149,
+ "title": "Webinar Countdown and Form",
+ "type": "container",
+ "content": [
+  {
+   "id": "d21fdd2",
+   "elType": "container",
+   "settings": {
+    "flex_gap": {
+     "column": "30",
+     "row": "30",
+     "isLinked": true,
+     "unit": "px",
+     "size": 30
+    },
+    "padding_mobile": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "css_classes": "webinar-sticky",
+    "padding_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "content_width": "full"
+   },
+   "elements": [
+    {
+     "id": "3ac429f",
+     "elType": "widget",
+     "settings": {
+      "title": "Webinar starts in",
+      "header_size": "h5",
+      "__globals__": {
+       "title_color": "globals/colors?id=accent",
+       "typography_typography": ""
+      },
+      "title_color": "#04264D",
+      "typography_typography": "custom",
+      "typography_font_family": "Schibsted Grotesk",
+      "typography_font_size": {
+       "unit": "rem",
+       "size": 1,
+       "sizes": []
+      },
+      "typography_font_weight": "500",
+      "typography_line_height": {
+       "unit": "custom",
+       "size": "",
+       "sizes": []
+      },
+      "typography_line_height_mobile": {
+       "unit": "rem",
+       "size": "",
+       "sizes": []
+      }
+     },
+     "elements": [],
+     "widgetType": "heading"
+    },
+    {
+     "id": "cb53968",
+     "elType": "widget",
+     "settings": {
+      "custom_labels": "yes",
+      "label_days": "days",
+      "label_hours": "hours",
+      "label_minutes": "mins",
+      "label_seconds": "secs",
+      "__dynamic__": {
+       "due_date": "[elementor-tag id=\"ac91a90\" name=\"acf-date-time\" settings=\"%7B%22key%22%3A%22field_665d9eafa6cb9%3Acountdown%22%7D\"]"
+      },
+      "__globals__": {
+       "box_background_color": "globals/colors?id=92b9c16",
+       "digits_color": "globals/colors?id=accent",
+       "label_color": "globals/colors?id=accent",
+       "digits_typography_typography": "globals/typography?id=e47f4e7",
+       "label_typography_typography": ""
+      },
+      "box_border_radius": {
+       "unit": "px",
+       "top": "8",
+       "right": "8",
+       "bottom": "8",
+       "left": "8",
+       "isLinked": true
+      },
+      "box_padding": {
+       "unit": "px",
+       "top": "8",
+       "right": "13",
+       "bottom": "8",
+       "left": "13",
+       "isLinked": false
+      },
+      "_css_classes": "webinar-countdown",
+      "expire_actions": [],
+      "box_background_color": "#F6F6F6",
+      "digits_color": "#04264D",
+      "digits_typography_typography": "custom",
+      "digits_typography_font_family": "Space Grotesk",
+      "digits_typography_font_size": {
+       "unit": "rem",
+       "size": 1.25,
+       "sizes": []
+      },
+      "digits_typography_font_weight": "bold",
+      "digits_typography_line_height": {
+       "unit": "custom",
+       "size": "130%",
+       "sizes": []
+      },
+      "label_color": "#04264D",
+      "label_typography_typography": "custom",
+      "label_typography_font_family": "Schibsted Grotesk",
+      "label_typography_font_size": {
+       "unit": "rem",
+       "size": 0.8,
+       "sizes": []
+      },
+      "label_typography_font_weight": "600",
+      "container_width_mobile": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "box_spacing_mobile": {
+       "unit": "px",
+       "size": 15,
+       "sizes": []
+      }
+     },
+     "elements": [],
+     "widgetType": "countdown"
+    },
+    {
+     "id": "74310ae",
+     "elType": "container",
+     "settings": {
+      "content_width": "full",
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "css_classes": "contact-section"
+     },
+     "elements": [
+      {
+       "id": "98323de",
+       "elType": "widget",
+       "settings": {
+        "title": "We're excited to have you join us",
+        "__globals__": {
+         "title_color": "globals/colors?id=accent",
+         "typography_typography": ""
+        },
+        "header_size": "h6",
+        "title_color": "#04264D",
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 1,
+         "sizes": []
+        },
+        "typography_font_weight": "700",
+        "typography_text_transform": "none",
+        "typography_line_height": {
+         "unit": "custom",
+         "size": "",
+         "sizes": []
+        },
+        "typography_line_height_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "content_width": "full"
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "05469c1",
+       "elType": "widget",
+       "settings": {
+        "content_width": "full",
+        "form_name": "Webinar Register Form",
+        "form_fields": [
+         {
+          "custom_id": "your_name",
+          "placeholder": "Your Full Name*",
+          "dynamic": {
+           "active": true
+          },
+          "_id": "68ad27d",
+          "required": "true"
+         },
+         {
+          "custom_id": "org_email",
+          "placeholder": "Work Email*",
+          "dynamic": {
+           "active": true
+          },
+          "_id": "a6ffbad",
+          "required": "true",
+          "field_type": "email"
+         },
+         {
+          "custom_id": "mobile_no",
+          "required": "true",
+          "placeholder": "Mobile Number*",
+          "_id": "1e70a23"
+         },
+         {
+          "custom_id": "org_name",
+          "required": "true",
+          "placeholder": "Your Company*",
+          "_id": "e603829"
+         },
+         {
+          "_id": "bf2de32",
+          "field_type": "hidden",
+          "custom_id": "page",
+          "__dynamic__": {
+           "field_value": "[elementor-tag id=\"1109a4c\" name=\"page-title\" settings=\"%7B%7D\"]"
+          }
+         },
+         {
+          "_id": "f4d3036",
+          "field_type": "hidden",
+          "custom_id": "page_url"
+         },
+         {
+          "_id": "21da3f8",
+          "field_type": "acceptance",
+          "inline_list": "elementor-subgroup-inline",
+          "custom_id": "agree",
+          "required": "true",
+          "acceptance_text": "By submitting this form, I authorize Kanerika to contact me about their offerings, services, events, and other marketing materials. To learn more, see our Privacy and DPA policy"
+         },
+         {
+          "_id": "57518f5",
+          "field_type": "recaptcha_v3",
+          "custom_id": "field_57518f5"
+         }
+        ],
+        "step_next_label": "Next",
+        "step_previous_label": "Previous",
+        "button_text": "Click here for your spot",
+        "button_css_id": "btn_submit",
+        "submit_actions": [
+         "save-to-database",
+         "email",
+         "email2",
+         "redirect"
+        ],
+        "email_to": "redacted@example.com",
+        "email_subject": "New message from Kanerika",
+        "email_content": "Full Name: [field id=\"your_name\"] <br>\nWork Email: [field id=\"org_email\"] <br>\nMobile Number: [field id=\"mobile_no\"] <br>\nCompany: [field id=\"org_name\"] <br>\nWebinar Name: [field id=\"page\"]<br>\nWebinar URL: [field id=\"page_url\"]",
+        "email_from": "redacted@example.com",
+        "email_from_name": "Kanerika",
+        "email_to_2": "[field id=\"org_email\"]",
+        "email_subject_2": "Thank you for connecting with Kanerika",
+        "email_content_2": "<h2>Hello [field id=\"your_name\"], </h2>\nWe have recieved your request. We will be in touch with your shortly. <br>",
+        "email_from_2": "redacted@example.com",
+        "email_from_name_2": "Kanerika",
+        "email_reply_to_2": "redacted@example.com",
+        "mailchimp_fields_map": [],
+        "drip_fields_map": [],
+        "activecampaign_fields_map": [],
+        "getresponse_fields_map": [],
+        "convertkit_fields_map": [],
+        "mailerlite_fields_map": [],
+        "success_message": "Your submission was successful.",
+        "error_message": "Your submission failed because of an error.",
+        "server_message": "Your submission failed because of a server error.",
+        "invalid_message": "Your submission failed because the form is invalid.",
+        "required_field_message": "This field is required.",
+        "_css_classes": "service-contect-form elem-form",
+        "form_metadata": [],
+        "__dynamic__": {
+         "email_subject": "[elementor-tag id=\"c3eef4e\" name=\"site-title\" settings=\"%7B%22before%22%3A%22Webinar%20request%20from%20%22%2C%22after%22%3A%22%20Website%22%7D\"]"
+        },
+        "row_gap": {
+         "unit": "px",
+         "size": 5,
+         "sizes": []
+        },
+        "form_validation": "custom",
+        "tnp_fields_map": [
+         {
+          "remote_id": "consent",
+          "remote_label": "Consent checkbox",
+          "remote_type": "text",
+          "_id": "6f9b9c3"
+         },
+         {
+          "remote_id": "email",
+          "remote_label": "Email",
+          "remote_type": "email",
+          "remote_required": true,
+          "_id": "6b1dd5a"
+         },
+         {
+          "remote_id": "name",
+          "remote_label": "First Name",
+          "remote_type": "text",
+          "_id": "c3d9098"
+         },
+         {
+          "remote_id": "surname",
+          "remote_label": "Last Name",
+          "remote_type": "text",
+          "_id": "12cd317"
+         },
+         {
+          "remote_id": "listset",
+          "remote_label": "Set of lists",
+          "remote_type": "text",
+          "_id": "dd93901"
+         }
+        ]
+       },
+       "elements": [],
+       "widgetType": "form"
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "7b9e204",
+     "elType": "widget",
+     "settings": {
+      "space": {
+       "unit": "px",
+       "size": 30,
+       "sizes": []
+      }
+     },
+     "elements": [],
+     "widgetType": "spacer"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

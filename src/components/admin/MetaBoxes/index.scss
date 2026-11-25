@@ -1,0 +1,63 @@
+// Gutenberg's "Meta Boxes" bar between the writing area and the boxes below it.
+.kc-metaboxes {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 24px 0 16px;
+
+  &--empty {
+    display: none;
+  }
+}
+
+.kc-metaboxes__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #c3c4c7;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+  color: #1e1e1e;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #8c8f94;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3858e9;
+    outline-offset: 1px;
+  }
+}
+
+.kc-metaboxes__title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kc-metaboxes__chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+.kc-metaboxes--open .kc-metaboxes__chevron {
+  transform: rotate(180deg);
+}
+
+// Hidden boxes: the ACF boxes and the SEO box that follow the bar.
+.kc-meta-collapsed > .kc-metabox,
+.kc-meta-collapsed > .group-field {
+  display: none !important;
+}
+
+// Scrolling to the boxes leaves room for the sticky toolbar above them.
+.kc-metaboxes ~ .kc-metabox,
+.kc-metaboxes ~ .group-field {
+  scroll-margin-top: calc(var(--doc-controls-height, 60px) + 16px);
+}

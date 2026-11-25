@@ -1,0 +1,668 @@
+/*
+ * Blog post page (Reuse Templates > Post page, layout "Blog"). Sizes measured on kanerika.com
+ * (template "blog details" 5614) at 1440 and 390 px.
+ */
+.bp {
+  padding-bottom: 0;
+  color: #04264d;
+}
+
+/* Breadcrumbs: 16px under the header, 48px above the columns. One line of text that wraps
+   (the post title continues after "Blogs" instead of moving to a line of its own). */
+.pp .bp-crumbs {
+  display: block;
+  margin: 16px 0 48px;
+  padding: 0;
+}
+
+.bp-crumbs .pp-crumbs__sep {
+  display: inline-block;
+  margin: 0 12px;
+  vertical-align: -1px;
+}
+
+/* Table of contents column (27%) and the post (73%), 28px apart. */
+.bp-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 27.31fr) minmax(0, 72.69fr);
+  column-gap: 28px;
+  align-items: start;
+  height: 100%;
+}
+
+.bp-side {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.bp-side__sticky {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* Table of contents (Elementor TOC widget). */
+.bp-toc {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #9da5ae;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+
+.bp-toc__title {
+  margin: 0;
+  padding: 20px;
+  border-bottom: 1px solid #004f98;
+  color: #04264d;
+  font: 700 16px/25.6px var(--font);
+}
+
+.bp-toc__body {
+  max-height: min(450px, 50vh);
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bp-toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bp-toc__list li {
+  margin-bottom: 16px;
+  font: 400 14px/22.4px var(--font-alt);
+}
+
+.bp-toc__list li:last-child {
+  margin-bottom: 0;
+}
+
+.bp-toc__list a {
+  color: #04264d;
+  font: 400 14px/22.4px var(--font-alt);
+  text-decoration: none;
+}
+
+.bp-toc__list a:hover,
+.bp-toc__list a.is-active {
+  color: #004f98;
+}
+
+.bp-toc__list a.is-active {
+  font-weight: 700;
+}
+
+/* "Add to Preferred Sources" (Google). */
+.bp-pref {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border: 1px solid #dadce0;
+  border-radius: 20px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 14px Arial, sans-serif;
+  text-decoration: none;
+}
+
+.bp-pref:hover {
+  background: #f8f9fa;
+}
+
+/* Social Share */
+.bp-share__title {
+  margin: 0 0 10px;
+  color: #04264d;
+  font: 400 16px/16px Inter, sans-serif;
+}
+
+.bp-share__row {
+  display: flex;
+  gap: 5px;
+}
+
+.bp-share__row a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 37px;
+  color: #04264d;
+}
+
+.bp-share__row a:hover {
+  color: #1664df;
+}
+
+/* Title, read time · date · author, Submit Guest Post */
+.bp-main {
+  min-width: 0;
+}
+
+.bp-title {
+  margin: 0;
+  color: #04264d;
+  font: 600 45px/58.5px var(--font-alt);
+  letter-spacing: normal;
+}
+
+.bp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.bp-meta__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #04264d;
+  font: 400 16px/25.6px var(--font);
+}
+
+.bp-meta__list li {
+  position: relative;
+}
+
+/* Divider between the items: 2px, 80% of the line, in the middle of the 24px gap. */
+.bp-meta__list li + li::before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: -13px;
+  width: 2px;
+  height: 80%;
+  background: rgb(4 38 77 / 41%);
+}
+
+.bp-meta__author {
+  color: #1664df;
+  text-decoration: none;
+}
+
+.bp-guest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #1664df;
+  font: 600 16px/25.6px var(--font);
+  letter-spacing: 0.1px;
+  text-decoration: none;
+}
+
+.bp-guest svg {
+  color: #004f98;
+}
+
+.bp-guest:hover {
+  color: #004f98;
+}
+
+/* Banner: the featured image, 390px high, 50px under the meta line. */
+.bp-banner {
+  margin-top: 50px;
+}
+
+.bp-banner img {
+  display: block;
+  width: 100%;
+  height: 390px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+/* The post's content */
+.bp-content {
+  margin-top: 16px;
+  color: #04264d;
+  font: 400 16px/25.6px var(--font);
+}
+
+.bp-content .prose {
+  display: flow-root;
+  font-size: 16px;
+}
+
+.bp-content .prose > * {
+  margin-top: 0;
+}
+
+.bp-content p {
+  margin: 0 0 14.4px;
+}
+
+.bp-content h2 {
+  margin: 8px 0 16px;
+  color: #073d73;
+  font: 700 32px/41.6px var(--font-alt);
+  letter-spacing: normal;
+}
+
+.bp-content h3 {
+  margin: 8px 0 16px;
+  color: #073d73;
+  font: 700 20.8px/26.208px var(--font);
+  letter-spacing: normal;
+}
+
+.bp-content h4 {
+  margin: 8px 0 12px;
+  color: #073d73;
+  font: 700 18px/1.4 var(--font);
+}
+
+.bp-content ul,
+.bp-content ol {
+  margin: 0 0 32px;
+  padding-left: 0;
+}
+
+.bp-content li {
+  margin: 0 0 7.2px;
+  padding-left: 0;
+}
+
+.bp-content li::marker {
+  color: inherit;
+}
+
+.bp-content a {
+  color: #1664df;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.bp-content a:hover {
+  text-decoration: underline;
+}
+
+.bp-content .rt-figure {
+  margin: 48px auto;
+  text-align: center;
+}
+
+.bp-content .rt-figure img {
+  display: block;
+  width: 100%;
+  max-width: 825px;
+  height: auto;
+  margin: 16px auto 0;
+}
+
+.bp-content table {
+  display: table;
+  width: 100%;
+  margin: 21.6px 0;
+  border-collapse: collapse;
+  font-size: 14.4px;
+  line-height: 23.04px;
+}
+
+.bp-content th,
+.bp-content td {
+  padding: 10px 12px;
+  border: 1px solid #d9e2ef;
+  text-align: left;
+}
+
+.bp-content th {
+  background: #04264d;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* FAQ (the post's FAQ Data), at the end of the content. */
+.bp-faq h2 {
+  margin: 8px 0 16px;
+  font-weight: 600;
+}
+
+.bp-faq__item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 0;
+  border-bottom: 3px solid #e6eaee;
+}
+
+.bp-faq__item h3 {
+  margin: 8px 0 0;
+  font-weight: 400;
+}
+
+.bp-faq__answer p:first-child {
+  margin-top: 10px;
+}
+
+/* Author and reviewer */
+.bp-people {
+  margin-top: 40px;
+  padding: 48px 0;
+  background: linear-gradient(270.91deg, #fff2d3 -8.57%, #deeeff 96.63%);
+  scroll-margin-top: 80px;
+}
+
+.bp-people__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.bp-person__heading {
+  margin: 0 0 16px;
+  color: #04264d;
+  font: 600 20px/26px var(--font);
+}
+
+.bp-person__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.bp-person__photo {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.bp-person__text {
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.bp-person__name {
+  margin: 0;
+  color: #04264d;
+  font: 400 18px/25.6px var(--font-alt);
+}
+
+.bp-person__name strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bp-person__bio {
+  margin: 10px 0 0;
+  color: #04264d;
+  font: 400 16px/25.6px var(--font);
+}
+
+.bp-person__link {
+  display: inline-block;
+  margin-top: 14px;
+  color: #1664df;
+  font: 400 16px/25.6px var(--font);
+  text-decoration: none;
+}
+
+/* Related resources */
+.bp-related {
+  padding: 80px 0 89px;
+}
+
+.bp-related .pp-wrap {
+  padding: 0 20px;
+}
+
+.bp-related__heading {
+  margin: 20px 0 20px;
+  color: #04264d;
+  font: 700 32px/41.6px var(--font-alt);
+  letter-spacing: normal;
+  text-align: center;
+}
+
+.bp-related__row {
+  display: grid;
+  grid-template-columns: minmax(0, 804fr) minmax(0, 401fr);
+  gap: 16px;
+}
+
+.bp-related__row--full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* No related posts yet: the "Write for Us" card alone, at its usual width. */
+.bp-related__row--promo-only {
+  grid-template-columns: minmax(0, 401px);
+  justify-content: center;
+}
+
+.bp-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.bp-carousel__track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.bp-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.bp-carousel__track > .bp-card {
+  flex: 0 0 calc((100% - 20px) / 2);
+  scroll-snap-align: start;
+}
+
+.bp-carousel__arrow {
+  position: absolute;
+  top: 143px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 48%);
+  color: #04264d;
+  cursor: pointer;
+}
+
+.bp-carousel__arrow:hover {
+  color: #1664df;
+}
+
+.bp-carousel__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bp-carousel__arrow--prev {
+  left: 0;
+}
+
+.bp-carousel__arrow--next {
+  right: 0;
+}
+
+/* Card (loop item 7528): image, date, title, Read More. The whole card is the link. */
+.bp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+
+.bp-card__image {
+  height: 160px;
+  overflow: hidden;
+  background: #e8edf3;
+}
+
+.bp-card__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.bp-card:hover .bp-card__image img {
+  transform: scale(1.05);
+}
+
+.bp-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px 20.8px 31px;
+}
+
+.bp-card__date {
+  display: block;
+  color: #04264d;
+  font: 600 13.6px/17px var(--font);
+}
+
+.bp-card__title {
+  display: -webkit-box;
+  margin: 14px 0 0;
+  overflow: hidden;
+  color: #04264d;
+  font: 700 24px/31.2px var(--font);
+  letter-spacing: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bp-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bp-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #1664df;
+  font: 600 14.4px/23.04px var(--font);
+}
+
+.bp-related__all {
+  margin: 56px 0 0;
+  text-align: center;
+}
+
+.bp-related__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #1664df;
+  font: 600 16px/25.6px var(--font);
+  text-decoration: none;
+}
+
+/* Tablet and phone: no left column (as on kanerika.com), one column. */
+@media (max-width: 1024px) {
+  .bp-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-side {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .pp .bp-wrap {
+    padding: 0 16px;
+  }
+
+  .pp .bp-crumbs {
+    margin: 16px 0;
+  }
+
+  .bp-main {
+    padding: 0 6.4px;
+  }
+
+  .bp-title {
+    font-size: 25px;
+    line-height: 32.5px;
+  }
+
+  .bp-meta {
+    margin-top: 16px;
+  }
+
+  .bp-banner {
+    margin-top: 31px;
+  }
+
+  .bp-banner img {
+    height: 164px;
+  }
+
+  .bp-content h2 {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+
+  .bp-people {
+    padding: 38.4px 0;
+  }
+
+  .bp-people__row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 22.4px;
+  }
+
+  .bp-person__heading {
+    text-align: center;
+  }
+
+  .bp-person__row {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bp-person__photo {
+    width: 60px;
+    height: 60px;
+  }
+
+  .bp-person__text {
+    padding-top: 0;
+  }
+
+  .bp-related__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-carousel__track > .bp-card {
+    flex-basis: 100%;
+  }
+}

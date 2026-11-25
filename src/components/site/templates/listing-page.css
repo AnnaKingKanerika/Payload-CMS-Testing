@@ -1,0 +1,1137 @@
+/*
+ * Listing pages (Reuse Templates > Listing page). Same layouts as the Elementor archive templates,
+ * e.g. Blogs: Latest Articles, a gradient band with
+ * filters and the 3-column grid, numbered pages, then the video library on #EFF7FF.
+ */
+.bl {
+  color: #04264d;
+  font-family: var(--font);
+}
+
+.bl a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The whole card is the link (Elementor "clickable-box"). */
+.bl-latest__card,
+.bl-card,
+.bl-video {
+  position: relative;
+}
+
+.bl-stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.bl-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 10px 0;
+  color: rgb(4 38 77 / 50%);
+  font-size: 0.9rem;
+}
+
+.bl-crumbs a:hover {
+  color: #04264d;
+}
+
+/* Latest Articles: newest post with its image, the next two as text cards. */
+.bl-latest {
+  padding: 56px 0 58px;
+}
+
+.bl-latest__heading {
+  margin: 0 0 40px;
+  padding: 0 10px;
+  font: 700 45px/1.2 var(--font-alt);
+}
+
+.bl-latest__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.bl-latest__side {
+  display: grid;
+  gap: 2rem;
+}
+
+.bl-latest__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f5f5f5;
+}
+
+.bl-latest__image {
+  height: 282px;
+  overflow: hidden;
+}
+
+.bl-latest__image img,
+.bl-card__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.bl-latest__card:hover img,
+.bl-card:hover img {
+  transform: scale(1.1);
+}
+
+.bl-latest__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 24px;
+}
+
+.bl-latest__date {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.bl-latest__title {
+  margin: 0 0 1rem;
+  font: 700 26px/1.2 var(--font);
+}
+
+.bl-latest__card:hover .bl-latest__title {
+  color: #004f98;
+}
+
+.bl-latest__excerpt {
+  display: -webkit-box;
+  margin: 0 0 15px;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bl-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Filters and grid on the brand gradient. */
+.bl-list {
+  padding: 80px 0;
+  background: linear-gradient(93.09deg, #deeeff -6.32%, #f6f2ff 60.48%, #fff9ec 101.12%);
+  scroll-margin-top: var(--header-h);
+}
+
+.bl-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.bl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 7px;
+  width: 60%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-chip {
+  display: block;
+  padding: 8px 15px;
+  border: 1px solid #deeeff;
+  border-radius: 1rem;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.bl-chip:hover:not([aria-pressed='true']) {
+  border-color: #04264d;
+  background: #b6ddff;
+}
+
+.bl-chip[aria-pressed='true'] {
+  border-color: #04264d;
+  background: #deeeff;
+  font-weight: 800;
+}
+
+.bl-select {
+  position: relative;
+  flex: none;
+}
+
+.bl-select select {
+  display: block;
+  width: 220px;
+  padding: 12px 40px 12px 20px;
+  overflow: hidden;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+}
+
+.bl-select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 9px;
+  height: 9px;
+  border: solid #04264d;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.bl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.bl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bl-card__image {
+  height: 200px;
+  overflow: hidden;
+  border: 1px solid #ddeeff;
+  border-radius: 16px;
+  background: #dceaf8;
+}
+
+.bl-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -4px;
+}
+
+.bl-card__avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.bl-card__meta p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: #04264d;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.bl-card__author {
+  font-weight: 500;
+}
+
+.bl-card__title {
+  margin: 0;
+  color: #152c56;
+  font: 700 20px/1.3 var(--font-alt);
+}
+
+.bl-card:hover .bl-card__title {
+  color: #004f98;
+}
+
+.bl-empty {
+  margin: 0;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.bl-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 50px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bl-pages > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+}
+
+.bl-pages > span[aria-hidden='true'] {
+  opacity: 0.35;
+}
+
+.bl-pages a:hover {
+  color: #184f98;
+}
+
+.bl-pages__current {
+  border-radius: 50%;
+  background: #184f98;
+  color: #fff;
+}
+
+/* Video library */
+.bl-videos {
+  padding: 80px 0;
+  background: #eff7ff;
+}
+
+.bl-videos__heading {
+  margin: 0 0 30px;
+  font: 700 32px/1.2 var(--font-alt);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.bl-videos__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bl-video {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(4 38 77 / 6%);
+}
+
+.bl-video__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+}
+
+.bl-video__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* YouTube-style play button */
+.bl-video__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 54px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgb(33 33 33 / 85%);
+  transform: translate(-50%, -50%);
+  transition: background-color 0.2s;
+}
+
+.bl-video__play::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 52%;
+  border-width: 7px 0 7px 12px;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  transform: translate(-50%, -50%);
+}
+
+.bl-video:hover .bl-video__play {
+  background: #f00;
+}
+
+.bl-video__meta {
+  margin: 16px 16px 8px;
+  font-size: 14px;
+  white-space: pre;
+}
+
+.bl-video__title {
+  display: -webkit-box;
+  margin: 0 16px 18px;
+  overflow: hidden;
+  font: 500 20px/1.3 var(--font-alt);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bl-video:hover .bl-video__title {
+  color: #004f98;
+}
+
+@media (max-width: 1024px) {
+  .bl-latest__heading {
+    font-size: 36px;
+  }
+
+  .bl-latest__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .bl-latest__side {
+    gap: 1.25rem;
+  }
+
+  .bl-latest__title {
+    font-size: 22px;
+  }
+
+  .bl-grid {
+    gap: 20px;
+  }
+
+  .bl-videos__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .bl-latest {
+    padding: 32px 0 28px;
+  }
+
+  .bl-latest__heading {
+    margin-bottom: 24px;
+    font-size: 30px;
+  }
+
+  .bl-latest__image {
+    height: 200px;
+  }
+
+  .bl-latest__text {
+    padding: 20px;
+  }
+
+  .bl-list,
+  .bl-videos {
+    padding: 48px 0;
+  }
+
+  .bl-filters {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+
+  .bl-chips {
+    width: 100%;
+  }
+
+  .bl-select select {
+    width: 100%;
+    max-width: 230px;
+    font-size: 14px;
+  }
+
+  .bl-grid,
+  .bl-videos__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+/* ---- Sections used by Case Studies and other listing pages ---- */
+
+/* Rounded banner: eyebrow and heading over the background image. */
+.bl-banner {
+  padding-top: 10px;
+}
+
+.bl-banner__box {
+  display: flex;
+  align-items: center;
+  min-height: var(--bl-banner-h, 350px);
+  padding: 32px;
+  border-radius: 16px;
+  background: #dceeff center / cover no-repeat;
+}
+
+/* No background image (Datasheets, Checklists): kanerika.com's "grad4" gradient. */
+.bl-banner__box--plain {
+  padding: 40px;
+  background: linear-gradient(270.91deg, #fff2d3 -8.57%, #deeeff 96.63%);
+}
+
+.bl-banner__box--plain .bl-banner__text {
+  width: 65%;
+  padding-left: 0;
+}
+
+.bl .bl-banner__btn {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  background: #1664df;
+  color: #fff;
+  font: 700 16px/1.2 var(--font-alt, var(--font));
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.bl .bl-banner__btn:hover {
+  background: #0f4fb5;
+  color: #fff;
+}
+
+/* Heading above the grid (Infographics, Datasheets, Checklists). */
+.bl-list__heading {
+  margin: 0 0 32px;
+  color: #04264d;
+  font: 700 32px/1.3 var(--font-alt, var(--font));
+}
+
+.bl-banner__text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 56%; /* kanerika.com: "Infographics that Demystify" fits on one line */
+  padding-left: 10px;
+}
+
+.bl-banner__eyebrow {
+  margin: 0;
+  font: 500 16px/1.3 var(--font);
+  text-transform: uppercase;
+}
+
+.bl-banner__heading {
+  margin: 0;
+  font: 700 45px/1.3 var(--font-alt);
+}
+
+/* Spacing measured on kanerika.com: 78px from the banner, 102px to the CTA band. */
+.bl-intro {
+  padding: 78px 0 102px;
+}
+
+/* No intro (Newsroom): the CTA band keeps its distance from the banner, as on kanerika.com. */
+.bl-banner + .bl-cta {
+  padding-top: 78px;
+}
+
+@media (max-width: 767px) {
+  .bl-banner + .bl-cta {
+    padding-top: 40px;
+  }
+}
+
+.bl-intro p {
+  max-width: 80%;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Blue call-to-action band. */
+.bl-cta__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 48px;
+  border-radius: 16px;
+  background: #1850b5;
+  color: #fff;
+}
+
+.bl-cta__heading {
+  margin: 0 0 10px;
+  font: 700 32px/1.3 var(--font-alt);
+}
+
+.bl-cta__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.bl-cta__btn,
+.bl-form__submit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  color: #fff !important;
+  font: 700 16px/1.5 var(--font-alt);
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.bl-cta__btn {
+  min-width: 250px;
+  letter-spacing: 1px;
+}
+
+.bl-cta__btn:hover,
+.bl-form__submit:hover {
+  filter: brightness(1.08);
+}
+
+/* Case studies, Whitepapers and the other resource pages: white band, filled chips, two dropdowns. */
+.bl--filled .bl-list {
+  padding: 48px 0;
+  background: none;
+}
+
+.bl--filled .bl-chip {
+  padding: 5px 15px;
+  border-color: #deeeff;
+  background: #deeeff;
+  font-family: var(--font-alt);
+}
+
+.bl--filled .bl-chip:hover:not([aria-pressed='true']) {
+  border-color: #04264d;
+  background: #b6ddff;
+}
+
+.bl--filled .bl-chips {
+  gap: 20px 20px;
+  width: 50%;
+}
+
+.bl-selects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2rem;
+}
+
+/* Case study card (Elementor loop item 10354). */
+.bl-case {
+  display: flex;
+  flex-direction: column;
+  padding: 20.8px;
+  border-radius: 16px;
+  background: #eff7ff;
+}
+
+.bl-case__title {
+  display: -webkit-box;
+  margin: 0 0 20px;
+  overflow: hidden;
+  font: 700 24px/1.26 var(--font);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.bl-case:hover .bl-case__title {
+  color: #004f98;
+}
+
+.bl-case__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.bl-case__more svg {
+  color: #1664df;
+}
+
+.bl-case__image {
+  height: 250px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #dceaf8;
+}
+
+.bl-case__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.bl-case:hover .bl-case__image img {
+  transform: scale(1.1);
+}
+
+/* Resource card (Elementor loop item 12310): Whitepapers and the other resource pages. */
+.bl-res {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+
+.bl-res__image {
+  height: 200px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: #e8edf3;
+}
+
+.bl-res__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.bl-res:hover .bl-res__image img {
+  transform: scale(1.05);
+}
+
+.bl-res__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 20.8px 20.8px;
+}
+
+.bl-res__title {
+  display: -webkit-box;
+  margin: 0 0 24px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: #04264d;
+  font: 700 24px/1.3 var(--font-alt, var(--font));
+}
+
+.bl-res__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bl-res__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 16px 24px;
+  border: 1px solid #1664df;
+  border-radius: 8px;
+  color: #1664df;
+  font: 600 16px/1.2 var(--font-alt, var(--font));
+  letter-spacing: 0.5px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.bl-res:hover .bl-res__btn {
+  background: #1664df;
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .bl-res__title {
+    font-size: 20px;
+  }
+}
+
+/* Info card (Elementor loop items 77851 / 81510): Infographics, Datasheets, Checklists. */
+.bl-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f6f6f6;
+}
+
+.bl-info__image {
+  height: 160px;
+  overflow: hidden;
+  background: #e8edf3;
+}
+
+.bl-info__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.bl-info:hover .bl-info__image img {
+  transform: scale(1.05);
+}
+
+.bl-info__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20.8px;
+}
+
+.bl-info__date {
+  color: #04264d;
+  font: 600 13.6px/1.4 var(--font);
+}
+
+.bl-info__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #04264d;
+  font: 700 24px/1.3 var(--font-alt, var(--font));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bl-info__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bl-info__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+  color: #1664df;
+  font: 600 14.4px/1.4 var(--font-alt, var(--font));
+}
+
+.bl-info:hover .bl-info__more {
+  color: #0f4fb5;
+}
+
+@media (max-width: 767px) {
+  .bl-info__title {
+    font-size: 20px;
+  }
+
+  .bl-list__heading {
+    margin-bottom: 20px;
+    font-size: 24px;
+  }
+
+  .bl-banner__box--plain {
+    padding: 24px;
+  }
+
+  .bl-banner__box--plain .bl-banner__text {
+    width: 100%;
+  }
+}
+
+/* "Let’s Transform Your Business" form. */
+.bl-contact {
+  padding: 48px 0 58px;
+  background: linear-gradient(93.09deg, #deeeff -6.32%, #f6f2ff 60.48%, #fff9ec 101.12%);
+}
+
+/* kanerika.com's contact section (Elementor template 662, the same on every page): 1240px wide. */
+.bl-contact > .container {
+  max-width: 1260px;
+  padding: 0 10px;
+}
+
+.bl-contact__heading {
+  margin: 20px 0 42px;
+  color: #ff4f00;
+  font: 700 32px/41.6px var(--font-alt);
+  text-align: center;
+}
+
+/* Image 496px, form 704px, 40px apart. */
+.bl-contact__row {
+  display: grid;
+  grid-template-columns: minmax(0, 496fr) minmax(0, 704fr);
+  align-items: start;
+  gap: 40px;
+}
+
+.bl-contact__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.bl-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+
+.bl-form__wide {
+  grid-column: 1 / -1;
+}
+
+.bl-form input:not([type='checkbox']),
+.bl-form textarea {
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #d0dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 15px/21px var(--font);
+}
+
+.bl-form textarea {
+  height: 112px;
+  min-height: 112px;
+  resize: vertical;
+}
+
+.bl-form input:focus,
+.bl-form textarea:focus {
+  border-color: #1664df;
+  outline: 2px solid rgb(22 100 223 / 20%);
+}
+
+.bl-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.bl-form__consent {
+  display: block;
+  margin-top: 1px;
+  font-size: 16px;
+  line-height: 30px;
+}
+
+/* 7px under the consent text, as on kanerika.com. */
+.bl-form__consent + .bl-form__submit,
+.bl-form__error + .bl-form__submit {
+  margin-top: -17px;
+}
+
+.bl-form__consent input {
+  margin: 0 4px 0 0;
+}
+
+.bl-form__error {
+  margin: 0;
+  color: #c0262d;
+  font-size: 14px;
+}
+
+.bl-form__done {
+  margin: 0;
+  padding: 24px;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 18px;
+  text-align: center;
+}
+
+.bl-form__submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+@media (max-width: 1024px) {
+  .bl-banner__text {
+    width: 70%;
+  }
+
+  .bl-banner__heading {
+    font-size: 36px;
+  }
+
+  .bl-cta__box {
+    padding: 32px;
+  }
+
+  .bl-filters {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bl--filled .bl-chips {
+    width: 100%;
+  }
+
+  .bl-selects {
+    justify-content: flex-start;
+  }
+
+  .bl-contact__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bl-contact__image {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .bl-banner__box {
+    min-height: 220px;
+    padding: 20px;
+    background-position: 70% center;
+  }
+
+  .bl-banner__text {
+    width: 100%;
+    padding: 0;
+  }
+
+  .bl-banner__heading {
+    font-size: 28px;
+  }
+
+  .bl-intro {
+    padding: 28px 0;
+  }
+
+  .bl-intro p {
+    max-width: none;
+  }
+
+  .bl-cta__box {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+  }
+
+  .bl-cta__heading {
+    font-size: 24px;
+  }
+
+  .bl-cta__btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bl--filled .bl-chips {
+    gap: 10px;
+  }
+
+  .bl-selects {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .bl-case__title {
+    font-size: 20px;
+  }
+
+  .bl-case__image {
+    height: 200px;
+  }
+
+  .bl-contact {
+    padding: 16px 0;
+  }
+
+  .bl-contact > .container {
+    padding: 0 16px;
+  }
+
+  .bl-contact__heading {
+    margin: 20px 10px 43px;
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+
+  .bl-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+  }
+
+  .bl-form input:not([type='checkbox']) {
+    padding: 12px;
+  }
+
+  .bl-form textarea {
+    height: 100px;
+    min-height: 100px;
+  }
+
+  .bl-form__consent {
+    margin-top: 2px;
+    line-height: 26.5px;
+  }
+
+  .bl-form__consent + .bl-form__submit,
+  .bl-form__error + .bl-form__submit {
+    margin-top: -11px;
+  }
+}
+
+@media (max-width: 767px) {
+  .bl-selects .bl-select select {
+    width: 100%;
+    max-width: none;
+  }
+}

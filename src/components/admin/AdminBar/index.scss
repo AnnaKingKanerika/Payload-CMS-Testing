@@ -1,0 +1,323 @@
+// WordPress-style admin bar, fixed above the whole admin.
+$bar-h: 32px;
+
+:root {
+  --kc-adminbar-h: #{$bar-h};
+}
+
+.kc-adminbar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-modal, 100) + 1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: $bar-h;
+  padding: 0 10px;
+  background: var(--kc-scheme-base, #1d2327);
+  color: var(--kc-scheme-text, #f0f0f1);
+  font-size: 13px;
+  line-height: $bar-h;
+}
+
+.kc-adminbar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: $bar-h;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--kc-scheme-text, #f0f0f1);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  svg {
+    color: var(--kc-scheme-muted, #a7aaad);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--kc-scheme-submenu, #2c3338);
+    color: var(--kc-scheme-accent, #72aee6);
+    outline: none;
+
+    svg {
+      color: var(--kc-scheme-accent, #72aee6);
+    }
+  }
+}
+
+// Search
+.kc-adminbar__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 8px;
+}
+
+.kc-adminbar__search-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--kc-scheme-muted, #a7aaad);
+  pointer-events: none;
+}
+
+.kc-adminbar__search-input {
+  width: 260px;
+  height: 24px;
+  padding: 0 64px 0 28px;
+  border: 1px solid color-mix(in srgb, var(--kc-scheme-muted, #a7aaad) 45%, transparent);
+  border-radius: 3px;
+  background: var(--kc-scheme-submenu, #2c3338);
+  color: var(--kc-scheme-text, #f0f0f1);
+  font: inherit;
+  font-size: 13px;
+  transition: width 0.15s;
+
+  &::placeholder {
+    color: var(--kc-scheme-muted, #a7aaad);
+  }
+
+  &:focus {
+    width: 360px;
+    border-color: var(--kc-scheme-accent, #72aee6);
+    outline: none;
+    background: var(--kc-scheme-base, #1d2327);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.kc-adminbar__kbd {
+  position: absolute;
+  right: 6px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--kc-scheme-muted, #a7aaad) 45%, transparent);
+  border-radius: 3px;
+  color: var(--kc-scheme-muted, #a7aaad);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.kc-adminbar__results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 420px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--theme-bg, #fff);
+  color: var(--theme-text, #1d2327);
+  border: 1px solid var(--theme-elevation-150, #dcdcde);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  line-height: 1.4;
+}
+
+.kc-adminbar__result {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.kc-adminbar__result--active {
+  background: var(--theme-elevation-100, #f0f0f1);
+}
+
+.kc-adminbar__result-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.kc-adminbar__result-meta {
+  flex-shrink: 0;
+  color: var(--theme-elevation-500, #646970);
+  font-size: 12px;
+}
+
+.kc-adminbar__empty {
+  padding: 8px 14px;
+  color: var(--theme-elevation-500, #646970);
+}
+
+// Settings dropdown (hover or keyboard focus)
+.kc-adminbar__menu {
+  position: relative;
+
+  &:hover .kc-adminbar__dropdown,
+  &:focus-within .kc-adminbar__dropdown {
+    display: block;
+  }
+
+  &:hover > .kc-adminbar__item,
+  &:focus-within > .kc-adminbar__item {
+    background: var(--kc-scheme-submenu, #2c3338);
+    color: var(--kc-scheme-accent, #72aee6);
+  }
+}
+
+.kc-adminbar__dropdown {
+  display: none;
+  position: absolute;
+  top: $bar-h;
+  left: 0;
+  min-width: 180px;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--kc-scheme-submenu, #2c3338);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+
+  a {
+    display: block;
+    padding: 0 14px;
+    color: var(--kc-scheme-text, #f0f0f1);
+    line-height: 30px;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--kc-scheme-accent, #72aee6);
+      outline: none;
+    }
+  }
+}
+
+// Push Payload's sticky parts down so they sit below the bar. Unlayered, so these win over Payload's layer.
+body:has(.kc-adminbar) {
+  .nav {
+    top: var(--kc-adminbar-h);
+    height: calc(100vh - var(--kc-adminbar-h));
+  }
+
+  .template-default__nav-toggler-wrapper,
+  .doc-controls {
+    top: var(--kc-adminbar-h);
+  }
+
+  .live-preview-window {
+    top: calc(var(--doc-controls-height) + var(--kc-adminbar-h));
+    height: calc(100vh - var(--doc-controls-height) - var(--kc-adminbar-h));
+  }
+
+  .document-fields__sidebar-wrap {
+    --sidebar-wrap-top: calc(var(--doc-controls-height) + var(--kc-adminbar-h));
+    --sidebar-wrap-height: calc(100vh - var(--doc-controls-height) - var(--kc-adminbar-h));
+  }
+}
+
+@media (max-width: 768px) {
+  .kc-adminbar__item span,
+  .kc-adminbar__kbd {
+    display: none;
+  }
+
+  .kc-adminbar__search-input,
+  .kc-adminbar__search-input:focus {
+    width: 160px;
+    padding-right: 8px;
+  }
+
+  .kc-adminbar__results {
+    position: fixed;
+    top: calc(var(--kc-adminbar-h) + 4px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}
+
+// Primary buttons (Save, Publish, Create New) in the colour scheme's button colour.
+// The content area's greys are tinted through Payload's palette (see colorSchemeCSS).
+// Enabled buttons only: disabled ones keep Payload's grey "not yet" look. Pages without a
+// colour scheme (login, forgot password, reset) use the Default scheme's blue.
+.btn--style-primary:not(.btn--disabled):not(:disabled) {
+  --bg-color: var(--kc-scheme-button, #3858e9);
+  --hover-bg: color-mix(in srgb, var(--kc-scheme-button, #3858e9) 82%, #000);
+  --color: #fff;
+  --hover-color: #fff;
+}
+
+// WordPress look for every colour scheme: light grey page (#f0f0f1) with white boxes,
+// fields and tables (Payload's white, --theme-elevation-0). The admin is locked to light mode
+// with admin.theme in payload.config.ts.
+html[data-theme='light'] {
+  --theme-bg: #f0f0f1;
+}
+
+
+// No breadcrumbs (logo / Posts / 5) at the top of admin pages: the admin bar and the
+// sidebar already show where you are. The account avatar on the right stays.
+.app-header__step-nav-wrapper {
+  display: none;
+}
+
+.app-header__controls-wrapper {
+  justify-content: flex-end;
+}
+
+// Profile menu ("Howdy, Name" + avatar) at the right end of the bar, as in WordPress.
+.kc-adminbar__account {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.kc-adminbar .kc-account__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: $bar-h;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kc-scheme-text, #f0f0f1);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: none;
+
+  &:hover,
+  &:focus-visible,
+  &.kc-account__trigger--open {
+    background: var(--kc-scheme-submenu, #2c3338);
+    color: var(--kc-scheme-accent, #72aee6);
+    outline: none;
+  }
+
+  .kc-account__avatar--sm {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+}
+
+// Payload's header row only held the breadcrumbs and the avatar, both now gone from it:
+// hide it on desktop so the content starts right under the admin bar. On phones it stays,
+// because it carries Payload's menu button.
+// The sidebar keeps its own top spacing: that space holds its collapse button.
+@media (min-width: 769px) {
+  .app-header {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .kc-account__howdy {
+    display: none;
+  }
+}

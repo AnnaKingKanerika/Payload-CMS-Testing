@@ -1,0 +1,440 @@
+{
+ "id": 77856,
+ "title": "Infographics Archive",
+ "type": "archive",
+ "conditions": [
+  "include/archive/category/705"
+ ],
+ "page_settings": null,
+ "content": [
+  {
+   "id": "c149ae2",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column"
+   },
+   "elements": [
+    {
+     "id": "a1ebb33",
+     "elType": "container",
+     "settings": {
+      "css_classes": "p-econ"
+     },
+     "elements": [
+      {
+       "id": "2a126e9",
+       "elType": "widget",
+       "settings": {
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "typography_font_size": {
+         "unit": "rem",
+         "size": 0.9,
+         "sizes": []
+        },
+        "typography_font_size_tablet": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "typography_font_size_mobile": {
+         "unit": "rem",
+         "size": "",
+         "sizes": []
+        },
+        "text_color": "#04264D80",
+        "__globals__": {
+         "link_hover_color": "globals/colors?id=secondary"
+        }
+       },
+       "elements": [],
+       "widgetType": "breadcrumbs"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "a4f2811",
+   "elType": "container",
+   "settings": {
+    "css_classes": "blog-banner px-1 py-sm-0",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "flex_gap_mobile": {
+     "column": "0",
+     "row": "0",
+     "isLinked": true,
+     "unit": "px",
+     "size": 0
+    },
+    "content_width": "full"
+   },
+   "elements": [
+    {
+     "id": "1dce4d7",
+     "elType": "container",
+     "settings": {
+      "flex_gap_tablet": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      }
+     },
+     "elements": [
+      {
+       "id": "9c6c404",
+       "elType": "container",
+       "settings": {
+        "flex_direction": "row",
+        "background_overlay_image": {
+         "id": "74801",
+         "url": "https://kanerika.com/wp-content/uploads/2024/10/banner_hexagon.png"
+        },
+        "background_overlay_position": "center right",
+        "background_overlay_repeat": "no-repeat",
+        "background_overlay_opacity": {
+         "unit": "px",
+         "size": 0.05,
+         "sizes": []
+        },
+        "css_classes": "sm-p-1 h-banner-infogra h-mobile-banner grad4 bdr-rad1 p-2  match-width bg-position",
+        "animation": "fadeIn",
+        "animation_delay": 400,
+        "background_image": {
+         "url": "https://kanerika.com/wp-content/uploads/2026/11/Infographics.webp",
+         "id": 196918,
+         "size": "",
+         "alt": "infographics banner image",
+         "source": "library"
+        },
+        "background_position": "center center",
+        "background_repeat": "no-repeat",
+        "background_size": "cover",
+        "background_image_mobile": {
+         "url": "https://kanerika.com/wp-content/uploads/2026/11/Infographic-Mob.webp",
+         "id": 196919,
+         "size": "",
+         "alt": "Infographics banner mobile image",
+         "source": "library"
+        },
+        "background_size_mobile": "cover",
+        "flex_gap_tablet": {
+         "column": "0",
+         "row": "0",
+         "isLinked": true,
+         "unit": "px",
+         "size": 0
+        },
+        "background_position_mobile": "center center",
+        "background_color": "#DEEEFF",
+        "background_color_b": "#FFF2D3",
+        "background_background": "classic"
+       },
+       "elements": [
+        {
+         "id": "74c94fe",
+         "elType": "container",
+         "settings": {
+          "content_width": "full",
+          "width": {
+           "unit": "%",
+           "size": 65
+          },
+          "flex_gap": {
+           "column": "20",
+           "row": "20",
+           "isLinked": true,
+           "unit": "px",
+           "size": 20
+          },
+          "_flex_size": "none",
+          "_element_width": "initial",
+          "flex_align_items_mobile": "flex-start",
+          "_flex_align_self_mobile": "center",
+          "flex_gap_mobile": {
+           "column": "20",
+           "row": "20",
+           "isLinked": true,
+           "unit": "px",
+           "size": 20
+          }
+         },
+         "elements": [
+          {
+           "id": "5496bb7",
+           "elType": "widget",
+           "settings": {
+            "title": "Visual Stories",
+            "header_size": "h6",
+            "typography_typography": "custom",
+            "_css_classes": "sub-heading mb-0",
+            "__globals__": {
+             "title_color": "globals/colors?id=secondary"
+            },
+            "align_mobile": "left",
+            "_animation": "fadeInUp",
+            "_animation_delay": 200
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "90995b6",
+           "elType": "widget",
+           "settings": {
+            "title": "Infographics that Demystify What's Trending",
+            "__globals__": {
+             "title_color": "globals/colors?id=text",
+             "typography_typography": ""
+            },
+            "_element_width": "inherit",
+            "_element_custom_width": {
+             "unit": "%",
+             "size": ""
+            },
+            "_flex_size": "none",
+            "align_mobile": "left",
+            "title_color": "#04264D",
+            "typography_font_size": {
+             "unit": "px",
+             "size": 45,
+             "sizes": []
+            },
+            "typography_font_size_tablet": {
+             "unit": "px",
+             "size": 32,
+             "sizes": []
+            },
+            "typography_font_size_mobile": {
+             "unit": "px",
+             "size": 25,
+             "sizes": []
+            },
+            "typography_font_weight": "700",
+            "_animation": "fadeInUp",
+            "_animation_delay": 300,
+            "header_size": "h1"
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "819d588",
+           "elType": "widget",
+           "settings": {
+            "text": "View Infographics",
+            "_element_width": "auto",
+            "_element_custom_width": {
+             "unit": "px",
+             "size": "",
+             "sizes": []
+            },
+            "_element_custom_width_mobile": {
+             "unit": "px",
+             "size": 240,
+             "sizes": []
+            },
+            "_css_classes": "mt-2 sm-my-0",
+            "selected_icon": {
+             "value": "fas fa-arrow-right",
+             "library": "fa-solid"
+            },
+            "icon_align": "right",
+            "__globals__": {
+             "typography_typography": "globals/typography?id=text",
+             "background_color": "",
+             "button_text_color": ""
+            },
+            "typography_typography": "custom",
+            "typography_font_family": "Schibsted Grotesk",
+            "typography_font_size": {
+             "unit": "rem",
+             "size": 1,
+             "sizes": []
+            },
+            "typography_font_weight": "400",
+            "typography_line_height": {
+             "unit": "custom",
+             "size": "",
+             "sizes": []
+            },
+            "typography_line_height_mobile": {
+             "unit": "rem",
+             "size": "",
+             "sizes": []
+            },
+            "background_color": "#004F98",
+            "button_type": "warning",
+            "align": "left",
+            "_flex_align_self": "flex-start",
+            "align_mobile": "center",
+            "_element_width_mobile": "auto",
+            "_animation": "fadeInUp",
+            "_animation_delay": 400,
+            "link": {
+             "url": "#info-post",
+             "is_external": "",
+             "nofollow": "",
+             "custom_attributes": ""
+            },
+            "hide_widescreen": "hidden-widescreen",
+            "hide_desktop": "hidden-desktop",
+            "hide_tablet": "hidden-tablet",
+            "hide_mobile": "hidden-mobile"
+           },
+           "elements": [],
+           "widgetType": "button"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "c02ce32",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "row",
+    "css_classes": "py-3"
+   },
+   "elements": [
+    {
+     "id": "38209a6",
+     "elType": "widget",
+     "settings": {
+      "content_width": "full",
+      "title": "A Visual Guide to Transformative Technologies"
+     },
+     "elements": [],
+     "widgetType": "heading"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "147ceac",
+   "elType": "container",
+   "settings": {
+    "flex_gap": {
+     "column": "0",
+     "row": "0",
+     "isLinked": true,
+     "unit": "px",
+     "size": 0
+    },
+    "_element_id": "info-post-prod"
+   },
+   "elements": [
+    {
+     "id": "ff05512",
+     "elType": "widget",
+     "settings": {
+      "template_id": "77851",
+      "equal_height": "yes",
+      "alternate_templates": [
+       {
+        "template_id": null,
+        "_id": "ad09bf0"
+       }
+      ],
+      "post_query_include": [
+       "terms"
+      ],
+      "post_query_include_term_ids": [
+       "705"
+      ],
+      "pagination_type": "numbers_and_prev_next",
+      "pagination_page_limit": "100",
+      "pagination_prev_label": "<",
+      "pagination_next_label": ">",
+      "pagination_load_type": "ajax",
+      "auto_scroll": "yes",
+      "auto_scroll_offset": 120,
+      "text": "View More",
+      "selected_icon": {
+       "value": "fas fa-arrow-circle-right",
+       "library": "fa-solid"
+      },
+      "icon_align": "row-reverse",
+      "button_css_id": "viewMoreInfopost",
+      "load_more_no_posts_custom_message": "No more posts to show",
+      "pagination_spacing_top": {
+       "unit": "px",
+       "size": 50,
+       "sizes": []
+      },
+      "nothing_found_message_text": "It seems we can’t find what you’re looking for.",
+      "column_gap": {
+       "unit": "px",
+       "size": 32,
+       "sizes": []
+      },
+      "row_gap": {
+       "unit": "px",
+       "size": 32,
+       "sizes": []
+      },
+      "_css_classes": "service-blog-list-infogra pagi-new"
+     },
+     "elements": [],
+     "widgetType": "loop-grid"
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "aefb204",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "content_width": "full",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "margin": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    }
+   },
+   "elements": [
+    {
+     "id": "054a274",
+     "elType": "widget",
+     "settings": {
+      "shortcode": "[elementor-template id=\"662\"]"
+     },
+     "elements": [],
+     "widgetType": "shortcode"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

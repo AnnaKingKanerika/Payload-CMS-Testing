@@ -1,0 +1,211 @@
+// Extra sidebar styles. Base look (fonts, colours, indicator) comes from Payload's `.nav` styles.
+
+// One size for every sidebar item: top-level links, submenu toggles and submenu links.
+$kc-nav-font-size: 15px;
+$kc-nav-line-height: 30px;
+
+// Three sections, split by a line and spacing: Dashboard | Posts…Webinars | Media, Users, Settings.
+.kc-nav__top,
+.kc-nav__ungrouped {
+  width: 100%;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+
+// No line after the last section.
+.kc-nav__ungrouped:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+// Unlayered, so it wins over Payload's own `.nav__link` sizes.
+.nav .nav__link,
+.nav .nav__link-label {
+  font-size: $kc-nav-font-size;
+  line-height: $kc-nav-line-height;
+}
+
+.kc-nav__dashboard {
+  gap: 8px;
+}
+
+.kc-nav__icon {
+  flex-shrink: 0;
+  color: var(--theme-elevation-500);
+}
+
+.kc-nav__link--active .kc-nav__icon {
+  color: var(--theme-text);
+}
+
+.kc-nav__parent {
+  width: 100%;
+}
+
+.kc-nav__parent-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2.5px 30px 2.5px 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: $kc-nav-font-size;
+  line-height: $kc-nav-line-height;
+  text-align: start;
+  cursor: pointer;
+  position: relative;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    outline: none;
+  }
+
+  .kc-nav__chevron {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-shrink: 0;
+
+    .stroke {
+      stroke: var(--theme-elevation-400);
+    }
+  }
+}
+
+.kc-nav__parent--current > .kc-nav__parent-toggle {
+  font-weight: 600;
+}
+
+// Smooth height animation without measuring: grid rows 0fr -> 1fr.
+.kc-nav__submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+
+  .kc-nav__parent--open > & {
+    grid-template-rows: 1fr;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.kc-nav__submenu-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-inline-start: 1px solid var(--theme-elevation-150);
+  margin-inline-start: 2px;
+  margin-bottom: 4px;
+}
+
+// Unlayered, so it wins over Payload's `.nav__link:has(.nav__link-indicator)` padding reset.
+.kc-nav__sublink.nav__link {
+  padding-inline-start: 14px;
+  font-size: $kc-nav-font-size;
+  line-height: $kc-nav-line-height;
+  color: var(--theme-elevation-800);
+
+  .nav__link-indicator {
+    inset-inline-start: -1px;
+  }
+}
+
+.kc-nav__sublink.kc-nav__link--active {
+  color: var(--theme-text);
+}
+
+
+// ---------------------------------------------------------------------------
+// Colour scheme (Account menu > Color Scheme). Variables come from
+// src/lib/admin/colorSchemes.ts; these rules come last so they win over the ones above.
+// ---------------------------------------------------------------------------
+.nav {
+  background: var(--kc-scheme-base, var(--theme-bg));
+  border-inline-end-color: transparent;
+  color: var(--kc-scheme-text, var(--theme-text));
+}
+
+.nav .nav__link,
+.nav .kc-nav__parent-toggle {
+  color: var(--kc-scheme-text, var(--theme-text));
+}
+
+.nav .kc-nav__sublink.nav__link {
+  color: var(--kc-scheme-muted, var(--theme-elevation-800));
+}
+
+.nav a.nav__link:hover,
+.nav a.nav__link:focus-visible,
+.nav .kc-nav__parent-toggle:hover,
+.nav .kc-nav__parent-toggle:focus-visible {
+  color: var(--kc-scheme-accent, var(--theme-text));
+  text-decoration: none;
+}
+
+.nav .kc-nav__icon,
+.nav .kc-nav__chevron .stroke {
+  color: var(--kc-scheme-muted, var(--theme-elevation-500));
+  stroke: var(--kc-scheme-muted, var(--theme-elevation-400));
+}
+
+// Current page: a highlighted bar, as in WordPress, instead of Payload's thin indicator.
+.nav .kc-nav__link--active.nav__link {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  background: var(--kc-scheme-highlight, var(--theme-elevation-100));
+  color: var(--kc-scheme-on-highlight, var(--theme-text));
+
+  .nav__link-indicator {
+    display: none;
+  }
+
+  .kc-nav__icon {
+    color: var(--kc-scheme-on-highlight, var(--theme-text));
+  }
+}
+
+// Submenu links fill the submenu width, so the current one is a full-width bar, not a pill.
+.nav .kc-nav__submenu-inner {
+  align-items: stretch;
+}
+
+.nav .kc-nav__sublink.nav__link {
+  margin-inline: 4px;
+  padding-inline: 10px;
+  border-radius: 3px;
+}
+
+.nav .kc-nav__sublink.kc-nav__link--active.nav__link {
+  margin-inline: 4px;
+  padding-inline: 10px;
+}
+
+// Open submenu sits on the slightly different submenu colour.
+.nav .kc-nav__parent--open > .kc-nav__submenu .kc-nav__submenu-inner {
+  background: var(--kc-scheme-submenu, transparent);
+  border-inline-start-color: var(--kc-scheme-highlight, var(--theme-elevation-150));
+  border-radius: 0 4px 4px 0;
+  padding-block: 4px;
+}
+
+.nav .kc-nav__top,
+.nav .kc-nav__ungrouped {
+  border-bottom-color: color-mix(in srgb, var(--kc-scheme-text, #000) 15%, transparent);
+}
+
+.nav .kc-nav__ungrouped:last-child {
+  border-bottom: 0;
+}

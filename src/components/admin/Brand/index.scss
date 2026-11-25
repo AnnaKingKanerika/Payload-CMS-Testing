@@ -1,0 +1,31 @@
+.kc-brand-logo {
+  display: inline-block;
+
+  img {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .kc-brand-logo__dark {
+    display: none;
+  }
+}
+
+html[data-theme='dark'] .kc-brand-logo {
+  .kc-brand-logo__light {
+    display: none;
+  }
+
+  .kc-brand-logo__dark {
+    display: block;
+  }
+}
+
+.kc-brand-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+}

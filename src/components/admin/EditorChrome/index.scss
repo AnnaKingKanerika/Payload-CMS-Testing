@@ -1,0 +1,66 @@
+// Back button: first item of the editor toolbar, at its far left (Gutenberg's "W" button
+// returns to the list). Placed there from the toolbar's controls by EditorChrome.
+.kc-back {
+  order: -1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  height: 32px;
+  margin-right: 8px;
+  padding: 0 12px 0 6px;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  color: #1e1e1e;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: #1e1e1e;
+    background: #f6f7f7;
+    color: #1e1e1e;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3858e9;
+    outline-offset: 1px;
+  }
+}
+
+// Small screens: the toolbar stacks; the button keeps only its arrow.
+@media (max-width: 768px) {
+  .kc-back {
+    align-self: flex-start;
+    margin: 8px 0 0;
+  }
+
+  .kc-back span {
+    display: none;
+  }
+}
+
+// Editor font: Inter (self-hosted) instead of the system font, softer at small sizes.
+html.kc-editor-font {
+  --font-body: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  // The writing area (Lexical) uses the serif font by default: Inter there too.
+  --font-serif: var(--font-body);
+
+  body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: var(--font-body);
+  }
+}

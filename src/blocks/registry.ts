@@ -1,0 +1,195 @@
+/**
+ * The block library of the post editor: one entry per block the "+" sidebar offers.
+ *
+ * Two kinds of entries:
+ * - `node`: a block the editor already has built in (paragraph, heading, image, …). Saved as the
+ *   standard Lexical node, so existing posts and the website keep working unchanged. How it is
+ *   inserted lives in src/lexical/blockInserter/insert.ts, keyed by slug.
+ * - `block`: a Payload block with its own fields (FAQ, CTA, …). Saved as a Lexical "block" node.
+ *   `Component` renders it, both on the website (src/components/site/RichText.tsx) and as the
+ *   preview inside the editor (src/blocks/BlockPreview.tsx), so both look the same.
+ *
+ * The sidebar reads this list (through the inserter feature), so a new entry needs no sidebar
+ * changes. Keep this file free of CSS imports: the CMS config (and the import scripts) load it.
+ * Block styles live in src/blocks/blocks.css.
+ */
+import type { Block, Field } from 'payload'
+import type React from 'react'
+
+import { Callout, CALLOUT_COLORS, type CalloutProps } from './callout/Callout'
+import { CTA_COLORS, CTA_ICONS, CTACard, type CTACardProps } from './cta/CTACard'
+import { FAQ, type FAQProps } from './faq/FAQ'
+import { ReusablePreview } from './reusable/ReusablePreview'
+
+export const BLOCK_CATEGORIES = [
+  { key: 'text', label: 'Text' },
+  { key: 'media', label: 'Media' },
+  { key: 'design', label: 'Design' },
+  { key: 'embeds', label: 'Embeds' },
+  { key: 'seo', label: 'SEO' },
+  { key: 'custom', label: 'Custom' },
+  { key: 'reusable', label: 'Reusable blocks' },
+] as const
+
+export type BlockCategory = (typeof BLOCK_CATEGORIES)[number]['key']
+
+type Common = {
+  slug: string
+  label: string
+  /** Name of an icon in src/blocks/icons.tsx. */
+  icon: string
+  category: BlockCategory
+  /** Extra words the sidebar search matches, besides the label. */
+  keywords: string[]
+}
+
+export type NodeEntry = Common & { kind: 'node' }
+
+export type BlockEntry<P = any> = Common & {
+  kind: 'block'
+  fields: Field[]
+  /**
+   * Renders the block (website and editor preview). Plain props, no hooks: works on server and client.
+   * A block that needs server data on the website (Reusable block) is drawn there by RichText.tsx.
+   */
+  Component: React.ComponentType<P>
+}
+
+export type RegistryEntry = NodeEntry | BlockEntry
+
+export const BLOCK_REGISTRY: RegistryEntry[] = [
+  // Text
+  { kind: 'node', slug: 'paragraph', label: 'Paragraph', icon: 'paragraph', category: 'text', keywords: ['text', 'p', 'body'] },
+
+  // Media
+  { kind: 'node', slug: 'image', label: 'Image', icon: 'image', category: 'media', keywords: ['photo', 'picture', 'upload', 'img'] },
+
+  // SEO
+  {
+    kind: 'block',
+    slug: 'faq',
+    label: 'FAQ',
+    icon: 'faq',
+    category: 'seo',
+    keywords: ['questions', 'answers', 'faq', 'schema', 'accordion', 'q&a'],
+    Component: FAQ as React.ComponentType<FAQProps>,
+    fields: [
+      { name: 'title', label: 'Heading', type: 'text', defaultValue: 'Frequently Asked Questions' },
+      {
+        name: 'items',
+        label: 'Questions',
+        type: 'array',
+        minRows: 1,
+        labels: { singular: 'Question', plural: 'Questions' },
+        fields: [
+          { name: 'question', label: 'Question', type: 'text', required: true },
+          { name: 'answer', label: 'Answer', type: 'textarea', required: true },
+        ],
+      },
+    ],
+  },
+
+  // Custom
+  {
+    kind: 'block',
+    slug: 'callout',
+    label: 'Callout',
+    icon: 'callout',
+    category: 'custom',
+    keywords: ['tldr', 'tl;dr', 'summary', 'note', 'box', 'highlight', 'colour', 'color', 'section', 'notice'],
+    Component: Callout as React.ComponentType<CalloutProps>,
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          { name: 'label', label: 'Label', type: 'text', defaultValue: 'TL;DR', admin: { width: '50%', description: 'Small heading in capitals. Leave empty for none.' } },
+          { name: 'color', label: 'Colour', type: 'select', defaultValue: 'amber', options: [...CALLOUT_COLORS], admin: { width: '50%' } },
+        ],
+      },
+      { name: 'content', label: 'Text', type: 'richText' },
+    ],
+  },
+  {
+    kind: 'block',
+    slug: 'cta',
+    label: 'CTA card',
+    icon: 'cta',
+    category: 'custom',
+    keywords: ['call to action', 'button', 'card', 'service', 'checklist', 'datasheet', 'case study', 'demo', 'promo'],
+    Component: CTACard as React.ComponentType<CTACardProps>,
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          { name: 'color', label: 'Colour', type: 'select', defaultValue: 'purple', options: [...CTA_COLORS], admin: { width: '50%' } },
+          { name: 'icon', label: 'Icon', type: 'select', defaultValue: 'gear', options: [...CTA_ICONS], admin: { width: '50%' } },
+        ],
+      },
+      { name: 'eyebrow', label: 'Small label', type: 'text', defaultValue: 'Kanerika Service' },
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'description', label: 'Text', type: 'textarea' },
+      {
+        type: 'row',
+        fields: [
+          { name: 'buttonLabel', label: 'Button text', type: 'text', admin: { width: '40%' } },
+          { name: 'buttonUrl', label: 'Button link', type: 'text', admin: { width: '45%' } },
+          { name: 'newTab', label: 'New tab', type: 'checkbox', defaultValue: true, admin: { width: '15%' } },
+        ],
+      },
+    ],
+  },
+
+  // Reusable blocks (website view: src/components/site/RichText.tsx): one block saved in Reuse Templates (type "Reusable block"), shown wherever it is
+  // placed; editing it once updates every page. The sidebar also lists each saved one by name.
+  {
+    kind: 'block',
+    slug: 'reusable',
+    label: 'Reusable block',
+    icon: 'reusable',
+    category: 'reusable',
+    keywords: ['template', 'synced', 'pattern', 'saved', 'shared', 'global', 'cta'],
+    Component: ReusablePreview as React.ComponentType<{ template?: number }>,
+    fields: [
+      {
+        name: 'template',
+        label: 'Reusable block',
+        type: 'relationship',
+        relationTo: 'reuse-templates',
+        required: true,
+        filterOptions: { templateType: { equals: 'block' } },
+        admin: { description: 'Edit it in Appearance → Reuse Templates: every page using it updates.' },
+      },
+    ],
+  },
+]
+
+export const isBlockEntry = (e: RegistryEntry): e is BlockEntry => e.kind === 'block'
+
+export const blockEntry = (slug: string): BlockEntry | undefined =>
+  BLOCK_REGISTRY.find((e): e is BlockEntry => isBlockEntry(e) && e.slug === slug)
+
+/**
+ * Payload block configs for BlocksFeature. The editor preview is the shared BlockPreview.
+ * `exclude`: blocks left out (a reusable block's own editor leaves out "Reusable block").
+ */
+export const payloadBlocks = (exclude: string[] = []): Block[] =>
+  BLOCK_REGISTRY.filter(isBlockEntry).filter((e) => !exclude.includes(e.slug)).map((e) => ({
+    slug: e.slug,
+    labels: { singular: e.label, plural: e.label },
+    fields: e.fields,
+    admin: {
+      disableBlockName: true,
+      components: { Block: { path: '/blocks/BlockPreview#BlockPreview', clientProps: { blockType: e.slug } } },
+    },
+  }))
+
+/** What the sidebar needs to know about each entry (sent to the browser). */
+export type InserterItem = Pick<RegistryEntry, 'slug' | 'label' | 'icon' | 'category' | 'keywords' | 'kind'> & {
+  /** Unique key in the sidebar (defaults to the slug; saved reusable blocks share one slug). */
+  key?: string
+  /** Field values the block starts with (a saved reusable block: its template). */
+  fields?: Record<string, unknown>
+}
+
+export const inserterItems = (): InserterItem[] =>
+  BLOCK_REGISTRY.map(({ slug, label, icon, category, keywords, kind }) => ({ slug, label, icon, category, keywords, kind }))

@@ -1,59 +1,88 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
-import { getPayload } from 'payload'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import React from 'react'
-import { fileURLToPath } from 'url'
 
-import config from '@/payload.config'
-import './styles.css'
+import { Card } from '@/components/site/blocks'
+import { PreviewBar } from '@/components/site/PreviewBar'
+import { PageTemplate } from '@/components/site/templates/PageTemplate'
+import { getHomePage, getLinker, isPreview, latest } from '@/lib/site/data'
+import { seoMetadata } from '@/lib/site/metadata'
+import { docPath } from '@/lib/site/routes'
 
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const home = await getHomePage()
+  if (home) return seoMetadata(await getLinker(), 'pages', home as never, await isPreview())
+  return {
+    title: { absolute: 'Kanerika | AI, Data Analytics & Automation Services' },
+    description: 'Kanerika helps enterprises turn data into outcomes with AI, analytics, data engineering and automation.',
+  }
+}
+
+/**
+ * The home page. A CMS page whose URL path is /home/ is shown here if one exists;
+ * until then, a home page with the latest content.
+ */
 export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
+  const preview = await isPreview()
+  const home = await getHomePage()
+  if (home) {
+    return (
+      <>
+        {preview ? <PreviewBar path="/" status={home._status} /> : null}
+        <PageTemplate page={home} />
+      </>
+    )
+  }
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+  const linker = await getLinker()
+  const [{ docs: posts }, { docs: caseStudies }, { docs: webinars }] = await Promise.all([
+    latest('posts', 6),
+    latest('case-studies', 3),
+    latest('webinars', 3),
+  ])
 
   return (
-    <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
+    <>
+      {preview ? <PreviewBar path="/" /> : null}
+      <section className="hero hero--home">
+        <div className="container">
+          <p className="eyebrow eyebrow--light">AI · Data · Automation</p>
+          <h1>Turn your data into decisions, and your decisions into outcomes.</h1>
+          <p className="hero__lead">
+            Kanerika helps enterprises build with Agentic AI, modern data platforms and intelligent automation.
+          </p>
+          <div className="hero__actions">
+            <Link href="/contact-us/" className="btn btn--accent">
+              Book a Free Consultation
+            </Link>
+            <Link href="/services/" className="btn btn--ghost">
+              Explore Services
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <Listing title="Latest Insights" items={posts.map((p) => ({ id: p.id, href: docPath(linker, 'posts', p), title: p.title, image: p.featuredImage, text: p.excerpt }))} />
+      <Listing tint title="Case Studies" items={caseStudies.map((c) => ({ id: c.id, href: docPath(linker, 'case-studies', c), title: c.title, image: c.featuredImage, text: c.banner_subtitle }))} />
+      <Listing title="Events & Webinars" items={webinars.map((w) => ({ id: w.id, href: docPath(linker, 'webinars', w), title: w.title, image: w.carousel_image ?? w.featuredImage }))} />
+    </>
+  )
+}
+
+function Listing({ title, items, tint }: { title: string; tint?: boolean; items: (Parameters<typeof Card>[0] & { id: number })[] }) {
+  if (!items.length) return null
+  return (
+    <section className={`section${tint ? ' section--tint' : ''}`}>
+      <div className="container">
+        <h2 className="section__title">{title}</h2>
+        <div className="card-grid">
+          {items.map(({ id, ...item }) => (
+            <Card key={id} {...item} />
+          ))}
         </div>
       </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
-    </div>
+    </section>
   )
 }

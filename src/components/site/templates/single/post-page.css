@@ -1,0 +1,491 @@
+/* Post page templates (Reuse Templates > Post page). Sizes measured on kanerika.com (1440, 1024, 390). */
+.pp {
+  padding-bottom: 70px; /* Elementor spacer section above the footer */
+  color: #04264d;
+}
+
+/* Elementor boxed container: 1240px of content with 10px sides. */
+.pp .pp-wrap {
+  max-width: 1260px;
+  padding: 0 10px;
+}
+
+.pp-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  padding: 20px 0;
+  color: #979797;
+  font: 400 14.4px/23.04px Inter, sans-serif;
+}
+
+.pp-crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pp-crumbs a:hover {
+  color: #1664df;
+}
+
+.pp-crumbs__sep {
+  flex: none;
+  color: rgb(4 38 77 / 50%);
+}
+
+/* Post and sidebar, 100px apart (Elementor row, gap 100). */
+.pp-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 68.5fr) minmax(0, 31.5fr);
+  column-gap: 100px;
+  padding: 10px 0;
+}
+
+.pp-main {
+  padding-bottom: 48px;
+}
+
+/* Button with kanerika.com's purple-to-orange gradient. */
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  color: #fff;
+  font: 700 16px/24px var(--font-alt);
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.pp-btn:hover {
+  filter: brightness(1.08);
+}
+
+.pp-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.pp-btn--full {
+  width: 100%;
+}
+
+/* Infographic */
+.pp-info__title {
+  margin: 0 0 10px;
+  color: #004f98;
+  font: 700 32px/41.6px var(--font-alt);
+  letter-spacing: normal;
+}
+
+.pp-info__about {
+  margin: 0;
+  font: 400 16px/24px var(--font);
+}
+
+.pp-info__action {
+  margin-top: 48px;
+}
+
+.pp-info__action--bottom {
+  margin-top: 64px;
+}
+
+.pp-info__preview {
+  position: relative;
+  margin-top: 76px;
+  overflow: hidden;
+}
+
+.pp-info__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The lower 70% is blurred (backdrop-filter is set inline in InfographicPost). */
+.pp-info__blur {
+  position: absolute;
+  inset: auto 0 0;
+  height: 70%;
+  background: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+}
+
+/* Sidebar: "Read Your Blogs" (Elementor container "Read", padding 10). */
+.pp-side {
+  min-width: 0;
+  padding: 10px;
+}
+
+.pp-side__heading {
+  margin: 0 0 16px;
+  color: #04264d;
+  font: 400 16px/16px Inter, sans-serif;
+}
+
+.pp-side__list {
+  display: grid;
+  gap: 30px;
+}
+
+.pp-side .bl-info__body {
+  gap: 0;
+  padding: 24px 20.8px 31px;
+}
+
+.pp-side .bl-info__date {
+  display: block;
+  line-height: 17px;
+}
+
+.pp-side .bl-info__title {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font);
+  letter-spacing: normal;
+  -webkit-line-clamp: unset;
+}
+
+.pp-side .bl-info__more {
+  margin-top: 16px;
+  padding-top: 0;
+  font-family: var(--font);
+  line-height: 23.04px;
+}
+
+/* Download form popup (Elementor popup 77880). */
+.pp-gate {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.pp-gate::backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.pp-gate__box {
+  position: relative;
+  padding: 32px;
+  background: linear-gradient(93.09deg, #f0eaff -6.32%, #f6f9ff 60.48%, #fff9ec 101.12%);
+  color: #04264d;
+}
+
+.pp-gate__close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  border: 0;
+  background: none;
+  color: #1d2327;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pp-gate__heading {
+  margin: 0 40px 16px 0;
+  color: #004f98;
+  font: 700 32px/1.05 var(--font-alt);
+}
+
+.pp-gate__field {
+  margin-bottom: 22px;
+}
+
+.pp-gate__field input {
+  width: 100%;
+  height: 58px;
+  padding: 0 18px;
+  border: 1px solid #d5d8dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 15px var(--font);
+}
+
+.pp-gate__field input[aria-invalid='true'] {
+  border-color: #d63638;
+}
+
+.pp-gate__consent {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  font-size: 13.5px;
+  line-height: 2.3;
+}
+
+.pp-gate__consent input {
+  margin-top: 8px;
+}
+
+.pp-gate__error {
+  display: block;
+  margin: 6px 0 0;
+  color: #d63638;
+  font-size: 13px;
+}
+
+.pp-gate__hp {
+  position: absolute;
+  left: -9999px;
+}
+
+@media (max-width: 767px) {
+  .pp-cols {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 100px;
+  }
+
+  .pp-main {
+    padding-bottom: 16px;
+  }
+
+  .pp-side .bl-info__image {
+    height: 150px;
+  }
+
+  .pp-side .bl-info__title {
+    font-size: 24px;
+  }
+
+  .pp-info__action--bottom {
+    margin-top: 32px;
+  }
+
+  .pp-gate__box {
+    padding: 24px 20px;
+  }
+
+  .pp-gate__heading {
+    font-size: 24px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Whitepaper (Elementor "whitepaper-details" 54493 + form 53757). Measured at 1440 and 390.
+   --------------------------------------------------------------------------- */
+.pp--whitepaper {
+  padding-bottom: 0;
+}
+
+.pp-crumbs--wp {
+  padding: 10px 10px 10px;
+  color: rgb(4 38 77 / 50%);
+  font: 400 14.4px/23.04px var(--font);
+}
+
+.pp-crumbs--wp a:hover {
+  color: #04264d;
+}
+
+/* 75% / 25% columns, 16px apart. */
+.pp-wp {
+  display: grid;
+  grid-template-columns: minmax(0, 75fr) minmax(0, 25fr);
+  column-gap: 16px;
+}
+
+.pp-wp__main {
+  min-width: 0;
+  padding: 10px 10px 64px;
+}
+
+/* The featured image as the banner's background, stretched to the box as on kanerika.com. */
+.pp-wp__banner {
+  min-height: 450px;
+  border-radius: 16px;
+  background: #e8edf3 no-repeat 0 0 / 100% 100%;
+}
+
+.pp-wp__date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 30px 0 16px;
+  color: #04264d;
+  font: 400 16px/26px var(--font);
+}
+
+.pp-wp__cal {
+  flex: none;
+}
+
+/* The post's content (Elementor theme-post-content). */
+.pp-wp__content {
+  display: flow-root; /* keeps the first heading's and last paragraph's margins inside, as on kanerika.com */
+  color: #04264d;
+  font: 400 16px/25.6px Inter, sans-serif;
+}
+
+.pp-wp__content > * {
+  margin-top: 0;
+}
+
+.pp-wp__content p {
+  margin: 0 0 14.4px;
+}
+
+.pp-wp__content h2,
+.pp-wp__content h3,
+.pp-wp__content h4 {
+  margin: 8px 0 16px;
+  color: #04264d;
+  font-family: var(--font-alt);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.pp-wp__content h2 {
+  font-size: 32px;
+  line-height: 41.6px;
+}
+
+.pp-wp__content h3 {
+  font-size: 24px;
+  line-height: 31.2px;
+}
+
+.pp-wp__content ul,
+.pp-wp__content ol {
+  margin: 0;
+  padding-left: 40px; /* browser default, kept by kanerika.com's theme */
+}
+
+.pp-wp__content li {
+  margin: 0;
+}
+
+.pp-wp__content li::marker {
+  color: inherit;
+}
+
+.pp-wp__content a {
+  color: #1664df;
+}
+
+.pp-wp__side {
+  min-width: 0;
+  padding: 10px;
+}
+
+/* Stays in view while the article scrolls (Elementor sticky, offset 80). */
+.pp-wp__sticky {
+  position: sticky;
+  top: 90px;
+  padding-bottom: 60px;
+}
+
+.pp-wp__heading {
+  margin: 0 0 16px;
+  color: #04264d;
+  font: 700 20px/25.6px var(--font-alt);
+  letter-spacing: normal;
+  text-align: center;
+}
+
+.pp-wf {
+  padding: 0 10px;
+}
+
+.pp-wf__field {
+  margin-bottom: 19.5px;
+}
+
+.pp-wf__field input:not([type='checkbox']) {
+  width: 100%;
+  height: 40px;
+  padding: 8px 18px;
+  border: 1px solid #d0dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 14.4px Inter, sans-serif;
+}
+
+.pp-wf__field input::placeholder {
+  color: #9aa4b0;
+}
+
+.pp-wf__field input[aria-invalid='true'] {
+  border-color: #d63638;
+}
+
+.pp-wf__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #04264d;
+  font: 400 11.2px/12px Inter, sans-serif;
+}
+
+.pp-wf__consent input {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.pp-wf__error {
+  display: block;
+  margin: 4px 0 0;
+  color: #d63638;
+  font-size: 12px;
+}
+
+.pp-wf__done {
+  margin: 0 0 12px;
+  color: #1f7a3a;
+  font-size: 13px;
+}
+
+.pp-wf__submit {
+  gap: 10px;
+  line-height: 25.6px;
+}
+
+@media (max-width: 767px) {
+  .pp-wp {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .pp-wp__main {
+    padding: 10px 16px 0;
+  }
+
+  .pp-wp__date {
+    margin-top: 20px;
+  }
+
+  .pp-wp__content h2 {
+    font-size: 24px;
+    line-height: 31.2px;
+  }
+
+  .pp-wp__heading {
+    font-size: 20.8px;
+  }
+
+  .pp-wf {
+    padding: 0;
+  }
+
+  .pp-wf__field {
+    margin-bottom: 16px;
+  }
+
+  .pp-wf__field:has(.pp-wf__consent) {
+    margin-bottom: 19px;
+  }
+}

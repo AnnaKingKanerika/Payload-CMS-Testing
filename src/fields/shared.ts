@@ -1,0 +1,101 @@
+import { contentEditor } from '../lexical/editor'
+import type { CollectionSlug, Field, UploadField } from 'payload'
+import { slugField } from 'payload'
+
+/** WordPress post/term ID, kept for traceability and re-runnable imports. */
+export const wpIdField: Field = {
+  name: 'wpId',
+  label: 'Post ID',
+  type: 'number',
+  index: true,
+  admin: { position: 'sidebar', readOnly: true },
+}
+
+export const titleField: Field = { name: 'title', type: 'text', required: true }
+
+export const slug = (opts: { unique?: boolean } = {}) =>
+  slugField({ useAsSlug: 'title', position: 'sidebar', disableUnique: opts.unique === false })
+
+export const contentField: Field = {
+  name: 'content',
+  label: 'Content',
+  type: 'richText',
+  // Default features + the block library (src/lexical/editor.ts).
+  editor: contentEditor,
+}
+
+export const excerptField: Field = { name: 'excerpt', type: 'textarea' }
+
+export const featuredImageField: Field = {
+  name: 'featuredImage',
+  label: 'Featured Image',
+  type: 'upload',
+  relationTo: 'media',
+}
+
+export const authorField: Field = {
+  name: 'author',
+  type: 'relationship',
+  relationTo: 'users',
+  admin: { position: 'sidebar' },
+  defaultValue: ({ user }) => user?.id,
+}
+
+export const publishedAtField: Field = {
+  name: 'publishedAt',
+  label: 'Published Date',
+  type: 'date',
+  admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+}
+
+/** WordPress taxonomies a post type uses, in WordPress's names. */
+export type Taxonomy =
+  | 'categories'
+  | 'tags'
+  | 'domains'
+  | 'industries'
+  | 'services'
+  | 'webinar-statuses'
+
+const taxonomyLabels: Record<Taxonomy, string> = {
+  categories: 'Categories',
+  tags: 'Tags',
+  domains: 'Domains',
+  industries: 'Industries',
+  services: 'Services',
+  'webinar-statuses': 'Webinar Status',
+}
+
+const taxonomyFieldNames: Record<Taxonomy, string> = {
+  categories: 'categories',
+  tags: 'tags',
+  domains: 'domains',
+  industries: 'industries',
+  services: 'services',
+  'webinar-statuses': 'webinarStatus',
+}
+
+/** Field name, label and collection of each taxonomy, for list columns and filters. */
+export const taxonomyColumns = (taxonomies: Taxonomy[]) =>
+  taxonomies.map((t) => ({ field: taxonomyFieldNames[t], label: taxonomyLabels[t], relationTo: t as string }))
+
+export const taxonomyFields = (taxonomies: Taxonomy[]): Field[] =>
+  taxonomies.map((t) => ({
+    name: taxonomyFieldNames[t],
+    label: taxonomyLabels[t],
+    type: 'relationship',
+    relationTo: t as CollectionSlug,
+    hasMany: true,
+    admin: { position: 'sidebar' },
+  }))
+
+/** ACF wysiwyg -> rich text. */
+export const wysiwyg = (name: string, label: string): Field => ({ name, label, type: 'richText' })
+
+/** ACF image / file -> upload to media. */
+export const image = (name: string, label: string): UploadField => ({
+  name,
+  label,
+  type: 'upload',
+  relationTo: 'media',
+})

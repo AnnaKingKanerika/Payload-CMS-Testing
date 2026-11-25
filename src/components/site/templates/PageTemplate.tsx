@@ -1,0 +1,49 @@
+import React from 'react'
+
+import type { Page } from '@/payload-types'
+import { faqBlockItems } from '@/blocks/faq/schema'
+
+import { Breadcrumbs, FAQ, VideoEmbed } from '../blocks'
+import { Media } from '../Media'
+import { RichText } from '../RichText'
+
+export function PageTemplate({ page }: { page: Page }) {
+  const parent = typeof page.parent === 'object' && page.parent ? page.parent : null
+  const video = page.youtube_video_url || page.business_function_youtube_video_url || page.case_studies_video_url
+  const hasAcfFaq = Boolean(page.faq_for_local_page && page.faq_field?.some((f) => f.faq_question))
+
+  return (
+    <article>
+      <header className="hero">
+        <div className="container hero__split">
+          <div>
+            <Breadcrumbs
+              items={[...(parent ? [{ label: parent.title, href: parent.path ?? undefined }] : []), { label: page.title }]}
+            />
+            {page.service_page_tag && page.service_name ? <p className="eyebrow eyebrow--light">{page.service_name}</p> : null}
+            <h1>{page.title}</h1>
+            {page.excerpt || page.service_description ? (
+              <p className="hero__lead">{page.excerpt || page.service_description}</p>
+            ) : null}
+            <a href="/contact-us/" className="btn btn--accent">
+              Get in Touch
+            </a>
+          </div>
+          <Media media={page.featuredImage} className="hero__image" priority />
+        </div>
+      </header>
+
+      <div className="container container--narrow section">
+        {/* One FAQPage per page: with the ACF FAQ box shown, it carries the FAQ blocks' questions too. */}
+        <RichText data={page.content} faqSchema={!hasAcfFaq} />
+        <VideoEmbed url={video} title={page.title} />
+        {page.faq_for_local_page ? (
+          <FAQ
+            alsoInSchema={faqBlockItems(page.content)}
+            items={(page.faq_field ?? []).map((f) => ({ question: f.faq_question, answer: f.faq_answer }))}
+          />
+        ) : null}
+      </div>
+    </article>
+  )
+}

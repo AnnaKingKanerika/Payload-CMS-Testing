@@ -1,0 +1,46 @@
+.kc-catlink {
+  margin-bottom: var(--base);
+}
+
+.kc-catlink__label {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.kc-catlink__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #2271b1;
+  border-radius: 3px;
+  background: #f6f7f7;
+  color: #2271b1;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    border-color: #135e96;
+    background: #f0f0f1;
+    color: #135e96;
+  }
+}
+
+.kc-catlink__btn--small {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.kc-catlink__note {
+  margin: 8px 0 0;
+  color: var(--theme-elevation-600);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.kc-catlink__none {
+  color: var(--theme-elevation-400);
+}

@@ -1,0 +1,49 @@
+// The editor's big title: wraps onto more lines instead of scrolling sideways.
+.kc-canvas-title {
+  margin-bottom: 8px;
+
+  .kc-canvas-title__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #1e1e1e;
+    font-family: var(--font-body);
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.25;
+    resize: none;
+    overflow-wrap: anywhere;
+
+    &::placeholder {
+      color: #bbb;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &.error textarea {
+    box-shadow: inset 0 -2px 0 #d63638;
+  }
+
+  .kc-canvas-title__error {
+    margin: 4px 0 0;
+    color: #d63638;
+    font-size: 13px;
+  }
+}

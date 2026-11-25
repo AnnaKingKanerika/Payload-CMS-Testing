@@ -1,0 +1,264 @@
+{
+ "id": 12310,
+ "title": "webinar-loop-item",
+ "type": "loop-item",
+ "content": [
+  {
+   "id": "67015eb",
+   "elType": "container",
+   "settings": {
+    "background_background": "classic",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "__globals__": {
+     "background_color": "globals/colors?id=92b9c16"
+    },
+    "css_classes": "bdr-rad1 web-loop-item  blog-col-space card-new webinar-card clickable-box",
+    "z_index": 1,
+    "_attributes": "data-date|[webinar_date_format]"
+   },
+   "elements": [
+    {
+     "id": "f98e4b7",
+     "elType": "container",
+     "settings": {
+      "border_radius": {
+       "unit": "px",
+       "top": "16",
+       "right": "0",
+       "bottom": "16",
+       "left": "0",
+       "isLinked": false
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": true
+      },
+      "flex_gap": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      },
+      "content_width": "full"
+     },
+     "elements": [
+      {
+       "id": "4154f4c",
+       "elType": "widget",
+       "settings": {
+        "image_border_radius": {
+         "unit": "px",
+         "top": "16",
+         "right": "16",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "__dynamic__": {
+         "image": "[elementor-tag id=\"357ac7e\" name=\"post-featured-image\" settings=\"%7B%7D\"]",
+         "link": "[elementor-tag id=\"1f08d45\" name=\"post-url\" settings=\"%7B%7D\"]"
+        },
+        "link_to": "custom",
+        "image_size": "full",
+        "image_custom_dimension": {
+         "width": "1200",
+         "height": "600"
+        }
+       },
+       "elements": [],
+       "widgetType": "image"
+      },
+      {
+       "id": "6af0c33",
+       "elType": "container",
+       "settings": {
+        "_title": "Details",
+        "padding": {
+         "unit": "rem",
+         "top": "1",
+         "right": "1",
+         "bottom": "1",
+         "left": "1",
+         "isLinked": true
+        },
+        "padding_tablet": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "padding_mobile": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "css_classes": "p-24 p-econ",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0e69a75",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "row",
+          "padding": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": true
+          },
+          "css_classes": "time-info",
+          "margin": {
+           "unit": "px",
+           "top": "08",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": [
+          {
+           "id": "f5a448e",
+           "elType": "widget",
+           "settings": {
+            "shortcode": "[webinar_date_format]",
+            "_css_classes": "webinar_date"
+           },
+           "elements": [],
+           "widgetType": "shortcode"
+          },
+          {
+           "id": "f850b79",
+           "elType": "widget",
+           "settings": {
+            "editor": "",
+            "_flex_size": "grow",
+            "__dynamic__": [],
+            "_css_classes": "blog-cat"
+           },
+           "elements": [],
+           "widgetType": "text-editor"
+          }
+         ],
+         "isInner": true
+        },
+        {
+         "id": "f55f4cd",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "column",
+          "padding": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": true
+          },
+          "flex_gap": {
+           "column": "30",
+           "row": "30",
+           "isLinked": true,
+           "unit": "px",
+           "size": 30
+          }
+         },
+         "elements": [
+          {
+           "id": "c03734d",
+           "elType": "widget",
+           "settings": {
+            "title": "Add Your Heading Text Here",
+            "__dynamic__": {
+             "title": "[elementor-tag id=\"fce9470\" name=\"post-title\" settings=\"%7B%7D\"]",
+             "link": "[elementor-tag id=\"cf8432d\" name=\"post-url\" settings=\"%7B%7D\"]"
+            },
+            "__globals__": {
+             "title_color": "globals/colors?id=accent",
+             "typography_typography": ""
+            },
+            "title_color": "#04264D",
+            "typography_typography": "custom",
+            "typography_font_family": "Schibsted Grotesk",
+            "typography_font_size": {
+             "unit": "rem",
+             "size": 1.25,
+             "sizes": []
+            },
+            "typography_font_weight": "bold",
+            "typography_line_height": {
+             "unit": "custom",
+             "size": "130%",
+             "sizes": []
+            }
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "20c85aa",
+           "elType": "widget",
+           "settings": {
+            "button_type": "danger",
+            "text": "Learn more",
+            "selected_icon": {
+             "value": {
+              "url": "https://kanerika.com/wp-content/uploads/2024/05/arrow_forward-1.svg",
+              "id": 5812
+             },
+             "library": "svg"
+            },
+            "icon_align": "right",
+            "align": "left",
+            "typography_typography": "custom",
+            "typography_font_weight": "500",
+            "button_hover_transition_duration": {
+             "unit": "s",
+             "size": 0,
+             "sizes": []
+            },
+            "_css_classes": "web-btn",
+            "__dynamic__": {
+             "link": "[elementor-tag id=\"3dfdb7f\" name=\"post-url\" settings=\"%7B%7D\"]"
+            },
+            "__globals__": {
+             "button_background_hover_color": "globals/colors?id=bef4719"
+            }
+           },
+           "elements": [],
+           "widgetType": "button"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

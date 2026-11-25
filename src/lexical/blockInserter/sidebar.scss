@@ -1,0 +1,243 @@
+// Block library sidebar (Blocks "+"). 350px at the left of the edit screen, pushing the content;
+// an overlay drawer under 1024px. It scrolls on its own.
+$ins-width: 350px;
+$border: #e0e0e0;
+$text: #1e1e1e;
+$accent: #3858e9;
+
+.kc-ins {
+  display: none;
+}
+
+.kc-ins--open {
+  position: sticky;
+  top: var(--doc-controls-height);
+  order: -1;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: $ins-width;
+  height: calc(100vh - var(--doc-controls-height));
+  border-right: 1px solid $border;
+  background: #fff;
+  color: $text;
+}
+
+.kc-ins__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 4px;
+}
+
+.kc-ins__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kc-ins__close {
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: $text;
+  cursor: pointer;
+
+  &:hover {
+    background: #f0f0f0;
+  }
+}
+
+.kc-ins__search {
+  padding: 8px 16px 12px;
+
+  input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 2px;
+    background: #f0f0f0;
+    color: $text;
+    font: inherit;
+    font-size: 13px;
+
+    &:focus {
+      outline: 2px solid $accent;
+      background: #fff;
+    }
+  }
+}
+
+.kc-ins__list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kc-ins__cat {
+  margin: 16px 0 8px;
+  color: #757575;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kc-ins__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kc-ins__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 84px;
+  padding: 12px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #fff;
+  color: $text;
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &:hover {
+    border-color: $border;
+    background: #f6f7f7;
+    color: $accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -2px;
+  }
+
+  &--dragging {
+    opacity: 0.4;
+  }
+
+  &--ghost {
+    width: 104px;
+    border-color: $accent;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 16%);
+    color: $accent;
+    cursor: grabbing;
+  }
+}
+
+.kc-ins__label {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.kc-ins__empty {
+  margin: 24px 0;
+  color: #757575;
+  font-size: 13px;
+  text-align: center;
+}
+
+// Where the dragged block will go.
+.kc-ins__line {
+  position: fixed;
+  z-index: 1000;
+  height: 3px;
+  border-radius: 2px;
+  background: $accent;
+  box-shadow: 0 0 0 2px rgb(56 88 233 / 20%);
+  pointer-events: none;
+}
+
+.kc-ins__backdrop {
+  display: none;
+}
+
+// Under 1024px: a drawer over the content, with a backdrop.
+@media (max-width: 1023px) {
+  .kc-ins--open {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10001;
+    width: min($ins-width, 90vw);
+    height: auto;
+    box-shadow: 4px 0 24px rgb(0 0 0 / 18%);
+  }
+
+  .kc-ins__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: block;
+    background: rgb(0 0 0 / 35%);
+  }
+}
+
+// The "+" button in the editor toolbar, right after "All Posts".
+.kc-ins-toggle {
+  order: -1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #1e1e1e;
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    background: $accent;
+  }
+
+  &[aria-pressed='true'] {
+    background: $accent;
+
+    svg {
+      transform: rotate(45deg);
+    }
+  }
+
+  svg {
+    transition: transform 0.15s ease;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+  }
+}
+
+.kc-ins__cat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.kc-ins__cat-link {
+  color: $accent;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,651 @@
+{
+ "id": 94762,
+ "title": "New Webinar Loop",
+ "type": "loop-item",
+ "content": [
+  {
+   "id": "afc58ce",
+   "elType": "container",
+   "settings": {
+    "background_background": "classic",
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "__globals__": {
+     "background_color": "globals/colors?id=92b9c16"
+    },
+    "css_classes": "bdr-rad1 web-loop-item  blog-col-space card-new webinar-card clickable-box webi-list-card",
+    "z_index": 1,
+    "_attributes": "data-date|[webinar_date_format]\ndata-status|[webinar-status]"
+   },
+   "elements": [
+    {
+     "id": "a13d178",
+     "elType": "container",
+     "settings": {
+      "border_radius": {
+       "unit": "px",
+       "top": "16",
+       "right": "0",
+       "bottom": "16",
+       "left": "0",
+       "isLinked": false
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": true
+      },
+      "flex_gap": {
+       "column": "0",
+       "row": "0",
+       "isLinked": true,
+       "unit": "px",
+       "size": 0
+      },
+      "content_width": "full"
+     },
+     "elements": [
+      {
+       "id": "9fe7fd2",
+       "elType": "widget",
+       "settings": {
+        "image_border_radius": {
+         "unit": "px",
+         "top": "16",
+         "right": "16",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "__dynamic__": {
+         "link": "[elementor-tag id=\"1f08d45\" name=\"post-url\" settings=\"%7B%7D\"]",
+         "image": "[elementor-tag id=\"357ac7e\" name=\"post-featured-image\" settings=\"%7B%7D\"]"
+        },
+        "link_to": "custom",
+        "image_size": "full",
+        "image_custom_dimension": {
+         "width": "1200",
+         "height": "600"
+        },
+        "height": {
+         "unit": "px",
+         "size": 200,
+         "sizes": []
+        },
+        "object-fit": "fill"
+       },
+       "elements": [],
+       "widgetType": "image"
+      },
+      {
+       "id": "c3f55bf",
+       "elType": "container",
+       "settings": {
+        "_title": "Details",
+        "padding": {
+         "unit": "rem",
+         "top": "1",
+         "right": "1",
+         "bottom": "1",
+         "left": "1",
+         "isLinked": true
+        },
+        "padding_tablet": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "padding_mobile": {
+         "unit": "rem",
+         "top": "",
+         "right": "",
+         "bottom": "",
+         "left": "",
+         "isLinked": true
+        },
+        "css_classes": "p-24 p-econ",
+        "content_width": "full",
+        "flex_gap": {
+         "column": "14",
+         "row": "14",
+         "isLinked": true,
+         "unit": "px",
+         "size": 14
+        }
+       },
+       "elements": [
+        {
+         "id": "3ab0c3e",
+         "elType": "container",
+         "settings": {
+          "content_width": "full",
+          "flex_direction": "row",
+          "css_classes": "badge_timeline",
+          "custom_css": ".badge_timeline .center .elementor-icon-box-title{\n    margin: 0 !important;\n}",
+          "_title": "Badge",
+          "padding": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": true
+          },
+          "margin": {
+           "unit": "px",
+           "top": "10",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": false
+          }
+         },
+         "elements": [
+          {
+           "id": "d32917f",
+           "elType": "widget",
+           "settings": {
+            "selected_icon": {
+             "value": {
+              "id": 94696,
+              "url": "https://kanerika.com/wp-content/uploads/2025/06/Frame.svg"
+             },
+             "library": "svg"
+            },
+            "title_text": "Upcoming",
+            "description_text": "",
+            "position": "left",
+            "content_vertical_alignment": "middle",
+            "icon_space": {
+             "unit": "px",
+             "size": 6,
+             "sizes": []
+            },
+            "primary_color": "#FF4F00",
+            "icon_size": {
+             "unit": "px",
+             "size": 20,
+             "sizes": []
+            },
+            "title_typography_typography": "custom",
+            "title_typography_font_family": "Schibsted Grotesk",
+            "title_typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "title_typography_font_weight": "400",
+            "title_color": "#FF4F00",
+            "hover_title_color": "#FF4F00",
+            "_css_classes": "up-coming-web center",
+            "custom_css": ".up-coming-web{\n    display: flex;\n}",
+            "__globals__": {
+             "primary_color": "globals/colors?id=2326081",
+             "title_color": ""
+            },
+            "_title": "Up Coming",
+            "position_mobile": "left"
+           },
+           "elements": [],
+           "widgetType": "icon-box"
+          },
+          {
+           "id": "54e65d7",
+           "elType": "widget",
+           "settings": {
+            "selected_icon": {
+             "value": {
+              "id": 94697,
+              "url": "https://kanerika.com/wp-content/uploads/2025/06/Frame-3.svg"
+             },
+             "library": "svg"
+            },
+            "title_text": "On Demand",
+            "description_text": "",
+            "position": "left",
+            "content_vertical_alignment": "middle",
+            "icon_space": {
+             "unit": "px",
+             "size": 6,
+             "sizes": []
+            },
+            "primary_color": "#FF4F00",
+            "icon_size": {
+             "unit": "px",
+             "size": 20,
+             "sizes": []
+            },
+            "title_typography_typography": "custom",
+            "title_typography_font_family": "Schibsted Grotesk",
+            "title_typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "title_typography_font_weight": "400",
+            "_css_classes": "on-demand-web center",
+            "custom_css": ".up-coming-web{\n    display: flex;\n}",
+            "__globals__": {
+             "primary_color": "globals/colors?id=2326081",
+             "title_color": "globals/colors?id=text",
+             "hover_title_color": "globals/colors?id=text"
+            },
+            "_title": "On Demand",
+            "position_mobile": "left"
+           },
+           "elements": [],
+           "widgetType": "icon-box"
+          },
+          {
+           "id": "9546be2",
+           "elType": "widget",
+           "settings": {
+            "selected_icon": {
+             "value": {
+              "id": 94698,
+              "url": "https://kanerika.com/wp-content/uploads/2025/06/Frame-2.svg"
+             },
+             "library": "svg"
+            },
+            "title_text": "Microsoft",
+            "description_text": "",
+            "position": "left",
+            "content_vertical_alignment": "middle",
+            "icon_space": {
+             "unit": "px",
+             "size": 6,
+             "sizes": []
+            },
+            "primary_color": "#FF4F00",
+            "icon_size": {
+             "unit": "px",
+             "size": 20,
+             "sizes": []
+            },
+            "title_typography_typography": "custom",
+            "title_typography_font_family": "Schibsted Grotesk",
+            "title_typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "title_typography_font_weight": "400",
+            "_css_classes": "microsoft-web center",
+            "custom_css": ".up-coming-web{\n    display: flex;\n}",
+            "__globals__": {
+             "primary_color": "globals/colors?id=2326081",
+             "title_color": "globals/colors?id=text",
+             "hover_title_color": "globals/colors?id=text"
+            },
+            "_title": "Microsoft",
+            "position_mobile": "left"
+           },
+           "elements": [],
+           "widgetType": "icon-box"
+          },
+          {
+           "id": "44438d4",
+           "elType": "widget",
+           "settings": {
+            "selected_icon": {
+             "value": {
+              "url": "https://kanerika.com/wp-content/uploads/2025/07/In-Person.svg",
+              "id": 95135
+             },
+             "library": "svg"
+            },
+            "title_text": "In Person",
+            "description_text": "",
+            "position": "left",
+            "content_vertical_alignment": "middle",
+            "icon_space": {
+             "unit": "px",
+             "size": 6,
+             "sizes": []
+            },
+            "primary_color": "#FF4F00",
+            "icon_size": {
+             "unit": "px",
+             "size": 20,
+             "sizes": []
+            },
+            "title_typography_typography": "custom",
+            "title_typography_font_family": "Schibsted Grotesk",
+            "title_typography_font_size": {
+             "unit": "px",
+             "size": 14,
+             "sizes": []
+            },
+            "title_typography_font_weight": "400",
+            "_css_classes": "in-person-web center",
+            "custom_css": ".up-coming-web{\n    display: flex;\n}",
+            "__globals__": {
+             "primary_color": "globals/colors?id=2326081",
+             "title_color": "globals/colors?id=text",
+             "hover_title_color": "globals/colors?id=text"
+            },
+            "_title": "Microsoft",
+            "position_mobile": "left"
+           },
+           "elements": [],
+           "widgetType": "icon-box"
+          }
+         ],
+         "isInner": true
+        },
+        {
+         "id": "b28cb30",
+         "elType": "container",
+         "settings": {
+          "flex_direction": "column",
+          "padding": {
+           "unit": "px",
+           "top": "0",
+           "right": "0",
+           "bottom": "0",
+           "left": "0",
+           "isLinked": true
+          },
+          "flex_gap": {
+           "column": "30",
+           "row": "30",
+           "isLinked": true,
+           "unit": "px",
+           "size": 30
+          }
+         },
+         "elements": [
+          {
+           "id": "daab25e",
+           "elType": "widget",
+           "settings": {
+            "title": "Add Your Heading Text Here",
+            "__dynamic__": {
+             "title": "[elementor-tag id=\"fce9470\" name=\"post-title\" settings=\"%7B%7D\"]",
+             "link": "[elementor-tag id=\"cf8432d\" name=\"post-url\" settings=\"%7B%7D\"]"
+            },
+            "__globals__": {
+             "title_color": "globals/colors?id=accent",
+             "typography_typography": ""
+            },
+            "title_color": "#04264D",
+            "_css_classes": "height-80 webi-heading",
+            "custom_css": ".height-80{\n    min-height: 93px;\n    display: -webkit-box;\n    -webkit-line-clamp: 3;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n@media (max-width: 640px){\n    .height-80{\n        min-height: 60px;\n    }\n}\n\n.webi-heading a{\n    font-family: \"Schibsted Grotesk\", Sans-serif !important;\n}",
+            "header_size": "h3",
+            "typography_typography": "custom",
+            "typography_font_family": "Schibsted Grotesk",
+            "typography_font_size": {
+             "unit": "rem",
+             "size": 1.5,
+             "sizes": []
+            },
+            "typography_font_size_widescreen": {
+             "unit": "rem",
+             "size": "",
+             "sizes": []
+            },
+            "typography_font_size_tablet": {
+             "unit": "rem",
+             "size": "",
+             "sizes": []
+            },
+            "typography_font_size_mobile": {
+             "unit": "rem",
+             "size": "",
+             "sizes": []
+            },
+            "typography_font_weight": "600",
+            "typography_line_height": {
+             "unit": "custom",
+             "size": "130%",
+             "sizes": []
+            }
+           },
+           "elements": [],
+           "widgetType": "heading"
+          },
+          {
+           "id": "e1c67b2",
+           "elType": "container",
+           "settings": {
+            "content_width": "full",
+            "flex_direction": "row",
+            "custom_css": ".center .elementor-icon-box-title{\n    margin: 0 !important;\n}",
+            "_title": "Date and Time",
+            "padding": {
+             "unit": "px",
+             "top": "0",
+             "right": "0",
+             "bottom": "0",
+             "left": "0",
+             "isLinked": true
+            },
+            "flex_justify_content": "flex-start",
+            "flex_align_items": "center"
+           },
+           "elements": [
+            {
+             "id": "4801e06",
+             "elType": "widget",
+             "settings": {
+              "selected_icon": {
+               "value": {
+                "id": "85959",
+                "url": "https://kanerika.com/wp-content/uploads/2025/03/calendar.svg"
+               },
+               "library": "svg"
+              },
+              "title_text": "Upcoming",
+              "description_text": "",
+              "position": "left",
+              "content_vertical_alignment": "middle",
+              "icon_space": {
+               "unit": "px",
+               "size": 6,
+               "sizes": []
+              },
+              "primary_color": "#FF4F00",
+              "icon_size": {
+               "unit": "px",
+               "size": 20,
+               "sizes": []
+              },
+              "title_typography_typography": "custom",
+              "title_typography_font_family": "Schibsted Grotesk",
+              "title_typography_font_size": {
+               "unit": "px",
+               "size": 14,
+               "sizes": []
+              },
+              "title_typography_font_weight": "400",
+              "_css_classes": "webinar-date center",
+              "custom_css": ".up-coming-web{\n    display: flex;\n}",
+              "__globals__": {
+               "primary_color": "globals/colors?id=text",
+               "title_color": "globals/colors?id=text",
+               "hover_primary_color": "globals/colors?id=text",
+               "hover_title_color": "globals/colors?id=text"
+              },
+              "_title": "Date",
+              "__dynamic__": {
+               "title_text": "[elementor-tag id=\"5d92fc8\" name=\"acf-text\" settings=\"%7B%22key%22%3A%22field_665d9e317dfdd%3Awebinar_date%22%2C%22fallback%22%3A%22To%20Be%20Announced%22%7D\"]"
+              },
+              "position_mobile": "left",
+              "_element_width": "initial",
+              "_element_custom_width": {
+               "unit": "%",
+               "size": 50,
+               "sizes": []
+              }
+             },
+             "elements": [],
+             "widgetType": "icon-box"
+            },
+            {
+             "id": "ee7d99e",
+             "elType": "container",
+             "settings": {
+              "content_width": "full",
+              "width": {
+               "unit": "%",
+               "size": 50,
+               "sizes": []
+              },
+              "flex_direction": "row",
+              "flex_align_items": "center",
+              "flex_gap": {
+               "column": "4",
+               "row": "4",
+               "isLinked": true,
+               "unit": "px",
+               "size": 4
+              }
+             },
+             "elements": [
+              {
+               "id": "06974bd",
+               "elType": "widget",
+               "settings": {
+                "selected_icon": {
+                 "value": {
+                  "id": "85960",
+                  "url": "https://kanerika.com/wp-content/uploads/2025/03/clock.svg"
+                 },
+                 "library": "svg"
+                },
+                "title_text": "On Demand",
+                "description_text": "",
+                "position": "left",
+                "content_vertical_alignment": "middle",
+                "icon_space": {
+                 "unit": "px",
+                 "size": 6,
+                 "sizes": []
+                },
+                "primary_color": "#FF4F00",
+                "icon_size": {
+                 "unit": "px",
+                 "size": 20,
+                 "sizes": []
+                },
+                "title_typography_typography": "custom",
+                "title_typography_font_family": "Schibsted Grotesk",
+                "title_typography_font_size": {
+                 "unit": "px",
+                 "size": 14,
+                 "sizes": []
+                },
+                "title_typography_font_weight": "400",
+                "_css_classes": "webinar-time center",
+                "custom_css": ".up-coming-web{\n    display: flex;\n}",
+                "__globals__": {
+                 "primary_color": "globals/colors?id=2326081",
+                 "title_color": "globals/colors?id=text",
+                 "hover_title_color": "globals/colors?id=text"
+                },
+                "_title": "Time",
+                "__dynamic__": {
+                 "title_text": "[elementor-tag id=\"e691d8b\" name=\"acf-text\" settings=\"%7B%22key%22%3A%22field_665d9e6ca6cb7%3Astart_time%22%2C%22fallback%22%3A%22To%20Be%20Announced%22%7D\"]"
+                },
+                "position_mobile": "left"
+               },
+               "elements": [],
+               "widgetType": "icon-box"
+              },
+              {
+               "id": "c7c629a",
+               "elType": "widget",
+               "settings": {
+                "editor": "",
+                "typography_typography": "custom",
+                "typography_font_family": "Schibsted Grotesk",
+                "typography_font_size": {
+                 "unit": "px",
+                 "size": 14,
+                 "sizes": []
+                },
+                "typography_font_weight": "400",
+                "typography_line_height": {
+                 "unit": "custom",
+                 "size": "",
+                 "sizes": []
+                },
+                "typography_line_height_mobile": {
+                 "unit": "rem",
+                 "size": "",
+                 "sizes": []
+                },
+                "__dynamic__": {
+                 "editor": "[elementor-tag id=\"564f956\" name=\"shortcode\" settings=\"%7B%22shortcode%22%3A%22%5Bwebinar_timezone%5D%22%2C%22before%22%3A%22(%22%2C%22after%22%3A%22)%22%7D\"]"
+                },
+                "drop_cap": "yes"
+               },
+               "elements": [],
+               "widgetType": "text-editor"
+              }
+             ],
+             "isInner": true
+            }
+           ],
+           "isInner": true
+          },
+          {
+           "id": "441b6e5",
+           "elType": "widget",
+           "settings": {
+            "button_type": "danger",
+            "text": "Learn more",
+            "selected_icon": {
+             "value": {
+              "url": "https://kanerika.com/wp-content/uploads/2024/05/arrow_forward-1.svg",
+              "id": 5812
+             },
+             "library": "svg"
+            },
+            "icon_align": "right",
+            "align": "left",
+            "typography_typography": "custom",
+            "typography_font_weight": "500",
+            "button_hover_transition_duration": {
+             "unit": "s",
+             "size": 0,
+             "sizes": []
+            },
+            "_css_classes": "web-btn",
+            "__dynamic__": {
+             "link": "[elementor-tag id=\"3dfdb7f\" name=\"post-url\" settings=\"%7B%7D\"]",
+             "text": "[elementor-tag id=\"96c0ff2\" name=\"shortcode\" settings=\"%7B%22shortcode%22%3A%22%5Bwebinar_button_text%5D%22%7D\"]"
+            },
+            "__globals__": {
+             "button_background_hover_color": "globals/colors?id=bef4719"
+            }
+           },
+           "elements": [],
+           "widgetType": "button"
+          }
+         ],
+         "isInner": true
+        }
+       ],
+       "isInner": true
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

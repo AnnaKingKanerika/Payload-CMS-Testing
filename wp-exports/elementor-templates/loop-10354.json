@@ -1,0 +1,183 @@
+{
+ "id": 10354,
+ "title": "Case Studies Loop",
+ "type": "loop-item",
+ "content": [
+  {
+   "id": "be3451e",
+   "elType": "container",
+   "settings": {
+    "flex_gap": {
+     "column": "",
+     "row": "",
+     "isLinked": true,
+     "unit": "px",
+     "size": null
+    },
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": true
+    },
+    "css_classes": "clickable-box bdr-rad1 p-24 case-study-loop",
+    "background_background": "classic",
+    "__globals__": {
+     "background_color": "globals/colors?id=c21d99e"
+    },
+    "__dynamic__": [],
+    "flex_direction": "column",
+    "flex_justify_content_tablet": "space-between"
+   },
+   "elements": [
+    {
+     "id": "0bfdc04",
+     "elType": "container",
+     "settings": {
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      }
+     },
+     "elements": [
+      {
+       "id": "8d64e16",
+       "elType": "widget",
+       "settings": {
+        "title": "Add Your Heading Text Here",
+        "__dynamic__": {
+         "title": "[elementor-tag id=\"f2da7ec\" name=\"post-title\" settings=\"%7B%7D\"]",
+         "link": "[elementor-tag id=\"b6b8d80\" name=\"post-url\" settings=\"%7B%7D\"]"
+        },
+        "__globals__": {
+         "title_color": "globals/colors?id=secondary"
+        },
+        "typography_typography": "custom",
+        "typography_font_family": "Schibsted Grotesk",
+        "header_size": "h3"
+       },
+       "elements": [],
+       "widgetType": "heading"
+      },
+      {
+       "id": "edde482",
+       "elType": "widget",
+       "settings": {
+        "button_type": "success",
+        "text": "Read Case Study",
+        "selected_icon": {
+         "value": "fas fa-arrow-right",
+         "library": "fa-solid"
+        },
+        "icon_align": "right",
+        "icon_indent": {
+         "unit": "px",
+         "size": 8,
+         "sizes": []
+        },
+        "align": "left",
+        "_margin": {
+         "unit": "px",
+         "top": "0",
+         "right": "0",
+         "bottom": "0",
+         "left": "0",
+         "isLinked": false
+        },
+        "__dynamic__": {
+         "link": "[elementor-tag id=\"d90251f\" name=\"post-url\" settings=\"%7B%7D\"]"
+        },
+        "_flex_align_self": "flex-start",
+        "__globals__": {
+         "button_text_color": "globals/colors?id=secondary",
+         "hover_color": "globals/colors?id=1f3791d"
+        }
+       },
+       "elements": [],
+       "widgetType": "button"
+      }
+     ],
+     "isInner": true
+    },
+    {
+     "id": "645ea4c",
+     "elType": "container",
+     "settings": {
+      "flex_align_items": "flex-start",
+      "background_background": "classic",
+      "__globals__": {
+       "background_color": ""
+      },
+      "padding": {
+       "unit": "px",
+       "top": "0",
+       "right": "0",
+       "bottom": "0",
+       "left": "0",
+       "isLinked": false
+      },
+      "min_height": {
+       "unit": "rem",
+       "size": "",
+       "sizes": []
+      },
+      "min_height_tablet": {
+       "unit": "rem",
+       "size": "",
+       "sizes": []
+      },
+      "min_height_mobile": {
+       "unit": "rem",
+       "size": "",
+       "sizes": []
+      },
+      "css_classes": "blogimg"
+     },
+     "elements": [
+      {
+       "id": "2148a46",
+       "elType": "widget",
+       "settings": {
+        "__dynamic__": {
+         "image": "[elementor-tag id=\"\" name=\"post-featured-image\" settings=\"%7B%22fallback%22%3A%7B%22url%22%3A%22%22%2C%22id%22%3A%22%22%2C%22size%22%3A%22%22%7D%7D\"]"
+        },
+        "_css_classes": "clickable-box-img bdr-rad1",
+        "image_size": "medium_large",
+        "width": {
+         "unit": "%",
+         "size": 100,
+         "sizes": []
+        },
+        "height": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "height_tablet": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        },
+        "height_mobile": {
+         "unit": "%",
+         "size": "",
+         "sizes": []
+        }
+       },
+       "elements": [],
+       "widgetType": "theme-post-featured-image"
+      }
+     ],
+     "isInner": true
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+import type { Metadata } from 'next'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
+import React from 'react'
+
+import { PreviewBar } from '@/components/site/PreviewBar'
+import { ArchiveTemplate } from '@/components/site/templates/ArchiveTemplate'
+import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate'
+import { PageTemplate } from '@/components/site/templates/PageTemplate'
+import { PostTemplate } from '@/components/site/templates/PostTemplate'
+import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
+import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
+import { getLinker, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
+import { archiveMetadata, seoMetadata } from '@/lib/site/metadata'
+import { docPath } from '@/lib/site/routes'
+
+type Props = {
+  params: Promise<{ segments: string[] }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+/** Rendered on request, so a publish or a permalink change shows up on the next page load. */
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { segments } = await params
+  const resolved = await resolvePath(segments)
+  if (resolved.kind === 'archive') return archiveMetadata(resolved)
+  if (resolved.kind !== 'doc') return { title: { absolute: 'Page not found | Kanerika' } }
+  return seoMetadata(await getLinker(), resolved.collection, resolved.doc as never, await isPreview())
+}
+
+export default async function ContentPage({ params, searchParams }: Props) {
+  const { segments } = await params
+  const resolved = await resolvePath(segments)
+
+  if (resolved.kind === 'redirect') {
+    // Keep the query string (e.g. listing filters), unless the rule sets its own.
+    const qs = new URLSearchParams(
+      Object.entries(await searchParams).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : v === undefined ? [] : [[k, v]])),
+    ).toString()
+    const to = qs && !resolved.to.includes('?') ? `${resolved.to}?${qs}` : resolved.to
+    if (resolved.permanent) permanentRedirect(to)
+    redirect(to)
+  }
+  if (resolved.kind === 'not-found') notFound()
+
+  const preview = await isPreview()
+  if (resolved.kind === 'archive') {
+    return (
+      <>
+        {preview ? <PreviewBar path={resolved.basePath} /> : null}
+        <ArchiveTemplate archive={resolved} query={await searchParams} />
+      </>
+    )
+  }
+
+  const linker = await getLinker()
+  return (
+    <>
+      {preview ? (
+        <PreviewBar path={docPath(linker, resolved.collection, resolved.doc as never)} status={resolved.doc._status} />
+      ) : null}
+      <Template {...resolved} />
+    </>
+  )
+}
+
+function Template(props: ContentDoc) {
+  switch (props.collection) {
+    case 'posts':
+      return <PostTemplate post={props.doc} />
+    case 'pages':
+      return <PageTemplate page={props.doc} />
+    case 'case-studies':
+      return <CaseStudyTemplate cs={props.doc} />
+    case 'webinars':
+      return <WebinarTemplate webinar={props.doc} />
+    case 'checklists':
+    case 'data-sheets':
+    case 'pillar-pages':
+      return <ResourceTemplate collection={props.collection} doc={props.doc} />
+  }
+}

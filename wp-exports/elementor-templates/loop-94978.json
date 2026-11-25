@@ -1,0 +1,100 @@
+{
+ "id": 94978,
+ "title": "Webinar Loop Carousel",
+ "type": "loop-item",
+ "content": [
+  {
+   "id": "b2184f3",
+   "elType": "container",
+   "settings": {
+    "padding": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "0",
+     "left": "0",
+     "isLinked": false
+    },
+    "content_width": "full",
+    "width_widescreen": {
+     "unit": "px",
+     "size": 688
+    },
+    "_flex_size": "none",
+    "_element_width_widescreen": "initial"
+   },
+   "elements": [
+    {
+     "id": "3e24114",
+     "elType": "widget",
+     "settings": {
+      "width": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "object-fit": "cover",
+      "image_border_radius": {
+       "unit": "px",
+       "top": "16",
+       "right": "16",
+       "bottom": "16",
+       "left": "16",
+       "isLinked": true
+      },
+      "__dynamic__": {
+       "image": "[elementor-tag id=\"66c8a27\" name=\"acf-image\" settings=\"%7B%22key%22%3A%22field_6865389090d3b%3Acarousel_image%22%7D\"]",
+       "link": "[elementor-tag id=\"b76ab47\" name=\"post-url\" settings=\"%7B%7D\"]"
+      },
+      "image_size": "full",
+      "link_to": "custom",
+      "hide_mobile": "hidden-mobile",
+      "_css_classes": "web_carousel_desktop",
+      "custom_css": "@media (max-width: 768px){\n    .web_carousel_desktop img{\n        height: 325px !important;\n    }\n}\n\n@media (min-width: 1599px){\n    .webinar_carousel .web_carousel_desktop a{\n        width: 100%;\n        max-height: 600px;\n        height: 100%;\n    }\n}"
+     },
+     "elements": [],
+     "widgetType": "image"
+    },
+    {
+     "id": "814b07c",
+     "elType": "widget",
+     "settings": {
+      "width": {
+       "unit": "%",
+       "size": 100,
+       "sizes": []
+      },
+      "height": {
+       "unit": "px",
+       "size": 412,
+       "sizes": []
+      },
+      "object-fit": "cover",
+      "image_border_radius": {
+       "unit": "px",
+       "top": "16",
+       "right": "16",
+       "bottom": "16",
+       "left": "16",
+       "isLinked": true
+      },
+      "__dynamic__": {
+       "image": "[elementor-tag id=\"66c8a27\" name=\"acf-image\" settings=\"%7B%22key%22%3A%22field_686b93ff838d1%3Acarousel_image_mobile%22%7D\"]",
+       "link": "[elementor-tag id=\"b76ab47\" name=\"post-url\" settings=\"%7B%7D\"]"
+      },
+      "image_size": "full",
+      "link_to": "custom",
+      "hide_widescreen": "hidden-widescreen",
+      "hide_desktop": "hidden-desktop",
+      "hide_tablet": "hidden-tablet",
+      "_css_classes": "carousel_mob",
+      "custom_css": "@media(max-width: 400px){\n    .carousel_mob img{\n        max-height: 350px !important;\n    }\n}"
+     },
+     "elements": [],
+     "widgetType": "image"
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

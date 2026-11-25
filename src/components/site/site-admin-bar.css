@@ -1,0 +1,227 @@
+/* WordPress admin bar on the website (logged-in CMS users only). Colours and sizes from WordPress. */
+.wpbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 99999;
+  display: flex;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 8px;
+  background: #1d2327;
+  color: #f0f0f1;
+  font: 400 13px/32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+}
+
+.wpbar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wpbar__group {
+  display: flex;
+  min-width: 0;
+}
+
+.wpbar__menu {
+  position: relative;
+}
+
+.wpbar__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #f0f0f1;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wpbar__item svg {
+  color: #a7aaad;
+}
+
+.wpbar__item--site img {
+  border-radius: 3px;
+}
+
+.wpbar__menu:hover > .wpbar__item,
+.wpbar__menu:focus-within > .wpbar__item,
+.wpbar__item:hover,
+.wpbar__item:focus-visible {
+  background: #2c3338;
+  color: #72aee6;
+  outline: none;
+}
+
+.wpbar__menu:hover > .wpbar__item svg,
+.wpbar__item:hover svg {
+  color: #72aee6;
+}
+
+/* Dropdowns: open on hover or keyboard focus, as in WordPress. */
+.wpbar__dropdown {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  display: none;
+  min-width: 180px;
+  padding: 6px 0 !important;
+  background: #2c3338;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+}
+
+.wpbar__menu:hover > .wpbar__dropdown,
+.wpbar__menu:focus-within > .wpbar__dropdown {
+  display: block;
+}
+
+.wpbar__dropdown--account {
+  right: 0;
+  left: auto;
+  min-width: 220px;
+}
+
+.wpbar__dropdown a,
+.wpbar__dropdown button {
+  display: block;
+  width: 100%;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: #c3c4c7;
+  font: inherit;
+  line-height: 28px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.wpbar__dropdown a:hover,
+.wpbar__dropdown a:focus-visible,
+.wpbar__dropdown button:hover,
+.wpbar__dropdown button:focus-visible {
+  color: #72aee6;
+  outline: none;
+}
+
+.wpbar__who {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 14px 8px;
+  line-height: 1.5;
+}
+
+.wpbar__who strong {
+  color: #f0f0f1;
+  font-weight: 600;
+}
+
+.wpbar__who span {
+  color: #a7aaad;
+  font-size: 12px;
+}
+
+.wpbar__avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.wpbar__avatar--blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #72aee6;
+  color: #1d2327;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wpbar__search {
+  display: flex;
+  align-items: center;
+}
+
+.wpbar__search-input {
+  width: 200px;
+  height: 24px;
+  margin: 0 6px;
+  padding: 0 8px;
+  border: 1px solid #8c8f94;
+  border-radius: 3px;
+  background: #fff;
+  color: #1d2327;
+  font: inherit;
+  line-height: 24px;
+}
+
+/* The site moves down by the bar's height; the sticky header and anchors follow. */
+html.has-wpbar {
+  margin-top: 32px;
+  scroll-padding-top: calc(var(--header-h, 68px) + 48px);
+}
+
+html.has-wpbar .kh {
+  top: 32px;
+}
+
+html.has-wpbar .preview-bar {
+  top: calc(var(--header-h, 68px) + 32px);
+}
+
+/* Phones: WordPress's 46px bar with icons only. */
+@media (max-width: 782px) {
+  .wpbar {
+    height: 46px;
+    line-height: 46px;
+  }
+
+  .wpbar__item {
+    height: 46px;
+    padding: 0 10px;
+  }
+
+  .wpbar__item > span:not(.wpbar__avatar),
+  .wpbar__howdy {
+    display: none;
+  }
+
+  .wpbar__item svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .wpbar__item--site img,
+  .wpbar__avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .wpbar__dropdown {
+    top: 46px;
+  }
+
+  .wpbar__search-input {
+    width: 150px;
+  }
+
+  html.has-wpbar {
+    margin-top: 46px;
+  }
+
+  html.has-wpbar .kh {
+    top: 46px;
+  }
+
+  html.has-wpbar .preview-bar {
+    top: calc(var(--header-h, 68px) + 46px);
+  }
+}

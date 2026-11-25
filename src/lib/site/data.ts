@@ -1,0 +1,445 @@
+import config from '@payload-config'
+import { draftMode, headers } from 'next/headers'
+import { getPayload, type Where } from 'payload'
+import { cache } from 'react'
+
+import type {
+  CaseStudy,
+  Category,
+  Checklist,
+  DataSheet,
+  Page,
+  PillarPage,
+  Post,
+  Redirect,
+  ReuseTemplate,
+  Tag,
+  Webinar,
+} from '@/payload-types'
+
+import { GENERAL_SETTINGS_SLUG } from '../loginGate'
+import { BASED_COLLECTIONS, matchStructure, PERMALINKS_SLUG, toPermalinkSettings } from './permalinks'
+import {
+  categoryPath,
+  docPath,
+  slugify,
+  type ContentCollection,
+  type Linker,
+  type TermInfo,
+} from './routes'
+
+export const getPayloadClient = cache(async () => getPayload({ config }))
+
+/**
+ * Drafts are shown only when draft mode is on (set by /next/preview) AND the visitor is
+ * still logged in to the CMS, so a leftover cookie never exposes unpublished work.
+ */
+export const isPreview = cache(async (): Promise<boolean> => {
+  const { isEnabled } = await draftMode()
+  if (!isEnabled) return false
+  const payload = await getPayloadClient()
+  const { user } = await payload.auth({ headers: await headers() })
+  return Boolean(user)
+})
+
+/** Permalink settings + category tree + timezone, loaded once per request. */
+export const getLinker = cache(async (): Promise<Linker> => {
+  const payload = await getPayloadClient()
+  const [permalinks, general, categories] = await Promise.all([
+    payload.findGlobal({ slug: PERMALINKS_SLUG, depth: 0, overrideAccess: true }).catch(() => null),
+    payload.findGlobal({ slug: GENERAL_SETTINGS_SLUG, depth: 0, overrideAccess: true }).catch(() => null),
+    payload.find({
+      collection: 'categories',
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: true,
+      select: { slug: true, name: true, parent: true },
+    }),
+  ])
+  const settings = toPermalinkSettings(permalinks as Record<string, unknown> | null)
+
+  const authors = new Map<number, string>()
+  if (settings.postStructure.includes('%author%')) {
+    const { docs } = await payload.find({
+      collection: 'users',
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: true,
+      select: { name: true, email: true },
+    })
+    for (const u of docs) authors.set(u.id, slugify(u.name || u.email.split('@')[0]))
+  }
+
+  return {
+    settings,
+    categories: new Map(
+      (categories.docs as Category[]).map((c) => [
+        c.id,
+        {
+          id: c.id,
+          slug: c.slug,
+          name: c.name,
+          parent: typeof c.parent === 'object' && c.parent ? c.parent.id : (c.parent ?? null),
+        } satisfies TermInfo,
+      ]),
+    ),
+    authors,
+    timezone: (general as { timezone?: string } | null)?.timezone || 'UTC',
+  }
+})
+
+export type ContentDoc =
+  | { collection: 'posts'; doc: Post }
+  | { collection: 'pages'; doc: Page }
+  | { collection: 'case-studies'; doc: CaseStudy }
+  | { collection: 'checklists'; doc: Checklist }
+  | { collection: 'data-sheets'; doc: DataSheet }
+  | { collection: 'pillar-pages'; doc: PillarPage }
+  | { collection: 'webinars'; doc: Webinar }
+
+export type Archive = {
+  taxonomy: 'categories' | 'tags'
+  term: { id: number; name: string; slug: string; description?: string | null }
+  page: number
+  /** Path of page 1, e.g. /resources/blogs/ */
+  basePath: string
+}
+
+export type Resolved =
+  | ({ kind: 'doc' } & ContentDoc)
+  | ({ kind: 'archive' } & Archive)
+  | { kind: 'redirect'; to: string; permanent: boolean }
+  | { kind: 'not-found' }
+
+/** Finds one document; published only, unless previewing. */
+async function findOne(collection: ContentCollection, where: Where): Promise<unknown | null> {
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  const { docs } = await payload.find({
+    collection,
+    where: draft ? where : { and: [where, { _status: { equals: 'published' } }] },
+    draft,
+    depth: 2,
+    limit: 1,
+    pagination: false,
+    overrideAccess: true,
+  })
+  return docs[0] ?? null
+}
+
+const wrap = (collection: ContentCollection, doc: unknown): Resolved =>
+  ({ kind: 'doc', collection, doc }) as Resolved
+
+/** Splits "/resources/blogs/page/2/" into the archive path and page number. */
+const splitPaging = (path: string): { path: string; page: number } => {
+  const m = path.match(/^(.*\/)page\/(\d+)\/$/)
+  return m ? { path: m[1], page: Math.max(1, Number(m[2])) } : { path, page: 1 }
+}
+
+/**
+ * Maps a URL to its document, in WordPress's order: content type bases, pages,
+ * category and tag archives, posts (by the permalink structure), then redirect rules.
+ */
+export const resolvePath = cache(async (segments: string[]): Promise<Resolved> => {
+  const clean = segments.map((s) => decodeURIComponent(s).toLowerCase()).filter(Boolean)
+  const path = `/${clean.join('/')}/`
+  const linker = await getLinker()
+  const { settings } = linker
+
+  // 1. /{content type base}/{slug}/, e.g. /case-studies/{slug}/
+  for (const { collection } of BASED_COLLECTIONS) {
+    const prefix = `/${settings.bases[collection]}/`
+    if (!path.startsWith(prefix)) continue
+    const rest = path.slice(prefix.length).replace(/\/$/, '')
+    if (!rest || rest.includes('/')) continue
+    const doc = await findOne(collection, { slug: { equals: rest } })
+    if (doc) return wrap(collection, doc)
+  }
+
+  // 2. Pages, by their full path (parent/child/).
+  const page = await findOne('pages', { path: { equals: path } })
+  if (page) return wrap('pages', page)
+
+  // 3. Category archives: /{category base}/{parent/child}/[page/N/]
+  const paged = splitPaging(path)
+  const catPrefix = `/${settings.categoryBase}/`
+  if (paged.path.startsWith(catPrefix) && paged.path.length > catPrefix.length) {
+    const wanted = paged.path.slice(catPrefix.length).replace(/\/$/, '')
+    const terms = [...linker.categories.values()]
+    const exact = terms.find((t) => categoryPath(linker, t.id) === wanted)
+    if (exact) {
+      return {
+        kind: 'archive',
+        taxonomy: 'categories',
+        term: await termDetails('categories', exact.id),
+        page: paged.page,
+        basePath: `${catPrefix}${wanted}/`,
+      }
+    }
+    // Only the last part given (or an old parent): send to the right URL, as WordPress does.
+    const leaf = terms.find((t) => t.slug === wanted.split('/').pop())
+    if (leaf) {
+      const to = `${catPrefix}${categoryPath(linker, leaf.id)}/${paged.page > 1 ? `page/${paged.page}/` : ''}`
+      return { kind: 'redirect', to, permanent: true }
+    }
+  }
+
+  // 4. Tag archives: /{tag base}/{slug}/[page/N/]
+  const tagPrefix = `/${settings.tagBase}/`
+  if (paged.path.startsWith(tagPrefix)) {
+    const slug = paged.path.slice(tagPrefix.length).replace(/\/$/, '')
+    if (slug && !slug.includes('/')) {
+      const payload = await getPayloadClient()
+      const { docs } = await payload.find({
+        collection: 'tags',
+        where: { slug: { equals: slug } },
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+      })
+      const tag = docs[0] as Tag | undefined
+      if (tag) {
+        return {
+          kind: 'archive',
+          taxonomy: 'tags',
+          term: { id: tag.id, name: tag.name, slug: tag.slug, description: tag.description },
+          page: paged.page,
+          basePath: `${tagPrefix}${slug}/`,
+        }
+      }
+    }
+  }
+
+  // 5. Posts, matched against the permalink structure. A wrong category or date redirects.
+  const tokens = matchStructure(settings.postStructure, path)
+  if (tokens && (tokens.postname || tokens.post_id)) {
+    const where: Where = tokens.postname ? { slug: { equals: tokens.postname } } : { id: { equals: Number(tokens.post_id) } }
+    const post = (await findOne('posts', where)) as Post | null
+    if (post) {
+      const canonical = docPath(linker, 'posts', post)
+      if (canonical !== path) return { kind: 'redirect', to: canonical, permanent: true }
+      return wrap('posts', post)
+    }
+  }
+
+  // 6. Redirect rules from Settings > Redirects.
+  const redirect = await findRedirect(path, linker)
+  if (redirect) return redirect
+
+  return { kind: 'not-found' }
+})
+
+async function termDetails(taxonomy: 'categories', id: number) {
+  const payload = await getPayloadClient()
+  const term = (await payload.findByID({ collection: taxonomy, id, depth: 0, overrideAccess: true })) as Category
+  return { id: term.id, name: term.name, slug: term.slug, description: term.description }
+}
+
+async function findRedirect(path: string, linker: Linker): Promise<Resolved | null> {
+  const payload = await getPayloadClient()
+  const bare = path.replace(/\/$/, '')
+  const { docs } = await payload.find({
+    collection: 'redirects',
+    where: { or: [{ from: { equals: path } }, { from: { equals: bare } }] },
+    depth: 2,
+    limit: 1,
+    pagination: false,
+    overrideAccess: true,
+  })
+  const rule = docs[0] as Redirect | undefined
+  if (!rule?.to) return null
+  let to: string | null = null
+  if (rule.to.type === 'custom') to = rule.to.url ?? null
+  else if (rule.to.reference && typeof rule.to.reference.value === 'object') {
+    to = docPath(linker, rule.to.reference.relationTo, rule.to.reference.value as never)
+  }
+  if (!to || to === path) return null
+  return { kind: 'redirect', to, permanent: rule.type !== '302' }
+}
+
+/** The page shown at "/": a page with the path /home/, if there is one. */
+export const getHomePage = cache(async () => (await findOne('pages', { path: { equals: '/home/' } })) as Page | null)
+
+/** Latest published items of a content type, for listings. */
+export async function latest<C extends ContentCollection>(collection: C, limit: number, where?: Where, page = 1) {
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  const published: Where = { _status: { equals: 'published' } }
+  return payload.find({
+    collection,
+    where: draft ? (where ?? {}) : where ? { and: [where, published] } : published,
+    draft,
+    depth: 1,
+    limit,
+    page,
+    sort: '-publishedAt',
+    overrideAccess: true,
+  })
+}
+
+/** A category and all its sub-categories (WordPress archives include child categories). */
+export const withDescendants = (linker: Linker, id: number): number[] => {
+  const ids = [id]
+  for (let i = 0; i < ids.length; i++) {
+    for (const t of linker.categories.values()) if (t.parent === ids[i] && !ids.includes(t.id)) ids.push(t.id)
+  }
+  return ids
+}
+
+// ---------------------------------------------------------------------------
+// Reuse Templates (header, footer): one published template per type is used on every page.
+// ---------------------------------------------------------------------------
+export type TemplateType = 'header' | 'footer'
+
+/** Set by /next/preview when an editor previews a Reuse Template, so the site shows that one. */
+export const TEMPLATE_PREVIEW_COOKIE = 'kc-template-preview'
+
+type ReuseTemplateDoc = {
+  id: number
+  templateType: TemplateType
+  header?: Record<string, unknown> | null
+  footer?: Record<string, unknown> | null
+}
+
+/** The header and footer for this request (the previewed draft while an editor previews one). */
+export const getSiteTemplates = cache(async (): Promise<Record<TemplateType, ReuseTemplateDoc | null>> => {
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  let previewed: ReuseTemplateDoc | null = null
+  if (draft) {
+    const { cookies } = await import('next/headers')
+    const id = (await cookies()).get(TEMPLATE_PREVIEW_COOKIE)?.value
+    if (id) {
+      previewed = (await payload
+        .findByID({ collection: 'reuse-templates', id, draft: true, depth: 1, overrideAccess: true })
+        .catch(() => null)) as ReuseTemplateDoc | null
+    }
+  }
+  const pick = async (type: TemplateType): Promise<ReuseTemplateDoc | null> => {
+    if (previewed?.templateType === type) return previewed
+    const { docs } = await payload.find({
+      collection: 'reuse-templates',
+      where: draft
+        ? { and: [{ templateType: { equals: type } }, { isDefault: { equals: true } }] }
+        : { and: [{ templateType: { equals: type } }, { isDefault: { equals: true } }, { _status: { equals: 'published' } }] },
+      draft,
+      depth: 1,
+      limit: 1,
+      sort: '-updatedAt',
+      overrideAccess: true,
+    })
+    return (docs[0] as ReuseTemplateDoc | undefined) ?? null
+  }
+  const [header, footer] = await Promise.all([pick('header'), pick('footer')])
+  return { header, footer }
+})
+
+// ---------------------------------------------------------------------------
+// Listing page templates (Reuse Templates > Listing page): used on the category archives they name.
+// ---------------------------------------------------------------------------
+export type ListingTemplate = NonNullable<ReuseTemplate['listing']>
+
+const relIds = (value: unknown): number[] =>
+  (Array.isArray(value) ? value : [])
+    .map((v) => Number(v && typeof v === 'object' ? (v as { id?: unknown }).id : v))
+    .filter((n) => Number.isFinite(n))
+
+/** The listing template for a category archive (the previewed draft while an editor previews one). */
+export const getListingTemplate = cache(async (categoryId: number): Promise<ListingTemplate | null> => {
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  if (draft) {
+    const { cookies } = await import('next/headers')
+    const id = (await cookies()).get(TEMPLATE_PREVIEW_COOKIE)?.value
+    if (id) {
+      const doc = (await payload
+        .findByID({ collection: 'reuse-templates', id, draft: true, depth: 1, overrideAccess: true })
+        .catch(() => null)) as { templateType?: string; listing?: Record<string, unknown> | null } | null
+      if (doc?.templateType === 'listing' && relIds(doc.listing?.categories).includes(categoryId)) {
+        return doc.listing as ListingTemplate
+      }
+    }
+  }
+  const { docs } = await payload.find({
+    collection: 'reuse-templates',
+    where: {
+      and: [
+        { templateType: { equals: 'listing' } },
+        { 'listing.categories': { in: [categoryId] } },
+        ...(draft ? [] : [{ _status: { equals: 'published' } }]),
+      ],
+    },
+    draft,
+    // depth 1: the banner and form images come with their URLs.
+    depth: 1,
+    limit: 1,
+    sort: '-updatedAt',
+    overrideAccess: true,
+  })
+  const doc = docs[0] as { listing?: ListingTemplate | null } | undefined
+  return doc?.listing ?? null
+})
+
+// ---------------------------------------------------------------------------
+// Post page templates (Reuse Templates > Post page): the layout of posts in the categories they name.
+// ---------------------------------------------------------------------------
+export type SingleTemplate = NonNullable<ReuseTemplate['single']>
+
+/**
+ * The post page template for a post, from its categories (the previewed draft while an editor
+ * previews one). Only the layout changes: the post's URL is worked out elsewhere, as before.
+ */
+export const getSingleTemplate = cache(async (categoryIds: number[]): Promise<SingleTemplate | null> => {
+  if (!categoryIds.length) return null
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  if (draft) {
+    const { cookies } = await import('next/headers')
+    const id = (await cookies()).get(TEMPLATE_PREVIEW_COOKIE)?.value
+    if (id) {
+      const doc = (await payload
+        .findByID({ collection: 'reuse-templates', id, draft: true, depth: 1, overrideAccess: true })
+        .catch(() => null)) as { templateType?: string; single?: Record<string, unknown> | null } | null
+      if (doc?.templateType === 'single' && relIds(doc.single?.categories).some((c) => categoryIds.includes(c))) {
+        return doc.single as SingleTemplate
+      }
+    }
+  }
+  const { docs } = await payload.find({
+    collection: 'reuse-templates',
+    where: {
+      and: [
+        { templateType: { equals: 'single' } },
+        { 'single.categories': { in: categoryIds } },
+        ...(draft ? [] : [{ _status: { equals: 'published' } }]),
+      ],
+    },
+    draft,
+    depth: 1,
+    limit: 1,
+    sort: '-updatedAt',
+    overrideAccess: true,
+  })
+  const doc = docs[0] as { single?: SingleTemplate | null } | undefined
+  return doc?.single ?? null
+})
+
+/** Published terms of a taxonomy for the listing filters, A to Z. */
+export const getTerms = cache(async (taxonomy: 'industries' | 'services' | 'domains') => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({ collection: taxonomy, depth: 0, limit: 200, sort: 'name', overrideAccess: true, pagination: false })
+  return docs.map((d) => ({ id: d.id as number, name: String(d.name), slug: String(d.slug ?? '') })).filter((t) => t.slug)
+})
+
+/** Content of a "Reusable block" (Reuse Templates): published, or the draft while previewing. */
+export const getReusableBlock = cache(async (id: number): Promise<unknown | null> => {
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  const doc = (await payload
+    .findByID({ collection: 'reuse-templates', id, depth: 2, draft, overrideAccess: true })
+    .catch(() => null)) as { templateType?: string; _status?: string; block?: { content?: unknown } | null } | null
+  if (!doc || doc.templateType !== 'block' || (!draft && doc._status !== 'published')) return null
+  return doc.block?.content ?? null
+})

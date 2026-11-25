@@ -1,0 +1,303 @@
+{
+ "id": 77880,
+ "title": "Infographics Download",
+ "type": "popup",
+ "content": [
+  {
+   "id": "8731de9",
+   "elType": "container",
+   "settings": {
+    "flex_direction": "column",
+    "width": {
+     "unit": "%",
+     "size": "50"
+    },
+    "css_classes": " grad1 contact-section sm-p-1",
+    "border_radius": {
+     "unit": "px",
+     "top": "0",
+     "right": "08",
+     "bottom": "08",
+     "left": "0",
+     "isLinked": false
+    },
+    "flex_justify_content": "center",
+    "flex_align_items": "flex-start",
+    "border_radius_tablet": {
+     "unit": "px",
+     "top": "0",
+     "right": "0",
+     "bottom": "12",
+     "left": "12",
+     "isLinked": false
+    },
+    "padding": {
+     "unit": "rem",
+     "top": "2",
+     "right": "2",
+     "bottom": "2",
+     "left": "2",
+     "isLinked": true
+    },
+    "padding_widescreen": {
+     "unit": "rem",
+     "top": "",
+     "right": "",
+     "bottom": "",
+     "left": "",
+     "isLinked": true
+    },
+    "padding_tablet": {
+     "unit": "rem",
+     "top": "",
+     "right": "",
+     "bottom": "",
+     "left": "",
+     "isLinked": true
+    },
+    "padding_mobile": {
+     "unit": "rem",
+     "top": "",
+     "right": "",
+     "bottom": "",
+     "left": "",
+     "isLinked": true
+    }
+   },
+   "elements": [
+    {
+     "id": "e8561be",
+     "elType": "widget",
+     "settings": {
+      "content_width": "full",
+      "title": "Your Free Resource is Just a Click Away!",
+      "__globals__": {
+       "typography_typography": "",
+       "title_color": "globals/colors?id=f50ce14"
+      },
+      "_css_classes": "elem-form  pop-heading heading-cus-pop",
+      "title_color": "#004F98",
+      "typography_typography": "custom",
+      "typography_font_family": "Space Grotesk",
+      "typography_font_size": {
+       "unit": "px",
+       "size": 32,
+       "sizes": []
+      },
+      "typography_font_weight": "700",
+      "typography_text_transform": "capitalize",
+      "header_size": "p"
+     },
+     "elements": [],
+     "widgetType": "heading"
+    },
+    {
+     "id": "e3abf31",
+     "elType": "widget",
+     "settings": {
+      "content_width": "full",
+      "form_name": "Infographics Download Form",
+      "form_fields": [
+       {
+        "custom_id": "infogra_name",
+        "placeholder": "Enter Your Full Name*",
+        "dynamic": {
+         "active": true
+        },
+        "_id": "7407308",
+        "required": "true"
+       },
+       {
+        "custom_id": "infogra_org_email",
+        "field_type": "email",
+        "required": "true",
+        "placeholder": "Enter Your Organization Email*",
+        "_id": "bc3d57a"
+       },
+       {
+        "_id": "887a687",
+        "field_type": "acceptance",
+        "required": "true",
+        "acceptance_text": "I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.",
+        "custom_id": "accept_agree"
+       },
+       {
+        "_id": "b3e7320",
+        "field_type": "honeypot",
+        "custom_id": "field_b3e7320"
+       },
+       {
+        "_id": "652645a",
+        "field_type": "hidden",
+        "custom_id": "page_title",
+        "__dynamic__": {
+         "field_value": "[elementor-tag id=\"b519fa9\" name=\"page-title\" settings=\"%7B%7D\"]"
+        }
+       },
+       {
+        "_id": "d34be2b",
+        "field_type": "honeypot",
+        "field_label": "Address",
+        "custom_id": "field_d34be2b"
+       },
+       {
+        "_id": "7fc8adf",
+        "field_type": "honeypot",
+        "field_label": "Mobile Number",
+        "custom_id": "field_7fc8adf"
+       },
+       {
+        "_id": "25c7711",
+        "field_type": "recaptcha",
+        "custom_id": "field_25c7711"
+       }
+      ],
+      "mark_required": "yes",
+      "step_next_label": "Next",
+      "step_previous_label": "Previous",
+      "button_text": "View Infographic",
+      "button_css_id": "infogra_dwld",
+      "submit_actions": [
+       "save-to-database",
+       "email",
+       "email2",
+       "redirect",
+       "popup"
+      ],
+      "email_to": "redacted@example.com",
+      "email_subject": "Infographic Download Confirmation",
+      "email_content": "Full Name: [field id=\"infogra_name\"] <br>\nOrganization Email: [field id=\"infogra_org_email\"]",
+      "email_from": "redacted@example.com",
+      "email_from_name": "Kanerika",
+      "form_metadata": [
+       "page_url"
+      ],
+      "email_to_2": "[field id=\"infogra_org_email\"]",
+      "email_subject_2": "Thanks for Downloading Our Infographic",
+      "email_content_2": "<h2>Hi [field id=\"infogra_name\"],</h2>\n\n<p>We hope you found the \"[field id=\"page_title\"]\" infographic insightful and easy to understand.</p>\n<p>Our infographics are designed to simplify complex topics and provide quick, actionable takeaways.</p>\n \n<p>For more such visually engaging content, browse our <a href=\"https://kanerika.com/resources/infographics/\">Infographics Page</a>.</p>\n\n<p>If you'd like to revisit it later, you can download it anytime using the link below</br>\n[infographic_pdf output=\"link\" text=\"Download Infographic\"]<p>\n \n<p>If you're looking to improve operations, tackle business challenges, or unlock new opportunities—we're here to help.</p>\n \n<p>At Kanerika, we specialize in:\n<ul>\n    <li>Agentic AI.</li>\n    <li>Machine Learning.</li>\n    <li>Data Analytics & Integration.</li>\n    <li>Data Governance.</li>\n    <li>Migration Services.</li>\n</ul>\n</p>\n \n<p>Schedule a consultation with us to discuss how we can help move your business forward.</p>\n\n<a href=\"https://kanerika.com/contact-us/?utm_source=website+menu&utm_medium=cta&utm_campaign=lead+tracking\">\n<img src=\"https://kanerika.com/wp-content/uploads/2024/09/New-Emailer-Perspective-by-Kanerika-Footer-new.jpg\" style=\"margin:auto;width:100%;height:auto;\">\n</a>\n \n<p>Best regards,</br>\nThe Kanerika Team</p>",
+      "email_from_2": "redacted@example.com",
+      "email_from_name_2": "Kanerika",
+      "email_reply_to_2": "redacted@example.com",
+      "activecampaign_fields_map": [],
+      "convertkit_fields_map": [],
+      "drip_fields_map": [],
+      "getresponse_fields_map": [],
+      "mailchimp_fields_map": [],
+      "mailerlite_fields_map": [],
+      "tnp_fields_map": [
+       {
+        "remote_id": "consent",
+        "remote_label": "Consent checkbox",
+        "remote_type": "text",
+        "_id": "e252c11",
+        "local_id": ""
+       },
+       {
+        "remote_id": "email",
+        "remote_label": "Email",
+        "remote_type": "email",
+        "remote_required": true,
+        "_id": "f9a5b39",
+        "local_id": ""
+       },
+       {
+        "remote_id": "name",
+        "remote_label": "First Name",
+        "remote_type": "text",
+        "_id": "df07d18",
+        "local_id": ""
+       },
+       {
+        "remote_id": "surname",
+        "remote_label": "Last Name",
+        "remote_type": "text",
+        "_id": "2a42821",
+        "local_id": ""
+       },
+       {
+        "remote_id": "listset",
+        "remote_label": "Set of lists",
+        "remote_type": "text",
+        "_id": "9d29ead",
+        "local_id": ""
+       }
+      ],
+      "popup_action": "close",
+      "success_message": "Your submission was successful.",
+      "error_message": "Your submission failed because of an error.",
+      "server_message": "Your submission failed because of a server error.",
+      "invalid_message": "Your submission failed because the form is invalid.",
+      "required_field_message": "This field is required.",
+      "column_gap": {
+       "unit": "px",
+       "size": 12,
+       "sizes": []
+      },
+      "row_gap": {
+       "unit": "px",
+       "size": 6,
+       "sizes": []
+      },
+      "_css_classes": "elem-form pop-form",
+      "__dynamic__": {
+       "redirect_to": "[elementor-tag id=\"11cca2b\" name=\"acf-url\" settings=\"%7B%22key%22%3A%22field_673c930d40cf7%3Ainfographics_download_link%22%7D\"]"
+      },
+      "tnp_lists": "",
+      "tnp_welcome_email": "",
+      "field_typography_typography": "custom",
+      "field_typography_font_family": "Schibsted Grotesk",
+      "field_typography_font_size": {
+       "unit": "px",
+       "size": 13,
+       "sizes": []
+      },
+      "field_typography_font_size_widescreen": {
+       "unit": "em",
+       "size": "",
+       "sizes": []
+      },
+      "field_typography_font_size_tablet": {
+       "unit": "em",
+       "size": "",
+       "sizes": []
+      },
+      "field_typography_font_size_mobile": {
+       "unit": "em",
+       "size": "",
+       "sizes": []
+      },
+      "field_typography_font_weight": "400",
+      "field_typography_line_height": {
+       "unit": "custom",
+       "size": "",
+       "sizes": []
+      },
+      "field_typography_line_height_mobile": {
+       "unit": "rem",
+       "size": "",
+       "sizes": []
+      },
+      "__globals__": {
+       "message_typography_typography": "globals/typography?id=text"
+      },
+      "email_to_cc": "redacted@example.com"
+     },
+     "elements": [],
+     "widgetType": "form"
+    },
+    {
+     "id": "49af6c8",
+     "elType": "widget",
+     "settings": {
+      "content_width": "full",
+      "html": "<script>\nwindow.addEventListener(\"DOMContentLoaded\", function () {\n    jQuery(document).ready(function ($) {\n        var infogra_name = $(\"#form-field-infogra_name\");\n        var infogra_name_div = $(\".elementor-field-group-infogra_name\");\n        if (infogra_name && infogra_name_div) {\n            infogra_name.focusout(function () {\n                console.log(\"here\");\n                infogra_name_div.find(\".elementor-message\").remove();\n                if (infogra_name.val() === \"\") {\n                    infogra_name_div.append(\n                        '<span class=\"elementor-message elementor-message-danger\">Name cannot be empty</span>'\n                    );\n                    infogra_name.addClass(\"input-error\");\n                }\n            });\n\n            infogra_name.focusin(function () {\n                infogra_name_div.find(\".elementor-message\").remove();\n                infogra_name.removeClass(\"input-error\");\n            });\n        }\n\n        var infogra_org_email = $(\"#form-field-infogra_org_email\");\n        var infogra_org_email_div = $(\n            \".elementor-field-group-infogra_org_email\"\n        );\n        const nonBusinessDomains = [\n            \"gmail.com\",\n            \"yahoo.com\",\n            \"yahoo.com\",\n            \"outlook.com\",\n            \"hotmail.com\",\n            \"aol.com\",\n            \"icloud.com\",\n        ];\n\n        if (infogra_org_email && infogra_org_email_div) {\n            infogra_org_email.focusout(function () {\n                var emailVal = infogra_org_email.val();\n                infogra_org_email_div.find(\".elementor-message\").remove();\n                infogra_org_email.removeClass(\"input-error\");\n\n                // Standard org_email validation regex\n                var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/;\n\n                if (emailVal === \"\") {\n                    infogra_org_email_div.append(\n                        '<span class=\"elementor-message elementor-message-danger\">Email cannot be empty</span>'\n                    );\n                    infogra_org_email.addClass(\"input-error\");\n                } else if (!emailPattern.test(emailVal)) {\n                    infogra_org_email_div.append(\n                        '<span class=\"elementor-message elementor-message-danger\">Invalid Email format</span>'\n                    );\n                    infogra_org_email.addClass(\"input-error\");\n                } else {\n                    var emailDomain = emailVal.split(\"@\")[1];\n                    if (nonBusinessDomains.includes(emailDomain)) {\n                        infogra_org_email_div.append(\n                            '<span class=\"elementor-message elementor-message-danger\">Only Business domain emails are allowed</span>'\n                        );\n                        infogra_org_email.addClass(\"input-error\");\n                    }\n                }\n            });\n\n            infogra_org_email.focusin(function () {\n                infogra_org_email_div.find(\".elementor-message\").remove();\n                infogra_org_email.removeClass(\"input-error\");\n            });\n        }\n    });\n});\n</script>\n<style>\n.pop-form .elementor-field {\n  \n    margin-bottom: 1rem !important;\n}\n.pop-form .elementor-field-subgroup{\n    margin-bottom: 1rem !important;\n}\n\n.pop-form input#form-field-agree {\n    margin-top: 0.3rem;\n}\n\n.pop-form button.elementor-button.elementor-size-sm {\n    background: linear-gradient(79.86deg, #8C48FF -10.68%, #FF5F3D 96.14%) !important;\n\n}\n.pop-form input, input::placeholder {\n    font-size: 0.9rem !important;\n}\n\n.pop-form button.elementor-button.elementor-size-sm:hover {\n    background: linear-gradient(49deg, #8C48FF -10.68%, #FF5F3D 80.14%) !important;\n}\n@media (max-width: 768px) {\n \n .pop-heading h2.elementor-heading-title.elementor-size-default {\n    font-size: 1.5rem !important;\n}\n}\n</style>",
+      "_position": "absolute"
+     },
+     "elements": [],
+     "widgetType": "html"
+    }
+   ],
+   "isInner": true
+  }
+ ]
+}
