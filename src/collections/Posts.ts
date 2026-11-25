@@ -4,7 +4,8 @@ import { urlField } from '../fields/url'
 import { inCategory, whenChecked } from '../lib/admin/locationRules'
 
 /**
- * WordPress: post. URL /{primary-category}/{slug}/ (permalink /%category%/%postname%/).
+ * WordPress: post. URL /{category}/{slug}/ (permalink /%category%/%postname%/): of the post's
+ * categories, the one with the lowest WordPress ID, as WordPress does.
  * One box per ACF field group, with the group's WordPress title, location rule and field
  * settings (defaults, conditional logic) from wp-exports/acf-export-2026-11-18.json.
  */
@@ -12,22 +13,10 @@ export const Posts = createContentType({
   slug: 'posts',
   singular: 'Post',
   plural: 'Posts',
-  wpType: 'post · URL: /{primary category}/{slug}/',
+  wpType: 'post · URL: /{category}/{slug}/',
   taxonomies: ['categories', 'tags', 'domains', 'industries', 'services'],
   hasExcerpt: true,
   hasAuthor: true,
-  sidebarFields: [
-    {
-      name: 'primaryCategory',
-      label: 'Primary Category',
-      type: 'relationship',
-      relationTo: 'categories',
-      admin: {
-        position: 'sidebar',
-        description: 'The main category. Used as the first part of the post URL.',
-      },
-    },
-  ],
   metaBoxes: [
     {
       // ACF "Post Standard" (all posts)

@@ -75,6 +75,7 @@ export interface Config {
     'pillar-pages': PillarPage;
     webinars: Webinar;
     'reuse-templates': ReuseTemplate;
+    containers: Container;
     'form-submissions': FormSubmission;
     categories: Category;
     tags: Tag;
@@ -101,6 +102,7 @@ export interface Config {
     'pillar-pages': PillarPagesSelect<false> | PillarPagesSelect<true>;
     webinars: WebinarsSelect<false> | WebinarsSelect<true>;
     'reuse-templates': ReuseTemplatesSelect<false> | ReuseTemplatesSelect<true>;
+    containers: ContainersSelect<false> | ContainersSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -166,7 +168,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Content type: post · URL: /{primary category}/{slug}/
+ * Content type: post · URL: /{category}/{slug}/
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
@@ -244,10 +246,6 @@ export interface Post {
    */
   excerpt?: string | null;
   categories?: (number | Category)[] | null;
-  /**
-   * The main category. Used as the first part of the post URL.
-   */
-  primaryCategory?: (number | null) | Category;
   tags?: (number | Tag)[] | null;
   domains?: (number | Domain)[] | null;
   industries?: (number | Industry)[] | null;
@@ -497,6 +495,30 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Full-width sections, top to bottom (like Elementor). When a page has sections, they replace the standard page header.
+   */
+  sections?:
+    | (
+        | PageBannerSection
+        | HeroSliderSection
+        | LogoStripSection
+        | FlipTabsSection
+        | StackedCardsSection
+        | ToolTabsSection
+        | CaseStudySliderSection
+        | CardCarouselSection
+        | TestimonialsSection
+        | CtaBannerSection
+        | VideoCarouselSection
+        | IconFeaturesSection
+        | TextImageSection
+        | GuidelinesTableSection
+        | RequestFormSection
+        | ContactSectionBlock
+        | ContainerSectionBlock
+      )[]
+    | null;
   faq_for_local_page?: boolean | null;
   /**
    * Use this shortcode after adding the FAQ's 👉 [faq_accordion]
@@ -584,6 +606,740 @@ export interface Page {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageBannerSection".
+ */
+export interface PageBannerSection {
+  /**
+   * Last breadcrumb (after “Home”). Empty: no breadcrumbs.
+   */
+  crumbLabel?: string | null;
+  title: string;
+  text?: string | null;
+  image?: (number | null) | Media;
+  /**
+   * Optional: a different image on phones.
+   */
+  imageMobile?: (number | null) | Media;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSliderSection".
+ */
+export interface HeroSliderSection {
+  slides?:
+    | {
+        /**
+         * Optional: shown in a white box above the heading.
+         */
+        logo?: (number | null) | Media;
+        /**
+         * The first slide’s heading is the page’s H1.
+         */
+        title: string;
+        text?: string | null;
+        narrow?: boolean | null;
+        button?: {
+          label?: string | null;
+          url?: string | null;
+          style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+          newTab?: boolean | null;
+        };
+        /**
+         * MP4, plays muted in a loop.
+         */
+        video?: (number | null) | Media;
+        /**
+         * Shown until the video plays.
+         */
+        poster?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  autoplay?: number | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heroSlider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoStripSection".
+ */
+export interface LogoStripSection {
+  logos?:
+    | {
+        image: number | Media;
+        height?: number | null;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  perView?: {
+    desktop?: number | null;
+    tablet?: number | null;
+    mobile?: number | null;
+  };
+  /**
+   * How fast the strip moves (time for one logo to pass).
+   */
+  speed?: number | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'logoStrip';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlipTabsSection".
+ */
+export interface FlipTabsSection {
+  heading?: string | null;
+  /**
+   * Part of the heading shown in colour, e.g. "AI Agents".
+   */
+  headingHighlight?: string | null;
+  /**
+   * Hidden on mobile.
+   */
+  subheading?: string | null;
+  /**
+   * Behind the heading (the heading is white).
+   */
+  background?: (number | null) | Media;
+  tabs?:
+    | {
+        label: string;
+        /**
+         * e.g. "Migration". Empty: the tab label.
+         */
+        mobileLabel?: string | null;
+        /**
+         * Gradient text. Hidden on mobile.
+         */
+        introHeading?: string | null;
+        /**
+         * Hidden on mobile.
+         */
+        introText?: string | null;
+        /**
+         * Clickable list; the active item opens and its picture is shown.
+         */
+        items?:
+          | {
+              title: string;
+              text?: string | null;
+              /**
+               * Empty: the text above.
+               */
+              mobileText?: string | null;
+              /**
+               * Empty: the tab’s picture below.
+               */
+              image?: (number | null) | Media;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Top-left of the white picture box (e.g. FLIP logo).
+         */
+        logo?: (number | null) | Media;
+        image?: (number | null) | Media;
+        /**
+         * Optional: inline SVG with its <style>, shown instead of the picture (e.g. the rotating FLIP diagram).
+         */
+        visualHtml?: string | null;
+        button?: {
+          label?: string | null;
+          url?: string | null;
+          style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'flipTabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StackedCardsSection".
+ */
+export interface StackedCardsSection {
+  heading?: string | null;
+  /**
+   * Part of the heading shown in colour, e.g. "AI Agents".
+   */
+  headingHighlight?: string | null;
+  mobileHeading?: string | null;
+  /**
+   * Part of the heading shown in colour, e.g. "AI Agents".
+   */
+  mobileHeadingHighlight?: string | null;
+  /**
+   * Shown on desktop only.
+   */
+  subheading?: string | null;
+  cards?:
+    | {
+        icon?: (number | null) | Media;
+        title: string;
+        text?: string | null;
+        /**
+         * Shown instead of the text on mobile. Empty: the text is used.
+         */
+        shortText?: string | null;
+        /**
+         * Shown on the gradient panel.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  button?: {
+    label?: string | null;
+    url?: string | null;
+    style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+    newTab?: boolean | null;
+  };
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stackedCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ToolTabsSection".
+ */
+export interface ToolTabsSection {
+  tabs?:
+    | {
+        label: string;
+        /**
+         * Shown in gradient colours.
+         */
+        heading?: string | null;
+        text?: string | null;
+        /**
+         * Empty: the text above.
+         */
+        mobileText?: string | null;
+        button?: {
+          label?: string | null;
+          url?: string | null;
+          style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+          newTab?: boolean | null;
+        };
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'toolTabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CaseStudySliderSection".
+ */
+export interface CaseStudySliderSection {
+  heading?: string | null;
+  /**
+   * Covers the whole band (dark image: the text is white).
+   */
+  background?: (number | null) | Media;
+  slides?:
+    | {
+        title: string;
+        /**
+         * Part of the title shown in coral, e.g. "Toyotalift’s".
+         */
+        titleHighlight?: string | null;
+        text?: string | null;
+        primaryButton?: {
+          label?: string | null;
+          url?: string | null;
+          style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+          newTab?: boolean | null;
+        };
+        secondaryButton?: {
+          label?: string | null;
+          url?: string | null;
+          style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+          newTab?: boolean | null;
+        };
+        /**
+         * Shown in the card on the right (about 524 × 224).
+         */
+        image?: (number | null) | Media;
+        stats?:
+          | {
+              value: string;
+              suffix?: string | null;
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  autoplay?: number | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'caseStudySlider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardCarouselSection".
+ */
+export interface CardCarouselSection {
+  heading?: string | null;
+  variant: 'industry' | 'partner' | 'recognition';
+  cards?:
+    | {
+        image: number | Media;
+        /**
+         * Shown on industry cards.
+         */
+        title?: string | null;
+        text?: string | null;
+        /**
+         * The whole card links here (industry and partner cards).
+         */
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  button?: {
+    label?: string | null;
+    url?: string | null;
+    style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+    newTab?: boolean | null;
+  };
+  perView?: {
+    desktop?: number | null;
+    tablet?: number | null;
+    mobile?: number | null;
+  };
+  autoplay?: number | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cardCarousel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsSection".
+ */
+export interface TestimonialsSection {
+  heading?: string | null;
+  /**
+   * Part of the heading shown in colour, e.g. "AI Agents".
+   */
+  headingHighlight?: string | null;
+  /**
+   * Up to 8 columns of photos, centred vertically. Hidden on tablet and mobile.
+   */
+  photoColumns?:
+    | {
+        photos?: (number | Media)[] | null;
+        square?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  testimonials?:
+    | {
+        name: string;
+        role?: string | null;
+        photo?: (number | null) | Media;
+        /**
+         * Leave empty when the testimonial is a video.
+         */
+        quote?: string | null;
+        rating?: number | null;
+        /**
+         * Shown instead of the quote.
+         */
+        videoUrl?: string | null;
+        videoPoster?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  perView?: {
+    desktop?: number | null;
+    tablet?: number | null;
+    mobile?: number | null;
+  };
+  autoplay?: number | null;
+  reviewsHeading?: string | null;
+  reviews?:
+    | {
+        platform?: string | null;
+        logo?: (number | null) | Media;
+        logoHeight?: number | null;
+        rating?: number | null;
+        count?: string | null;
+        url?: string | null;
+        quote?: string | null;
+        author?: string | null;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  reviewsAutoplay?: number | null;
+  button?: {
+    label?: string | null;
+    url?: string | null;
+    style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+    newTab?: boolean | null;
+  };
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerSection".
+ */
+export interface CtaBannerSection {
+  heading: string;
+  /**
+   * Optional shorter heading for phones.
+   */
+  mobileHeading?: string | null;
+  text?: string | null;
+  /**
+   * Optional shorter text for phones.
+   */
+  mobileText?: string | null;
+  button?: {
+    label?: string | null;
+    url?: string | null;
+    style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+    newTab?: boolean | null;
+  };
+  image?: (number | null) | Media;
+  /**
+   * Covers the whole section.
+   */
+  background?: (number | null) | Media;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'ctaBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoCarouselSection".
+ */
+export interface VideoCarouselSection {
+  heading: string;
+  text?: string | null;
+  button?: {
+    label?: string | null;
+    url?: string | null;
+    style?: ('blue' | 'gradient' | 'orange' | 'outline') | null;
+    newTab?: boolean | null;
+  };
+  videos?:
+    | {
+        url: string;
+        /**
+         * For screen readers and the player.
+         */
+        title?: string | null;
+        /**
+         * Empty: YouTube’s thumbnail is used.
+         */
+        poster?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  autoplay?: number | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'videoCarousel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconFeaturesSection".
+ */
+export interface IconFeaturesSection {
+  heading?: string | null;
+  layout?: ('list' | 'cards') | null;
+  items?:
+    | {
+        icon?: (number | null) | Media;
+        /**
+         * Cards only (optional).
+         */
+        title?: string | null;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  spacing?: {
+    top?: number | null;
+    bottom?: number | null;
+    topMobile?: number | null;
+    bottomMobile?: number | null;
+  };
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconFeatures';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextImageSection".
+ */
+export interface TextImageSection {
+  heading?: string | null;
+  intro?: string | null;
+  points?:
+    | {
+        label?: string | null;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  image?: (number | null) | Media;
+  spacing?: {
+    top?: number | null;
+    bottom?: number | null;
+    topMobile?: number | null;
+    bottomMobile?: number | null;
+  };
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'textImage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GuidelinesTableSection".
+ */
+export interface GuidelinesTableSection {
+  heading?: string | null;
+  intro?: string | null;
+  itemLabel?: string | null;
+  textLabel?: string | null;
+  rows?:
+    | {
+        label: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  spacing?: {
+    top?: number | null;
+    bottom?: number | null;
+    topMobile?: number | null;
+    bottomMobile?: number | null;
+  };
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'guidelinesTable';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RequestFormSection".
+ */
+export interface RequestFormSection {
+  eyebrow?: string | null;
+  heading?: string | null;
+  /**
+   * Left of the form (hidden on phones).
+   */
+  image?: (number | null) | Media;
+  choiceLabel?: string | null;
+  /**
+   * Shown with each entry in Form Submissions.
+   */
+  formName?: string | null;
+  buttonLabel?: string | null;
+  choices?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  thanksTitle?: string | null;
+  thanksText?: string | null;
+  thanksLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The icons are the footer’s social links. Empty: no icons.
+   */
+  connectLabel?: string | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'requestForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactSectionBlock".
+ */
+export interface ContactSectionBlock {
+  heading?: string | null;
+  /**
+   * Shown left of the form (hidden on mobile).
+   */
+  image?: (number | null) | Media;
+  consent?: string | null;
+  buttonLabel?: string | null;
+  /**
+   * Shown with each entry in Form Submissions.
+   */
+  formName?: string | null;
+  /**
+   * Lets links jump here with #anchor-id.
+   */
+  anchor?: string | null;
+  hideOn?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactSection';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContainerSectionBlock".
+ */
+export interface ContainerSectionBlock {
+  /**
+   * Edit the container itself (Manage > Reusable Containers) to change it on every page.
+   */
+  container: number | Container;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'container';
+}
+/**
+ * Sections used on many pages. Editing one here updates every page that shows it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "containers".
+ */
+export interface Container {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Notes for editors: where this container is shown.
+   */
+  usedOn?: string | null;
+  sections?:
+    | (
+        | PageBannerSection
+        | HeroSliderSection
+        | LogoStripSection
+        | FlipTabsSection
+        | StackedCardsSection
+        | ToolTabsSection
+        | CaseStudySliderSection
+        | CardCarouselSection
+        | TestimonialsSection
+        | CtaBannerSection
+        | VideoCarouselSection
+        | IconFeaturesSection
+        | TextImageSection
+        | GuidelinesTableSection
+        | RequestFormSection
+        | ContactSectionBlock
+      )[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Content type: case-study · URL: /case-studies/{slug}/
@@ -813,7 +1569,14 @@ export interface Checklist {
     };
     [k: string]: unknown;
   } | null;
-  checklist_download_link: string;
+  /**
+   * Visitors get this file after filling in the download form (it opens in a new tab).
+   */
+  checklist_pdf?: (number | null) | Media;
+  /**
+   * Only needed when the file is somewhere else. The PDF above is used first.
+   */
+  checklist_download_link?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -882,7 +1645,14 @@ export interface DataSheet {
     };
     [k: string]: unknown;
   } | null;
-  datasheet_download_link: string;
+  /**
+   * Visitors get this file after filling in the download form (it opens in a new tab).
+   */
+  datasheet_pdf?: (number | null) | Media;
+  /**
+   * Only needed when the file is somewhere else. The PDF above is used first.
+   */
+  datasheet_download_link?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -994,6 +1764,19 @@ export interface PillarPage {
 export interface Webinar {
   id: number;
   title: string;
+  webinar_date?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
+  time_zone?: string | null;
+  /**
+   * Shown because "Microsoft" is ticked under Webinar Status.
+   */
+  microsoft_webinar_url?: string | null;
+  /**
+   * Opens in a new tab after the "Watch Now" form.
+   */
+  webinar_video?: string | null;
+  countdown?: string | null;
   content?: {
     root: {
       type: string;
@@ -1017,59 +1800,19 @@ export interface Webinar {
    * Add Image Here if It's a Upcoming Webinar
    */
   carousel_image_mobile?: (number | null) | Media;
-  webinar_date?: string | null;
-  microsoft_webinar_url?: string | null;
-  start_time?: string | null;
-  end_time?: string | null;
-  time_zone?: string | null;
-  countdown?: string | null;
-  intro_text?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  speaker_photo?: (number | null) | Media;
-  speaker_title?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  learn_pointers?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  webinar_video?: string | null;
+  speakers_heading?: string | null;
+  /**
+   * Shown at the end of the page, after the Content.
+   */
+  speakers?:
+    | {
+        photo?: (number | null) | Media;
+        name: string;
+        role?: string | null;
+        bio?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -1330,7 +2073,11 @@ export interface ReuseTemplate {
      * For example Blogs, which is /resources/blogs/.
      */
     categories: (number | Category)[];
-    source?: ('posts' | 'case-studies' | 'data-sheets' | 'checklists') | null;
+    /**
+     * The page design. Its own settings are in the "Layout options" tab.
+     */
+    layout?: ('grid' | 'events' | 'glossary' | 'sidebar') | null;
+    source?: ('posts' | 'case-studies' | 'data-sheets' | 'checklists' | 'webinars' | 'pillar-pages') | null;
     perPage?: number | null;
     /**
      * Empty: Blog card for posts, Case study card for case studies.
@@ -1378,6 +2125,10 @@ export interface ReuseTemplate {
        * Empty: 350.
        */
       height?: number | null;
+      /**
+       * Empty: the background image above.
+       */
+      imageMobile?: (number | null) | Media;
     };
     /**
      * Centred paragraph under the banner. Empty hides it.
@@ -1408,14 +2159,77 @@ export interface ReuseTemplate {
         | null;
     };
     /**
-     * "Let’s Transform Your Business" form. Entries are saved in Form Submissions.
+     * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
      */
     contactForm?: {
       show?: boolean | null;
-      heading?: string | null;
-      image?: (number | null) | Media;
-      consent?: string | null;
-      buttonLabel?: string | null;
+    };
+    events?: {
+      /**
+       * Wide banners of webinars (their "Carousel Image"), above the tabs. Webinars without that image are skipped.
+       */
+      carousel?: {
+        show?: boolean | null;
+        /**
+         * Empty: all webinars.
+         */
+        include?: (number | WebinarStatus)[] | null;
+        exclude?: (number | WebinarStatus)[] | null;
+        /**
+         * 0: no autoplay.
+         */
+        autoplay?: number | null;
+      };
+      /**
+       * The first tab is open when the page loads.
+       */
+      tabs?:
+        | {
+            label: string;
+            groups?:
+              | {
+                  /**
+                   * For example "Webinars". Empty: none.
+                   */
+                  heading?: string | null;
+                  perPage?: number | null;
+                  /**
+                   * Off: newest first.
+                   */
+                  soonestFirst?: boolean | null;
+                  include?: (number | WebinarStatus)[] | null;
+                  exclude?: (number | WebinarStatus)[] | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    glossary?: {
+      /**
+       * Listed under their first letter, in this order. Empty: the posts of this category, A–Z.
+       */
+      terms?:
+        | {
+            title: string;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    sidebar?: {
+      tagsHeading?: string | null;
+      categoriesHeading?: string | null;
+      /**
+       * In this order. Empty: no tags.
+       */
+      tags?: (number | Tag)[] | null;
+      /**
+       * In this order. Empty: no categories. Hidden on phones, as on kanerika.com.
+       */
+      categories?: (number | Category)[] | null;
+      readMoreLabel?: string | null;
     };
   };
   single?: {
@@ -1423,7 +2237,11 @@ export interface ReuseTemplate {
      * Every post in these categories uses this layout. Their URLs do not change.
      */
     categories: (number | Category)[];
-    layout: 'infographic' | 'whitepaper' | 'blog';
+    layout: 'infographic' | 'whitepaper' | 'blog' | 'glossary' | 'newsroom' | 'listing-blog';
+    /**
+     * For posts in the categories of two Post page templates: the higher number wins (e.g. “Listing Blogs” posts are also in “Blogs”, and use the Listing blog layout).
+     */
+    priority?: number | null;
     /**
      * After the form is sent, the post’s PDF opens in a new tab. Entries are saved in Form Submissions. Infographic: the button opens the form in a popup. Whitepaper: the form sits beside the article.
      */
@@ -1459,12 +2277,44 @@ export interface ReuseTemplate {
         url?: string | null;
         image?: (number | null) | Media;
       };
+      /**
+       * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
+       */
       contact?: {
         show?: boolean | null;
+      };
+    };
+    article?: {
+      eyebrow?: string | null;
+      shareLabel?: string | null;
+      bannerImage?: (number | null) | Media;
+      backLabel?: string | null;
+      backUrl?: string | null;
+      related?: {
         heading?: string | null;
-        image?: (number | null) | Media;
-        consent?: string | null;
+        count?: number | null;
+        readMoreLabel?: string | null;
+        categories?: (number | Category)[] | null;
+        viewAllLabel?: string | null;
+        viewAllUrl?: string | null;
+      };
+      /**
+       * Sign-ups are saved in Form Submissions.
+       */
+      newsletter?: {
+        show?: boolean | null;
+        heading?: string | null;
         buttonLabel?: string | null;
+        text?: string | null;
+        placeholder?: string | null;
+        note?: string | null;
+        formName?: string | null;
+      };
+      /**
+       * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
+       */
+      contact?: {
+        show?: boolean | null;
       };
     };
     /**
@@ -1519,11 +2369,20 @@ export interface FormSubmission {
   organization?: string | null;
   email: string;
   phone?: string | null;
+  requirement?: string | null;
   message?: string | null;
   form?: string | null;
   page?: string | null;
   pageUrl?: string | null;
   consent?: boolean | null;
+  tracking?: {
+    utm_source?: string | null;
+    utm_medium?: string | null;
+    utm_campaign?: string | null;
+    utm_term?: string | null;
+    utm_content?: string | null;
+    gclid?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1720,6 +2579,10 @@ export interface PayloadLockedDocument {
         value: number | ReuseTemplate;
       } | null)
     | ({
+        relationTo: 'containers';
+        value: number | Container;
+      } | null)
+    | ({
         relationTo: 'form-submissions';
         value: number | FormSubmission;
       } | null)
@@ -1834,7 +2697,6 @@ export interface PostsSelect<T extends boolean = true> {
   featuredImage?: T;
   excerpt?: T;
   categories?: T;
-  primaryCategory?: T;
   tags?: T;
   domains?: T;
   industries?: T;
@@ -1874,6 +2736,27 @@ export interface PostsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   content?: T;
+  sections?:
+    | T
+    | {
+        pageBanner?: T | PageBannerSectionSelect<T>;
+        heroSlider?: T | HeroSliderSectionSelect<T>;
+        logoStrip?: T | LogoStripSectionSelect<T>;
+        flipTabs?: T | FlipTabsSectionSelect<T>;
+        stackedCards?: T | StackedCardsSectionSelect<T>;
+        toolTabs?: T | ToolTabsSectionSelect<T>;
+        caseStudySlider?: T | CaseStudySliderSectionSelect<T>;
+        cardCarousel?: T | CardCarouselSectionSelect<T>;
+        testimonials?: T | TestimonialsSectionSelect<T>;
+        ctaBanner?: T | CtaBannerSectionSelect<T>;
+        videoCarousel?: T | VideoCarouselSectionSelect<T>;
+        iconFeatures?: T | IconFeaturesSectionSelect<T>;
+        textImage?: T | TextImageSectionSelect<T>;
+        guidelinesTable?: T | GuidelinesTableSectionSelect<T>;
+        requestForm?: T | RequestFormSectionSelect<T>;
+        contactSection?: T | ContactSectionBlockSelect<T>;
+        container?: T | ContainerSectionBlockSelect<T>;
+      };
   faq_for_local_page?: T;
   faq_field?:
     | T
@@ -1926,6 +2809,528 @@ export interface PagesSelect<T extends boolean = true> {
   createdAt?: T;
   deletedAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageBannerSection_select".
+ */
+export interface PageBannerSectionSelect<T extends boolean = true> {
+  crumbLabel?: T;
+  title?: T;
+  text?: T;
+  image?: T;
+  imageMobile?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroSliderSection_select".
+ */
+export interface HeroSliderSectionSelect<T extends boolean = true> {
+  slides?:
+    | T
+    | {
+        logo?: T;
+        title?: T;
+        text?: T;
+        narrow?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              style?: T;
+              newTab?: T;
+            };
+        video?: T;
+        poster?: T;
+        id?: T;
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  autoplay?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoStripSection_select".
+ */
+export interface LogoStripSectionSelect<T extends boolean = true> {
+  logos?:
+    | T
+    | {
+        image?: T;
+        height?: T;
+        url?: T;
+        id?: T;
+      };
+  perView?:
+    | T
+    | {
+        desktop?: T;
+        tablet?: T;
+        mobile?: T;
+      };
+  speed?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlipTabsSection_select".
+ */
+export interface FlipTabsSectionSelect<T extends boolean = true> {
+  heading?: T;
+  headingHighlight?: T;
+  subheading?: T;
+  background?: T;
+  tabs?:
+    | T
+    | {
+        label?: T;
+        mobileLabel?: T;
+        introHeading?: T;
+        introText?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              mobileText?: T;
+              image?: T;
+              id?: T;
+            };
+        logo?: T;
+        image?: T;
+        visualHtml?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              style?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StackedCardsSection_select".
+ */
+export interface StackedCardsSectionSelect<T extends boolean = true> {
+  heading?: T;
+  headingHighlight?: T;
+  mobileHeading?: T;
+  mobileHeadingHighlight?: T;
+  subheading?: T;
+  cards?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        shortText?: T;
+        image?: T;
+        id?: T;
+      };
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        newTab?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ToolTabsSection_select".
+ */
+export interface ToolTabsSectionSelect<T extends boolean = true> {
+  tabs?:
+    | T
+    | {
+        label?: T;
+        heading?: T;
+        text?: T;
+        mobileText?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              style?: T;
+              newTab?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CaseStudySliderSection_select".
+ */
+export interface CaseStudySliderSectionSelect<T extends boolean = true> {
+  heading?: T;
+  background?: T;
+  slides?:
+    | T
+    | {
+        title?: T;
+        titleHighlight?: T;
+        text?: T;
+        primaryButton?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              style?: T;
+              newTab?: T;
+            };
+        secondaryButton?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              style?: T;
+              newTab?: T;
+            };
+        image?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              suffix?: T;
+              label?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  autoplay?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardCarouselSection_select".
+ */
+export interface CardCarouselSectionSelect<T extends boolean = true> {
+  heading?: T;
+  variant?: T;
+  cards?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        text?: T;
+        url?: T;
+        id?: T;
+      };
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        newTab?: T;
+      };
+  perView?:
+    | T
+    | {
+        desktop?: T;
+        tablet?: T;
+        mobile?: T;
+      };
+  autoplay?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsSection_select".
+ */
+export interface TestimonialsSectionSelect<T extends boolean = true> {
+  heading?: T;
+  headingHighlight?: T;
+  photoColumns?:
+    | T
+    | {
+        photos?: T;
+        square?: T;
+        id?: T;
+      };
+  testimonials?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        photo?: T;
+        quote?: T;
+        rating?: T;
+        videoUrl?: T;
+        videoPoster?: T;
+        id?: T;
+      };
+  perView?:
+    | T
+    | {
+        desktop?: T;
+        tablet?: T;
+        mobile?: T;
+      };
+  autoplay?: T;
+  reviewsHeading?: T;
+  reviews?:
+    | T
+    | {
+        platform?: T;
+        logo?: T;
+        logoHeight?: T;
+        rating?: T;
+        count?: T;
+        url?: T;
+        quote?: T;
+        author?: T;
+        role?: T;
+        id?: T;
+      };
+  reviewsAutoplay?: T;
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        newTab?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBannerSection_select".
+ */
+export interface CtaBannerSectionSelect<T extends boolean = true> {
+  heading?: T;
+  mobileHeading?: T;
+  text?: T;
+  mobileText?: T;
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        newTab?: T;
+      };
+  image?: T;
+  background?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoCarouselSection_select".
+ */
+export interface VideoCarouselSectionSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        newTab?: T;
+      };
+  videos?:
+    | T
+    | {
+        url?: T;
+        title?: T;
+        poster?: T;
+        id?: T;
+      };
+  autoplay?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconFeaturesSection_select".
+ */
+export interface IconFeaturesSectionSelect<T extends boolean = true> {
+  heading?: T;
+  layout?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  spacing?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+        topMobile?: T;
+        bottomMobile?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TextImageSection_select".
+ */
+export interface TextImageSectionSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  points?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        id?: T;
+      };
+  image?: T;
+  spacing?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+        topMobile?: T;
+        bottomMobile?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GuidelinesTableSection_select".
+ */
+export interface GuidelinesTableSectionSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  itemLabel?: T;
+  textLabel?: T;
+  rows?:
+    | T
+    | {
+        label?: T;
+        text?: T;
+        id?: T;
+      };
+  spacing?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+        topMobile?: T;
+        bottomMobile?: T;
+      };
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RequestFormSection_select".
+ */
+export interface RequestFormSectionSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  image?: T;
+  choiceLabel?: T;
+  formName?: T;
+  buttonLabel?: T;
+  choices?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  thanksTitle?: T;
+  thanksText?: T;
+  thanksLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  connectLabel?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactSectionBlock_select".
+ */
+export interface ContactSectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  image?: T;
+  consent?: T;
+  buttonLabel?: T;
+  formName?: T;
+  anchor?: T;
+  hideOn?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContainerSectionBlock_select".
+ */
+export interface ContainerSectionBlockSelect<T extends boolean = true> {
+  container?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2014,6 +3419,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
 export interface ChecklistsSelect<T extends boolean = true> {
   title?: T;
   content?: T;
+  checklist_pdf?: T;
   checklist_download_link?: T;
   generateSlug?: T;
   slug?: T;
@@ -2060,6 +3466,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
 export interface DataSheetsSelect<T extends boolean = true> {
   title?: T;
   content?: T;
+  datasheet_pdf?: T;
   datasheet_download_link?: T;
   generateSlug?: T;
   slug?: T;
@@ -2140,20 +3547,26 @@ export interface PillarPagesSelect<T extends boolean = true> {
  */
 export interface WebinarsSelect<T extends boolean = true> {
   title?: T;
-  content?: T;
-  carousel_image?: T;
-  carousel_image_mobile?: T;
   webinar_date?: T;
-  microsoft_webinar_url?: T;
   start_time?: T;
   end_time?: T;
   time_zone?: T;
-  countdown?: T;
-  intro_text?: T;
-  speaker_photo?: T;
-  speaker_title?: T;
-  learn_pointers?: T;
+  microsoft_webinar_url?: T;
   webinar_video?: T;
+  countdown?: T;
+  content?: T;
+  carousel_image?: T;
+  carousel_image_mobile?: T;
+  speakers_heading?: T;
+  speakers?:
+    | T
+    | {
+        photo?: T;
+        name?: T;
+        role?: T;
+        bio?: T;
+        id?: T;
+      };
   generateSlug?: T;
   slug?: T;
   publishedAt?: T;
@@ -2362,6 +3775,7 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
     | T
     | {
         categories?: T;
+        layout?: T;
         source?: T;
         perPage?: T;
         cardStyle?: T;
@@ -2387,6 +3801,7 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
               buttonLabel?: T;
               buttonUrl?: T;
               height?: T;
+              imageMobile?: T;
             };
         intro?: T;
         cta?:
@@ -2415,10 +3830,54 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
           | T
           | {
               show?: T;
-              heading?: T;
-              image?: T;
-              consent?: T;
-              buttonLabel?: T;
+            };
+        events?:
+          | T
+          | {
+              carousel?:
+                | T
+                | {
+                    show?: T;
+                    include?: T;
+                    exclude?: T;
+                    autoplay?: T;
+                  };
+              tabs?:
+                | T
+                | {
+                    label?: T;
+                    groups?:
+                      | T
+                      | {
+                          heading?: T;
+                          perPage?: T;
+                          soonestFirst?: T;
+                          include?: T;
+                          exclude?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+            };
+        glossary?:
+          | T
+          | {
+              terms?:
+                | T
+                | {
+                    title?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        sidebar?:
+          | T
+          | {
+              tagsHeading?: T;
+              categoriesHeading?: T;
+              tags?: T;
+              categories?: T;
+              readMoreLabel?: T;
             };
       };
   single?:
@@ -2426,6 +3885,7 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
     | {
         categories?: T;
         layout?: T;
+        priority?: T;
         gate?:
           | T
           | {
@@ -2465,10 +3925,41 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
                 | T
                 | {
                     show?: T;
+                  };
+            };
+        article?:
+          | T
+          | {
+              eyebrow?: T;
+              shareLabel?: T;
+              bannerImage?: T;
+              backLabel?: T;
+              backUrl?: T;
+              related?:
+                | T
+                | {
                     heading?: T;
-                    image?: T;
-                    consent?: T;
+                    count?: T;
+                    readMoreLabel?: T;
+                    categories?: T;
+                    viewAllLabel?: T;
+                    viewAllUrl?: T;
+                  };
+              newsletter?:
+                | T
+                | {
+                    show?: T;
+                    heading?: T;
                     buttonLabel?: T;
+                    text?: T;
+                    placeholder?: T;
+                    note?: T;
+                    formName?: T;
+                  };
+              contact?:
+                | T
+                | {
+                    show?: T;
                   };
             };
         sidebar?:
@@ -2499,6 +3990,38 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "containers_select".
+ */
+export interface ContainersSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  usedOn?: T;
+  sections?:
+    | T
+    | {
+        pageBanner?: T | PageBannerSectionSelect<T>;
+        heroSlider?: T | HeroSliderSectionSelect<T>;
+        logoStrip?: T | LogoStripSectionSelect<T>;
+        flipTabs?: T | FlipTabsSectionSelect<T>;
+        stackedCards?: T | StackedCardsSectionSelect<T>;
+        toolTabs?: T | ToolTabsSectionSelect<T>;
+        caseStudySlider?: T | CaseStudySliderSectionSelect<T>;
+        cardCarousel?: T | CardCarouselSectionSelect<T>;
+        testimonials?: T | TestimonialsSectionSelect<T>;
+        ctaBanner?: T | CtaBannerSectionSelect<T>;
+        videoCarousel?: T | VideoCarouselSectionSelect<T>;
+        iconFeatures?: T | IconFeaturesSectionSelect<T>;
+        textImage?: T | TextImageSectionSelect<T>;
+        guidelinesTable?: T | GuidelinesTableSectionSelect<T>;
+        requestForm?: T | RequestFormSectionSelect<T>;
+        contactSection?: T | ContactSectionBlockSelect<T>;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions_select".
  */
 export interface FormSubmissionsSelect<T extends boolean = true> {
@@ -2506,11 +4029,22 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
   organization?: T;
   email?: T;
   phone?: T;
+  requirement?: T;
   message?: T;
   form?: T;
   page?: T;
   pageUrl?: T;
   consent?: T;
+  tracking?:
+    | T
+    | {
+        utm_source?: T;
+        utm_medium?: T;
+        utm_campaign?: T;
+        utm_term?: T;
+        utm_content?: T;
+        gclid?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

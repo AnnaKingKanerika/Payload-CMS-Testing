@@ -38,6 +38,13 @@ export const FormSubmissions: CollectionConfig = {
         { name: 'phone', label: 'Callback phone', type: 'text', admin: { width: '50%', readOnly: true } },
       ],
     },
+    {
+      // Request forms (e.g. "Write for us"): the option chosen, such as Guest Post.
+      name: 'requirement',
+      label: 'Requirement',
+      type: 'text',
+      admin: { readOnly: true, condition: (data) => Boolean(data?.requirement) },
+    },
     { name: 'message', label: 'Queries', type: 'textarea', admin: { readOnly: true } },
     {
       type: 'row',
@@ -48,5 +55,30 @@ export const FormSubmissions: CollectionConfig = {
       ],
     },
     { name: 'consent', label: 'Agreed to marketing messages', type: 'checkbox', admin: { readOnly: true } },
+    {
+      // The Elementor forms' hidden fields: where the visitor came from (ads / campaigns).
+      name: 'tracking',
+      label: 'Campaign tracking (UTM / GCLID)',
+      type: 'group',
+      admin: { readOnly: true },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'utm_source', label: 'UTM Source', type: 'text', admin: { width: '33%' } },
+            { name: 'utm_medium', label: 'UTM Medium', type: 'text', admin: { width: '33%' } },
+            { name: 'utm_campaign', label: 'UTM Campaign', type: 'text', admin: { width: '34%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'utm_term', label: 'UTM Term', type: 'text', admin: { width: '33%' } },
+            { name: 'utm_content', label: 'UTM Content', type: 'text', admin: { width: '33%' } },
+            { name: 'gclid', label: 'GCLID', type: 'text', admin: { width: '34%' } },
+          ],
+        },
+      ],
+    },
   ],
 }

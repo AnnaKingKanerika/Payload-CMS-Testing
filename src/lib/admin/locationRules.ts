@@ -18,10 +18,19 @@ import type {
 // One store for the whole server process. Next.js loads this file more than once (the admin
 // pages and the API are bundled separately), so plain module variables would leave the admin
 // with an empty list and every category-based box hidden.
-type Store = { categorySlugs: Map<string, string>; pagePaths: Map<string, string>; payload?: Payload; loading?: Promise<void> }
+type Store = {
+  categorySlugs: Map<string, string>
+  pagePaths: Map<string, string>
+  /** Webinar Status terms: id -> slug. */
+  statusSlugs: Map<string, string>
+  payload?: Payload
+  loading?: Promise<void>
+}
 const g = globalThis as typeof globalThis & { __kcLocationRules?: Store }
-const store: Store = (g.__kcLocationRules ??= { categorySlugs: new Map(), pagePaths: new Map() })
-const { categorySlugs, pagePaths } = store
+const store: Store = (g.__kcLocationRules ??= { categorySlugs: new Map(), pagePaths: new Map(), statusSlugs: new Map() })
+// A store made before statusSlugs existed (dev server hot reload).
+store.statusSlugs ??= new Map()
+const { categorySlugs, pagePaths, statusSlugs } = store
 
 /** A category or page the list does not know yet (made by another process, e.g. an import): reload it. */
 const refresh = () => {
@@ -39,7 +48,7 @@ const refresh = () => {
 
 export async function primeLocationRules(payload: Payload) {
   store.payload = payload
-  const [categories, pages] = await Promise.all([
+  const [categories, pages, statuses] = await Promise.all([
     payload.find({
       collection: 'categories',
       depth: 0,
@@ -57,11 +66,30 @@ export async function primeLocationRules(payload: Payload) {
       draft: true,
       select: { path: true },
     }),
+    payload.find({
+      collection: 'webinar-statuses',
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: true,
+      select: { slug: true },
+    }),
   ])
   categorySlugs.clear()
   for (const c of categories.docs) categorySlugs.set(String(c.id), String(c.slug))
   pagePaths.clear()
   for (const p of pages.docs) if (p.path) pagePaths.set(String(p.id), String(p.path))
+  statusSlugs.clear()
+  for (const t of statuses.docs) statusSlugs.set(String(t.id), String(t.slug))
+}
+
+export const rememberStatus: CollectionAfterChangeHook = ({ doc }) => {
+  if (doc?.id && doc.slug) statusSlugs.set(String(doc.id), String(doc.slug))
+  return doc
+}
+
+export const forgetStatus: CollectionAfterDeleteHook = ({ id }) => {
+  statusSlugs.delete(String(id))
 }
 
 export const rememberCategory: CollectionAfterChangeHook = ({ doc }) => {
@@ -89,13 +117,22 @@ const ids = (value: unknown): string[] =>
     .filter((v) => v !== null && v !== undefined && v !== '')
     .map(String)
 
-/** ACF: post_category == category:{slug}. Matches the post's categories or its primary category. */
+/** ACF: post_category == category:{slug}. Matches the post's categories. */
 export const inCategory =
   (...slugs: string[]): Condition =>
   (data) => {
-    const chosen = [...ids(data?.categories), ...ids(data?.primaryCategory)]
+    const chosen = ids(data?.categories)
     if (chosen.some((id) => !categorySlugs.has(id))) refresh()
     return chosen.some((id) => slugs.includes(categorySlugs.get(id) ?? ''))
+  }
+
+/** Webinars: show when one of these Webinar Status terms (by slug) is ticked, e.g. 'microsoft'. */
+export const hasWebinarStatus =
+  (...slugs: string[]): Condition =>
+  (data) => {
+    const chosen = ids(data?.webinarStatus)
+    if (chosen.some((id) => !statusSlugs.has(id))) refresh()
+    return chosen.some((id) => slugs.includes(statusSlugs.get(id) ?? ''))
   }
 
 /** ACF: page_parent == {page}. The page's direct parent has one of these URL paths (e.g. "/services/"). */

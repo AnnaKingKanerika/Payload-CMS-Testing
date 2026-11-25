@@ -199,3 +199,11 @@ $gb-canvas: 840px;
     display: none;
   }
 }
+
+/* Image / file fields: one "Choose Media" button. The Media popup it opens has its own upload,
+   so the "Create New" button, its "or" and the drag-and-drop hint are not shown. */
+.upload__createNewToggler,
+.upload__dropzoneContent__orText,
+.upload__dragAndDropText {
+  display: none !important;
+}

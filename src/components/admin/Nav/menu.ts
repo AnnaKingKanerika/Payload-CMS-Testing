@@ -106,6 +106,8 @@ export const navMenu: MenuGroupConfig[] = [
         children: [
           { collection: 'reuse-templates', label: 'All Templates' },
           { collection: 'reuse-templates', view: 'create', label: 'Add New' },
+          // Sections shown on many pages (e.g. the Get Started form): edit once, updates everywhere.
+          { collection: 'containers', label: 'Reusable Containers' },
         ],
       },
       // Entries of the website's forms (Elementor's Form Submissions).

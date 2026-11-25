@@ -36,7 +36,14 @@ export const isBasedCollection = (c: string): c is BasedCollection =>
 /** WordPress's default category, used when a post has none. */
 export const DEFAULT_CATEGORY_SLUG = 'uncategorized'
 
-export type TermInfo = { id: number; slug: string; name: string; parent: number | null }
+export type TermInfo = {
+  id: number
+  slug: string
+  name: string
+  parent: number | null
+  /** WordPress term ID: WordPress picks a post's URL category by the lowest one. */
+  wpId?: number | null
+}
 
 /**
  * Everything needed to turn a document into its URL, loaded once per request
@@ -80,25 +87,33 @@ export const categoryPath = (linker: Linker, id: number): string => {
   return parts.join('/')
 }
 
-/** Yoast primary category, else the category with the lowest ID (WordPress's rule). */
-export const postCategoryId = (doc: { primaryCategory?: Rel; categories?: Rel[] | null }): number | null => {
-  const primary = relId(doc.primaryCategory)
-  if (primary) return primary
+/**
+ * The category in a post's URL: of its categories, the one with the lowest WordPress ID
+ * (WordPress's rule; every live post URL follows it). Categories made in the CMS (no WordPress ID)
+ * come after those, by CMS ID. Without the linker, the lowest CMS ID.
+ */
+export const postCategoryId = (doc: { categories?: Rel[] | null }, linker?: Linker): number | null => {
   const ids = (doc.categories ?? []).map(relId).filter((n): n is number => n !== null)
-  return ids.length ? Math.min(...ids) : null
+  if (!ids.length) return null
+  const key = (id: number) => {
+    const wp = linker?.categories.get(id)?.wpId
+    return wp ? [0, wp] : [1, id]
+  }
+  return ids.reduce((best, id) => {
+    const [a, b] = key(id)
+    const [c, d] = key(best)
+    return a < c || (a === c && b < d) ? id : best
+  })
 }
 
 const fallbackSlug = (value: Rel): string | undefined =>
   value && typeof value === 'object' && value.slug ? value.slug : undefined
 
 /** %category% of a post. Works with ids or populated categories. */
-export const postCategoryPath = (
-  linker: Linker,
-  doc: { primaryCategory?: Rel; categories?: Rel[] | null },
-): string => {
-  const id = postCategoryId(doc)
+export const postCategoryPath = (linker: Linker, doc: { categories?: Rel[] | null }): string => {
+  const id = postCategoryId(doc, linker)
   if (id && linker.categories.has(id)) return categoryPath(linker, id)
-  return fallbackSlug(doc.primaryCategory) ?? doc.categories?.map(fallbackSlug).find(Boolean) ?? DEFAULT_CATEGORY_SLUG
+  return doc.categories?.map(fallbackSlug).find(Boolean) ?? DEFAULT_CATEGORY_SLUG
 }
 
 const two = (n: number) => String(n).padStart(2, '0')
@@ -148,7 +163,6 @@ type DocLike = {
   publishedAt?: string | null
   createdAt?: string | null
   author?: Rel
-  primaryCategory?: Rel
   categories?: Rel[] | null
 }
 

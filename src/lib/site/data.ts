@@ -54,7 +54,7 @@ export const getLinker = cache(async (): Promise<Linker> => {
       limit: 0,
       pagination: false,
       overrideAccess: true,
-      select: { slug: true, name: true, parent: true },
+      select: { slug: true, name: true, parent: true, wpId: true },
     }),
   ])
   const settings = toPermalinkSettings(permalinks as Record<string, unknown> | null)
@@ -82,6 +82,7 @@ export const getLinker = cache(async (): Promise<Linker> => {
           slug: c.slug,
           name: c.name,
           parent: typeof c.parent === 'object' && c.parent ? c.parent.id : (c.parent ?? null),
+          wpId: c.wpId ?? null,
         } satisfies TermInfo,
       ]),
     ),
@@ -418,12 +419,16 @@ export const getSingleTemplate = cache(async (categoryIds: number[]): Promise<Si
     },
     draft,
     depth: 1,
-    limit: 1,
+    limit: 20,
     sort: '-updatedAt',
     overrideAccess: true,
   })
-  const doc = docs[0] as { single?: SingleTemplate | null } | undefined
-  return doc?.single ?? null
+  // Several templates can match (a post in two categories): the highest Priority wins, then the
+  // most recently updated one.
+  const best = (docs as { single?: SingleTemplate | null }[])
+    .filter((d) => d.single)
+    .sort((a, b) => ((b.single as { priority?: number | null }).priority ?? 0) - ((a.single as { priority?: number | null }).priority ?? 0))[0]
+  return best?.single ?? null
 })
 
 /** Published terms of a taxonomy for the listing filters, A to Z. */

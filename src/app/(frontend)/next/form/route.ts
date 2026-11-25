@@ -37,18 +37,60 @@ export async function POST(request: Request): Promise<Response> {
   // then the visitor gets the post's download link, which is not in the page itself.
   if (body.kind === 'download') return download(body, ip, times, now)
 
+  // Newsletter box ("Perspectives by Kanerika"): an email address only.
+  if (body.kind === 'newsletter') {
+    const email = text(body.email, 160)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 })
+    recent.set(ip, [...times, now])
+    const payload = await getPayload({ config })
+    await payload.create({
+      collection: 'form-submissions',
+      data: { name: email, email, form: text(body.form, 80) || 'Newsletter', page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) },
+      overrideAccess: true,
+    })
+    return Response.json({ ok: true })
+  }
+
+  // Request forms (Page Sections "Request Form", e.g. "Write for us"): name, organization email,
+  // organization name, the chosen requirement and a message; no phone.
+  if (body.kind === 'request') {
+    const entry = {
+      name: text(body.name, 120),
+      email: text(body.email, 160),
+      organization: text(body.organization, 160),
+      requirement: text(body.requirement, 80),
+      message: text(body.message, 5000),
+      form: text(body.form, 80) || 'Request form',
+      page: text(body.page, 200),
+      pageUrl: text(body.pageUrl, 500),
+    }
+    if (!entry.name || !entry.organization || !entry.requirement || !entry.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
+      return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
+    }
+    recent.set(ip, [...times, now])
+    const payload = await getPayload({ config })
+    await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+    return Response.json({ ok: true })
+  }
+
+  // "Let’s Transform Your Business" (Get Started form, Elementor template 662): full name, business
+  // email and queries required; callback phone optional; plus the campaign tracking values.
+  const t = (body.tracking ?? {}) as Record<string, unknown>
   const entry = {
     name: text(body.name, 120),
-    organization: text(body.organization, 160),
-    phone: text(body.phone, 40),
+    organization: text(body.organization, 160) || undefined,
+    phone: text(body.phone, 40) || undefined,
     email: text(body.email, 160),
     message: text(body.message, 5000),
     form: text(body.form, 80) || 'Contact form',
     page: text(body.page, 200),
     pageUrl: text(body.pageUrl, 500),
     consent: body.consent === true,
+    tracking: Object.fromEntries(
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'].map((k) => [k, text(t[k], 200) || undefined]),
+    ),
   }
-  if (!entry.name || !entry.organization || !entry.phone || !entry.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
+  if (!entry.name || !entry.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
     return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
   }
 
@@ -62,8 +104,18 @@ export async function POST(request: Request): Promise<Response> {
 const FREE_MAIL = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com']
 
 /** Files given out by the download forms, first match wins: a chosen PDF, then a link field. */
-const DOWNLOAD_FILES = ['infographic_pdf', 'whitepaper_pdf'] as const
-const DOWNLOAD_FIELDS = ['infographics_download_link'] as const
+const DOWNLOAD_FILES = ['infographic_pdf', 'whitepaper_pdf', 'checklist_pdf', 'datasheet_pdf'] as const
+const DOWNLOAD_FIELDS = ['infographics_download_link', 'checklist_download_link', 'datasheet_download_link'] as const
+
+/**
+ * Content types with a download form. Checklists and datasheets have one fixed form (their own
+ * page layout, no Post page template): checklists ask for mobile number and company too.
+ */
+const DOWNLOAD_COLLECTIONS = {
+  posts: { needsPhoneAndCompany: false },
+  checklists: { needsPhoneAndCompany: true },
+  'data-sheets': { needsPhoneAndCompany: false },
+} as const
 
 async function download(body: Record<string, unknown>, ip: string, times: number[], now: number): Promise<Response> {
   const entry = {
@@ -83,9 +135,10 @@ async function download(body: Record<string, unknown>, ip: string, times: number
   const postId = Number(body.postId)
   if (!Number.isInteger(postId)) return Response.json({ ok: false, error: 'Please reload the page and try again.' }, { status: 400 })
 
+  const collection = (typeof body.collection === 'string' && body.collection in DOWNLOAD_COLLECTIONS ? body.collection : 'posts') as keyof typeof DOWNLOAD_COLLECTIONS
   const payload = await getPayload({ config })
   const post = (await payload
-    .find({ collection: 'posts', where: { and: [{ id: { equals: postId } }, { _status: { equals: 'published' } }] }, depth: 1, limit: 1, overrideAccess: true })
+    .find({ collection, where: { and: [{ id: { equals: postId } }, { _status: { equals: 'published' } }] }, depth: 1, limit: 1, overrideAccess: true })
     .then((r) => r.docs[0])
     .catch(() => null)) as Record<string, unknown> | null
   const fileUrl = DOWNLOAD_FILES.map((f) => post?.[f] as { url?: string | null } | number | null | undefined)
@@ -93,6 +146,18 @@ async function download(body: Record<string, unknown>, ip: string, times: number
     .find((v): v is string => typeof v === 'string' && v.length > 0)
   const url = fileUrl ?? DOWNLOAD_FIELDS.map((f) => post?.[f]).find((v): v is string => typeof v === 'string' && v.length > 0)
   if (!post || !url) return Response.json({ ok: false, error: 'This download is not available.' }, { status: 404 })
+
+  if (collection !== 'posts') {
+    if (DOWNLOAD_COLLECTIONS[collection].needsPhoneAndCompany && (!entry.phone || !entry.organization)) {
+      return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
+    }
+    if (FREE_MAIL.includes(entry.email.split('@')[1].toLowerCase())) {
+      return Response.json({ ok: false, error: 'Please use your organization email.' }, { status: 400 })
+    }
+    recent.set(ip, [...times, now])
+    await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+    return Response.json({ ok: true, url })
+  }
 
   // The rules come from the post's Post page template, not from the browser.
   const categories = ((post.categories as unknown[]) ?? []).map((c) => (c && typeof c === 'object' ? (c as { id: number }).id : c)).filter((c): c is number => typeof c === 'number')

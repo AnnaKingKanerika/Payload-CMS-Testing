@@ -3,7 +3,7 @@ import type { CollectionConfig, CollectionSlug } from 'payload'
 import { editorsOnly } from '../access'
 import { slugField } from 'payload'
 import { wpIdField } from '../fields/shared'
-import { forgetCategory, rememberCategory } from '../lib/admin/locationRules'
+import { forgetCategory, forgetStatus, rememberCategory, rememberStatus } from '../lib/admin/locationRules'
 
 type TaxonomyArgs = {
   slug: string
@@ -116,12 +116,22 @@ export const Services = createTaxonomy({
   description: 'Taxonomy: service',
 })
 
-export const WebinarStatuses = createTaxonomy({
+const webinarStatusTaxonomy = createTaxonomy({
   slug: 'webinar-statuses',
   singular: 'Webinar Status',
   plural: 'Webinar Statuses',
   hierarchical: true,
   description: 'Taxonomy: webinar status',
 })
+
+/** Keeps the status list used by hasWebinarStatus (e.g. the Microsoft Webinar URL field) up to date. */
+export const WebinarStatuses: CollectionConfig = {
+  ...webinarStatusTaxonomy,
+  hooks: {
+    ...webinarStatusTaxonomy.hooks,
+    afterChange: [...(webinarStatusTaxonomy.hooks?.afterChange ?? []), rememberStatus],
+    afterDelete: [...(webinarStatusTaxonomy.hooks?.afterDelete ?? []), forgetStatus],
+  },
+}
 
 export const taxonomyCollections = [Categories, Tags, Domains, Industries, Services, WebinarStatuses]

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Schibsted_Grotesk, Space_Grotesk } from 'next/font/google'
 import React from 'react'
 
+import { BackToTop } from '@/components/site/BackToTop'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { SiteAdminBar } from '@/components/site/SiteAdminBar'
@@ -51,6 +52,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <BackToTop />
       </body>
     </html>
   )

@@ -1,7 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { defaultEditor } from './lexical/editor'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -13,6 +13,7 @@ import { FormSubmissions } from './collections/FormSubmissions'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { Containers } from './collections/Containers'
 import { ReuseTemplates } from './collections/ReuseTemplates'
 import { Checklists, DataSheets, PillarPages } from './collections/Resources'
 import { taxonomyCollections } from './collections/taxonomies'
@@ -38,6 +39,9 @@ const contentSlugs = [
 ] as const
 
 export default buildConfig({
+  // Image / file fields show one "Choose Media" button (the Media popup can also upload);
+  // the separate "Create New" button is hidden in custom.scss.
+  i18n: { translations: { en: { fields: { chooseFromExisting: 'Choose Media' } } } },
   admin: {
     user: Users.slug,
     // Always light, like WordPress: grey page, white boxes, also on the login screen.
@@ -80,6 +84,7 @@ export default buildConfig({
     PillarPages,
     Webinars,
     ReuseTemplates,
+    Containers,
     FormSubmissions,
     ...taxonomyCollections,
     Media,
@@ -98,7 +103,7 @@ export default buildConfig({
         (Boolean(process.env.CRON_SECRET) && req.headers.get('authorization') === `Bearer ${process.env.CRON_SECRET}`),
     },
   },
-  editor: lexicalEditor(),
+  editor: defaultEditor,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
