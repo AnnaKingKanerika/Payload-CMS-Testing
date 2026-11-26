@@ -1,0 +1,163 @@
+'use client'
+
+import { useListQuery } from '@payloadcms/ui'
+import type { Where } from 'payload'
+import React, { useEffect, useMemo, useState } from 'react'
+
+import './index.scss'
+
+type FormOption = { id: number; title: string }
+type Range = 'all' | 'today' | 'yesterday' | '7' | '30' | '180' | '365' | 'custom'
+
+const RANGES: [Range, string][] = [
+  ['all', 'All Time'],
+  ['today', 'Today'],
+  ['yesterday', 'Yesterday'],
+  ['7', 'Last 7 days'],
+  ['30', 'Last 30 days'],
+  ['180', 'Last 6 months'],
+  ['365', 'Last 12 months'],
+  ['custom', 'Custom…'],
+]
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+const toInput = (iso?: string) => (iso ? iso.slice(0, 10) : '')
+
+/** From / to (to is exclusive) of a range, in the browser's own time zone. */
+function bounds(range: Range, from: string, to: string): { gte?: string; lt?: string } {
+  const today = startOfDay(new Date())
+  switch (range) {
+    case 'today':
+      return { gte: today.toISOString() }
+    case 'yesterday':
+      return { gte: addDays(today, -1).toISOString(), lt: today.toISOString() }
+    case '7':
+    case '30':
+    case '180':
+    case '365':
+      return { gte: addDays(today, -Number(range) + 1).toISOString() }
+    case 'custom':
+      return {
+        gte: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+        lt: to ? addDays(new Date(`${to}T00:00:00`), 1).toISOString() : undefined,
+      }
+    default:
+      return {}
+  }
+}
+
+/** Every condition in a where query, however Payload nested it (and / or). */
+function conditions(where: Where | undefined): Where[] {
+  if (!where) return []
+  const out: Where[] = []
+  for (const [key, value] of Object.entries(where)) {
+    if ((key === 'and' || key === 'or') && Array.isArray(value)) value.forEach((w) => out.push(...conditions(w as Where)))
+    else out.push({ [key]: value } as Where)
+  }
+  return out
+}
+
+/**
+ * WordPress / Elementor style filters above Payload Form → Submissions: a Form dropdown and a date
+ * range (All Time, Today, Last 7 days… or Custom). They set the list's own filter, so paging,
+ * sorting, search and export follow them. Other filters (Payload's Filters button) are kept.
+ */
+export function SubmissionFilters() {
+  const { query, refineListData } = useListQuery()
+  const [forms, setForms] = useState<FormOption[]>([])
+  const current = useMemo(() => conditions(query?.where as Where | undefined), [query?.where])
+
+  const formId = useMemo(() => {
+    const c = current.find((w) => 'form' in w) as { form?: { equals?: unknown } } | undefined
+    return c?.form?.equals != null ? String(c.form.equals) : ''
+  }, [current])
+  const dates = useMemo(() => {
+    const out: { gte?: string; lt?: string } = {}
+    for (const w of current) {
+      const c = (w as { createdAt?: Record<string, string> }).createdAt
+      if (c?.greater_than_equal) out.gte = c.greater_than_equal
+      if (c?.less_than) out.lt = c.less_than
+    }
+    return out
+  }, [current])
+
+  const [range, setRange] = useState<Range>(dates.gte || dates.lt ? 'custom' : 'all')
+  const [from, setFrom] = useState(toInput(dates.gte))
+  const [to, setTo] = useState(dates.lt ? toInput(addDays(new Date(dates.lt), -1).toISOString()) : '')
+
+  useEffect(() => {
+    fetch('/api/forms?limit=500&depth=0&sort=title&select[title]=true', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : { docs: [] }))
+      .then((d: { docs: FormOption[] }) => setForms(d.docs))
+      .catch(() => undefined)
+  }, [])
+
+  const apply = (next: { form?: string; range?: Range; from?: string; to?: string }) => {
+    const f = next.form ?? formId
+    const r = next.range ?? range
+    const b = bounds(r, next.from ?? from, next.to ?? to)
+    // Keep any other filter; replace only the form and date conditions.
+    const others = current.filter((w) => !('form' in w) && !('createdAt' in w))
+    const and: Where[] = [
+      ...others,
+      ...(f ? [{ form: { equals: Number(f) } }] : []),
+      ...(b.gte ? [{ createdAt: { greater_than_equal: b.gte } }] : []),
+      ...(b.lt ? [{ createdAt: { less_than: b.lt } }] : []),
+    ]
+    void refineListData({ where: and.length ? { and } : {}, page: 1 } as never)
+  }
+
+  return (
+    <div className="kc-subfilters">
+      <select aria-label="Form" className="kc-subfilters__select" onChange={(e) => apply({ form: e.target.value })} value={formId}>
+        <option value="">All Forms</option>
+        {forms.map((f) => (
+          <option key={f.id} value={String(f.id)}>
+            {f.title}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="Date"
+        className="kc-subfilters__select"
+        onChange={(e) => {
+          const r = e.target.value as Range
+          setRange(r)
+          if (r !== 'custom') apply({ range: r })
+        }}
+        value={range}
+      >
+        {RANGES.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+      {range === 'custom' ? (
+        <span className="kc-subfilters__custom">
+          <input aria-label="From" onChange={(e) => setFrom(e.target.value)} type="date" value={from} />
+          <span>to</span>
+          <input aria-label="To" onChange={(e) => setTo(e.target.value)} type="date" value={to} />
+          <button className="kc-subfilters__apply" onClick={() => apply({})} type="button">
+            Apply
+          </button>
+        </span>
+      ) : null}
+      {formId || range !== 'all' ? (
+        <button
+          className="kc-subfilters__clear"
+          onClick={() => {
+            setRange('all')
+            setFrom('')
+            setTo('')
+            apply({ form: '', range: 'all', from: '', to: '' })
+          }}
+          type="button"
+        >
+          Clear filters
+        </button>
+      ) : null}
+    </div>
+  )
+}

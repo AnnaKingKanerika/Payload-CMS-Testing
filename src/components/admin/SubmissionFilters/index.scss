@@ -1,0 +1,55 @@
+// Form + date filters above Payload Form → Submissions (WordPress / Elementor style).
+.kc-subfilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+
+  &__select {
+    min-width: 200px;
+    max-width: 380px;
+    height: 36px;
+    padding: 0 32px 0 10px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    background: #fff;
+    color: #1d2327;
+    font-size: 14px;
+  }
+
+  &__custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    input {
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #8c8f94;
+      border-radius: 4px;
+      background: #fff;
+      color: #1d2327;
+    }
+  }
+
+  &__apply {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid #2271b1;
+    border-radius: 3px;
+    background: #2271b1;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  &__clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2271b1;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}

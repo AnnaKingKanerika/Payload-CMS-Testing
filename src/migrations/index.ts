@@ -7,6 +7,7 @@ import * as migration_20261126_073831_email_settings from './20261126_073831_ema
 import * as migration_20261126_094006_redirect_pos_hits from './20261126_094006_redirect_pos_hits';
 import * as migration_20261126_121520_search_visibility from './20261126_121520_search_visibility';
 import * as migration_20261126_123359_edit_history from './20261126_123359_edit_history';
+import * as migration_20261126_185001_submission_actions_log from './20261126_185001_submission_actions_log';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261126_123359_edit_history.up,
     down: migration_20261126_123359_edit_history.down,
-    name: '20261126_123359_edit_history'
+    name: '20261126_123359_edit_history',
+  },
+  {
+    up: migration_20261126_185001_submission_actions_log.up,
+    down: migration_20261126_185001_submission_actions_log.down,
+    name: '20261126_185001_submission_actions_log'
   },
 ];

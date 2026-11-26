@@ -1,0 +1,148 @@
+// The stored fields of a submission: kept, but only the table below is shown. Edit screen only:
+// list cells carry the same class (the Submissions list must keep its Form column).
+.document-fields .kc-sub-hidden {
+  display: none !important;
+}
+
+// A submission as Elementor shows it: answers table + Actions Log.
+.kc-sub {
+  display: grid;
+  gap: 24px;
+  max-width: 1150px;
+  margin-bottom: 24px;
+  color: #1d2327;
+  font-size: 14px;
+  line-height: 1.5;
+
+  &__box {
+    border: 1px solid #dcdcde;
+    background: #fff;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #dcdcde;
+
+    strong {
+      font-size: 15px;
+    }
+
+    span {
+      color: #646970;
+      font-size: 13px;
+    }
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f0f0f1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      width: 220px;
+      border-right: 1px solid #f0f0f1;
+      background: #f9f9f9;
+      font-weight: 600;
+    }
+
+    tr:last-child th,
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    a {
+      color: #2271b1;
+      word-break: break-all;
+    }
+  }
+
+  &__text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &__log {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f0f0f1;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  &__logline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #646970;
+    font-size: 13px;
+
+    strong {
+      color: #1d2327;
+      font-size: 14px;
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+
+    &--success {
+      background: #46b450;
+    }
+
+    &--failed {
+      background: #d63638;
+    }
+
+    &--skipped {
+      background: #a7aaad;
+    }
+  }
+
+  &__msg {
+    margin: 10px 0 0;
+    padding: 10px 14px;
+    border-left: 4px solid;
+
+    &--success {
+      border-color: #46b450;
+      background: #ecf7ed;
+    }
+
+    &--failed {
+      border-color: #d63638;
+      background: #fcf0f1;
+    }
+
+    &--skipped {
+      border-color: #dba617;
+      background: #fcf9e8;
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 14px 18px;
+    color: #646970;
+  }
+}

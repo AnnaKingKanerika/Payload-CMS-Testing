@@ -2737,6 +2737,15 @@ export interface FormEntry {
     utm_content?: string | null;
     gclid?: string | null;
   };
+  actionsLog?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4842,6 +4851,7 @@ export interface FormEntriesSelect<T extends boolean = true> {
         utm_content?: T;
         gclid?: T;
       };
+  actionsLog?: T;
   updatedAt?: T;
   createdAt?: T;
 }

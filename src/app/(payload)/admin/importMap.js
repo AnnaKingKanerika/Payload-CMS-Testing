@@ -56,6 +56,8 @@ import { DeleteUser as DeleteUser_413abab510f3a10b27e6fe5e46219c0c } from '../..
 import { RedirectSummary as RedirectSummary_91962c12d6773100d903f3300c3c61d3 } from '../../../components/admin/RedirectSummary'
 import { HelpGuide as HelpGuide_3b109cb443206ebe35ec0ae869ee1628 } from '../../../components/admin/HelpGuide'
 import { RedirectsList as RedirectsList_0582aff8f6c823d38dcbdbf6d3c47381 } from '../../../components/admin/RedirectsList'
+import { SubmissionView as SubmissionView_ffaeee21df2df39f9d8792d7f3d6e5e9 } from '../../../components/admin/SubmissionView'
+import { SubmissionFilters as SubmissionFilters_7bb38dd568fc18fb0d4edf52d6555da4 } from '../../../components/admin/SubmissionFilters'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -141,6 +143,8 @@ export const importMap = {
   "/components/admin/RedirectSummary#RedirectSummary": RedirectSummary_91962c12d6773100d903f3300c3c61d3,
   "/components/admin/HelpGuide#HelpGuide": HelpGuide_3b109cb443206ebe35ec0ae869ee1628,
   "/components/admin/RedirectsList#RedirectsList": RedirectsList_0582aff8f6c823d38dcbdbf6d3c47381,
+  "/components/admin/SubmissionView#SubmissionView": SubmissionView_ffaeee21df2df39f9d8792d7f3d6e5e9,
+  "/components/admin/SubmissionFilters#SubmissionFilters": SubmissionFilters_7bb38dd568fc18fb0d4edf52d6555da4,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,

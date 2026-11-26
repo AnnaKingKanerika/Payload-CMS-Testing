@@ -36,6 +36,14 @@ const fillNameAndEmail: CollectionBeforeChangeHook = ({ data, operation }) => {
   return data
 }
 
+/** What happened after a submission: notification emails, import (src/lib/email/notify.ts logAction). */
+const actionsLogField: Field = { name: 'actionsLog', label: 'Actions Log', type: 'json', admin: { readOnly: true } }
+
+/** Keeps a field (and its data) but does not draw it on the edit screen. */
+// (A CSS class, not admin.condition: a condition would also make required fields optional in the database.)
+const notInEditView = (field: Field): Field =>
+  ({ ...field, admin: { ...(field.admin ?? {}), className: [(field.admin as { className?: string } | undefined)?.className, 'kc-sub-hidden'].filter(Boolean).join(' ') } }) as Field
+
 /** Extra columns of an entry: who sent it, from which page, and the visit's campaign tracking. */
 const entryFields: Field[] = [
   {
@@ -91,6 +99,8 @@ const inPluginsGroup = (collection: CollectionConfig, access: CollectionConfig['
  * sent with the site's email settings (once SMTP is set up).
  */
 export const formBuilder = formBuilderPlugin({
+  // A form's own emails (All Forms → Emails): none for bulk imports (context.skipNotify).
+  beforeEmail: (emails, { req }) => (req.context?.skipNotify ? [] : emails),
   fields: {
     text: true,
     textarea: true,
@@ -131,8 +141,16 @@ export const formBuilder = formBuilderPlugin({
       defaultColumns: ['name', 'email', 'form', 'page', 'createdAt'],
       listSearchableFields: ['name', 'email', 'page'],
       description: 'Answers sent from every form on the website. They are saved by the website, not typed in here.',
+      // Form + date filters above the list, as in WordPress (src/components/admin/SubmissionFilters).
+      components: { beforeListTable: ['/components/admin/SubmissionFilters#SubmissionFilters'] },
     },
-    fields: ({ defaultFields }) => [...defaultFields, ...entryFields],
+    // The edit screen shows one simple table of answers and the Actions Log, like Elementor
+    // (src/components/admin/SubmissionView). The stored fields stay (list columns, search, export)
+    // but are not drawn on that screen.
+    fields: ({ defaultFields }) => [
+      { name: 'kcSubmission', type: 'ui', admin: { components: { Field: '/components/admin/SubmissionView#SubmissionView' } } },
+      ...[...defaultFields, ...entryFields, actionsLogField].map(notInEditView),
+    ],
     // Settings → Email: notification of every new submission (forms without their own emails).
     hooks: { beforeChange: [fillNameAndEmail], afterChange: [notifyOnSubmission] },
     // Create: visitors submit forms. Entries are read in the admin and never edited.
