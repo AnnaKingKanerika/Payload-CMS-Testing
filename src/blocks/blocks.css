@@ -283,3 +283,125 @@
   border-radius: 8px;
   color: #757575;
 }
+
+/* Form Builder "Form" block: editor preview (FormPreview) and website form (FormBuilderForm). */
+.kb-form-preview {
+  padding: 16px 20px;
+  border: 1px dashed #b8c4d6;
+  border-radius: 8px;
+  background: #f7f9fc;
+  font-size: 14px;
+}
+.kb-form-preview--empty {
+  color: #6b7280;
+}
+.kb-form-preview__heading {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.kb-form-preview__title {
+  margin: 0 0 8px;
+}
+.kb-form-preview__title a {
+  margin-left: 8px;
+  font-size: 13px;
+}
+.kb-form-preview__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kb-form-preview__fields li {
+  padding: 2px 10px;
+  border: 1px solid #d5dce6;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.fb-block {
+  margin: 32px 0;
+  padding: 28px;
+  border: 1px solid #e1e1e6;
+  border-radius: 16px;
+  background: #fff;
+}
+.fb-block__heading {
+  margin: 0 0 20px;
+  color: #04264d;
+}
+.fb-form__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+}
+.fb-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 calc(var(--fb-w, 100%) - 20px);
+  min-width: 200px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fb-form__field label,
+.fb-form__field legend {
+  color: #04264d;
+  font-size: 15px;
+}
+.fb-form__req {
+  padding-left: 4px;
+  color: red;
+}
+.fb-form__field input:not([type='checkbox']):not([type='radio']),
+.fb-form__field select,
+.fb-form__field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #e1e1e6;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+.fb-form__field--check label,
+.fb-form__field--radio label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fb-form__message {
+  flex: 0 0 100%;
+}
+.fb-form__error {
+  margin: 16px 0 0;
+  color: #c62828;
+}
+.fb-form__submit {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  color: #fff;
+  font: 700 16px/1.6 var(--font-alt, inherit);
+  cursor: pointer;
+}
+.fb-form__submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.fb-form__done {
+  padding: 20px;
+  border-radius: 8px;
+  background: #edf7ee;
+}
+@media (max-width: 640px) {
+  .fb-form__field {
+    flex-basis: 100%;
+  }
+}

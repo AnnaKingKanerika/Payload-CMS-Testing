@@ -885,10 +885,10 @@
   }
 }
 
-/* "Let’s Transform Your Business" form (Get Started Form container): no background, as on live. */
+/* "Let’s Transform Your Business" form (Get Started Form container) on the brand gradient (.grad1). */
 .bl-contact {
   padding: 48px 0 58px;
-  background: #fff;
+  background: linear-gradient(93.09deg, #deeeff -6.32%, #f6f2ff 47.4%, #fff9ec 101.12%);
 }
 
 /* kanerika.com's contact section (Elementor template 662, the same on every page): 1240px wide. */

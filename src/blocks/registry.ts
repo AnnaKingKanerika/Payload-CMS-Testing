@@ -20,6 +20,7 @@ import { Callout, CALLOUT_COLORS, type CalloutProps } from './callout/Callout'
 import { colorField } from './fields'
 import { CTA_COLORS, CTA_ICONS, CTACard, type CTACardProps } from './cta/CTACard'
 import { FAQ, type FAQProps } from './faq/FAQ'
+import { FormPreview } from './form/FormPreview'
 import { ReusablePreview } from './reusable/ReusablePreview'
 import { DESIGN_BLOCKS } from './library/design'
 import { EMBEDS_BLOCKS } from './library/embeds'
@@ -181,6 +182,28 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
         filterOptions: { templateType: { equals: 'block' } },
         admin: { description: 'Edit it in Appearance → Reuse Templates: every page using it updates.' },
       },
+    ],
+  },
+  // Form Builder plugin: a form built in Payload Form → All Forms. The website draws it (RichText.tsx) and
+  // saves the answers in Payload Form → Submissions.
+  {
+    kind: 'block',
+    slug: 'form',
+    label: 'Form',
+    icon: 'form',
+    category: 'widgets',
+    keywords: ['form builder', 'contact', 'enquiry', 'signup', 'lead', 'survey', 'register', 'input'],
+    Component: FormPreview as React.ComponentType<{ form?: number; heading?: string }>,
+    fields: [
+      {
+        name: 'form',
+        label: 'Form',
+        type: 'relationship',
+        relationTo: 'forms',
+        required: true,
+        admin: { description: 'Build or edit forms in Payload Form → All Forms. Answers are saved in Payload Form → Submissions.' },
+      },
+      { name: 'heading', label: 'Heading above the form (optional)', type: 'text' },
     ],
   },
   // WordPress core blocks, one file per inserter category (src/blocks/library).

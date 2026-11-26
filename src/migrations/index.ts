@@ -1,5 +1,10 @@
 import * as migration_20261125_201029_initial from './20261125_201029_initial';
 import * as migration_20261125_205037_blob_storage_fields from './20261125_205037_blob_storage_fields';
+import * as migration_20261126_054021_plugins from './20261126_054021_plugins';
+import * as migration_20261126_063425_redirect_patterns from './20261126_063425_redirect_patterns';
+import * as migration_20261126_072406_payload_form_submissions from './20261126_072406_payload_form_submissions';
+import * as migration_20261126_073831_email_settings from './20261126_073831_email_settings';
+import * as migration_20261126_094006_redirect_pos_hits from './20261126_094006_redirect_pos_hits';
 
 export const migrations = [
   {
@@ -10,6 +15,31 @@ export const migrations = [
   {
     up: migration_20261125_205037_blob_storage_fields.up,
     down: migration_20261125_205037_blob_storage_fields.down,
-    name: '20261125_205037_blob_storage_fields'
+    name: '20261125_205037_blob_storage_fields',
+  },
+  {
+    up: migration_20261126_054021_plugins.up,
+    down: migration_20261126_054021_plugins.down,
+    name: '20261126_054021_plugins',
+  },
+  {
+    up: migration_20261126_063425_redirect_patterns.up,
+    down: migration_20261126_063425_redirect_patterns.down,
+    name: '20261126_063425_redirect_patterns',
+  },
+  {
+    up: migration_20261126_072406_payload_form_submissions.up,
+    down: migration_20261126_072406_payload_form_submissions.down,
+    name: '20261126_072406_payload_form_submissions',
+  },
+  {
+    up: migration_20261126_073831_email_settings.up,
+    down: migration_20261126_073831_email_settings.down,
+    name: '20261126_073831_email_settings',
+  },
+  {
+    up: migration_20261126_094006_redirect_pos_hits.up,
+    down: migration_20261126_094006_redirect_pos_hits.down,
+    name: '20261126_094006_redirect_pos_hits'
   },
 ];

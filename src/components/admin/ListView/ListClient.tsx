@@ -12,7 +12,11 @@ type BulkAction = '' | 'publish' | 'draft' | 'trash' | 'restore' | 'delete'
 /** undo: ids just moved to the Trash, so the notice can offer "Undo" as WordPress does. */
 type Notice = { kind: 'success' | 'error'; text: string; undo?: string[] } | null
 
-export function ListClient({ data }: { data: ListData }) {
+/**
+ * `menu`: the collection's list menu items from plugins (Import / Export), rendered by Payload and
+ * shown next to "Add New", where Payload's own list puts them in its "…" menu.
+ */
+export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactNode[] }) {
   const router = useRouter()
   const { config } = useConfig()
   const { setPreference } = usePreferences()
@@ -213,6 +217,7 @@ export function ListClient({ data }: { data: ListData }) {
             Add {data.singular}
           </Link>
         ) : null}
+        {menu?.length ? <div className={`${cls}__plugin-menu`}>{menu}</div> : null}
       </div>
 
       {notice ? (

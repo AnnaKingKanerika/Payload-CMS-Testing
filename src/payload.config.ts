@@ -22,6 +22,11 @@ import { Webinars } from './collections/Webinars'
 import { GeneralSettings } from './globals/GeneralSettings'
 import { MediaSettings } from './globals/MediaSettings'
 import { Permalinks } from './globals/Permalinks'
+import { EmailSettings } from './globals/EmailSettings'
+import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
+import { emailAdapter } from './lib/email/adapter'
+import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
+import { formBuilder, importExport, PLUGINS_GROUP } from './plugins'
 import { primeLocationRules } from './lib/admin/locationRules'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 
@@ -81,6 +86,8 @@ export default buildConfig({
       views: {
         // Box dashboard with drag and drop and per-user Screen Options.
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        // Plugins → Installed Plugins: the plugins of this CMS and where each is set up.
+        plugins: { Component: '/components/admin/Plugins#PluginsView', path: '/plugins' },
       },
     },
   },
@@ -99,7 +106,9 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [GeneralSettings, Permalinks, MediaSettings],
+  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings],
+  // SMTP from environment variables only (src/lib/email/adapter.ts); none set: emails go to the log.
+  email: emailAdapter(),
   // Scheduled publishing: a job per scheduled post, run every minute while the server is up.
   // On a host without a long-running server, call GET /api/payload-jobs/run every minute
   // with "Authorization: Bearer <CRON_SECRET>" instead (and set PAYLOAD_JOBS_AUTORUN=false).
@@ -136,7 +145,8 @@ export default buildConfig({
       // The plugin's media columns (prefix, _objectKey) exist everywhere, also locally without a
       // token, so local dev, migrations and Vercel share one schema.
       alwaysInsertFields: true,
-      collections: { media: true },
+      // Exports and imports (Import/Export plugin) are files too: on Vercel they go to Blob.
+      collections: { media: true, exports: true, imports: true },
       token: process.env.BLOB_READ_WRITE_TOKEN,
       clientUploads: true,
     }),
@@ -147,7 +157,17 @@ export default buildConfig({
       // Off: the SEO fields are a box below the editor (Gutenberg + Yoast style), not a tab.
       // The stored data (`meta`) is the same either way.
       tabbedUI: false,
-      generateTitle: ({ doc }) => (doc?.title ? `${doc.title} | Kanerika` : 'Kanerika'),
+      // "Generate" buttons: the site name, separator and default description of Plugins → SEO Settings.
+      generateTitle: async ({ doc, req }) => {
+        const s = await req.payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 0, req }).catch(() => null)
+        const site = s?.siteName?.trim() || SEO_DEFAULTS.siteName
+        return doc?.title ? `${doc.title} ${s?.separator || SEO_DEFAULTS.separator} ${site}` : site
+      },
+      generateDescription: async ({ doc, req }) => {
+        if (typeof doc?.excerpt === 'string' && doc.excerpt.trim()) return doc.excerpt.trim()
+        const s = await req.payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 0, req }).catch(() => null)
+        return s?.defaultDescription || ''
+      },
       fields: ({ defaultFields }) => [
         ...defaultFields,
         { name: 'focusKeyphrase', label: 'Focus Keyphrase', type: 'text' },
@@ -188,7 +208,40 @@ export default buildConfig({
       collections: [...contentSlugs],
       redirectTypes: ['301', '302'],
       overrides: {
-        admin: { group: 'Settings' },
+        admin: {
+          group: PLUGINS_GROUP,
+          useAsTitle: 'from',
+          // "Old URL" and "New URL" (the custom URL, or the URL of the chosen page / post).
+          defaultColumns: ['from', 'newUrl', 'type', 'isPattern', 'note'],
+          // List laid out like WordPress's Redirection plugin (with the "How to use redirects" guide);
+          // the guide popup is on the edit screen too.
+          components: {
+            views: { list: { Component: '/components/admin/RedirectsList#RedirectsList' } },
+            edit: { beforeDocumentControls: [{ path: '/components/admin/HelpGuide#HelpGuide', clientProps: { topic: 'redirects' } }] },
+          },
+          description:
+            'Sends visitors from an Old URL (e.g. /old-page/) to a New URL. A redirect wins over a page at the same address, as in WordPress. Click "How to use redirects" for the full guide.',
+        },
+        // A change rebuilds the proxy's cached rule set (/next/redirect-rules).
+        hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
+        // WordPress Redirection extras: pattern (regex) rules and a note on why a rule exists.
+        fields: ({ defaultFields }) => [
+          // Old URL → New URL summary box, clearer labels and the computed New URL column.
+          ...redirectFields({ defaultFields }),
+          {
+            name: 'isPattern',
+            // Redirection's "Match Type": URL only (unticked) or Regex (ticked).
+            label: 'Regex (match many URLs with a pattern)',
+            type: 'checkbox',
+            defaultValue: false,
+            admin: {
+              position: 'sidebar',
+              description:
+                'The Old URL is a regular expression, e.g. ^/datasheet-page/(.+)$, and the New URL can use $1, $2 for the matched parts. Checked after exact addresses, case-insensitive.',
+            },
+          },
+          { name: 'note', label: 'Note', type: 'text', admin: { position: 'sidebar', description: 'Why this redirect exists (not shown on the site).' } },
+        ],
         access: {
           read: () => true,
           create: editorsOrSEO,
@@ -197,5 +250,8 @@ export default buildConfig({
         },
       },
     }),
+    // Form Builder and Import/Export (src/plugins).
+    formBuilder,
+    importExport,
   ],
 })

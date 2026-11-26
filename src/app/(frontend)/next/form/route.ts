@@ -1,11 +1,13 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { saveFormEntry } from '@/lib/forms/saveEntry'
 import { getSingleTemplate } from '@/lib/site/data'
 
 /**
- * Receives the website's contact form ("Let’s Transform Your Business") and saves the entry in
- * Form Submissions. Plain checks only: required fields, lengths, an email shape, a hidden
+ * Receives the website's forms (Get Started "Let’s Transform Your Business", Newsletter, Request,
+ * downloads) and saves each entry in Payload Form → Submissions, under the form's name
+ * (src/lib/forms/saveEntry.ts). Plain checks only: required fields, lengths, an email shape, a hidden
  * "website" field that people leave empty (bots fill it) and a few posts per minute per address.
  */
 
@@ -43,11 +45,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 })
     recent.set(ip, [...times, now])
     const payload = await getPayload({ config })
-    await payload.create({
-      collection: 'form-submissions',
-      data: { name: email, email, form: text(body.form, 80) || 'Newsletter', page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) },
-      overrideAccess: true,
-    })
+    await saveFormEntry(payload, text(body.form, 80) || 'Newsletter', { email }, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
     return Response.json({ ok: true })
   }
 
@@ -69,7 +67,8 @@ export async function POST(request: Request): Promise<Response> {
     }
     recent.set(ip, [...times, now])
     const payload = await getPayload({ config })
-    await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+    const { form, page, pageUrl, ...values } = entry
+    await saveFormEntry(payload, form, values, { page, pageUrl })
     return Response.json({ ok: true })
   }
 
@@ -96,7 +95,8 @@ export async function POST(request: Request): Promise<Response> {
 
   recent.set(ip, [...times, now])
   const payload = await getPayload({ config })
-  await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+  const { form, page, pageUrl, tracking, ...values } = entry
+  await saveFormEntry(payload, form, values, { page, pageUrl, tracking })
   return Response.json({ ok: true })
 }
 
@@ -155,7 +155,7 @@ async function download(body: Record<string, unknown>, ip: string, times: number
       return Response.json({ ok: false, error: 'Please use your organization email.' }, { status: 400 })
     }
     recent.set(ip, [...times, now])
-    await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+    await saveDownload(payload, entry)
     return Response.json({ ok: true, url })
   }
 
@@ -170,6 +170,11 @@ async function download(body: Record<string, unknown>, ip: string, times: number
   }
 
   recent.set(ip, [...times, now])
-  await payload.create({ collection: 'form-submissions', data: entry, overrideAccess: true })
+  await saveDownload(payload, entry)
   return Response.json({ ok: true, url })
 }
+
+type DownloadEntry = { name: string; email: string; phone?: string; organization?: string; form: string; page: string; pageUrl: string; consent: boolean }
+
+const saveDownload = (payload: Awaited<ReturnType<typeof getPayload>>, { form, page, pageUrl, ...values }: DownloadEntry) =>
+  saveFormEntry(payload, form, values, { page, pageUrl })

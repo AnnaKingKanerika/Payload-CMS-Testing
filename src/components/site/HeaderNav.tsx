@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { SmartLink } from './SmartLink'
 import { SocialIcons, type SocialLink } from './socialIcons'
@@ -149,12 +149,46 @@ function EventCard({ event }: { event: NonNullable<NavMenu['event']> }) {
   )
 }
 
-function MegaPanel({ menu, active, setActive }: { menu: NavMenu; active: number; setActive: (i: number) => void }) {
+function MegaPanel({
+  menu,
+  active,
+  setActive,
+  anchor,
+}: {
+  menu: NavMenu
+  active: number
+  setActive: (i: number) => void
+  /** The menu button that opened the panel: a one-section panel is placed under it. */
+  anchor: HTMLElement | null
+}) {
   const single = menu.tabs.length === 1
+  const box = useRef<HTMLDivElement>(null)
+  const [left, setLeft] = useState<number | null>(null)
+  // A one-section panel (Industries) is a short list: a compact box under its menu item, kept
+  // inside the page width. Desktop only (the mobile menu is a full-width accordion).
+  useLayoutEffect(() => {
+    if (!single || !anchor) return
+    const place = () => {
+      const el = box.current
+      const wrap = el?.parentElement
+      if (!el || !wrap || window.innerWidth <= 1024) return setLeft(null)
+      const w = wrap.getBoundingClientRect()
+      const pad = parseFloat(getComputedStyle(wrap).paddingLeft) || 0
+      const room = w.width - 2 * pad - el.offsetWidth
+      setLeft(Math.max(0, Math.min(anchor.getBoundingClientRect().left - w.left - pad - 28, room)))
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [single, anchor])
   return (
     <div className="kh-mega">
       <div className="container">
-        <div className={`kh-mega__box${single ? ' kh-mega__box--single' : ''}`}>
+        <div
+          className={`kh-mega__box${single ? ' kh-mega__box--single' : ''}`}
+          ref={box}
+          style={single && left !== null ? { marginLeft: left } : undefined}
+        >
           {single ? (
             <Pane tab={menu.tabs[0]} />
           ) : (
@@ -213,6 +247,7 @@ function MegaPanel({ menu, active, setActive }: { menu: NavMenu; active: number;
 
 export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social }: Props) {
   const [open, setOpen] = useState<number | null>(null)
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [tabs, setTabs] = useState<Record<number, number>>({})
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -230,7 +265,10 @@ export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social
   useEffect(() => {
     if (open === null && !searchOpen && !mobileOpen) return
     const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) closeAll()
+      const target = e.target as Element
+      if (!ref.current?.contains(target)) return closeAll()
+      // The dimmed page around an open mega menu belongs to the header: a click there closes it too.
+      if (target.closest?.('.kh-mega') && !target.closest('.kh-mega__box')) closeAll()
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeAll()
@@ -276,8 +314,9 @@ export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social
                     <button
                       aria-expanded={isOpen}
                       className="kh__label"
-                      onClick={() => {
+                      onClick={(e) => {
                         setSearchOpen(false)
+                        setAnchor(e.currentTarget)
                         setOpen(isOpen ? null : i)
                       }}
                       type="button"
@@ -291,7 +330,7 @@ export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social
                     </SmartLink>
                   )}
                   {hasMega && isOpen ? (
-                    <MegaPanel active={tabs[i] ?? 0} menu={m} setActive={(t) => setTabs((s) => ({ ...s, [i]: t }))} />
+                    <MegaPanel active={tabs[i] ?? 0} anchor={anchor} menu={m}setActive={(t) => setTabs((s) => ({ ...s, [i]: t }))} />
                   ) : null}
                 </li>
               )

@@ -34,6 +34,14 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M7 15h6M15 9l2 2-2 2" />
     </>
   ),
+  // Form Builder "Form" block: a form with two fields and a button.
+  form: (
+    <>
+      <rect height="4" rx="1" width="16" x="4" y="4" />
+      <rect height="4" rx="1" width="16" x="4" y="10" />
+      <path d="M4 18h7" />
+    </>
+  ),
   reusable: (
     <>
       <path d="M17 2l4 4-4 4" />

@@ -10,6 +10,7 @@ import {
   type MenuGlobalConfig,
   type MenuLinkConfig,
   type MenuUserLinkConfig,
+  type MenuViewConfig,
   type NavGroupData,
   type NavLink,
   type NavParent,
@@ -94,7 +95,20 @@ export async function Nav(props: NavProps) {
     }
   }
 
-  const resolveLink = (cfg: MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig): NavLink | null => {
+  // Custom admin views: shown to every logged-in user (the view itself checks what they may see).
+  const toViewLink = (cfg: MenuViewConfig): NavLink | null =>
+    user
+      ? {
+          kind: 'link',
+          id: `nav-view${cfg.viewPath.replace(/W+/g, '-')}`,
+          label: cfg.label,
+          href: formatAdminURL({ adminRoute, path: cfg.viewPath as `/${string}` }),
+          match: 'exact',
+        }
+      : null
+
+  const resolveLink = (cfg: MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig | MenuViewConfig): NavLink | null => {
+    if ('viewPath' in cfg) return toViewLink(cfg)
     if ('userLink' in cfg) return toUserLink(cfg)
     if ('global' in cfg) return toGlobalLink(cfg)
     return toLink(cfg)

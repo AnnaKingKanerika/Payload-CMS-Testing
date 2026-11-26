@@ -188,6 +188,33 @@ $wp-muted: #646970;
   }
 }
 
+// Plugin buttons (Import / Export) next to "Add New": Payload draws them as menu entries, shown
+// here as WordPress-style secondary buttons.
+.kc-wplist__plugin-menu {
+  display: flex;
+  gap: 8px;
+
+  button,
+  a {
+    min-height: 30px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #2271b1;
+    border-radius: 3px;
+    background: #f6f7f7;
+    color: #2271b1;
+    font-size: 13px;
+    line-height: 2.15;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: #f0f0f1;
+      color: #0a4b78;
+    }
+  }
+}
+
 .kc-wplist__notice {
   display: flex;
   align-items: center;

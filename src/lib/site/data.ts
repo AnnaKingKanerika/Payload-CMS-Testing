@@ -8,16 +8,20 @@ import type {
   Category,
   Checklist,
   DataSheet,
+  Form,
   Page,
   PillarPage,
   Post,
   Redirect,
   ReuseTemplate,
+  SeoSetting,
   Tag,
   Webinar,
 } from '@/payload-types'
+import { SEO_DEFAULTS, SEO_SETTINGS_SLUG } from '@/globals/SeoSettings'
 
 import { GENERAL_SETTINGS_SLUG } from '../loginGate'
+import type { SiteSeo } from './metadata'
 import { BASED_COLLECTIONS, matchStructure, PERMALINKS_SLUG, toPermalinkSettings } from './permalinks'
 import {
   categoryPath,
@@ -225,7 +229,8 @@ export const resolvePath = cache(async (segments: string[]): Promise<Resolved> =
     }
   }
 
-  // 6. Redirect rules from Settings > Redirects.
+  // 6. Redirect rules (Plugins → Redirects). Normally the proxy already served them (and counted the
+  // hit); this is the fallback when its rule set could not be loaded, and for file-like addresses.
   const redirect = await findRedirect(path, linker)
   if (redirect) return redirect
 
@@ -238,19 +243,55 @@ async function termDetails(taxonomy: 'categories', id: number) {
   return { id: term.id, name: term.name, slug: term.slug, description: term.description }
 }
 
+/** Pattern (regex) redirects, compiled once per request. Invalid patterns are skipped. */
+const getPatternRedirects = cache(async () => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'redirects',
+    where: { isPattern: { equals: true } },
+    depth: 0,
+    limit: 500,
+    // Pos order (lower first), then the older rule: as the proxy (src/lib/redirects/rules.ts).
+    sort: ['position', 'createdAt'],
+    pagination: false,
+    overrideAccess: true,
+  })
+  return (docs as Redirect[]).flatMap((rule) => {
+    try {
+      return [{ rule, re: new RegExp(rule.from, 'i') }]
+    } catch {
+      return []
+    }
+  })
+})
+
+/** The first pattern rule matching the path (with or without its last "/"), "To" with $1… filled in. */
+async function findPatternRedirect(path: string, bare: string): Promise<Resolved | null> {
+  for (const { rule, re } of await getPatternRedirects()) {
+    if (rule.to?.type !== 'custom' || !rule.to.url) continue
+    const subject = re.test(path) ? path : re.test(bare) ? bare : null
+    if (subject === null) continue
+    const to = subject.replace(re, rule.to.url)
+    if (to && to !== path && to !== bare) return { kind: 'redirect', to, permanent: rule.type !== '302' }
+  }
+  return null
+}
+
 async function findRedirect(path: string, linker: Linker): Promise<Resolved | null> {
   const payload = await getPayloadClient()
   const bare = path.replace(/\/$/, '')
   const { docs } = await payload.find({
     collection: 'redirects',
-    where: { or: [{ from: { equals: path } }, { from: { equals: bare } }] },
+    where: { and: [{ or: [{ from: { equals: path } }, { from: { equals: bare } }] }, { isPattern: { not_equals: true } }] },
     depth: 2,
     limit: 1,
+    sort: ['position', 'createdAt'],
     pagination: false,
     overrideAccess: true,
   })
   const rule = docs[0] as Redirect | undefined
-  if (!rule?.to) return null
+  // No exact rule: WordPress-style pattern rules (Redirection's regex), in the order they were added.
+  if (!rule?.to) return findPatternRedirect(path, bare)
   let to: string | null = null
   if (rule.to.type === 'custom') to = rule.to.url ?? null
   else if (rule.to.reference && typeof rule.to.reference.value === 'object') {
@@ -447,4 +488,59 @@ export const getReusableBlock = cache(async (id: number): Promise<unknown | null
     .catch(() => null)) as { templateType?: string; _status?: string; block?: { content?: unknown } | null } | null
   if (!doc || doc.templateType !== 'block' || (!draft && doc._status !== 'published')) return null
   return doc.block?.content ?? null
+})
+
+/** Webinar Statuses a webinar needs for the header's "upcoming webinar" card. */
+const UPCOMING_WEBINAR_STATUSES = ['on-going', 'webinar']
+
+/**
+ * The header's webinar card: the published webinar with both statuses above whose Webinar Date is
+ * today or later, the closest date first. When it is switched to "On Demand" (On-Going unticked)
+ * or its date passes, the next one takes its place. Null when there is none.
+ */
+export const getUpcomingWebinar = cache(async (): Promise<Webinar | null> => {
+  const payload = await getPayloadClient()
+  const statuses = await payload.find({
+    collection: 'webinar-statuses',
+    where: { slug: { in: UPCOMING_WEBINAR_STATUSES } },
+    depth: 0,
+    limit: 10,
+    overrideAccess: true,
+  })
+  const ids = statuses.docs.map((s) => s.id)
+  if (ids.length < UPCOMING_WEBINAR_STATUSES.length) return null
+  const today = new Date()
+  today.setUTCHours(0, 0, 0, 0)
+  const found = await payload.find({
+    collection: 'webinars',
+    where: {
+      and: [{ _status: { equals: 'published' } }, { webinar_date: { greater_than_equal: today.toISOString() } }, { webinarStatus: { in: ids } }],
+    },
+    depth: 1,
+    limit: 20,
+    sort: 'webinar_date',
+    overrideAccess: true,
+  })
+  const has = (w: Webinar, id: number) => (w.webinarStatus ?? []).some((s) => (typeof s === 'object' ? s.id : s) === id)
+  return (found.docs as Webinar[]).find((w) => ids.every((id) => has(w, id))) ?? null
+})
+
+/** SEO plugin settings (Plugins → SEO Settings), with defaults for empty values. */
+export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
+  const payload = await getPayloadClient()
+  const s = (await payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 1, overrideAccess: true }).catch(() => null)) as SeoSetting | null
+  return {
+    siteName: s?.siteName?.trim() || SEO_DEFAULTS.siteName,
+    separator: s?.separator || SEO_DEFAULTS.separator,
+    twitterHandle: s?.twitterHandle?.trim() || SEO_DEFAULTS.twitterHandle,
+    defaultDescription: s?.defaultDescription?.trim() || null,
+    defaultImage: s?.defaultImage && typeof s.defaultImage === 'object' ? (s.defaultImage.sizes?.large?.url ?? s.defaultImage.url ?? null) : null,
+    noindexSite: Boolean(s?.noindexSite),
+  }
+})
+
+/** A Form Builder form (Payload Form → All Forms) for the "Form" block, with its redirect page loaded. */
+export const getForm = cache(async (id: number): Promise<Form | null> => {
+  const payload = await getPayloadClient()
+  return (await payload.findByID({ collection: 'forms', id, depth: 1, overrideAccess: true }).catch(() => null)) as Form | null
 })

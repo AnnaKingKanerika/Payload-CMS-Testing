@@ -26,14 +26,20 @@ export type MenuGlobalConfig = {
   label?: string
 }
 
+/** A link to a custom admin view (admin.components.views), e.g. "/plugins". */
+export type MenuViewConfig = {
+  viewPath: string
+  label: string
+}
+
 export type MenuParentConfig = {
   /** Stable key, used to remember whether the submenu is open. */
   parent: string
   label: string
-  children: Array<MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig>
+  children: Array<MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig | MenuViewConfig>
 }
 
-export type MenuItemConfig = MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig | MenuParentConfig
+export type MenuItemConfig = MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig | MenuViewConfig | MenuParentConfig
 
 export type MenuGroupConfig = {
   label: string
@@ -110,8 +116,16 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'containers', label: 'Reusable Containers' },
         ],
       },
-      // Entries of the website's forms (Elementor's Form Submissions).
-      { collection: 'form-submissions', label: 'Form Submissions' },
+      {
+        // Forms (Form Builder plugin) and the answers of every form on the website.
+        parent: 'payload-form',
+        label: 'Payload Form',
+        children: [
+          { collection: 'forms', label: 'All Forms' },
+          { collection: 'forms', view: 'create', label: 'Create a Form' },
+          { collection: 'form-entries', label: 'Submissions' },
+        ],
+      },
       {
         // A toggle, not a link, like Posts and Pages.
         parent: 'media',
@@ -137,7 +151,19 @@ export const navMenu: MenuGroupConfig[] = [
         children: [
           { global: 'general-settings', label: 'General' },
           { global: 'permalinks', label: 'Permalinks' },
+          { global: 'email-settings', label: 'Email' },
+        ],
+      },
+      {
+        // Payload's official plugins (src/plugins, payload.config.ts) and their settings.
+        parent: 'plugins',
+        label: 'Plugins',
+        children: [
+          { viewPath: '/plugins', label: 'Installed Plugins' },
           { collection: 'redirects', label: 'Redirects' },
+          { global: 'seo-settings', label: 'SEO Settings' },
+          { collection: 'exports', label: 'Export' },
+          { collection: 'imports', label: 'Import' },
         ],
       },
     ],

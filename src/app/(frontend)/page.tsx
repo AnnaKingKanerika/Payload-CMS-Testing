@@ -5,7 +5,7 @@ import React from 'react'
 import { Card } from '@/components/site/blocks'
 import { PreviewBar } from '@/components/site/PreviewBar'
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
-import { getHomePage, getLinker, isPreview, latest } from '@/lib/site/data'
+import { getHomePage, getLinker, getSeoSettings, isPreview, latest } from '@/lib/site/data'
 import { seoMetadata } from '@/lib/site/metadata'
 import { docPath } from '@/lib/site/routes'
 
@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHomePage()
-  if (home) return seoMetadata(await getLinker(), 'pages', home as never, await isPreview())
+  const seo = await getSeoSettings()
+  if (home) return seoMetadata(await getLinker(), 'pages', home as never, await isPreview(), seo)
   return {
     title: { absolute: 'Kanerika | AI, Data Analytics & Automation Services' },
     description: 'Kanerika helps enterprises turn data into outcomes with AI, analytics, data engineering and automation.',

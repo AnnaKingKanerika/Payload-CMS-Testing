@@ -1,0 +1,49 @@
+// Plugins → Redirects (RedirectsClient): the WordPress Redirection plugin's list, on the shared
+// WordPress list styles (../ListView/index.scss).
+.kc-redirects {
+  .kc-redirects__help {
+    margin-left: auto;
+
+    .kc-help__open {
+      margin: 0;
+    }
+  }
+
+  &__table td {
+    vertical-align: top;
+  }
+
+  &__col-url {
+    width: 45%;
+  }
+
+  // Old URL (link) with the New URL under it, as in Redirection.
+  &__note {
+    display: block;
+    margin-bottom: 2px;
+    color: #646970;
+    font-size: 12px;
+  }
+
+  &__from {
+    display: block;
+    font-weight: 600;
+    word-break: break-all;
+  }
+
+  &__to {
+    display: block;
+    color: #3c434a;
+    word-break: break-all;
+  }
+
+  &__muted {
+    color: #646970;
+    white-space: nowrap;
+  }
+}
+
+.kc-redirects__num {
+  text-align: right;
+  white-space: nowrap;
+}

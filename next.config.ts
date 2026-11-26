@@ -7,6 +7,11 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // WordPress URLs end in "/" (/blogs/post-name/): links are built that way, and src/proxy.ts sends
+  // a website address without it to the "/" version with one 301. Next's own slash redirect is off,
+  // so the admin (/admin/...) and the API (/api/...) keep their URLs without a trailing slash.
+  trailingSlash: true,
+  skipTrailingSlashRedirect: true,
   images: {
     localPatterns: [
       {

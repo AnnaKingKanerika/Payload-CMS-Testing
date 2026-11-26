@@ -1,0 +1,64 @@
+// "Delete User" button (user edit screen) and its dialog; the dialog reuses .kc-redirect-prompt.
+.kc-delete-user {
+  &__open {
+    min-height: 32px;
+    margin-right: 8px;
+    padding: 0 12px;
+    border: 1px solid #d63638;
+    border-radius: 3px;
+    background: #fff;
+    color: #d63638;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      background: #d63638;
+      color: #fff;
+    }
+  }
+
+  &__owned {
+    margin: 0 0 14px;
+    padding-left: 20px;
+  }
+
+  &__choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 0;
+    border: 0;
+
+    label {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    select {
+      min-width: 240px;
+      min-height: 32px;
+      padding: 0 8px;
+      border: 1px solid #8c8f94;
+      border-radius: 3px;
+    }
+  }
+
+  &__hint {
+    flex-basis: 100%;
+    padding-left: 24px;
+    color: #646970;
+    font-size: 12px;
+  }
+
+  &__error {
+    color: #d63638;
+  }
+
+  &__confirm {
+    border-color: #d63638 !important;
+    background: #d63638 !important;
+  }
+}

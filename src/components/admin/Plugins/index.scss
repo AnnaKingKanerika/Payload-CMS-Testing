@@ -1,0 +1,108 @@
+// Plugins → Installed Plugins: a WordPress-style plugin table.
+.kc-plugins {
+  padding-top: 24px;
+  padding-bottom: 48px;
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 23px;
+    font-weight: 400;
+  }
+
+  &__intro {
+    max-width: 760px;
+    margin: 0 0 20px;
+    color: var(--theme-elevation-600);
+  }
+
+  &__table {
+    width: 100%;
+    border: 1px solid var(--theme-elevation-150);
+    border-collapse: collapse;
+    background: var(--theme-elevation-0);
+
+    th {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--theme-elevation-150);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid var(--theme-elevation-100);
+      vertical-align: top;
+    }
+
+    tr.is-active td:first-child {
+      box-shadow: inset 4px 0 0 #2271b1;
+    }
+
+    p {
+      margin: 0 0 6px;
+    }
+  }
+
+  &__name {
+    width: 240px;
+
+    strong,
+    code,
+    .kc-plugins__status {
+      display: block;
+    }
+
+    code {
+      margin-top: 6px;
+      color: var(--theme-elevation-500);
+      font-size: 12px;
+    }
+  }
+
+  &__status {
+    width: fit-content;
+    margin-top: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+
+    &--on {
+      background: #e7f5ec;
+      color: #146c2e;
+    }
+
+    &--off {
+      background: var(--theme-elevation-100);
+      color: var(--theme-elevation-600);
+    }
+  }
+
+  &__how {
+    color: var(--theme-elevation-600);
+    font-size: 13px;
+  }
+
+  &__links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: #2271b1;
+    }
+  }
+
+  &__count {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--theme-elevation-100);
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,52 @@
+// Settings → Email: mail server status box.
+.kc-email-status {
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border: 1px solid #dcdcde;
+  border-left: 4px solid #dba617;
+  background: #fff;
+  font-size: 14px;
+
+  &--on {
+    border-left-color: #00a32a;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    margin: 0 0 12px;
+  }
+
+  dt {
+    color: #50575e;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  &__button {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid #2271b1;
+    border-radius: 3px;
+    background: #f6f7f7;
+    color: #2271b1;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+}

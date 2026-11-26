@@ -45,8 +45,16 @@ const SLASH_ITEM: Record<string, string> = {
   separator: 'horizontalRule',
 }
 
-const $topLevelOf = (node: LexicalNode | null | undefined): LexicalNode | null =>
-  node ? (node.getTopLevelElement() ?? (node.getParent()?.getKey() === 'root' ? node : null)) : null
+/**
+ * The node's ancestor that sits directly in the content (the root). Not getTopLevelElement(): a
+ * table cell is a "shadow root", so for a line inside a table that returns the line itself, and
+ * blocks inserted after a table landed inside its first cell.
+ */
+const $topLevelOf = (node: LexicalNode | null | undefined): LexicalNode | null => {
+  let n: LexicalNode | null | undefined = node
+  while (n && n.getParent() && n.getParent()!.getKey() !== 'root') n = n.getParent()
+  return n && n.getParent()?.getKey() === 'root' ? n : null
+}
 
 /**
  * The last block the cursor was in. Kept here because the editor's own selection is not reliable
@@ -59,6 +67,8 @@ let lastBlockKey: string | null = null
  * blocks inserted one after another land in that order, as in WordPress.
  */
 let lastCursorKey: string | null = null
+/** The empty line made for a Table / Separator from the sidebar, removed once it is inserted after it. */
+let tablePlaceholderKey: string | null = null
 
 export function registerSelectionTracker(editor: LexicalEditor) {
   return editor.registerUpdateListener(({ editorState }) => {
@@ -85,7 +95,7 @@ function $place(node: LexicalNode, target: DropTarget) {
   const root = $getRoot()
   if (target) {
     const ref = target.key ? $getNodeByKey(target.key) : null
-    const top = ref?.getTopLevelElement() ?? ref
+    const top = $topLevelOf(ref)
     if (!top) root.append(node)
     else if (target.place === 'before') top.insertBefore(node)
     else top.insertAfter(node)
@@ -118,6 +128,18 @@ export function registerInsertHistory(editor: LexicalEditor) {
  */
 export function registerTrailingParagraph(editor: LexicalEditor) {
   return editor.registerNodeTransform(RootNode, (root) => {
+    // A table from the sidebar is built after the empty line made for it (Payload's table dialog
+    // inserts next to the cursor): remove that line once the table is in, so no gap is left above.
+    if (tablePlaceholderKey) {
+      const ph = $getNodeByKey(tablePlaceholderKey)
+      const next = ph?.getNextSibling()
+      if (!ph?.isAttached()) tablePlaceholderKey = null
+      else if ((next?.getType() === 'table' || next?.getType() === 'horizontalrule') && $isEmptyParagraph(ph)) {
+        tablePlaceholderKey = null
+        $addUpdateTag(HISTORY_MERGE_TAG)
+        ph.remove()
+      }
+    }
     const last = root.getLastChild()
     if (!last) return
     const typable = $isElementNode(last) && !$isDecoratorNode(last) && last.getType() !== 'table'
@@ -163,6 +185,7 @@ export function insertEntry(editor: LexicalEditor, editorConfig: SanitizedClient
       const p = $createParagraphNode()
       $place(p, target)
       p.select()
+      tablePlaceholderKey = item.slug === 'table' || item.slug === 'separator' ? p.getKey() : null
     },
     { discrete: true },
   )

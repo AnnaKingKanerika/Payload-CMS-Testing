@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 
 import {
   GATE_COOKIE,
@@ -9,6 +9,7 @@ import {
   proxyKey,
   type LoginGateSettings,
 } from './lib/loginGate'
+import { matchRedirect, type RedirectRuleSet } from './lib/redirects/rules'
 
 /**
  * Custom login URL (Settings > General > Login Security), like WPS Hide Login:
@@ -58,8 +59,64 @@ function withGateCookie(res: NextResponse, token: string) {
   return res
 }
 
-export async function proxy(req: NextRequest) {
+/** Paths of the app itself (not website pages): they keep their URLs as they are. */
+const APP_PATHS = /^\/(admin|api|next|_next)(\/|$)/
+
+/**
+ * Redirects (Plugins → Redirects), served here so every hit is counted. The rule set comes from
+ * /next/redirect-rules (built from the database only when a redirect or page changed) and is kept
+ * in memory for RULES_TTL_MS, so the database is not queried on every request. If it cannot be
+ * loaded, the page renderer still applies the redirects (without counting hits).
+ */
+const RULES_TTL_MS = 30_000
+let rules: { set: RedirectRuleSet | null; expires: number } | null = null
+
+async function loadRules(req: NextRequest, secret: string): Promise<RedirectRuleSet | null> {
+  if (rules && rules.expires > Date.now()) return rules.set
+  let set: RedirectRuleSet | null = null
+  try {
+    const res = await fetch(new URL('/next/redirect-rules', req.nextUrl.origin), {
+      headers: { [PROXY_KEY_HEADER]: await proxyKey(secret) },
+      cache: 'no-store',
+    })
+    if (res.ok) set = (await res.json()) as RedirectRuleSet
+  } catch {
+    set = null
+  }
+  rules = { set, expires: Date.now() + (set ? RULES_TTL_MS : 5_000) }
+  return set
+}
+
+export async function proxy(req: NextRequest, event: NextFetchEvent) {
+  const { pathname } = req.nextUrl
   const secret = process.env.PAYLOAD_SECRET
+
+  // 1. Redirects, before anything else (as WordPress's Redirection plugin): the visitor gets the
+  // redirect at once, and the hit is recorded in the background (atomic hits + 1).
+  if (secret && !APP_PATHS.test(pathname)) {
+    const set = await loadRules(req, secret)
+    const hit = set ? matchRedirect(set, pathname, req.nextUrl.search) : null
+    if (hit) {
+      const key = await proxyKey(secret)
+      event.waitUntil(
+        fetch(new URL('/next/redirect-hit', req.nextUrl.origin), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', [PROXY_KEY_HEADER]: key },
+          body: JSON.stringify({ id: hit.id }),
+          cache: 'no-store',
+        }).catch(() => undefined),
+      )
+      return NextResponse.redirect(new URL(hit.to, req.url), hit.code)
+    }
+  }
+
+  // 2. Website pages end in "/", like WordPress: /blogs/post-name → /blogs/post-name/ (one 301, query kept).
+  // Files (matcher) and the app's own paths are left alone.
+  if (!pathname.endsWith('/') && !APP_PATHS.test(pathname)) {
+    // A plain URL: Next's own URL object would drop the added "/" again.
+    return NextResponse.redirect(new URL(`${pathname}/${req.nextUrl.search}`, req.url), 301)
+  }
+
   if (!secret || process.env.LOGIN_GATE_DISABLED === '1') return NextResponse.next()
 
   const path = req.nextUrl.pathname.replace(/\/+$/, '') || '/'

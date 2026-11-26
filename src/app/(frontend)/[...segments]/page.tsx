@@ -9,8 +9,8 @@ import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
-import { getLinker, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
-import { archiveMetadata, seoMetadata } from '@/lib/site/metadata'
+import { getLinker, getSeoSettings, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
+import { archiveMetadata, seoMetadata, withSiteName } from '@/lib/site/metadata'
 import { docPath } from '@/lib/site/routes'
 
 type Props = {
@@ -24,9 +24,10 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { segments } = await params
   const resolved = await resolvePath(segments)
-  if (resolved.kind === 'archive') return archiveMetadata(resolved)
-  if (resolved.kind !== 'doc') return { title: { absolute: 'Page not found | Kanerika' } }
-  return seoMetadata(await getLinker(), resolved.collection, resolved.doc as never, await isPreview())
+  const seo = await getSeoSettings()
+  if (resolved.kind === 'archive') return archiveMetadata(resolved, seo)
+  if (resolved.kind !== 'doc') return { title: { absolute: withSiteName('Page not found', seo) } }
+  return seoMetadata(await getLinker(), resolved.collection, resolved.doc as never, await isPreview(), seo)
 }
 
 export default async function ContentPage({ params, searchParams }: Props) {

@@ -1,0 +1,102 @@
+import type { Payload } from 'payload'
+
+import { FORM_ENTRIES_SLUG } from '@/plugins'
+
+/**
+ * Every website form saves its answers here: a Form Builder entry (Payload Form → Submissions) of
+ * the form with that name (Payload Form → All Forms). The site's own forms (Get Started, Newsletter,
+ * downloads, Request, Webinar) keep their design and checks; a form missing in All Forms is created
+ * on its first entry, with the fields it sends, so editors can add notification emails to it.
+ */
+
+type Kind = 'text' | 'email' | 'textarea' | 'checkbox'
+
+/** Field names the site's forms send, with their label and Form Builder field type. */
+const FIELDS: Record<string, { label: string; type: Kind }> = {
+  name: { label: 'Full Name', type: 'text' },
+  email: { label: 'Email', type: 'email' },
+  phone: { label: 'Phone', type: 'text' },
+  organization: { label: 'Organization', type: 'text' },
+  designation: { label: 'Designation', type: 'text' },
+  requirement: { label: 'Requirement', type: 'text' },
+  date: { label: 'Date', type: 'text' },
+  time: { label: 'Time', type: 'text' },
+  message: { label: 'Message', type: 'textarea' },
+  consent: { label: 'Agreed to marketing messages', type: 'checkbox' },
+}
+
+const TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'] as const
+export type Tracking = Partial<Record<(typeof TRACKING_KEYS)[number], string>>
+
+const formIds = new Map<string, number>()
+
+const confirmation = {
+  root: {
+    type: 'root',
+    version: 1,
+    direction: null,
+    format: '',
+    indent: 0,
+    children: [
+      {
+        type: 'paragraph',
+        version: 1,
+        direction: null,
+        format: '',
+        indent: 0,
+        textFormat: 0,
+        children: [{ type: 'text', version: 1, text: 'Thank you! We will get back to you shortly.', format: 0, mode: 'normal', style: '', detail: 0 }],
+      },
+    ],
+  },
+}
+
+/** The id of the form with this title, created (with these fields) when it does not exist yet. */
+export async function ensureForm(payload: Payload, title: string, fieldNames: string[]): Promise<number> {
+  const cached = formIds.get(title)
+  if (cached) return cached
+  const { docs } = await payload.find({ collection: 'forms', where: { title: { equals: title } }, depth: 0, limit: 1, overrideAccess: true })
+  let id = docs[0]?.id as number | undefined
+  if (!id) {
+    const fields = fieldNames
+      .filter((n) => FIELDS[n])
+      .map((n) => ({
+        blockType: FIELDS[n].type,
+        name: n,
+        label: FIELDS[n].label,
+        required: n === 'name' || n === 'email',
+        width: 100,
+      }))
+    const created = await payload.create({
+      collection: 'forms',
+      data: { title, fields, submitButtonLabel: 'Submit', confirmationType: 'message', confirmationMessage: confirmation } as never,
+      overrideAccess: true,
+    })
+    id = created.id as number
+  }
+  formIds.set(title, id)
+  return id
+}
+
+/**
+ * Saves one website form entry. `values`: the answers by field name (empty ones are skipped);
+ * `meta`: the page it was sent from and the visit's campaign tracking.
+ */
+export async function saveFormEntry(
+  payload: Payload,
+  formTitle: string,
+  values: Record<string, string | boolean | undefined | null>,
+  meta: { page?: string; pageUrl?: string; tracking?: Tracking } = {},
+): Promise<number> {
+  const answers = Object.entries(values)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
+    .map(([field, v]) => ({ field, value: v === true ? 'Yes' : String(v) }))
+  const form = await ensureForm(payload, formTitle, Object.keys(values))
+  const tracking = Object.fromEntries(TRACKING_KEYS.map((k) => [k, meta.tracking?.[k] || undefined]))
+  const doc = await payload.create({
+    collection: FORM_ENTRIES_SLUG,
+    data: { form, submissionData: answers, page: meta.page || undefined, pageUrl: meta.pageUrl || undefined, tracking } as never,
+    overrideAccess: true,
+  })
+  return doc.id as number
+}

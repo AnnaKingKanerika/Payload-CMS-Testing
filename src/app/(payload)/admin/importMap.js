@@ -36,7 +36,10 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { EditorChrome as EditorChrome_d42ca5767409040cb113f23b3000cd28 } from '../../../components/admin/EditorChrome'
+import { RedirectPrompt as RedirectPrompt_0309e97e79bcca4602607003947fa879 } from '../../../components/admin/RedirectPrompt'
 import { PreviewButton as PreviewButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { PublishButton as PublishButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { ListView as ListView_379461f3ac57f35284ae1a86594df334 } from '../../../components/admin/ListView'
@@ -44,13 +47,32 @@ import { Shortcode as Shortcode_7da5a9b1c3d083aee3a5025af7a815f8 } from '../../.
 import { ListingField as ListingField_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { ListingCell as ListingCell_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { MediaLibrary as MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35 } from '../../../components/admin/MediaLibrary'
+import { DeleteUser as DeleteUser_413abab510f3a10b27e6fe5e46219c0c } from '../../../components/admin/DeleteUser'
+import { RedirectSummary as RedirectSummary_91962c12d6773100d903f3300c3c61d3 } from '../../../components/admin/RedirectSummary'
+import { HelpGuide as HelpGuide_3b109cb443206ebe35ec0ae869ee1628 } from '../../../components/admin/HelpGuide'
+import { RedirectsList as RedirectsList_0582aff8f6c823d38dcbdbf6d3c47381 } from '../../../components/admin/RedirectsList'
+import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { SortBy as SortBy_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { SortOrder as SortOrder_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { SelectionToUseField as SelectionToUseField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { FieldsToExport as FieldsToExport_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { CollectionField as CollectionField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { PermalinkTags as PermalinkTags_78a3105ce1e9641cf9d8676497d7351b } from '../../../components/admin/PermalinkTags'
+import { EmailStatus as EmailStatus_47be40a91f121d50de31bcbd5d92966a } from '../../../components/admin/EmailStatus'
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { ColorScheme as ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78 } from '../../../components/admin/ColorScheme'
 import { AdminBar as AdminBar_2a333af2285cca14e47a2f1bbeec8788 } from '../../../components/admin/AdminBar'
 import { Icon as Icon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { Logo as Logo_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
+import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Dashboard as Dashboard_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
+import { PluginsView as PluginsView_c7256bc0a1288fc2513ff5cb69bc6f64 } from '../../../components/admin/Plugins'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -94,7 +116,10 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "/components/admin/EditorChrome#EditorChrome": EditorChrome_d42ca5767409040cb113f23b3000cd28,
+  "/components/admin/RedirectPrompt#RedirectPrompt": RedirectPrompt_0309e97e79bcca4602607003947fa879,
   "/components/admin/EditorButtons#PreviewButton": PreviewButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/EditorButtons#PublishButton": PublishButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/ListView#ListView": ListView_379461f3ac57f35284ae1a86594df334,
@@ -102,13 +127,32 @@ export const importMap = {
   "/components/admin/CategoryListingLink#ListingField": ListingField_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/CategoryListingLink#ListingCell": ListingCell_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/MediaLibrary#MediaLibrary": MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35,
+  "/components/admin/DeleteUser#DeleteUser": DeleteUser_413abab510f3a10b27e6fe5e46219c0c,
+  "/components/admin/RedirectSummary#RedirectSummary": RedirectSummary_91962c12d6773100d903f3300c3c61d3,
+  "/components/admin/HelpGuide#HelpGuide": HelpGuide_3b109cb443206ebe35ec0ae869ee1628,
+  "/components/admin/RedirectsList#RedirectsList": RedirectsList_0582aff8f6c823d38dcbdbf6d3c47381,
+  "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#SortBy": SortBy_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#SortOrder": SortOrder_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#SelectionToUseField": SelectionToUseField_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#FieldsToExport": FieldsToExport_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#CollectionField": CollectionField_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ExportPreview": ExportPreview_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ImportPreview": ImportPreview_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
   "/components/admin/PermalinkTags#PermalinkTags": PermalinkTags_78a3105ce1e9641cf9d8676497d7351b,
+  "/components/admin/EmailStatus#EmailStatus": EmailStatus_47be40a91f121d50de31bcbd5d92966a,
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,
   "/components/admin/ColorScheme#ColorScheme": ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78,
   "/components/admin/AdminBar#AdminBar": AdminBar_2a333af2285cca14e47a2f1bbeec8788,
   "/components/admin/Brand#Icon": Icon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#Logo": Logo_81fda60f3e3709e861f40982a767707d,
+  "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "/components/admin/Dashboard#Dashboard": Dashboard_16b88e9b8c48e393fa86591406efd08f,
+  "/components/admin/Plugins#PluginsView": PluginsView_c7256bc0a1288fc2513ff5cb69bc6f64,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

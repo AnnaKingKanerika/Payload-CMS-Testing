@@ -4,6 +4,7 @@ import { editorsOrOwnDocs, loggedIn, publishedOrLoggedIn } from '../access'
 import type { WPListConfig } from '../components/admin/ListView/shared'
 import { dropScheduleOnPublish } from '../lib/admin/schedule'
 import { previewURL } from '../lib/site/routes'
+import { revalidateAfterChange as redirectsAfterChange, revalidateAfterDelete as redirectsAfterDelete } from '../lib/redirects/fields'
 import {
   authorField,
   contentField,
@@ -110,7 +111,8 @@ export const createContentType = ({
         PublishButton: '/components/admin/EditorButtons#PublishButton',
         // Full-screen editing: "All Posts" back button, side menu closed while editing, Inter font
         // (src/components/admin/EditorChrome).
-        beforeDocumentControls: ['/components/admin/EditorChrome#EditorChrome'],
+        // RedirectPrompt: after a save that changes the published URL, offers a 301 redirect.
+        beforeDocumentControls: ['/components/admin/EditorChrome#EditorChrome', '/components/admin/RedirectPrompt#RedirectPrompt'],
       },
     },
     custom: {
@@ -188,7 +190,9 @@ export const createContentType = ({
   ...overrides,
   hooks: {
     ...overrides.hooks,
-    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish],
+    // clearRedirectCache: a redirect to this page / post points at its URL, which may have changed.
+    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish, redirectsAfterChange],
+    afterDelete: [...(overrides.hooks?.afterDelete ?? []), redirectsAfterDelete],
   },
 })
 

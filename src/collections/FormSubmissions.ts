@@ -3,6 +3,10 @@ import type { CollectionConfig } from 'payload'
 import { editorsOnly, loggedIn } from '../access'
 
 /**
+ * OLD list, no longer written to: the website's forms now save in Payload Form → Submissions
+ * (Form Builder entries, src/lib/forms/saveEntry.ts). Hidden; kept until its entries are copied
+ * there (scripts/forms/move-submissions.ts), then it can be removed.
+ *
  * Entries of the site's forms, like Elementor's Form Submissions in WordPress: the
  * "Let’s Transform Your Business" form on listing pages posts to /next/form, which saves them here.
  * Visitors cannot read or change entries; editors can read and delete them.
@@ -11,6 +15,7 @@ export const FormSubmissions: CollectionConfig = {
   slug: 'form-submissions',
   labels: { singular: 'Form Submission', plural: 'Form Submissions' },
   admin: {
+    hidden: true,
     useAsTitle: 'name',
     group: 'Forms',
     defaultColumns: ['name', 'email', 'organization', 'page', 'createdAt'],

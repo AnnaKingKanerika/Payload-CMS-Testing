@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 
 /**
  * "Perspectives by Kanerika" newsletter box (Elementor template 5720, beside glossary and
- * newsroom posts). Sends the address to /next/form, which saves it in Form Submissions.
+ * newsroom posts). Sends the address to /next/form, which saves it in Payload Form → Submissions.
  */
 export function NewsletterForm({
   heading,

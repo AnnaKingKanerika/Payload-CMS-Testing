@@ -7,12 +7,13 @@ import {
 import React from 'react'
 
 import type { Media as MediaType } from '@/payload-types'
-import { getLinker, getReusableBlock } from '@/lib/site/data'
+import { getForm, getLinker, getReusableBlock } from '@/lib/site/data'
 import { docPath, type Linker } from '@/lib/site/routes'
 
 import { BLOCK_REGISTRY, isBlockEntry } from '@/blocks/registry'
 import { faqBlockItems, faqPageSchema, jsonLd } from '@/blocks/faq/schema'
 
+import { type BuilderField, FormBuilderForm } from './FormBuilderForm'
 import { mediaURL } from './Media'
 import { WIDGET_RENDERERS } from './widgets'
 import '@/blocks/blocks.css'
@@ -28,6 +29,7 @@ const blockConverters = Object.fromEntries(
     e.slug,
     ({ node }: { node: { fields: Record<string, unknown> } }) => {
       if (e.slug === 'reusable') return <ReusableBlock template={node.fields.template} />
+      if (e.slug === 'form') return <FormBlock form={node.fields.form} heading={node.fields.heading as string | undefined} />
       const Widget = WIDGET_RENDERERS[e.slug]
       return Widget ? <>{Widget(node.fields)}</> : <e.Component {...node.fields} />
     },
@@ -45,6 +47,45 @@ async function ReusableBlock({ template }: { template: unknown }) {
   return (
     <div className="kb-reusable">
       <RichText data={content as Content} faqSchema={false} />
+    </div>
+  )
+}
+
+/**
+ * "Form" block: a Form Builder form (Payload Form → All Forms). Messages and the confirmation text are drawn
+ * here on the server; the fields and the submit are the client part (FormBuilderForm).
+ */
+async function FormBlock({ form, heading }: { form: unknown; heading?: string }) {
+  const id = form && typeof form === 'object' ? (form as { id: number }).id : (form as number | undefined)
+  const doc = id ? await getForm(id) : null
+  if (!doc) return null
+  const linker = await getLinker()
+  const fields: BuilderField[] = await Promise.all(
+    (doc.fields ?? []).map(async (f) => {
+      const field = f as unknown as BuilderField & { message?: Content }
+      if (field.blockType !== 'message') return field
+      return { ...field, html: <RichText data={field.message} faqSchema={false} /> }
+    }),
+  )
+  const ref = doc.redirect?.reference
+  const redirectTo =
+    doc.confirmationType !== 'redirect'
+      ? null
+      : doc.redirect?.type === 'reference' && ref && typeof ref.value === 'object'
+        ? docPath(linker, ref.relationTo, ref.value as never)
+        : doc.redirect?.url || null
+  return (
+    <div className="fb-block">
+      {heading ? <h3 className="fb-block__heading">{heading}</h3> : null}
+      <FormBuilderForm
+        confirmation={
+          doc.confirmationMessage ? <RichText data={doc.confirmationMessage as Content} faqSchema={false} /> : <p>Thank you! We have received your message.</p>
+        }
+        fields={fields}
+        formId={doc.id}
+        redirectTo={redirectTo}
+        submitLabel={doc.submitButtonLabel || 'Submit'}
+      />
     </div>
   )
 }

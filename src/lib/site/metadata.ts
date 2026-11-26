@@ -19,6 +19,20 @@ type SEODoc = {
   } | null
 }
 
+/** Site-wide SEO defaults (Plugins → SEO Settings), loaded by getSeoSettings. */
+export type SiteSeo = {
+  siteName: string
+  separator: string
+  twitterHandle: string
+  defaultDescription: string | null
+  defaultImage: string | null
+  noindexSite: boolean
+}
+
+/** "Title | Kanerika", with the site name and separator from the SEO Settings. */
+export const withSiteName = (title: string | null | undefined, seo: SiteSeo) =>
+  title ? `${title} ${seo.separator} ${seo.siteName}` : seo.siteName
+
 const imageURL = (m: number | Media | null | undefined) =>
   m && typeof m === 'object' ? (m.sizes?.large?.url ?? m.url ?? undefined) : undefined
 
@@ -28,39 +42,42 @@ export function seoMetadata(
   collection: string,
   doc: SEODoc & Record<string, unknown>,
   preview: boolean,
+  seo: SiteSeo,
 ): Metadata {
   const meta = doc.meta ?? {}
-  const title = meta.title || (doc.title ? `${doc.title} | Kanerika` : 'Kanerika')
-  const description = meta.description || doc.excerpt || undefined
-  const image = imageURL(meta.image) ?? imageURL(doc.featuredImage)
+  const title = meta.title || withSiteName(doc.title, seo)
+  const description = meta.description || doc.excerpt || seo.defaultDescription || undefined
+  const image = imageURL(meta.image) ?? imageURL(doc.featuredImage) ?? seo.defaultImage ?? undefined
+  const hidden = preview || seo.noindexSite
   const path = docPath(linker, collection, doc as Parameters<typeof docPath>[2])
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: meta.canonical || path },
-    robots: preview
+    robots: hidden
       ? { index: false, follow: false }
       : { index: !meta.robots?.noindex, follow: !meta.robots?.nofollow },
     openGraph: {
       title: meta.og?.title || title,
       description: meta.og?.description || description,
       url: path,
-      siteName: 'Kanerika',
+      siteName: seo.siteName,
       type: collection === 'posts' ? 'article' : 'website',
       images: image ? [{ url: image }] : undefined,
     },
-    twitter: { card: 'summary_large_image', site: '@kanerikaSoft' },
+    twitter: { card: 'summary_large_image', site: seo.twitterHandle || undefined },
   }
 }
 
 /** Category and tag archives: title and description from the term. */
-export function archiveMetadata(archive: Archive): Metadata {
+export function archiveMetadata(archive: Archive, seo: SiteSeo): Metadata {
   const suffix = archive.page > 1 ? ` - Page ${archive.page}` : ''
   const path = archive.page > 1 ? `${archive.basePath}page/${archive.page}/` : archive.basePath
   return {
-    title: { absolute: `${archive.term.name}${suffix} | Kanerika` },
-    description: archive.term.description || undefined,
+    title: { absolute: withSiteName(`${archive.term.name}${suffix}`, seo) },
+    description: archive.term.description || seo.defaultDescription || undefined,
     alternates: { canonical: path },
-    openGraph: { title: archive.term.name, url: path, siteName: 'Kanerika', type: 'website' },
+    robots: seo.noindexSite ? { index: false, follow: false } : undefined,
+    openGraph: { title: archive.term.name, url: path, siteName: seo.siteName, type: 'website' },
   }
 }

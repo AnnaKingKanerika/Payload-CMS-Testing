@@ -1,0 +1,59 @@
+// Redirect edit screen: Old URL → New URL summary.
+.kc-redirect-summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border: 1px solid #dcdcde;
+  border-left: 4px solid #2271b1;
+  border-radius: 4px;
+  background: #fff;
+
+  &__label {
+    margin: 0 0 4px;
+    color: #50575e;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  &__url {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 14px;
+    word-break: break-all;
+  }
+
+  &__arrow {
+    padding-top: 16px;
+    color: #2271b1;
+    font-size: 20px;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+
+    &__arrow {
+      display: none;
+    }
+  }
+}
+
+// Regex rule: invalid pattern, or it also matches exact rules' Old URLs (they win).
+.kc-redirect-summary__warning {
+  margin: -12px 0 24px;
+  padding: 10px 14px;
+  border: 1px solid #f0c33c;
+  border-left: 4px solid #dba617;
+  border-radius: 4px;
+  background: #fcf9e8;
+  font-size: 13px;
+
+  ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
+}

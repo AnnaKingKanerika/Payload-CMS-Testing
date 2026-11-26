@@ -173,9 +173,12 @@ const headerFields: Field[] = [
       },
       {
         name: 'promo',
-        label: 'Upcoming event card (optional)',
+        label: 'Upcoming webinar card (optional)',
         type: 'group',
-        admin: { description: 'Shown under the tab list of this mega menu.' },
+        admin: {
+          description:
+            'Shown under the tab list of this mega menu when Title is filled. The card updates itself: it shows the published webinar ticked "On-Going" and "Webinar" with the closest Webinar Date (today or later). Title, Link and Image below are used only when there is no such webinar.',
+        },
         fields: [
           { name: 'title', label: 'Title', type: 'text' },
           {

@@ -261,5 +261,5 @@ export async function ListView(props: ListViewServerProps) {
     canUpdate: Boolean(perms?.update),
   }
 
-  return <ListClient data={data} />
+  return <ListClient data={data} menu={(props as { listMenuItems?: React.ReactNode[] }).listMenuItems} />
 }

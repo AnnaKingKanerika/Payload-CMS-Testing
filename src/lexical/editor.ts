@@ -3,6 +3,7 @@ import { BlocksFeature, EXPERIMENTAL_TableFeature, lexicalEditor } from '@payloa
 import { payloadBlocks } from '@/blocks/registry'
 
 import { BlockInserterFeature } from './blockInserter/feature.server'
+import { withSafeLinks } from './linkUrl'
 import { PasteFixFeature } from './pasteFix/feature.server'
 
 /**
@@ -12,7 +13,7 @@ import { PasteFixFeature } from './pasteFix/feature.server'
  */
 export const contentEditor = lexicalEditor({
   features: ({ defaultFeatures }) => [
-    ...defaultFeatures,
+    ...withSafeLinks(defaultFeatures),
     // Tables (block library "Table"): Payload's table editor, drawn on the website by its default converter.
     EXPERIMENTAL_TableFeature(),
     BlocksFeature({ blocks: payloadBlocks() }),
@@ -27,7 +28,7 @@ export const contentEditor = lexicalEditor({
  */
 export const reusableBlockEditor = lexicalEditor({
   features: ({ defaultFeatures }) => [
-    ...defaultFeatures,
+    ...withSafeLinks(defaultFeatures),
     EXPERIMENTAL_TableFeature(),
     BlocksFeature({ blocks: payloadBlocks(['reusable']) }),
     PasteFixFeature(),
@@ -36,5 +37,5 @@ export const reusableBlockEditor = lexicalEditor({
 
 /** Every other rich text field (payload.config.ts default): Payload's features + the paste fix. */
 export const defaultEditor = lexicalEditor({
-  features: ({ defaultFeatures }) => [...defaultFeatures, PasteFixFeature()],
+  features: ({ defaultFeatures }) => [...withSafeLinks(defaultFeatures), PasteFixFeature()],
 })

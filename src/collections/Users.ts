@@ -26,10 +26,40 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role', 'team_name'],
+    // "Delete User": choose to move the user's content to the Trash or give it to another user first
+    // (WordPress style). Payload's own Delete is off (access.delete below).
+    components: { edit: { beforeDocumentControls: ['/components/admin/DeleteUser#DeleteUser'] } },
   },
   auth: {
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
+    // Password reset email with a full link (Payload's own is relative without a serverURL, and a fixed
+    // serverURL would break Vercel preview deployments). The address comes from trusted settings only,
+    // never from the request's Host header (a forged Host would mail the reset token to another site):
+    // SITE_URL, else Vercel's production domain, else localhost when working locally.
+    forgotPassword: {
+      expiration: 60 * 60 * 1000,
+      generateEmailSubject: () => 'Reset your Kanerika CMS password',
+      generateEmailHTML: (args) => {
+        const { req, token, user } = args ?? {}
+        const host = req?.headers?.get('host') ?? ''
+        const origin = (
+          process.env.SITE_URL ||
+          process.env.NEXT_PUBLIC_SITE_URL ||
+          (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+          (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? `http://${host}` : 'http://localhost:3000')
+        ).replace(/\/$/, '')
+        const link = `${origin}/admin/reset/${encodeURIComponent(String(token ?? ''))}`
+        const name = (user as { name?: string } | undefined)?.name?.replace(/[<>&"]/g, '') || 'there'
+        return `<div style="font:15px/1.6 Arial,sans-serif;color:#1d2327">
+<p>Hi ${name},</p>
+<p>Someone asked to reset the password of your Kanerika CMS account. To choose a new password, open this link (valid for 1 hour):</p>
+<p><a href="${link}" style="display:inline-block;padding:10px 16px;background:#2271b1;color:#fff;text-decoration:none;border-radius:3px">Reset password</a></p>
+<p style="color:#646970;font-size:13px">Or copy this address into your browser: ${link}</p>
+<p style="color:#646970;font-size:13px">If you did not ask for this, ignore this email: your password stays the same.</p>
+</div>`
+      },
+    },
   },
   hooks: {
     afterLogin: [recordLogin],
@@ -37,7 +67,9 @@ export const Users: CollectionConfig = {
   access: {
     read: loggedIn,
     create: isAdmin,
-    delete: isAdmin,
+    // Never through Payload's Delete button / API: the content must be handled first. Administrators
+    // delete users with "Delete User" (src/app/(frontend)/next/delete-user), which does both.
+    delete: () => false,
     update: ({ req }) => {
       if (!req.user) return false
       if ((req.user as { role?: string }).role === 'administrator') return true
