@@ -88,6 +88,27 @@ async function loadRules(req: NextRequest, secret: string): Promise<RedirectRule
 }
 
 export async function proxy(req: NextRequest, event: NextFetchEvent) {
+  return clearStaleRedirects(req, await route(req, event))
+}
+
+const SLASH_COOKIE = 'kc_slash'
+const CACHE_CLEARED_COOKIE = 'kc_cc'
+
+/**
+ * Until the 26 Nov 2026 deploy the site sent "/x/" to "/x" with a permanent redirect, which browsers
+ * keep for good; now it sends "/x" to "/x/". A browser holding both loops (ERR_TOO_MANY_REDIRECTS).
+ * Once per browser, the first page it loads tells it to drop its saved copy of this site
+ * (Clear-Site-Data: "cache", which leaves cookies and logins alone), so the old redirects go.
+ */
+function clearStaleRedirects(req: NextRequest, res: Response): Response {
+  if (req.method !== 'GET' || req.headers.get('sec-fetch-dest') !== 'document' || req.cookies.has(CACHE_CLEARED_COOKIE)) return res
+  if (!(res instanceof NextResponse)) return res
+  res.headers.set('Clear-Site-Data', '"cache"')
+  res.cookies.set(CACHE_CLEARED_COOKIE, '1', { maxAge: 365 * 24 * 3600, path: '/', sameSite: 'lax' })
+  return res
+}
+
+async function route(req: NextRequest, event: NextFetchEvent): Promise<Response> {
   const { pathname } = req.nextUrl
   const secret = process.env.PAYLOAD_SECRET
 
@@ -114,7 +135,18 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
   // Files (matcher) and the app's own paths are left alone.
   if (!pathname.endsWith('/') && !APP_PATHS.test(pathname)) {
     // A plain URL: Next's own URL object would drop the added "/" again.
-    return NextResponse.redirect(new URL(`${pathname}/${req.nextUrl.search}`, req.url), 301)
+    const res = NextResponse.redirect(new URL(`${pathname}/${req.nextUrl.search}`, req.url), 301)
+    // Never kept by the browser, so it can always be checked here (see clearStaleRedirects).
+    res.headers.set('Cache-Control', 'no-store')
+    if (req.cookies.get(SLASH_COOKIE)?.value === pathname) {
+      // The same address again within seconds: the browser holds an old "/x/ → /x" redirect and
+      // loops. Clear its saved copy of this site, then the "/x/" page loads normally.
+      res.headers.set('Clear-Site-Data', '"cache"')
+      res.cookies.delete(SLASH_COOKIE)
+    } else {
+      res.cookies.set(SLASH_COOKIE, pathname, { maxAge: 15, path: '/', sameSite: 'lax' })
+    }
+    return res
   }
 
   if (!secret) return NextResponse.next()
