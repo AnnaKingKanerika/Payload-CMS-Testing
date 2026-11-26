@@ -4,6 +4,8 @@ import { Gutter, Link, useConfig, usePreferences } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
+import { LocalTime } from '../LocalTime'
+
 import { listPrefKey, MAX_PER_PAGE, toSearch, type ListData, type ListPrefs, type ListQuery, type Row } from './shared'
 
 const cls = 'kc-wplist'
@@ -357,6 +359,12 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
                         </Link>
                       )}
                       {row.status === 'draft' ? <span className={`${cls}__state`}> — Draft</span> : null}
+                      {row.changed ? (
+                        <span className={`${cls}__state`} title="Published, with saved edits that are not live yet: open it and click Publish changes.">
+                          {' '}
+                          — Unpublished changes
+                        </span>
+                      ) : null}
                       {row.status === 'scheduled' ? <span className={`${cls}__state`}> — Scheduled</span> : null}
                     </strong>
                     {prefs.mode === 'extended' && row.excerpt ? <p className={`${cls}__excerpt`}>{row.excerpt}</p> : null}
@@ -489,7 +497,7 @@ function Cell({
       <>
         {row.date.label}
         <br />
-        {row.date.value}
+        {row.date.iso ? <LocalTime format="list" iso={row.date.iso} /> : row.date.value}
       </>
     )
   }

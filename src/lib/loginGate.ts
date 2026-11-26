@@ -25,6 +25,8 @@ export type LoginGateSettings = {
   loginPath: string
   /** Where to send logged-out visitors of /admin. Empty: a 404 page. */
   redirectionURL: string
+  /** Settings > General "Discourage search engines": the proxy adds X-Robots-Tag: noindex. */
+  noindex?: boolean
 }
 
 /** Normalises what an admin typed ("/Team-Login/" -> "team-login"). */

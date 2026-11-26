@@ -973,6 +973,8 @@ export const ReuseTemplates: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: {
+        // List column: "✓ Yes" / "—" instead of a raw true / false.
+        components: { Cell: '/components/admin/BooleanCell#BooleanCell' },
         position: 'sidebar',
         description: 'The published template of this type with this ticked is shown on every page.',
         // A listing page template is used on the category pages it names instead.

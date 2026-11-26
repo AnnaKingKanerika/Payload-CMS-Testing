@@ -1,0 +1,80 @@
+// "You've unpublished changes" popup when leaving the editor.
+.kc-leave {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 45%);
+
+  &__box {
+    width: min(540px, 100%);
+    padding: 24px 28px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 10px 40px rgb(0 0 0 / 25%);
+    color: #1d2327;
+    font-size: 14px;
+    line-height: 1.5;
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    a {
+      color: #2271b1;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  &__discard,
+  &__publish,
+  &__stay {
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 3px;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
+  &__discard {
+    border: 1px solid #b32d2e;
+    background: #fff;
+    color: #b32d2e;
+  }
+
+  &__publish {
+    border: 1px solid #2271b1;
+    background: #2271b1;
+    color: #fff;
+  }
+
+  &__stay {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2271b1;
+    text-decoration: underline;
+  }
+}

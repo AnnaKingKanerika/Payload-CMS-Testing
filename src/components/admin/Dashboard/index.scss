@@ -473,10 +473,31 @@
   th {
     color: var(--theme-elevation-500);
     font-weight: 500;
+    // Headers wrap ("No / keyphrase"), so a 6-column table fits a narrow dashboard box.
+    white-space: normal;
+    vertical-align: bottom;
+    line-height: 1.25;
+  }
+
+  th.kc-num {
+    min-width: 0;
   }
 
   tr:last-child td {
     border-bottom: 0;
+  }
+}
+
+// Narrow boxes: tighter cells (the table still scrolls sideways if a box is very narrow).
+.kc-table-wrap .kc-table {
+  th,
+  td {
+    padding: 6px 5px;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
   }
 }
 

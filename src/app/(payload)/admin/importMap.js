@@ -30,20 +30,25 @@ import { ColorField as ColorField_f18d715b9f5ea63091d1361f9c46fa22 } from '../..
 import { RowLabel as RowLabel_a22f15833f5c099d83eec5874403c04c } from '../../../components/admin/RowLabel'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MetaBoxesToggle as MetaBoxesToggle_0f7ff0aba8440c525f77718568fbe96c } from '../../../components/admin/MetaBoxes'
-import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { SlugField as SlugField_d66ddfc75b0270bf9636e30c2125444d } from '../../../components/admin/SlugField'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { SelectText as SelectText_390f0883076416852c5a5f53dae71734 } from '../../../components/admin/SelectText'
 import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { EditorChrome as EditorChrome_d42ca5767409040cb113f23b3000cd28 } from '../../../components/admin/EditorChrome'
 import { RedirectPrompt as RedirectPrompt_0309e97e79bcca4602607003947fa879 } from '../../../components/admin/RedirectPrompt'
+import { UpdateHistory as UpdateHistory_798f585ac93edca3e71c505d04a00274 } from '../../../components/admin/UpdateHistory'
+import { LeavePrompt as LeavePrompt_c834f0cc3a73452c5afc9b159cee723f } from '../../../components/admin/LeavePrompt'
 import { PreviewButton as PreviewButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { PublishButton as PublishButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { ListView as ListView_379461f3ac57f35284ae1a86594df334 } from '../../../components/admin/ListView'
 import { Shortcode as Shortcode_7da5a9b1c3d083aee3a5025af7a815f8 } from '../../../components/admin/Shortcode'
+import { BooleanCell as BooleanCell_b353e67bd28460401c49d9c1749b9d76 } from '../../../components/admin/BooleanCell'
+import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { ListingField as ListingField_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { ListingCell as ListingCell_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { MediaLibrary as MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35 } from '../../../components/admin/MediaLibrary'
@@ -110,20 +115,25 @@ export const importMap = {
   "/components/admin/RowLabel#RowLabel": RowLabel_a22f15833f5c099d83eec5874403c04c,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/MetaBoxes#MetaBoxesToggle": MetaBoxesToggle_0f7ff0aba8440c525f77718568fbe96c,
-  "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "/components/admin/SlugField#SlugField": SlugField_d66ddfc75b0270bf9636e30c2125444d,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "/components/admin/SelectText#SelectText": SelectText_390f0883076416852c5a5f53dae71734,
   "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "/components/admin/EditorChrome#EditorChrome": EditorChrome_d42ca5767409040cb113f23b3000cd28,
   "/components/admin/RedirectPrompt#RedirectPrompt": RedirectPrompt_0309e97e79bcca4602607003947fa879,
+  "/components/admin/UpdateHistory#UpdateHistory": UpdateHistory_798f585ac93edca3e71c505d04a00274,
+  "/components/admin/LeavePrompt#LeavePrompt": LeavePrompt_c834f0cc3a73452c5afc9b159cee723f,
   "/components/admin/EditorButtons#PreviewButton": PreviewButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/EditorButtons#PublishButton": PublishButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/ListView#ListView": ListView_379461f3ac57f35284ae1a86594df334,
   "/components/admin/Shortcode#Shortcode": Shortcode_7da5a9b1c3d083aee3a5025af7a815f8,
+  "/components/admin/BooleanCell#BooleanCell": BooleanCell_b353e67bd28460401c49d9c1749b9d76,
+  "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/CategoryListingLink#ListingField": ListingField_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/CategoryListingLink#ListingCell": ListingCell_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/MediaLibrary#MediaLibrary": MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35,

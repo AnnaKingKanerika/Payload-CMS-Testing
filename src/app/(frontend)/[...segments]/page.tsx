@@ -7,6 +7,7 @@ import { ArchiveTemplate } from '@/components/site/templates/ArchiveTemplate'
 import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate'
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
+import { ArticleSchema } from '@/components/site/ArticleSchema'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
 import { getLinker, getSeoSettings, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
@@ -62,6 +63,9 @@ export default async function ContentPage({ params, searchParams }: Props) {
         <PreviewBar path={docPath(linker, resolved.collection, resolved.doc as never)} status={resolved.doc._status} />
       ) : null}
       <Template {...resolved} query={await searchParams} />
+      {resolved.collection === 'posts' ? (
+        <ArticleSchema path={docPath(linker, 'posts', resolved.doc as never)} post={resolved.doc} siteName={(await getSeoSettings()).siteName} />
+      ) : null}
     </>
   )
 }

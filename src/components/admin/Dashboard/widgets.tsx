@@ -2,6 +2,7 @@ import type { CollectionSlug, Payload, SanitizedPermissions, TypedUser, Where } 
 
 import React from 'react'
 
+import { isWeakAlt } from '../../../lib/admin/mediaText'
 import type { WidgetId } from './layout'
 
 /** Content types shown on the dashboard, in sidebar order. */
@@ -386,13 +387,37 @@ async function SiteHealth(ctx: WidgetContext) {
         : 'Set and strong enough.',
   })
 
+  // Settings > General "Discourage search engines": a reminder while it is on, as WordPress shows.
+  const general = (await ctx.payload.findGlobal({ slug: 'general-settings' as never, depth: 0 }).catch(() => null)) as {
+    discourageSearchEngines?: boolean | null
+  } | null
+  checks.push(
+    general?.discourageSearchEngines
+      ? {
+          label: 'Search engine visibility',
+          status: 'warn',
+          detail: (
+            <>
+              Search engines are discouraged from indexing this site (robots.txt, noindex). Untick it in{' '}
+              <a href="/admin/globals/general-settings">Settings → General</a> when the site goes live.
+            </>
+          ),
+        }
+      : { label: 'Search engine visibility', status: 'good', detail: 'Search engines may index this site.' },
+  )
+
   const [imagesWithoutAlt, lockedUsers, redirects] = await Promise.all([
+    // Images whose alt text does not describe them (empty, the file name, "Untitled (1200 x 600 px)"…).
     ctx.payload
-      .count({
+      .find({
         collection: 'media',
-        where: { and: [{ mimeType: { contains: 'image/' } }, missing('alt')] },
+        where: { mimeType: { contains: 'image/' } },
+        depth: 0,
+        limit: 0,
+        pagination: false,
+        select: { alt: true, filename: true },
       })
-      .then((r) => r.totalDocs)
+      .then((r) => (r.docs as unknown as { alt?: string | null; filename?: string | null }[]).filter((d) => isWeakAlt(d.alt, d.filename)).length)
       .catch(() => null),
     ctx.payload
       .count({ collection: 'users', where: { lockUntil: { greater_than: new Date().toISOString() } } })
@@ -412,11 +437,11 @@ async function SiteHealth(ctx: WidgetContext) {
       status: imagesWithoutAlt === 0 ? 'good' : 'warn',
       detail:
         imagesWithoutAlt === 0 ? (
-          'All images have alt text.'
+          'All images have descriptive alt text.'
         ) : (
           <>
-            <a href={listUrl(ctx, 'media')}>{imagesWithoutAlt.toLocaleString('en-US')} images</a> have no alt
-            text.
+            <a href={listUrl(ctx, 'media')}>{imagesWithoutAlt.toLocaleString('en-US')} images</a> have missing or weak alt text
+            (empty, the file name, or “Untitled (1200 x 600 px)”). Describe what each image shows.
           </>
         ),
     })

@@ -4,6 +4,7 @@ import type { Where } from 'payload'
 import { formatAdminURL } from 'payload/shared'
 import React from 'react'
 
+import { cleanEmptyDrafts } from '../../../lib/admin/emptyDrafts'
 import { scheduledPublishes } from '../../../lib/admin/schedule'
 import { GENERAL_SETTINGS_SLUG } from '../../../lib/loginGate'
 import { getLinker } from '../../../lib/site/data'
@@ -125,6 +126,9 @@ export async function ListView(props: ListViewServerProps) {
       },
     })
   }
+  // Empty "(no title)" drafts left by autosave, older than an hour, are removed before listing.
+  await cleanEmptyDrafts(payload, slug)
+
   const where: Where = and.length ? { and } : {}
   const sortField = query.orderby === 'title' ? 'title' : query.orderby === 'modified' ? 'updatedAt' : 'publishedAt'
 
@@ -180,6 +184,26 @@ export async function ListView(props: ListViewServerProps) {
     .reverse()
     .map((v) => ({ value: v, label: `${MONTHS[Number(v.slice(4)) - 1]} ${v.slice(0, 4)}` }))
 
+  // Published rows whose newest version is a draft: saved edits that are not live ("Changed").
+  const publishedIds = (result.docs as unknown as Doc[]).filter((d) => d._status === 'published').map((d) => d.id)
+  const changedIds = new Set<string>()
+  if (publishedIds.length && !inTrash) {
+    const latest = await payload
+      .findVersions({
+        collection: slug,
+        where: { and: [{ parent: { in: publishedIds } }, { latest: { equals: true } }] },
+        depth: 0,
+        limit: publishedIds.length,
+        pagination: false,
+        ...access,
+      })
+      .catch(() => null)
+    for (const v of latest?.docs ?? []) {
+      const version = v as unknown as { parent: number | string | { id: number | string }; version?: { _status?: string } }
+      if (version.version?._status === 'draft') changedIds.add(String(typeof version.parent === 'object' ? version.parent.id : version.parent))
+    }
+  }
+
   const canDelete = Boolean(perms?.delete)
   const rows: Row[] = (result.docs as unknown as Doc[]).map((doc) => {
     const published = doc._status === 'published'
@@ -192,6 +216,7 @@ export async function ListView(props: ListViewServerProps) {
       title: String(doc.title || '(no title)'),
       slug: typeof doc.slug === 'string' ? doc.slug : '',
       status: published ? 'published' : scheduledAt ? 'scheduled' : 'draft',
+      changed: published && changedIds.has(String(doc.id)),
       publishedAt: typeof doc.publishedAt === 'string' ? doc.publishedAt : undefined,
       scheduledAt,
       excerpt: cfg.hasExcerpt && typeof doc.excerpt === 'string' ? doc.excerpt : undefined,
@@ -206,12 +231,13 @@ export async function ListView(props: ListViewServerProps) {
         }),
       ),
       date: trashedAt
-        ? { label: 'Moved to Trash', value: formatWhen(trashedAt, timeZone) }
+        ? { label: 'Moved to Trash', value: formatWhen(trashedAt, timeZone), iso: trashedAt }
         : scheduledAt
-          ? { label: 'Scheduled', value: formatWhen(scheduledAt, timeZone) }
+          ? { label: 'Scheduled', value: formatWhen(scheduledAt, timeZone), iso: scheduledAt }
           : {
               label: published ? 'Published' : 'Last Modified',
               value: typeof dateISO === 'string' ? formatWhen(dateISO, timeZone) : '—',
+              iso: typeof dateISO === 'string' ? dateISO : undefined,
             },
       trashedAt,
       seoTitle: meta.title ?? undefined,

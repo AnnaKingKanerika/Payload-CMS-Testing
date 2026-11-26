@@ -1,4 +1,5 @@
 import type {
+  CollectionAfterReadHook,
   CollectionBeforeChangeHook,
   CollectionBeforeOperationHook,
   CollectionBeforeValidateHook,
@@ -47,6 +48,58 @@ const enforceUploadLimits: CollectionBeforeOperationHook = async ({ args, operat
 }
 
 /**
+ * A file name that is already taken gets "-1" (then "-2" …) added, before Payload's own check:
+ * Payload treats a number at the end as a counter and bumps it, which turned
+ * "Microsoft-Fabric-for-2026.webp" into "…-2027", "…-2028" on each re-upload.
+ */
+const renameIfTaken: CollectionBeforeOperationHook = async ({ args, operation, req }) => {
+  if (operation !== 'create' && operation !== 'update') return args
+  const file = req.file
+  if (!file?.name) return args
+  const self = operation === 'update' ? (args as { id?: number | string }).id : undefined
+  const taken = async (filename: string) => {
+    const { docs } = await req.payload.find({
+      collection: 'media',
+      where: { filename: { equals: filename } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+      req,
+    })
+    return docs.length > 0 && String(docs[0].id) !== String(self)
+  }
+  if (!(await taken(file.name))) return args
+  const dot = file.name.lastIndexOf('.')
+  const base = dot > 0 ? file.name.slice(0, dot) : file.name
+  const ext = dot > 0 ? file.name.slice(dot) : ''
+  for (let n = 1; n < 1000; n++) {
+    const candidate = `${base}-${n}${ext}`
+    if (!(await taken(candidate))) {
+      file.name = candidate
+      break
+    }
+  }
+  return args
+}
+
+/**
+ * File addresses without a trailing slash. Payload adds "/" to every URL it builds when the site
+ * uses trailing slashes (next.config trailingSlash), which suits pages but not files
+ * ("/api/media/file/photo.jpg/"). Applied to the file and every image size.
+ */
+const fileUrlsWithoutSlash: CollectionAfterReadHook = ({ doc }) => {
+  const strip = (u: unknown) => (typeof u === 'string' && /\.[a-z0-9]{2,5}\/$/i.test(u) ? u.slice(0, -1) : u)
+  if (doc?.url) doc.url = strip(doc.url)
+  if (doc?.thumbnailURL) doc.thumbnailURL = strip(doc.thumbnailURL)
+  if (doc?.sizes && typeof doc.sizes === 'object') {
+    for (const size of Object.values(doc.sizes as Record<string, { url?: unknown } | null>)) {
+      if (size?.url) size.url = strip(size.url)
+    }
+  }
+  return doc
+}
+
+/**
  * New uploads get WordPress's defaults automatically: a Title from the file name and, for images,
  * alt text (from the file name today; see src/lib/admin/mediaText.ts). Editors can change both.
  */
@@ -85,7 +138,8 @@ export const Media: CollectionConfig = {
     delete: loggedIn,
   },
   hooks: {
-    beforeOperation: [enforceUploadLimits],
+    beforeOperation: [enforceUploadLimits, renameIfTaken],
+    afterRead: [fileUrlsWithoutSlash],
     beforeValidate: [fillDefaults],
     beforeChange: [setUploader],
   },

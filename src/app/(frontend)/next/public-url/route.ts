@@ -25,6 +25,15 @@ export async function GET(request: Request): Promise<Response> {
     .findByID({ collection: collection as CollectionSlug, id, depth: 1, draft: false, overrideAccess: false, user })
     .catch(() => null)
   const published = doc && (doc as { _status?: string })._status === 'published'
-  const path = published ? docPath(await getLinker(), collection, doc as never) : null
-  return Response.json({ path }, { headers: { 'Cache-Control': 'no-store' } })
+  const linker = await getLinker()
+  const path = published ? docPath(linker, collection, doc as never) : null
+  // ?draft=1: also the URL the latest saved draft would have (the slug popup's preview).
+  let draftPath: string | null = null
+  if (params.get('draft') === '1') {
+    const draft = await payload
+      .findByID({ collection: collection as CollectionSlug, id, depth: 1, draft: true, overrideAccess: false, user })
+      .catch(() => null)
+    draftPath = draft ? docPath(linker, collection, draft as never) : null
+  }
+  return Response.json({ path, draftPath }, { headers: { 'Cache-Control': 'no-store' } })
 }

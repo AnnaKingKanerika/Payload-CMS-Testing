@@ -1,7 +1,8 @@
-import type { Access, CollectionConfig, Condition, Field, PayloadRequest } from 'payload'
+import type { Access, CollectionBeforeChangeHook, CollectionConfig, Condition, Field, PayloadRequest } from 'payload'
 
 import { editorsOrOwnDocs, loggedIn, publishedOrLoggedIn } from '../access'
 import type { WPListConfig } from '../components/admin/ListView/shared'
+import { editedByFields, pruneOldVersions, recordEditor } from '../lib/admin/editHistory'
 import { dropScheduleOnPublish } from '../lib/admin/schedule'
 import { previewURL } from '../lib/site/routes'
 import { revalidateAfterChange as redirectsAfterChange, revalidateAfterDelete as redirectsAfterDelete } from '../lib/redirects/fields'
@@ -112,7 +113,14 @@ export const createContentType = ({
         // Full-screen editing: "All Posts" back button, side menu closed while editing, Inter font
         // (src/components/admin/EditorChrome).
         // RedirectPrompt: after a save that changes the published URL, offers a 301 redirect.
-        beforeDocumentControls: ['/components/admin/EditorChrome#EditorChrome', '/components/admin/RedirectPrompt#RedirectPrompt'],
+        // UpdateHistory: "Latest Update" button, who saved this document in the last 3 days.
+        beforeDocumentControls: [
+          '/components/admin/EditorChrome#EditorChrome',
+          '/components/admin/RedirectPrompt#RedirectPrompt',
+          '/components/admin/UpdateHistory#UpdateHistory',
+          // LeavePrompt: leaving a live page with unpublished (autosaved) edits: Discard or Publish.
+          '/components/admin/LeavePrompt#LeavePrompt',
+        ],
       },
     },
     custom: {
@@ -186,15 +194,30 @@ export const createContentType = ({
       : []),
     ...withAfterCategories(taxonomyFields(taxonomies), sidebarFields),
     wpIdField,
+    ...editedByFields,
   ],
   ...overrides,
   hooks: {
     ...overrides.hooks,
     // clearRedirectCache: a redirect to this page / post points at its URL, which may have changed.
-    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish, redirectsAfterChange],
+    // pruneOldVersions: one week of revisions per document (src/lib/admin/editHistory.ts).
+    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish, redirectsAfterChange, pruneOldVersions],
     afterDelete: [...(overrides.hooks?.afterDelete ?? []), redirectsAfterDelete],
+    // recordEditor: who saved each version, for the "Latest Update" popup.
+    beforeChange: [...(overrides.hooks?.beforeChange ?? []), setPublishedDateOnFirstPublish, recordEditor],
   },
 })
+
+/**
+ * WordPress sets the post date when a post is first published: so does this, when Published Date
+ * is still empty (a date typed in by hand, or set earlier, is kept).
+ */
+const setPublishedDateOnFirstPublish: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
+  if (data?._status === 'published' && !data.publishedAt && !originalDoc?.publishedAt) {
+    data.publishedAt = new Date().toISOString()
+  }
+  return data
+}
 
 /**
  * The preview URL on this server. Absolute, so the Live Preview iframe and its messages

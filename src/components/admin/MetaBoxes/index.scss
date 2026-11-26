@@ -41,13 +41,15 @@
   font-weight: 600;
 }
 
+// The icon points up (▲): open boxes show ▲ (click to collapse), closed boxes ▼, as in WordPress.
 .kc-metaboxes__chevron {
   flex: none;
+  transform: rotate(180deg);
   transition: transform 0.2s ease;
 }
 
 .kc-metaboxes--open .kc-metaboxes__chevron {
-  transform: rotate(180deg);
+  transform: none;
 }
 
 // Hidden boxes: the ACF boxes and the SEO box that follow the bar.

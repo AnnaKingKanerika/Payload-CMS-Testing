@@ -3,6 +3,8 @@
 import { Link } from '@payloadcms/ui'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
+import { LocalTime } from '../LocalTime'
+
 import type { MediaItem } from './shared'
 
 const cls = 'kc-attach'
@@ -23,8 +25,6 @@ const formatSize = (bytes?: number | null) => {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-const formatDate = (iso: string) =>
-  iso ? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '—'
 
 /**
  * WordPress "Attachment details" pop-up: big preview on the left; file facts and the editable
@@ -211,7 +211,7 @@ export function AttachmentDetails({
             <dl className={`${cls}__facts`}>
               <div>
                 <dt>Uploaded on:</dt>
-                <dd>{formatDate(item.createdAt)}</dd>
+                <dd><LocalTime format="date" iso={item.createdAt} /></dd>
               </div>
               <div>
                 <dt>Uploaded by:</dt>

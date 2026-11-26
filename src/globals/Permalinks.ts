@@ -15,6 +15,9 @@ import {
 
 const SITE = 'https://kanerika.com'
 
+/** "case-studies" → "case-study", "data-sheets" → "data-sheet" (for the URL examples). */
+const singular = (slug: string) => slug.replace(/ies$/, 'y').replace(/(?<!s)s$/, '')
+
 const baseField = (name: string, label: string, defaultValue: string, description: string): Field => ({
   name,
   label,
@@ -97,7 +100,7 @@ export const Permalinks: GlobalConfig = {
         description: 'The first part of the URL of each content type, e.g. /case-studies/{slug}/.',
       },
       fields: BASED_COLLECTIONS.map((b) =>
-        baseField(b.field, b.label, b.default, `${SITE}/${b.default}/sample-${b.collection.replace(/s$/, '')}/`),
+        baseField(b.field, b.label, b.default, `${SITE}/${b.default}/sample-${singular(b.collection)}/`),
       ),
     },
   ],

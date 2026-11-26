@@ -279,7 +279,10 @@ $wp-link: var(--kc-scheme-button, #2271b1);
   bottom: 0;
   left: 0;
   display: -webkit-box;
-  padding: 8px 10px;
+  // Bottom spacing as a border, not padding: a clamped box shows the start of a 3rd line inside
+  // its bottom padding (cut-off text under the 2 lines).
+  padding: 8px 10px 0;
+  border-bottom: 8px solid rgba(255, 255, 255, 0.95);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.95);
   color: $wp-text;

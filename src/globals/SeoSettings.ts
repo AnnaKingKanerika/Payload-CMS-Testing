@@ -72,6 +72,8 @@ export const SeoSettings: GlobalConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: {
+        // Moved to Settings > General ("Search engine visibility"), where WordPress has it.
+        hidden: true,
         description: 'Like WordPress’s "Search engine visibility": every page gets noindex, nofollow. Use on a test or staging site only.',
       },
     },

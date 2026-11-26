@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { LocalTime } from '../LocalTime'
 
 import { TYPE_OPTIONS, type MediaFilters, type MediaItem } from './shared'
 
@@ -275,7 +276,7 @@ export function PickerLayout(props: Props) {
               </div>
               <p className={`${cls}__filename`}>{picked.filename}</p>
               <p className={`${cls}__meta`}>
-                {formatDate(picked.createdAt)}
+                <LocalTime format="date" iso={picked.createdAt} />
                 <br />
                 {formatSize(picked.filesize)}
                 {picked.width && picked.height ? (

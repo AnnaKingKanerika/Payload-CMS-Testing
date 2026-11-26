@@ -3,6 +3,7 @@
 import { Gutter, Link, useConfig, useListDrawerContext, useModal } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
+import { LocalTime } from '../LocalTime'
 
 import { AttachmentDetails } from './AttachmentDetails'
 import { PickerLayout } from './Picker'
@@ -151,8 +152,27 @@ export function MediaClient({ data }: { data: MediaData }) {
 
   // --- Upload (drag and drop or Select Files) ---
   const uploadFiles = async (files: FileList | File[]) => {
-    const list = Array.from(files)
+    let list = Array.from(files)
     if (!list.length) return
+    // The same file again (same name and size already in the library): ask first. Uploading it
+    // anyway keeps both, the new one named "name-1.ext".
+    const again: File[] = []
+    for (const f of list) {
+      const r = await fetch(`${api}?where[filename][equals]=${encodeURIComponent(f.name)}&where[filesize][equals]=${f.size}&limit=1&depth=0`, {
+        credentials: 'include',
+      })
+        .then((x) => (x.ok ? x.json() : null))
+        .catch(() => null)
+      if (r?.totalDocs) again.push(f)
+    }
+    if (again.length) {
+      const names = again.map((f) => `• ${f.name}`).join('\n')
+      const keep = window.confirm(
+        `${again.length === 1 ? 'This file is' : 'These files are'} already in the Media Library:\n\n${names}\n\nUpload again anyway? OK = upload a copy (named “…-1”), Cancel = skip ${again.length === 1 ? 'it' : 'them'}.`,
+      )
+      if (!keep) list = list.filter((f) => !again.includes(f))
+      if (!list.length) return
+    }
     setUploaderOpen(true)
     setUploads(list.map((f) => ({ name: f.name, state: 'uploading' })))
     let ok = 0
@@ -527,7 +547,7 @@ export function MediaClient({ data }: { data: MediaData }) {
                   <td>{item.alt || <span className={`${cls}__warn`}>Missing</span>}</td>
                   <td>{item.mimeType}</td>
                   <td>{formatSize(item.filesize)}</td>
-                  <td>{formatDate(item.createdAt)}</td>
+                  <td><LocalTime format="date" iso={item.createdAt} /></td>
                 </tr>
               ))}
             </tbody>

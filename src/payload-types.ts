@@ -207,6 +207,9 @@ export interface Post {
   } | null;
   reviewed_by?: (number | null) | User;
   post_date_standard?: string | null;
+  /**
+   * 0 = calculated from the text (200 words a minute). Enter a number to show that instead.
+   */
   read_time?: number | null;
   youtube_video_link?: string | null;
   faq_toggle_button?: boolean | null;
@@ -252,6 +255,9 @@ export interface Post {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   author?: (number | null) | User;
   featuredImage?: (number | null) | Media;
@@ -265,6 +271,8 @@ export interface Post {
   industries?: (number | Industry)[] | null;
   services?: (number | Service)[] | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -286,7 +294,7 @@ export interface Post {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -575,6 +583,9 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   author?: (number | null) | User;
   parent?: (number | null) | Page;
@@ -593,6 +604,8 @@ export interface Page {
    */
   excerpt?: string | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -614,7 +627,7 @@ export interface Page {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -1522,6 +1535,9 @@ export interface CaseStudy {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   featuredImage?: (number | null) | Media;
   categories?: (number | Category)[] | null;
@@ -1531,6 +1547,8 @@ export interface CaseStudy {
   industries?: (number | Industry)[] | null;
   services?: (number | Service)[] | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1552,7 +1570,7 @@ export interface CaseStudy {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -1598,6 +1616,9 @@ export interface Checklist {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   author?: (number | null) | User;
   featuredImage?: (number | null) | Media;
@@ -1607,6 +1628,8 @@ export interface Checklist {
   industries?: (number | Industry)[] | null;
   services?: (number | Service)[] | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1628,7 +1651,7 @@ export interface Checklist {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -1674,10 +1697,15 @@ export interface DataSheet {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   featuredImage?: (number | null) | Media;
   categories?: (number | Category)[] | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1699,7 +1727,7 @@ export interface DataSheet {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -1737,10 +1765,15 @@ export interface PillarPage {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   featuredImage?: (number | null) | Media;
   categories?: (number | Category)[] | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1762,7 +1795,7 @@ export interface PillarPage {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -1834,6 +1867,9 @@ export interface Webinar {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
   publishedAt?: string | null;
   featuredImage?: (number | null) | Media;
   webinarStatus?: (number | WebinarStatus)[] | null;
@@ -1843,6 +1879,8 @@ export interface Webinar {
   tags?: (number | Tag)[] | null;
   categories?: (number | Category)[] | null;
   wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1864,7 +1902,7 @@ export interface Webinar {
       description?: string | null;
     };
     /**
-     * Schema type, e.g. BlogPosting, WebPage.
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
   };
@@ -3056,6 +3094,8 @@ export interface PostsSelect<T extends boolean = true> {
   industries?: T;
   services?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -3137,6 +3177,8 @@ export interface PagesSelect<T extends boolean = true> {
   featuredImage?: T;
   excerpt?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -3739,6 +3781,8 @@ export interface CaseStudiesSelect<T extends boolean = true> {
   industries?: T;
   services?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -3786,6 +3830,8 @@ export interface ChecklistsSelect<T extends boolean = true> {
   industries?: T;
   services?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -3828,6 +3874,8 @@ export interface DataSheetsSelect<T extends boolean = true> {
   featuredImage?: T;
   categories?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -3868,6 +3916,8 @@ export interface PillarPagesSelect<T extends boolean = true> {
   featuredImage?: T;
   categories?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -3932,6 +3982,8 @@ export interface WebinarsSelect<T extends boolean = true> {
   tags?: T;
   categories?: T;
   wpId?: T;
+  editedBy?: T;
+  editedById?: T;
   meta?:
     | T
     | {
@@ -5393,6 +5445,10 @@ export interface GeneralSetting {
   customTimeFormat?: string | null;
   weekStartsOn?: ('sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday') | null;
   /**
+   * Ticked: robots.txt blocks the whole site (with a Noindex line), every page gets "noindex, nofollow" (meta tag and X-Robots-Tag header) and the sitemap is empty. Use on a test or staging site; untick on the live kanerika.com. It is up to search engines to honour this request.
+   */
+  discourageSearchEngines?: boolean | null;
+  /**
    * One word, e.g. "team-login" makes the login page /team-login. Leave empty to keep /admin/login.
    */
   loginURL?: string | null;
@@ -5426,7 +5482,7 @@ export interface Permalink {
    */
   bases?: {
     /**
-     * https://kanerika.com/case-studies/sample-case-studie/
+     * https://kanerika.com/case-studies/sample-case-study/
      */
     caseStudiesBase?: string | null;
     /**
@@ -5545,6 +5601,7 @@ export interface GeneralSettingsSelect<T extends boolean = true> {
   customDateFormat?: T;
   customTimeFormat?: T;
   weekStartsOn?: T;
+  discourageSearchEngines?: T;
   loginURL?: T;
   redirectionURL?: T;
   updatedAt?: T;

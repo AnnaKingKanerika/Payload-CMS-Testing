@@ -39,7 +39,8 @@ export const CaseStudies = createContentType({
       type: 'number',
       min: 0,
       defaultValue: 0,
-      admin: { position: 'sidebar' },
+      // Not shown by the case study layout (kanerika.com shows no read time there): hidden, value kept.
+      admin: { position: 'sidebar', hidden: true },
     },
   ],
   metaBoxes: [

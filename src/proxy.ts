@@ -117,15 +117,24 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
     return NextResponse.redirect(new URL(`${pathname}/${req.nextUrl.search}`, req.url), 301)
   }
 
-  if (!secret || process.env.LOGIN_GATE_DISABLED === '1') return NextResponse.next()
+  if (!secret) return NextResponse.next()
 
   const path = req.nextUrl.pathname.replace(/\/+$/, '') || '/'
   const isAdmin = path === '/admin' || path.startsWith('/admin/')
-  // Only /admin and single-segment paths can be affected.
-  if (!isAdmin && !/^\/[a-z0-9-]+$/i.test(path)) return NextResponse.next()
 
+  // 3. Settings > General "Discourage search engines": website pages get X-Robots-Tag: noindex
+  // (with the meta tag and robots.txt). Settings come from the same 30-second cache as the login gate.
   const settings = await loadSettings(req, secret)
-  if (!settings?.loginPath) return NextResponse.next()
+  const site = () => {
+    const res = NextResponse.next()
+    if (settings?.noindex && !APP_PATHS.test(pathname)) res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return res
+  }
+
+  if (process.env.LOGIN_GATE_DISABLED === '1') return site()
+  // Only /admin and single-segment paths can be affected by the login gate.
+  if (!isAdmin && !/^\/[a-z0-9-]+$/i.test(path)) return site()
+  if (!settings?.loginPath) return site()
 
   const token = await gateToken(secret, settings.loginPath)
 
@@ -135,7 +144,7 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
     return withGateCookie(NextResponse.redirect(target), token)
   }
 
-  if (!isAdmin) return NextResponse.next()
+  if (!isAdmin) return site()
 
   if (req.cookies.has(AUTH_COOKIE)) {
     // Logged in: refresh the gate so logging out and back in keeps working.

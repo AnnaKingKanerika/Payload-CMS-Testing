@@ -5,6 +5,8 @@ import * as migration_20261126_063425_redirect_patterns from './20261126_063425_
 import * as migration_20261126_072406_payload_form_submissions from './20261126_072406_payload_form_submissions';
 import * as migration_20261126_073831_email_settings from './20261126_073831_email_settings';
 import * as migration_20261126_094006_redirect_pos_hits from './20261126_094006_redirect_pos_hits';
+import * as migration_20261126_121520_search_visibility from './20261126_121520_search_visibility';
+import * as migration_20261126_123359_edit_history from './20261126_123359_edit_history';
 
 export const migrations = [
   {
@@ -40,6 +42,16 @@ export const migrations = [
   {
     up: migration_20261126_094006_redirect_pos_hits.up,
     down: migration_20261126_094006_redirect_pos_hits.down,
-    name: '20261126_094006_redirect_pos_hits'
+    name: '20261126_094006_redirect_pos_hits',
+  },
+  {
+    up: migration_20261126_121520_search_visibility.up,
+    down: migration_20261126_121520_search_visibility.down,
+    name: '20261126_121520_search_visibility',
+  },
+  {
+    up: migration_20261126_123359_edit_history.up,
+    down: migration_20261126_123359_edit_history.down,
+    name: '20261126_123359_edit_history'
   },
 ];

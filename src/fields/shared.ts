@@ -14,7 +14,20 @@ export const wpIdField: Field = {
 export const titleField: Field = { name: 'title', type: 'text', required: true }
 
 export const slug = (opts: { unique?: boolean } = {}) =>
-  slugField({ useAsSlug: 'title', position: 'sidebar', disableUnique: opts.unique === false })
+  slugField({
+    useAsSlug: 'title',
+    position: 'sidebar',
+    disableUnique: opts.unique === false,
+    // The sidebar shows the slug on one line with "Edit"; it is edited in a popup (SlugField).
+    overrides: (row) => {
+      for (const f of row.fields) {
+        if ('name' in f && f.name === 'slug' && f.type === 'text') {
+          f.admin = { ...f.admin, components: { ...f.admin?.components, Field: '/components/admin/SlugField#SlugField' } }
+        }
+      }
+      return row
+    },
+  })
 
 export const contentField: Field = {
   name: 'content',
@@ -45,7 +58,11 @@ export const publishedAtField: Field = {
   name: 'publishedAt',
   label: 'Published Date',
   type: 'date',
-  admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+  admin: {
+    position: 'sidebar',
+    date: { pickerAppearance: 'dayAndTime' },
+    description: 'In your time zone (the lists show the same time, labelled). Set automatically when first published.',
+  },
 }
 
 /** WordPress taxonomies a post type uses, in WordPress's names. */

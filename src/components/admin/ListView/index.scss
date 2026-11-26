@@ -420,7 +420,11 @@ $wp-muted: #646970;
 }
 
 .kc-wplist__check {
-  width: 2.2em;
+  // 1%: as narrow as its checkbox (2.2em was only a minimum: with few columns, as on Pages, the
+  // spare width went to this column).
+  width: 1%;
+  min-width: 2.2em;
+  white-space: nowrap;
   padding-left: 12px !important;
 
   input {

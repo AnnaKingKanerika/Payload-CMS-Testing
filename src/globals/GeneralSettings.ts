@@ -71,6 +71,7 @@ export const GeneralSettings: GlobalConfig = {
         const body: LoginGateSettings = {
           loginPath: normaliseLoginPath(settings?.loginURL),
           redirectionURL: typeof settings?.redirectionURL === 'string' ? settings.redirectionURL.trim() : '',
+          noindex: Boolean((settings as { discourageSearchEngines?: boolean | null } | null)?.discourageSearchEngines),
         }
         return Response.json(body, { headers: { 'Cache-Control': 'no-store' } })
       },
@@ -174,6 +175,17 @@ export const GeneralSettings: GlobalConfig = {
       type: 'select',
       defaultValue: 'monday',
       options: weekdays.map((day) => ({ label: day, value: day.toLowerCase() })),
+    },
+    {
+      // WordPress Settings > Reading > "Search engine visibility".
+      name: 'discourageSearchEngines',
+      label: 'Search engine visibility: Discourage search engines from indexing this site',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Ticked: robots.txt blocks the whole site (with a Noindex line), every page gets "noindex, nofollow" (meta tag and X-Robots-Tag header) and the sitemap is empty. Use on a test or staging site; untick on the live kanerika.com. It is up to search engines to honour this request.',
+      },
     },
     {
       type: 'collapsible',

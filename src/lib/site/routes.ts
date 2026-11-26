@@ -166,9 +166,14 @@ type DocLike = {
   categories?: Rel[] | null
 }
 
+/** Path of the CMS page shown as the home page ("/"). */
+export const HOME_PAGE_PATH = '/home/'
+
 /** Public path of a document, with WordPress's trailing slash. */
 export const docPath = (linker: Linker, collection: string, doc: DocLike): string => {
   if (collection === 'pages') {
+    // The page shown at "/" (path /home/) has one address: "/" (no duplicate at /home/).
+    if (doc.path === HOME_PAGE_PATH) return '/'
     if (doc.path) return doc.path
     return doc.slug ? `/${doc.slug}/` : '/'
   }

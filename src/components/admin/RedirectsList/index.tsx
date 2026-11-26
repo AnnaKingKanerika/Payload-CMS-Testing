@@ -70,7 +70,7 @@ export async function RedirectsList(props: ListViewServerProps) {
       note: doc.note ?? null,
       pos: Number(doc.position) || 0,
       hits: Number(doc.hits) || 0,
-      lastAccess: doc.lastAccess ? new Date(doc.lastAccess).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '',
+      lastAccess: doc.lastAccess ?? '',
     }
   })
 

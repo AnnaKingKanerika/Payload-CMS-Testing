@@ -5,9 +5,17 @@ $bar-h: 32px;
   --kc-adminbar-h: #{$bar-h};
 }
 
+// Fixed (not sticky): a sticky bar scrolled away with its container on long edit screens and left
+// a 32px gap above the editor toolbar, where the page showed through. The page starts below it.
+body:has(.kc-adminbar) {
+  padding-top: $bar-h;
+}
+
 .kc-adminbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  right: 0;
+  left: 0;
   z-index: calc(var(--z-modal, 100) + 1);
   display: flex;
   align-items: center;

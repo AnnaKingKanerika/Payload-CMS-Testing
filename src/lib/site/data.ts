@@ -26,6 +26,7 @@ import { BASED_COLLECTIONS, matchStructure, PERMALINKS_SLUG, toPermalinkSettings
 import {
   categoryPath,
   docPath,
+  HOME_PAGE_PATH,
   slugify,
   type ContentCollection,
   type Linker,
@@ -163,7 +164,8 @@ export const resolvePath = cache(async (segments: string[]): Promise<Resolved> =
     if (doc) return wrap(collection, doc)
   }
 
-  // 2. Pages, by their full path (parent/child/).
+  // 2. Pages, by their full path (parent/child/). The home page lives at "/", not at /home/ too.
+  if (path === HOME_PAGE_PATH) return { kind: 'redirect', to: '/', permanent: true }
   const page = await findOne('pages', { path: { equals: path } })
   if (page) return wrap('pages', page)
 
@@ -302,7 +304,7 @@ async function findRedirect(path: string, linker: Linker): Promise<Resolved | nu
 }
 
 /** The page shown at "/": a page with the path /home/, if there is one. */
-export const getHomePage = cache(async () => (await findOne('pages', { path: { equals: '/home/' } })) as Page | null)
+export const getHomePage = cache(async () => (await findOne('pages', { path: { equals: HOME_PAGE_PATH } })) as Page | null)
 
 /** Latest published items of a content type, for listings. */
 export async function latest<C extends ContentCollection>(collection: C, limit: number, where?: Where, page = 1) {
@@ -528,14 +530,18 @@ export const getUpcomingWebinar = cache(async (): Promise<Webinar | null> => {
 /** SEO plugin settings (Plugins → SEO Settings), with defaults for empty values. */
 export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
   const payload = await getPayloadClient()
-  const s = (await payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 1, overrideAccess: true }).catch(() => null)) as SeoSetting | null
+  const [s, general] = await Promise.all([
+    payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 1, overrideAccess: true }).catch(() => null) as Promise<SeoSetting | null>,
+    payload.findGlobal({ slug: GENERAL_SETTINGS_SLUG, depth: 0, overrideAccess: true }).catch(() => null) as Promise<{ discourageSearchEngines?: boolean | null } | null>,
+  ])
   return {
     siteName: s?.siteName?.trim() || SEO_DEFAULTS.siteName,
     separator: s?.separator || SEO_DEFAULTS.separator,
     twitterHandle: s?.twitterHandle?.trim() || SEO_DEFAULTS.twitterHandle,
     defaultDescription: s?.defaultDescription?.trim() || null,
     defaultImage: s?.defaultImage && typeof s.defaultImage === 'object' ? (s.defaultImage.sizes?.large?.url ?? s.defaultImage.url ?? null) : null,
-    noindexSite: Boolean(s?.noindexSite),
+    // Settings > General "Discourage search engines" (the old SEO Settings box still counts).
+    noindexSite: Boolean(general?.discourageSearchEngines || s?.noindexSite),
   }
 })
 

@@ -26,6 +26,7 @@ import { EmailSettings } from './globals/EmailSettings'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
 import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
+import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
 import { formBuilder, importExport, PLUGINS_GROUP } from './plugins'
 import { primeLocationRules } from './lib/admin/locationRules'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -163,6 +164,20 @@ export default buildConfig({
         const site = s?.siteName?.trim() || SEO_DEFAULTS.siteName
         return doc?.title ? `${doc.title} ${s?.separator || SEO_DEFAULTS.separator} ${site}` : site
       },
+      // Search preview: the page's real address (permalink settings, category, parent page).
+      generateURL: async ({ doc, collectionSlug }) => {
+        // Loaded at run time: the site's data helpers import this config themselves.
+        const [{ getLinker }, { docPath }, { absoluteUrl }] = await Promise.all([
+          import('./lib/site/data'),
+          import('./lib/site/routes'),
+          import('./lib/site/siteUrl'),
+        ])
+        try {
+          return absoluteUrl(docPath(await getLinker(), collectionSlug ?? 'pages', doc as never))
+        } catch {
+          return absoluteUrl('/')
+        }
+      },
       generateDescription: async ({ doc, req }) => {
         if (typeof doc?.excerpt === 'string' && doc.excerpt.trim()) return doc.excerpt.trim()
         const s = await req.payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 0, req }).catch(() => null)
@@ -196,10 +211,16 @@ export default buildConfig({
           ],
         },
         {
+          // Stored as text, chosen from a dropdown (SelectText): JSON-LD @type of the article markup.
           name: 'schemaType',
           label: 'Schema Article Type',
           type: 'text',
-          admin: { description: 'Schema type, e.g. BlogPosting, WebPage.' },
+          validate: (value: unknown) => !value || isSchemaType(value) || 'Choose a type from the list.',
+          admin: {
+            description: 'Structured data for search engines. Empty: Blog Posting for posts, none for other pages.',
+            components: { Field: '/components/admin/SelectText#SelectText' },
+            custom: { options: SCHEMA_TYPES },
+          },
         },
       ],
     }),

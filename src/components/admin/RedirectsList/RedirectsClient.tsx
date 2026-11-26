@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
 import { HelpGuide } from '../HelpGuide'
+import { LocalTime } from '../LocalTime'
 import '../ListView/index.scss'
 import './index.scss'
 
@@ -19,7 +20,7 @@ export type RedirectRow = {
   note: string | null
   pos: number
   hits: number
-  /** Last time the website served it, e.g. "November 26, 2026"; empty: never. */
+  /** Last time the website served it (ISO, shown in the user's time zone); empty: never. */
   lastAccess: string
 }
 
@@ -339,7 +340,7 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
                   <td>{r.code}</td>
                   <td className="kc-redirects__num">{r.pos}</td>
                   <td className="kc-redirects__num">{r.hits.toLocaleString('en-US')}</td>
-                  <td className="kc-redirects__muted">{r.lastAccess || '—'}</td>
+                  <td className="kc-redirects__muted">{r.lastAccess ? <LocalTime format="date" iso={r.lastAccess} /> : '—'}</td>
                 </tr>
               ))
             )}

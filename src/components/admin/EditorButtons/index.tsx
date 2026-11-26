@@ -13,13 +13,16 @@ import {
 import { ScheduleDrawer } from '@payloadcms/ui/elements/PublishButton/ScheduleDrawer'
 import React, { useCallback, useEffect, useState } from 'react'
 
+import { discardChanges, unpublishedStatus } from '../LeavePrompt'
+import { LocalTime } from '../LocalTime'
+
 import './styles.scss'
 
 /**
  * Editor toolbar buttons for the WordPress content types (admin.components.edit in createContentType):
  *   Preview  - saves unsaved edits as a draft, then opens the page on the website (drafts included)
  *   Publish / Publish changes, with the arrow menu:
- *     Save Draft · Schedule Publish… · Switch to Draft (takes a live post off the website) · Cancel schedule
+ *     Save Draft · Schedule Publish… · Discard changes (back to the live version) · Switch to Draft (takes a live post off the website) · Cancel schedule
  * "Save Draft" also has its own button (autosave.showSaveDraftButton).
  */
 
@@ -115,18 +118,36 @@ export function PublishButton() {
     }
   }
 
+  /** Discard changes: back to the live version; the draft edits stay in the Versions tab. */
+  const discard = async () => {
+    if (busy || !id || !collectionSlug) return
+    setBusy(true)
+    try {
+      const status = await unpublishedStatus(collectionSlug, id)
+      if (!status.changed && !modified) {
+        toast.info('There are no unpublished changes: the editor shows the live version.')
+        return
+      }
+      if (!window.confirm('Discard all unpublished changes and go back to the live version?')) return
+      await discardChanges(collectionSlug, id)
+      toast.success('Changes discarded.')
+      window.location.reload()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Discarding failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!hasPublishPermission) return null
 
   const canPublish = (modified || unpublishedVersionCount > 0 || !hasPublishedDoc) && uploadStatus !== 'uploading'
-  const when = scheduledAt
-    ? new Date(scheduledAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-    : ''
 
   return (
     <>
       {scheduledAt ? (
         <span className="kc-scheduled-badge" title="Published automatically at this time">
-          Scheduled: {when}
+          Scheduled: <LocalTime format="datetime" iso={scheduledAt} />
         </span>
       ) : null}
       <FormSubmit
@@ -167,6 +188,17 @@ export function PublishButton() {
                 }}
               >
                 Cancel schedule
+              </PopupList.Button>
+            ) : null}
+            {id && hasPublishedDoc ? (
+              <PopupList.Button
+                id="kc-discard-changes"
+                onClick={() => {
+                  close()
+                  void discard()
+                }}
+              >
+                Discard changes
               </PopupList.Button>
             ) : null}
             {id && hasPublishedDoc ? (

@@ -39,12 +39,22 @@ export const Posts = createContentType({
     {
       // ACF "read time" (posts and case studies)
       label: 'Read time',
-      fields: [{ name: 'read_time', label: 'Read time', type: 'number', min: 0, defaultValue: 0 }],
+      fields: [
+        {
+          name: 'read_time',
+          label: 'Read time (minutes)',
+          type: 'number',
+          min: 0,
+          defaultValue: 0,
+          // Used by the post layouts' "N min read"; 0 = worked out from the text (200 words a minute).
+          admin: { description: '0 = calculated from the text (200 words a minute). Enter a number to show that instead.' },
+        },
+      ],
     },
     {
       // ACF "Youtube Video Link" (all posts)
-      label: 'Youtube Video Link',
-      fields: [urlField('youtube_video_link', 'Youtube Video Link')],
+      label: 'YouTube Video Link',
+      fields: [urlField('youtube_video_link', 'YouTube Video Link')],
     },
     {
       // ACF "ACF FAQ Data": post_category == blogs

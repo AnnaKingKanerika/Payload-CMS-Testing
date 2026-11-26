@@ -42,6 +42,20 @@ $gb-canvas: 840px;
       --sidebar-wrap-min-width: 300px;
       background: #fff;
       border-left: 1px solid $gb-border;
+      // No sideways scrolling: hidden tooltips and wide inputs made it 28px wider than the panel.
+      overflow-x: hidden;
+    }
+
+    // Fields fit the panel (long labels wrap instead of being cut off).
+    .document-fields__sidebar-fields .field-type,
+    .document-fields__sidebar-fields .render-fields {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .document-fields__sidebar-fields .field-label {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .document-fields__sidebar-fields {

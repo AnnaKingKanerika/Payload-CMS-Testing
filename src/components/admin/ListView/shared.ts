@@ -113,6 +113,8 @@ export type Row = {
   slug: string
   /** scheduled: a draft that a job publishes at scheduledAt (WordPress's Scheduled). */
   status: 'draft' | 'published' | 'scheduled'
+  /** Published, with saved edits that are not live yet (the editor's "Changed"). */
+  changed?: boolean
   /** ISO dates for Quick Edit. */
   publishedAt?: string
   scheduledAt?: string
@@ -122,7 +124,8 @@ export type Row = {
   viewHref: string | null
   author?: { id: string; name: string } | null
   terms: Record<string, { id: string; name: string }[]>
-  date: { label: string; value: string }
+  /** iso: shown in the user's time zone in the browser (LocalTime); value: fallback text. */
+  date: { label: string; value: string; iso?: string }
   seoTitle?: string
   metaDesc?: string
   canDelete: boolean

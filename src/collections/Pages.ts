@@ -149,7 +149,7 @@ export const Pages = createContentType({
     },
     {
       // ACF "Youtube Video Url": page_parent == Services or Industries
-      label: 'Youtube Video Url',
+      label: 'YouTube Video URL',
       description: 'Shown for pages directly under Services or Industries.',
       condition: childOf(SERVICES, INDUSTRIES),
       fields: [
