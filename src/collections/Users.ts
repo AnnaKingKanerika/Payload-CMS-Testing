@@ -4,6 +4,15 @@ import { isAdmin, isAdminField, loggedIn } from '../access'
 import { wpIdField } from '../fields/shared'
 import { urlField } from '../fields/url'
 
+/** Author page slug: lower case, letters/digits, "-" and "_" kept (WordPress nicenames like sagar_uppili). */
+const authorSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
 /** Stamps the login time, shown in the dashboard's "Recently Logged In" box. */
 const recordLogin: CollectionAfterLoginHook = async ({ req, user }) => {
   try {
@@ -91,6 +100,26 @@ export const Users: CollectionConfig = {
       ],
       access: { create: isAdminField, update: isAdminField },
       admin: { position: 'sidebar' },
+    },
+    {
+      // WordPress's "nicename": the author page is /author/<slug>/ (same URLs as kanerika.com).
+      name: 'slug',
+      label: 'Author page URL',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'The author page address: /author/<this>/. Filled from the Display Name when left empty. Shown only for people who wrote or reviewed a published post.',
+      },
+      hooks: {
+        beforeValidate: [
+          ({ value, data, originalDoc }) => {
+            const from = String(value ?? '').trim() || String(data?.name ?? originalDoc?.name ?? '').trim()
+            return authorSlug(from) || undefined
+          },
+        ],
+      },
     },
     // ACF "Team Name" default.
     { name: 'team_name', label: 'Team Name', type: 'text', defaultValue: 'Kanerika’s Editorial Team' },

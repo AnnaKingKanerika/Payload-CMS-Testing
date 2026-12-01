@@ -98,6 +98,8 @@ function $place(node: LexicalNode, target: DropTarget) {
     const top = $topLevelOf(ref)
     if (!top) root.append(node)
     else if (target.place === 'before') top.insertBefore(node)
+    // After an empty line (the quick inserter's "+" on a blank line): the block takes its place.
+    else if ($isEmptyParagraph(top)) top.replace(node)
     else top.insertAfter(node)
     return
   }

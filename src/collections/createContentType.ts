@@ -9,6 +9,7 @@ import { revalidateAfterChange as redirectsAfterChange, revalidateAfterDelete as
 import {
   authorField,
   contentField,
+  pageContentField,
   excerptField,
   featuredImageField,
   publishedAtField,
@@ -120,7 +121,11 @@ export const createContentType = ({
           '/components/admin/UpdateHistory#UpdateHistory',
           // LeavePrompt: leaving a live page with unpublished (autosaved) edits: Discard or Publish.
           '/components/admin/LeavePrompt#LeavePrompt',
+          // Last Modified / Created at the top right of the header (where the tabs were).
+          '/components/admin/EditorMenu#EditorHeaderMeta',
         ],
+        // ⋮ menu: Edit · Versions · API (the header tabs) · Discard changes.
+        editMenuItems: ['/components/admin/EditorMenu#EditorMenuItems'],
       },
     },
     custom: {
@@ -166,7 +171,11 @@ export const createContentType = ({
       admin: { ...titleField.admin, components: { Field: '/components/admin/CanvasTitle#CanvasTitle' } },
     } as Field,
     ...topBoxes.map(toBox),
-    { ...contentField, admin: { ...contentField.admin, className: 'kc-canvas-content' } } as Field,
+    // Pages also offer the Elementor layout blocks (migrated pages); other types do not need them.
+    (() => {
+      const field = collectionSlug === 'pages' ? pageContentField : contentField
+      return { ...field, admin: { ...field.admin, className: 'kc-canvas-content' } } as Field
+    })(),
     ...mainFields,
     // Gutenberg's "Meta Boxes" bar: hides / shows the boxes below it (src/components/admin/MetaBoxes).
     {

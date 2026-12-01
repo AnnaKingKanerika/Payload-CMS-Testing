@@ -65,7 +65,10 @@ export interface Config {
   auth: {
     users: UserAuthOperations;
   };
-  blocks: {};
+  blocks: {
+    elContainer: ElContainerBlock;
+    elWidget: ElWidgetBlock;
+  };
   collections: {
     posts: Post;
     pages: Page;
@@ -137,6 +140,7 @@ export interface Config {
     'media-settings': MediaSetting;
     'seo-settings': SeoSetting;
     'email-settings': EmailSetting;
+    'additional-css': AdditionalCss;
   };
   globalsSelect: {
     'general-settings': GeneralSettingsSelect<false> | GeneralSettingsSelect<true>;
@@ -144,6 +148,7 @@ export interface Config {
     'media-settings': MediaSettingsSelect<false> | MediaSettingsSelect<true>;
     'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
+    'additional-css': AdditionalCssSelect<false> | AdditionalCssSelect<true>;
   };
   locale: null;
   widgets: {
@@ -182,15 +187,74 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Content type: post · URL: /{category}/{slug}/
- *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
+ * via the `definition` "ElContainerBlock".
  */
-export interface Post {
-  id: number;
-  title: string;
+export interface ElContainerBlock {
+  /**
+   * Elementor element id: the page CSS styles this element by it. Keep it unless you restyle the element.
+   */
+  elementId?: string | null;
+  /**
+   * Space-separated, as on kanerika.com.
+   */
+  classes?: string | null;
+  tag?: ('div' | 'section' | 'header' | 'footer' | 'article' | 'aside' | 'nav' | 'a') | null;
+  /**
+   * Elementor "Boxed": content kept to the page width inside a full-width background.
+   */
+  boxed?: boolean | null;
+  link?: string | null;
+  dataSettings?: string | null;
   content?: {
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'elContainer';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ElWidgetBlock".
+ */
+export interface ElWidgetBlock {
+  /**
+   * Elementor widget it was on kanerika.com.
+   */
+  widgetType:
+    | 'heading'
+    | 'text-editor'
+    | 'image'
+    | 'button'
+    | 'icon-box'
+    | 'image-box'
+    | 'icon-list'
+    | 'icon'
+    | 'counter'
+    | 'spacer'
+    | 'divider'
+    | 'video'
+    | 'nested-accordion'
+    | 'accordion'
+    | 'nested-tabs'
+    | 'nested-carousel'
+    | 'image-carousel'
+    | 'html'
+    | 'form'
+    | 'breadcrumbs'
+    | 'template'
+    | 'static';
+  /**
+   * Elementor element id: the page CSS styles this element by it. Keep it unless you restyle the element.
+   */
+  elementId?: string | null;
+  /**
+   * Space-separated, as on kanerika.com.
+   */
+  classes?: string | null;
+  title?: string | null;
+  titleTag?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div' | 'span') | null;
+  body?: {
     root: {
       type: string;
       children: {
@@ -205,141 +269,52 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
-  reviewed_by?: (number | null) | User;
-  post_date_standard?: string | null;
+  description?: string | null;
+  prefix?: string | null;
+  number?: string | null;
+  suffix?: string | null;
+  image?: (number | null) | Media;
+  url?: string | null;
+  newTab?: boolean | null;
   /**
-   * 0 = calculated from the text (200 words a minute). Enter a number to show that instead.
+   * SVG markup.
    */
-  read_time?: number | null;
-  youtube_video_link?: string | null;
-  faq_toggle_button?: boolean | null;
-  faq_data_v1?:
+  icon?: string | null;
+  items?:
     | {
-        faq_question_v2?: string | null;
-        faq_answer_v2?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
+        label?: string | null;
+        url?: string | null;
+        icon?: string | null;
+        image?: (number | null) | Media;
+        elementId?: string | null;
+        classes?: string | null;
+        content?: {
           [k: string]: unknown;
-        } | null;
+        };
         id?: string | null;
       }[]
     | null;
-  faq_shortcode_v2?: string | null;
-  spotlight_banner?: (number | null) | Media;
   /**
-   * The full infographic. Visitors get it after filling in the download form (it opens in a new tab).
+   * A section shared by several pages: edit it in Appearance → Reuse Templates to change it everywhere.
    */
-  infographic_pdf?: (number | null) | Media;
+  template?: (number | null) | ReuseTemplate;
   /**
-   * Only needed when the file is somewhere else. The PDF above is used first.
+   * Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold).
    */
-  infographics_download_link?: string | null;
-  /**
-   * Shown on the post page with its lower part blurred. Empty: the featured image is used.
-   */
-  infographic_preview_image?: (number | null) | Media;
-  infographic_about?: string | null;
-  whitepaper_pdf?: (number | null) | Media;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  /**
-   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
-   */
-  publishedAt?: string | null;
-  author?: (number | null) | User;
-  featuredImage?: (number | null) | Media;
-  /**
-   * Shown in listings and search results.
-   */
-  excerpt?: string | null;
-  categories?: (number | Category)[] | null;
-  tags?: (number | Tag)[] | null;
-  domains?: (number | Domain)[] | null;
-  industries?: (number | Industry)[] | null;
-  services?: (number | Service)[] | null;
-  wpId?: number | null;
-  editedBy?: string | null;
-  editedById?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    focusKeyphrase?: string | null;
-    /**
-     * Leave empty to use the page URL.
-     */
-    canonical?: string | null;
-    robots?: {
-      noindex?: boolean | null;
-      nofollow?: boolean | null;
-    };
-    og?: {
-      title?: string | null;
-      description?: string | null;
-    };
-    /**
-     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
-     */
-    schemaType?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  role?: ('administrator' | 'editor' | 'author' | 'seo-team') | null;
-  team_name?: string | null;
-  designation?: string | null;
-  author_profile_picture?: (number | null) | Media;
-  author_linkedin_url?: string | null;
-  /**
-   * Shown in the author box under the posts this person wrote or reviewed.
-   */
-  bio?: string | null;
-  lastLoginAt?: string | null;
-  wpId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
+  html?: string | null;
+  markup?:
     | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
-  password?: string | null;
-  collection: 'users';
+  dataSettings?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'elWidget';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -397,6 +372,536 @@ export interface Media {
   };
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  role?: ('administrator' | 'editor' | 'author' | 'seo-team') | null;
+  /**
+   * The author page address: /author/<this>/. Filled from the Display Name when left empty. Shown only for people who wrote or reviewed a published post.
+   */
+  slug?: string | null;
+  team_name?: string | null;
+  designation?: string | null;
+  author_profile_picture?: (number | null) | Media;
+  author_linkedin_url?: string | null;
+  /**
+   * Shown in the author box under the posts this person wrote or reviewed.
+   */
+  bio?: string | null;
+  lastLoginAt?: string | null;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * Header, footer, listing and post pages, reusable blocks and other parts used across the site. Edit and publish once; every page using it updates.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reuse-templates".
+ */
+export interface ReuseTemplate {
+  id: number;
+  title: string;
+  templateType: 'header' | 'footer' | 'listing' | 'single' | 'block';
+  /**
+   * The published template of this type with this ticked is shown on every page.
+   */
+  isDefault?: boolean | null;
+  header?: {
+    /**
+     * Leave empty to use the Kanerika logo (public/brand/kanerika-logo.svg).
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Top-level items. Items with tabs open a mega menu on click: tabs on the left, cards on the right.
+     */
+    menu?:
+      | {
+          label: string;
+          /**
+           * For items without a mega menu, e.g. Home.
+           */
+          url?: string | null;
+          /**
+           * One tab shows its cards without the tab list (like Industries).
+           */
+          groups?:
+            | {
+                /**
+                 * Left list. Empty = heading.
+                 */
+                tabLabel?: string | null;
+                /**
+                 * The tab becomes a link instead of showing cards.
+                 */
+                tabUrl?: string | null;
+                heading?: string | null;
+                subheading?: string | null;
+                columns?: ('1' | '2' | '3') | null;
+                /**
+                 * Shown above the cards with a divider, e.g. the FLIP logo, tagline and "Explore FLIP".
+                 */
+                intro?: {
+                  icon?: (number | null) | Media;
+                  text?: string | null;
+                  buttonLabel?: string | null;
+                  buttonUrl?: string | null;
+                };
+                items?:
+                  | {
+                      label: string;
+                      url: string;
+                      description?: string | null;
+                      icon?: (number | null) | Media;
+                      id?: string | null;
+                    }[]
+                  | null;
+                links?:
+                  | {
+                      label: string;
+                      url: string;
+                      id?: string | null;
+                    }[]
+                  | null;
+                id?: string | null;
+              }[]
+            | null;
+          /**
+           * Shown under the tab list of this mega menu when Title is filled. The card updates itself: it shows the published webinar ticked "On-Going" and "Webinar" with the closest Webinar Date (today or later). Title, Link and Image below are used only when there is no such webinar.
+           */
+          promo?: {
+            title?: string | null;
+            url?: string | null;
+            buttonLabel?: string | null;
+            image?: (number | null) | Media;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    cta?: {
+      label?: string | null;
+      url?: string | null;
+    };
+    /**
+     * Next to the header button: "CALL/TEXT US NOW" and the number.
+     */
+    call?: {
+      title?: string | null;
+      display?: string | null;
+      number?: string | null;
+    };
+    /**
+     * Opened by the search icon in the header.
+     */
+    search?: {
+      placeholder?: string | null;
+      quickLinks?:
+        | {
+            label: string;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    mobileButtons?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+    mobile?: {
+      phoneLabel?: string | null;
+      phoneNumber?: string | null;
+      quickLinks?:
+        | {
+            label: string;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+      promo?: {
+        title?: string | null;
+        url?: string | null;
+        buttonLabel?: string | null;
+      };
+    };
+  };
+  footer?: {
+    /**
+     * Leave empty to use the white Kanerika logo (public/brand/kanerika-logo-white.svg).
+     */
+    logo?: (number | null) | Media;
+    about?: string | null;
+    /**
+     * The form appears only when "Form action URL" is set (the service that stores sign-ups).
+     */
+    newsletter?: {
+      heading?: string | null;
+      placeholder?: string | null;
+      buttonLabel?: string | null;
+      formAction?: string | null;
+    };
+    socialLinks?:
+      | {
+          platform: 'linkedin' | 'x' | 'youtube' | 'instagram' | 'facebook';
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+    columns?:
+      | {
+          title: string;
+          inline?: boolean | null;
+          links?:
+            | {
+                label: string;
+                url: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    badges?:
+      | {
+          label: string;
+          url?: string | null;
+          side?: ('left' | 'right') | null;
+          image: number | Media;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * {year} becomes the current year.
+     */
+    copyright?: string | null;
+    legalLinks?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  listing?: {
+    /**
+     * For example Blogs, which is /resources/blogs/.
+     */
+    categories: (number | Category)[];
+    /**
+     * The page design. Its own settings are in the "Layout options" tab.
+     */
+    layout?: ('grid' | 'events' | 'glossary' | 'sidebar') | null;
+    source?: ('posts' | 'case-studies' | 'data-sheets' | 'checklists' | 'webinars' | 'pillar-pages') | null;
+    perPage?: number | null;
+    /**
+     * Empty: Blog card for posts, Case study card for case studies.
+     */
+    cardStyle?: ('blog' | 'resource' | 'case' | 'info') | null;
+    /**
+     * Resource cards: leave empty for cards without a button (as on Newsroom).
+     */
+    cardButtonLabel?: string | null;
+    /**
+     * For example "A Visual Guide to Transformative Technologies". Empty: none.
+     */
+    gridHeading?: string | null;
+    /**
+     * Shows the 3 newest posts above the grid. Empty hides the section.
+     */
+    latestHeading?: string | null;
+    /**
+     * Industry buttons (several can be chosen) and dropdowns above the grid.
+     */
+    filters?: {
+      show?: boolean | null;
+      industries?: boolean | null;
+      services?: boolean | null;
+      domains?: boolean | null;
+      servicesLabel?: string | null;
+      domainsLabel?: string | null;
+    };
+    /**
+     * Rounded banner under the breadcrumbs. Empty heading hides it.
+     */
+    banner?: {
+      eyebrow?: string | null;
+      heading?: string | null;
+      image?: (number | null) | Media;
+      /**
+       * Empty: no button.
+       */
+      buttonLabel?: string | null;
+      /**
+       * #listing-grid jumps to the grid.
+       */
+      buttonUrl?: string | null;
+      /**
+       * Empty: 350.
+       */
+      height?: number | null;
+      /**
+       * Empty: the background image above.
+       */
+      imageMobile?: (number | null) | Media;
+    };
+    /**
+     * Centred paragraph under the banner. Empty hides it.
+     */
+    intro?: string | null;
+    /**
+     * Empty heading hides it.
+     */
+    cta?: {
+      heading?: string | null;
+      text?: string | null;
+      buttonLabel?: string | null;
+      buttonUrl?: string | null;
+    };
+    /**
+     * Empty list hides the section.
+     */
+    videos?: {
+      heading?: string | null;
+      channel?: string | null;
+      items?:
+        | {
+            title: string;
+            url: string;
+            date?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    /**
+     * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
+     */
+    contactForm?: {
+      show?: boolean | null;
+    };
+    events?: {
+      /**
+       * Wide banners of webinars (their "Carousel Image"), above the tabs. Webinars without that image are skipped.
+       */
+      carousel?: {
+        show?: boolean | null;
+        /**
+         * Empty: all webinars.
+         */
+        include?: (number | WebinarStatus)[] | null;
+        exclude?: (number | WebinarStatus)[] | null;
+        /**
+         * 0: no autoplay.
+         */
+        autoplay?: number | null;
+      };
+      /**
+       * The first tab is open when the page loads.
+       */
+      tabs?:
+        | {
+            label: string;
+            groups?:
+              | {
+                  /**
+                   * For example "Webinars". Empty: none.
+                   */
+                  heading?: string | null;
+                  perPage?: number | null;
+                  /**
+                   * Off: newest first.
+                   */
+                  soonestFirst?: boolean | null;
+                  include?: (number | WebinarStatus)[] | null;
+                  exclude?: (number | WebinarStatus)[] | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    glossary?: {
+      /**
+       * Listed under their first letter, in this order. Empty: the posts of this category, A–Z.
+       */
+      terms?:
+        | {
+            title: string;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    sidebar?: {
+      tagsHeading?: string | null;
+      categoriesHeading?: string | null;
+      /**
+       * In this order. Empty: no tags.
+       */
+      tags?: (number | Tag)[] | null;
+      /**
+       * In this order. Empty: no categories. Hidden on phones, as on kanerika.com.
+       */
+      categories?: (number | Category)[] | null;
+      readMoreLabel?: string | null;
+    };
+  };
+  single?: {
+    /**
+     * Every post in these categories uses this layout. Their URLs do not change.
+     */
+    categories: (number | Category)[];
+    layout: 'infographic' | 'whitepaper' | 'blog' | 'glossary' | 'newsroom' | 'listing-blog';
+    /**
+     * For posts in the categories of two Post page templates: the higher number wins (e.g. “Listing Blogs” posts are also in “Blogs”, and use the Listing blog layout).
+     */
+    priority?: number | null;
+    /**
+     * After the form is sent, the post’s PDF opens in a new tab. Entries are saved in Form Submissions. Infographic: the button opens the form in a popup. Whitepaper: the form sits beside the article.
+     */
+    gate?: {
+      buttonLabel?: string | null;
+      heading?: string | null;
+      submitLabel?: string | null;
+      consent?: string | null;
+      /**
+       * Refuses Gmail, Yahoo, Outlook, Hotmail, AOL and iCloud addresses, as on kanerika.com.
+       */
+      businessEmailOnly?: boolean | null;
+      formName?: string | null;
+    };
+    blog?: {
+      tocTitle?: string | null;
+      shareLabel?: string | null;
+      preferredSource?: boolean | null;
+      guestLabel?: string | null;
+      guestUrl?: string | null;
+      authoredBy?: string | null;
+      reviewedBy?: string | null;
+      profileLabel?: string | null;
+      relatedHeading?: string | null;
+      relatedCount?: number | null;
+      readMoreLabel?: string | null;
+      viewAllLabel?: string | null;
+      viewAllUrl?: string | null;
+      promo?: {
+        show?: boolean | null;
+        label?: string | null;
+        title?: string | null;
+        url?: string | null;
+        image?: (number | null) | Media;
+      };
+      /**
+       * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
+       */
+      contact?: {
+        show?: boolean | null;
+      };
+    };
+    article?: {
+      eyebrow?: string | null;
+      shareLabel?: string | null;
+      bannerImage?: (number | null) | Media;
+      backLabel?: string | null;
+      backUrl?: string | null;
+      related?: {
+        heading?: string | null;
+        count?: number | null;
+        readMoreLabel?: string | null;
+        categories?: (number | Category)[] | null;
+        viewAllLabel?: string | null;
+        viewAllUrl?: string | null;
+      };
+      /**
+       * Sign-ups are saved in Form Submissions.
+       */
+      newsletter?: {
+        show?: boolean | null;
+        heading?: string | null;
+        buttonLabel?: string | null;
+        text?: string | null;
+        placeholder?: string | null;
+        note?: string | null;
+        formName?: string | null;
+      };
+      /**
+       * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
+       */
+      contact?: {
+        show?: boolean | null;
+      };
+    };
+    /**
+     * The column beside the post (“Read Your Blogs”): the newest posts of the chosen categories.
+     */
+    sidebar?: {
+      show?: boolean | null;
+      heading?: string | null;
+      count?: number | null;
+      buttonLabel?: string | null;
+      categories?: (number | Category)[] | null;
+    };
+    navigation?: {
+      show?: boolean | null;
+      prevLabel?: string | null;
+      nextLabel?: string | null;
+    };
+  };
+  /**
+   * Build the section here with any blocks (Callout, CTA card, FAQ, …). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.
+   */
+  block?: {
+    content?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Styling copied from kanerika.com for the layout blocks of this page. Leave it unless you know the page CSS.
+     */
+    elementor?: {
+      wpId?: number | null;
+      bodyClasses?: string | null;
+      css?: string | null;
+    };
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Taxonomy: category
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -412,6 +917,26 @@ export interface Category {
   slug: string;
   description?: string | null;
   parent?: (number | null) | Category;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: webinar status
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "webinar-statuses".
+ */
+export interface WebinarStatus {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | WebinarStatus;
   wpId?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -434,6 +959,128 @@ export interface Tag {
   wpId?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * Content type: post · URL: /{category}/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  reviewed_by?: (number | null) | User;
+  post_date_standard?: string | null;
+  /**
+   * 0 = calculated from the text (200 words a minute). Enter a number to show that instead.
+   */
+  read_time?: number | null;
+  faq_toggle_button?: boolean | null;
+  faq_data_v1?:
+    | {
+        faq_question_v2?: string | null;
+        faq_answer_v2?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  faq_shortcode_v2?: string | null;
+  spotlight_banner?: (number | null) | Media;
+  /**
+   * The full infographic. Visitors get it after filling in the download form (it opens in a new tab).
+   */
+  infographic_pdf?: (number | null) | Media;
+  /**
+   * Only needed when the file is somewhere else. The PDF above is used first.
+   */
+  infographics_download_link?: string | null;
+  /**
+   * Shown on the post page with its lower part blurred. Empty: the featured image is used.
+   */
+  infographic_preview_image?: (number | null) | Media;
+  infographic_about?: string | null;
+  whitepaper_pdf?: (number | null) | Media;
+  youtube_video_link?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
+  publishedAt?: string | null;
+  author?: (number | null) | User;
+  featuredImage?: (number | null) | Media;
+  /**
+   * Shown in listings and search results.
+   */
+  excerpt?: string | null;
+  categories?: (number | Category)[] | null;
+  tags?: (number | Tag)[] | null;
+  domains?: (number | Domain)[] | null;
+  industries?: (number | Industry)[] | null;
+  services?: (number | Service)[] | null;
+  wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
+     */
+    schemaType?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Taxonomy: domain
@@ -603,6 +1250,14 @@ export interface Page {
    * Shown in listings and search results.
    */
   excerpt?: string | null;
+  /**
+   * Styling copied from kanerika.com for the layout blocks of this page. Leave it unless you know the page CSS.
+   */
+  elementor?: {
+    wpId?: number | null;
+    bodyClasses?: string | null;
+    css?: string | null;
+  };
   wpId?: number | null;
   editedBy?: string | null;
   editedById?: number | null;
@@ -1912,506 +2567,6 @@ export interface Webinar {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Taxonomy: webinar status
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "webinar-statuses".
- */
-export interface WebinarStatus {
-  id: number;
-  name: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  description?: string | null;
-  parent?: (number | null) | WebinarStatus;
-  wpId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Header, footer, listing and post pages, reusable blocks and other parts used across the site. Edit and publish once; every page using it updates.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "reuse-templates".
- */
-export interface ReuseTemplate {
-  id: number;
-  title: string;
-  templateType: 'header' | 'footer' | 'listing' | 'single' | 'block';
-  /**
-   * The published template of this type with this ticked is shown on every page.
-   */
-  isDefault?: boolean | null;
-  header?: {
-    /**
-     * Leave empty to use the Kanerika logo (public/brand/kanerika-logo.svg).
-     */
-    logo?: (number | null) | Media;
-    /**
-     * Top-level items. Items with tabs open a mega menu on click: tabs on the left, cards on the right.
-     */
-    menu?:
-      | {
-          label: string;
-          /**
-           * For items without a mega menu, e.g. Home.
-           */
-          url?: string | null;
-          /**
-           * One tab shows its cards without the tab list (like Industries).
-           */
-          groups?:
-            | {
-                /**
-                 * Left list. Empty = heading.
-                 */
-                tabLabel?: string | null;
-                /**
-                 * The tab becomes a link instead of showing cards.
-                 */
-                tabUrl?: string | null;
-                heading?: string | null;
-                subheading?: string | null;
-                columns?: ('1' | '2' | '3') | null;
-                /**
-                 * Shown above the cards with a divider, e.g. the FLIP logo, tagline and "Explore FLIP".
-                 */
-                intro?: {
-                  icon?: (number | null) | Media;
-                  text?: string | null;
-                  buttonLabel?: string | null;
-                  buttonUrl?: string | null;
-                };
-                items?:
-                  | {
-                      label: string;
-                      url: string;
-                      description?: string | null;
-                      icon?: (number | null) | Media;
-                      id?: string | null;
-                    }[]
-                  | null;
-                links?:
-                  | {
-                      label: string;
-                      url: string;
-                      id?: string | null;
-                    }[]
-                  | null;
-                id?: string | null;
-              }[]
-            | null;
-          /**
-           * Shown under the tab list of this mega menu when Title is filled. The card updates itself: it shows the published webinar ticked "On-Going" and "Webinar" with the closest Webinar Date (today or later). Title, Link and Image below are used only when there is no such webinar.
-           */
-          promo?: {
-            title?: string | null;
-            url?: string | null;
-            buttonLabel?: string | null;
-            image?: (number | null) | Media;
-          };
-          id?: string | null;
-        }[]
-      | null;
-    cta?: {
-      label?: string | null;
-      url?: string | null;
-    };
-    /**
-     * Next to the header button: "CALL/TEXT US NOW" and the number.
-     */
-    call?: {
-      title?: string | null;
-      display?: string | null;
-      number?: string | null;
-    };
-    /**
-     * Opened by the search icon in the header.
-     */
-    search?: {
-      placeholder?: string | null;
-      quickLinks?:
-        | {
-            label: string;
-            url: string;
-            id?: string | null;
-          }[]
-        | null;
-    };
-    mobileButtons?:
-      | {
-          label: string;
-          url: string;
-          id?: string | null;
-        }[]
-      | null;
-    mobile?: {
-      phoneLabel?: string | null;
-      phoneNumber?: string | null;
-      quickLinks?:
-        | {
-            label: string;
-            url: string;
-            id?: string | null;
-          }[]
-        | null;
-      promo?: {
-        title?: string | null;
-        url?: string | null;
-        buttonLabel?: string | null;
-      };
-    };
-  };
-  footer?: {
-    /**
-     * Leave empty to use the white Kanerika logo (public/brand/kanerika-logo-white.svg).
-     */
-    logo?: (number | null) | Media;
-    about?: string | null;
-    /**
-     * The form appears only when "Form action URL" is set (the service that stores sign-ups).
-     */
-    newsletter?: {
-      heading?: string | null;
-      placeholder?: string | null;
-      buttonLabel?: string | null;
-      formAction?: string | null;
-    };
-    socialLinks?:
-      | {
-          platform: 'linkedin' | 'x' | 'youtube' | 'instagram' | 'facebook';
-          url: string;
-          id?: string | null;
-        }[]
-      | null;
-    columns?:
-      | {
-          title: string;
-          inline?: boolean | null;
-          links?:
-            | {
-                label: string;
-                url: string;
-                id?: string | null;
-              }[]
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-    badges?:
-      | {
-          label: string;
-          url?: string | null;
-          side?: ('left' | 'right') | null;
-          image: number | Media;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * {year} becomes the current year.
-     */
-    copyright?: string | null;
-    legalLinks?:
-      | {
-          label: string;
-          url: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  listing?: {
-    /**
-     * For example Blogs, which is /resources/blogs/.
-     */
-    categories: (number | Category)[];
-    /**
-     * The page design. Its own settings are in the "Layout options" tab.
-     */
-    layout?: ('grid' | 'events' | 'glossary' | 'sidebar') | null;
-    source?: ('posts' | 'case-studies' | 'data-sheets' | 'checklists' | 'webinars' | 'pillar-pages') | null;
-    perPage?: number | null;
-    /**
-     * Empty: Blog card for posts, Case study card for case studies.
-     */
-    cardStyle?: ('blog' | 'resource' | 'case' | 'info') | null;
-    /**
-     * Resource cards: leave empty for cards without a button (as on Newsroom).
-     */
-    cardButtonLabel?: string | null;
-    /**
-     * For example "A Visual Guide to Transformative Technologies". Empty: none.
-     */
-    gridHeading?: string | null;
-    /**
-     * Shows the 3 newest posts above the grid. Empty hides the section.
-     */
-    latestHeading?: string | null;
-    /**
-     * Industry buttons (several can be chosen) and dropdowns above the grid.
-     */
-    filters?: {
-      show?: boolean | null;
-      industries?: boolean | null;
-      services?: boolean | null;
-      domains?: boolean | null;
-      servicesLabel?: string | null;
-      domainsLabel?: string | null;
-    };
-    /**
-     * Rounded banner under the breadcrumbs. Empty heading hides it.
-     */
-    banner?: {
-      eyebrow?: string | null;
-      heading?: string | null;
-      image?: (number | null) | Media;
-      /**
-       * Empty: no button.
-       */
-      buttonLabel?: string | null;
-      /**
-       * #listing-grid jumps to the grid.
-       */
-      buttonUrl?: string | null;
-      /**
-       * Empty: 350.
-       */
-      height?: number | null;
-      /**
-       * Empty: the background image above.
-       */
-      imageMobile?: (number | null) | Media;
-    };
-    /**
-     * Centred paragraph under the banner. Empty hides it.
-     */
-    intro?: string | null;
-    /**
-     * Empty heading hides it.
-     */
-    cta?: {
-      heading?: string | null;
-      text?: string | null;
-      buttonLabel?: string | null;
-      buttonUrl?: string | null;
-    };
-    /**
-     * Empty list hides the section.
-     */
-    videos?: {
-      heading?: string | null;
-      channel?: string | null;
-      items?:
-        | {
-            title: string;
-            url: string;
-            date?: string | null;
-            id?: string | null;
-          }[]
-        | null;
-    };
-    /**
-     * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
-     */
-    contactForm?: {
-      show?: boolean | null;
-    };
-    events?: {
-      /**
-       * Wide banners of webinars (their "Carousel Image"), above the tabs. Webinars without that image are skipped.
-       */
-      carousel?: {
-        show?: boolean | null;
-        /**
-         * Empty: all webinars.
-         */
-        include?: (number | WebinarStatus)[] | null;
-        exclude?: (number | WebinarStatus)[] | null;
-        /**
-         * 0: no autoplay.
-         */
-        autoplay?: number | null;
-      };
-      /**
-       * The first tab is open when the page loads.
-       */
-      tabs?:
-        | {
-            label: string;
-            groups?:
-              | {
-                  /**
-                   * For example "Webinars". Empty: none.
-                   */
-                  heading?: string | null;
-                  perPage?: number | null;
-                  /**
-                   * Off: newest first.
-                   */
-                  soonestFirst?: boolean | null;
-                  include?: (number | WebinarStatus)[] | null;
-                  exclude?: (number | WebinarStatus)[] | null;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-          }[]
-        | null;
-    };
-    glossary?: {
-      /**
-       * Listed under their first letter, in this order. Empty: the posts of this category, A–Z.
-       */
-      terms?:
-        | {
-            title: string;
-            url: string;
-            id?: string | null;
-          }[]
-        | null;
-    };
-    sidebar?: {
-      tagsHeading?: string | null;
-      categoriesHeading?: string | null;
-      /**
-       * In this order. Empty: no tags.
-       */
-      tags?: (number | Tag)[] | null;
-      /**
-       * In this order. Empty: no categories. Hidden on phones, as on kanerika.com.
-       */
-      categories?: (number | Category)[] | null;
-      readMoreLabel?: string | null;
-    };
-  };
-  single?: {
-    /**
-     * Every post in these categories uses this layout. Their URLs do not change.
-     */
-    categories: (number | Category)[];
-    layout: 'infographic' | 'whitepaper' | 'blog' | 'glossary' | 'newsroom' | 'listing-blog';
-    /**
-     * For posts in the categories of two Post page templates: the higher number wins (e.g. “Listing Blogs” posts are also in “Blogs”, and use the Listing blog layout).
-     */
-    priority?: number | null;
-    /**
-     * After the form is sent, the post’s PDF opens in a new tab. Entries are saved in Form Submissions. Infographic: the button opens the form in a popup. Whitepaper: the form sits beside the article.
-     */
-    gate?: {
-      buttonLabel?: string | null;
-      heading?: string | null;
-      submitLabel?: string | null;
-      consent?: string | null;
-      /**
-       * Refuses Gmail, Yahoo, Outlook, Hotmail, AOL and iCloud addresses, as on kanerika.com.
-       */
-      businessEmailOnly?: boolean | null;
-      formName?: string | null;
-    };
-    blog?: {
-      tocTitle?: string | null;
-      shareLabel?: string | null;
-      preferredSource?: boolean | null;
-      guestLabel?: string | null;
-      guestUrl?: string | null;
-      authoredBy?: string | null;
-      reviewedBy?: string | null;
-      profileLabel?: string | null;
-      relatedHeading?: string | null;
-      relatedCount?: number | null;
-      readMoreLabel?: string | null;
-      viewAllLabel?: string | null;
-      viewAllUrl?: string | null;
-      promo?: {
-        show?: boolean | null;
-        label?: string | null;
-        title?: string | null;
-        url?: string | null;
-        image?: (number | null) | Media;
-      };
-      /**
-       * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
-       */
-      contact?: {
-        show?: boolean | null;
-      };
-    };
-    article?: {
-      eyebrow?: string | null;
-      shareLabel?: string | null;
-      bannerImage?: (number | null) | Media;
-      backLabel?: string | null;
-      backUrl?: string | null;
-      related?: {
-        heading?: string | null;
-        count?: number | null;
-        readMoreLabel?: string | null;
-        categories?: (number | Category)[] | null;
-        viewAllLabel?: string | null;
-        viewAllUrl?: string | null;
-      };
-      /**
-       * Sign-ups are saved in Form Submissions.
-       */
-      newsletter?: {
-        show?: boolean | null;
-        heading?: string | null;
-        buttonLabel?: string | null;
-        text?: string | null;
-        placeholder?: string | null;
-        note?: string | null;
-        formName?: string | null;
-      };
-      /**
-       * The form is the "Get Started Form" Reusable Container (Manage > Reuse Templates > Reusable Containers): edit it there to change it on every page.
-       */
-      contact?: {
-        show?: boolean | null;
-      };
-    };
-    /**
-     * The column beside the post (“Read Your Blogs”): the newest posts of the chosen categories.
-     */
-    sidebar?: {
-      show?: boolean | null;
-      heading?: string | null;
-      count?: number | null;
-      buttonLabel?: string | null;
-      categories?: (number | Category)[] | null;
-    };
-    navigation?: {
-      show?: boolean | null;
-      prevLabel?: string | null;
-      nextLabel?: string | null;
-    };
-  };
-  /**
-   * Build the section here with any blocks (Callout, CTA card, FAQ, …). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.
-   */
-  block?: {
-    content?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
  * Entries sent from the website’s forms. They are saved by the website, not typed in here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3075,7 +3230,6 @@ export interface PostsSelect<T extends boolean = true> {
   reviewed_by?: T;
   post_date_standard?: T;
   read_time?: T;
-  youtube_video_link?: T;
   faq_toggle_button?: T;
   faq_data_v1?:
     | T
@@ -3091,6 +3245,7 @@ export interface PostsSelect<T extends boolean = true> {
   infographic_preview_image?: T;
   infographic_about?: T;
   whitepaper_pdf?: T;
+  youtube_video_link?: T;
   generateSlug?: T;
   slug?: T;
   publishedAt?: T;
@@ -3185,6 +3340,13 @@ export interface PagesSelect<T extends boolean = true> {
   template?: T;
   featuredImage?: T;
   excerpt?: T;
+  elementor?:
+    | T
+    | {
+        wpId?: T;
+        bodyClasses?: T;
+        css?: T;
+      };
   wpId?: T;
   editedBy?: T;
   editedById?: T;
@@ -4398,6 +4560,13 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
     | T
     | {
         content?: T;
+        elementor?:
+          | T
+          | {
+              wpId?: T;
+              bodyClasses?: T;
+              css?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4612,6 +4781,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  slug?: T;
   team_name?: T;
   designation?: T;
   author_profile_picture?: T;
@@ -5597,6 +5767,21 @@ export interface EmailSetting {
   createdAt?: string | null;
 }
 /**
+ * CSS added to every page of the site, after all other styles (like WordPress → Customize → Additional CSS). Changes show on the next page load. Earlier versions are in the Versions tab.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "additional-css".
+ */
+export interface AdditionalCss {
+  id: number;
+  /**
+   * Plain CSS, e.g. .grad-text { color: #8C48FF; }. Pages migrated from Elementor keep their classes (elementor-element-…), so rules for them work as on WordPress.
+   */
+  css?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "general-settings_select".
  */
@@ -5699,6 +5884,16 @@ export interface EmailSettingsSelect<T extends boolean = true> {
   notifyOnSubmission?: T;
   recipients?: T;
   subjectPrefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "additional-css_select".
+ */
+export interface AdditionalCssSelect<T extends boolean = true> {
+  css?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

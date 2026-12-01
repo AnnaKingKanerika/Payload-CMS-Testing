@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import { Schibsted_Grotesk, Space_Grotesk } from 'next/font/google'
 import React from 'react'
 
+import { AdditionalCss } from '@/components/site/AdditionalCss'
 import { BackToTop } from '@/components/site/BackToTop'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
+import { NavigationProgress } from '@/components/site/NavigationProgress'
 import { SiteAdminBar } from '@/components/site/SiteAdminBar'
 
 import './styles.css'
@@ -12,7 +14,9 @@ import './styles.css'
 /** kanerika.com's typeface (Elementor global typography). */
 const schibsted = Schibsted_Grotesk({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  // The weights kanerika.com loads: text set to 500 / 700 is drawn with 400 / 800 there, so the
+  // same here (a real 500 runs wider and wraps lines differently).
+  weight: ['400', '600', '800'],
   display: 'swap',
   variable: '--font-sans',
 })
@@ -44,6 +48,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     // changing pages, so a new page opens at its top (header) instead of gliding up from the footer.
     <html className={`${schibsted.variable} ${spaceGrotesk.variable}`} data-scroll-behavior="smooth" lang="en">
       <body>
+        <NavigationProgress />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
@@ -53,6 +58,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <BackToTop />
+        {/* Appearance > Additional CSS: last, so it overrides every other style. */}
+        <AdditionalCss />
       </body>
     </html>
   )

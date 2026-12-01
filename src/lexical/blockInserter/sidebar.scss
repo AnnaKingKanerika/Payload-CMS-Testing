@@ -95,23 +95,28 @@ $accent: #3858e9;
 }
 
 .kc-ins__box {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  width: 100%;
   min-height: 84px;
+  margin: 0;
   padding: 12px 6px;
+  overflow: hidden;
   border: 1px solid transparent;
   border-radius: 4px;
   background: #fff;
   color: $text;
+  font: inherit;
   text-align: center;
-  cursor: grab;
-  touch-action: none;
+  cursor: pointer;
   user-select: none;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     border-color: $border;
     background: #f6f7f7;
     color: $accent;
@@ -122,17 +127,29 @@ $accent: #3858e9;
     outline-offset: -2px;
   }
 
-  &--dragging {
-    opacity: 0.4;
+  // On hover / keyboard focus the name gives way to an "Insert" pill (same place, same height).
+  // The whole box is clickable.
+  &:hover .kc-ins__label,
+  &:focus-visible .kc-ins__label {
+    display: none;
   }
 
-  &--ghost {
-    width: 104px;
-    border-color: $accent;
-    box-shadow: 0 6px 18px rgb(0 0 0 / 16%);
-    color: $accent;
-    cursor: grabbing;
+  &:hover .kc-ins__insert,
+  &:focus-visible .kc-ins__insert {
+    display: inline-block;
   }
+}
+
+.kc-ins__insert {
+  display: none;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: $accent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+  pointer-events: none;
 }
 
 .kc-ins__label {
@@ -145,17 +162,6 @@ $accent: #3858e9;
   color: #757575;
   font-size: 13px;
   text-align: center;
-}
-
-// Where the dragged block will go.
-.kc-ins__line {
-  position: fixed;
-  z-index: 1000;
-  height: 3px;
-  border-radius: 2px;
-  background: $accent;
-  box-shadow: 0 0 0 2px rgb(56 88 233 / 20%);
-  pointer-events: none;
 }
 
 .kc-ins__backdrop {
@@ -239,5 +245,119 @@ $accent: #3858e9;
 
   &:hover {
     text-decoration: underline;
+  }
+}
+
+// Quick inserter: the "+" beside a line opens this rectangle (WordPress's quick inserter): search,
+// the 6 most recently used blocks, "Browse all".
+.kc-qi {
+  position: fixed;
+  z-index: 1000;
+  width: 352px;
+  padding: 12px;
+  border: 1px solid $border;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+  color: $text;
+}
+
+.kc-qi__search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #949494;
+  border-radius: 2px;
+  background: #f0f0f0;
+  color: $text;
+  font: inherit;
+  font-size: 13px;
+
+  &:focus {
+    border-color: $accent;
+    outline: 1px solid $accent;
+    background: #fff;
+  }
+}
+
+.kc-qi__heading {
+  margin: 12px 0 6px;
+  color: #757575;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kc-qi__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 264px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.kc-qi__heading + .kc-qi__grid {
+  margin-top: 0;
+}
+
+.kc-qi__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  padding: 10px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #fff;
+  color: $text;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $border;
+    background: #f6f7f7;
+    color: $accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -2px;
+  }
+}
+
+.kc-qi__label {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.kc-qi__empty {
+  margin: 16px 0;
+  color: #757575;
+  font-size: 13px;
+  text-align: center;
+}
+
+.kc-qi__all {
+  width: 100%;
+  height: 36px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 2px;
+  background: #1e1e1e;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: #000;
   }
 }

@@ -2,6 +2,7 @@ import React from 'react'
 
 import type { Page } from '@/payload-types'
 import { faqBlockItems } from '@/blocks/faq/schema'
+import { ElementorContent } from '@/elementor/ElementorContent'
 import { RenderSections } from '@/sections/RenderSections'
 
 import { Breadcrumbs, FAQ, VideoEmbed } from '../blocks'
@@ -12,6 +13,16 @@ export function PageTemplate({ page }: { page: Page }) {
   const parent = typeof page.parent === 'object' && page.parent ? page.parent : null
   const video = page.youtube_video_url || page.business_function_youtube_video_url || page.case_studies_video_url
   const hasAcfFaq = Boolean(page.faq_for_local_page && page.faq_field?.some((f) => f.faq_question))
+
+  // A page migrated from Elementor: its layout blocks with its stored CSS (src/elementor).
+  const el = (page as { elementor?: { wpId?: number | null; bodyClasses?: string | null; css?: string | null } | null }).elementor
+  if (el?.wpId) {
+    return (
+      <article className="kc-el-page">
+        <ElementorContent bodyClasses={el.bodyClasses} content={page.content as never} css={el.css} pageTitle={page.title} wpId={el.wpId} />
+      </article>
+    )
+  }
 
   // A page built from sections (Elementor-style): the sections are the page; any body text follows.
   if (page.sections?.length) {

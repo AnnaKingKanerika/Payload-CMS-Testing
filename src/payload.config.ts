@@ -23,11 +23,13 @@ import { GeneralSettings } from './globals/GeneralSettings'
 import { MediaSettings } from './globals/MediaSettings'
 import { Permalinks } from './globals/Permalinks'
 import { EmailSettings } from './globals/EmailSettings'
+import { AdditionalCss } from './globals/AdditionalCss'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
 import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
 import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
 import { formBuilder, importExport, PLUGINS_GROUP } from './plugins'
+import { ElContainerBlock, ElWidgetBlock } from './elementor/blocks'
 import { primeLocationRules } from './lib/admin/locationRules'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 
@@ -48,7 +50,21 @@ const contentSlugs = [
 export default buildConfig({
   // Image / file fields show one "Choose Media" button (the Media popup can also upload);
   // the separate "Create New" button is hidden in custom.scss.
-  i18n: { translations: { en: { fields: { chooseFromExisting: 'Choose Media' } } } },
+  i18n: {
+    translations: {
+      en: {
+        fields: { chooseFromExisting: 'Choose Media' },
+        // Two people opening the same page / post: "[Name] is already working on it" — Take Over / Back
+        // (Payload's document locking; the dialog's layout is in src/app/(payload)/custom.scss).
+        general: {
+          documentLocked: 'Already being edited',
+          currentlyEditing: 'is already working on it.',
+          takeOver: 'Take Over',
+          goBack: 'Back',
+        },
+      },
+    },
+  },
   admin: {
     user: Users.slug,
     // Always in the import map, also when it is generated without a Blob token (local dev):
@@ -77,7 +93,8 @@ export default buildConfig({
     components: {
       // WordPress-style admin bar on top of every admin page: View Frontend, Search, Settings.
       // ColorScheme first: it sets the user's colour scheme (Account menu > Color Scheme) before paint.
-      header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar'],
+      // LockedByName: the "already working on it" dialog names the person instead of their e-mail.
+      header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar', '/components/admin/LockedByName#LockedByName'],
       graphics: {
         Logo: '/components/admin/Brand#Logo',
         Icon: '/components/admin/Brand#Icon',
@@ -107,7 +124,10 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings],
+  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings, AdditionalCss],
+  // Elementor layout blocks of the migrated pages (src/elementor/blocks.ts), referenced by slug so
+  // a layout container can hold containers at any depth.
+  blocks: [ElContainerBlock, ElWidgetBlock],
   // SMTP from environment variables only (src/lib/email/adapter.ts); none set: emails go to the log.
   email: emailAdapter(),
   // Scheduled publishing: a job per scheduled post, run every minute while the server is up.
@@ -131,6 +151,9 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // PAYLOAD_NO_PUSH=1: import / maintenance scripts leave the database structure alone (the dev
+    // server's schema push already did it; a second push from a script locks tables it is reading).
+    ...(process.env.PAYLOAD_NO_PUSH === '1' ? { push: false } : {}),
   }),
   sharp,
   // Loads category slugs and page paths for the ACF location rules (src/lib/admin/locationRules.ts).

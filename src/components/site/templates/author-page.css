@@ -1,0 +1,218 @@
+/*
+ * Author page (/author/<slug>/), measured from kanerika.com's Elementor "Author Page" template:
+ * "Meet the Author" header on a soft gradient, then "Authored Articles" (3-column cards).
+ */
+.au-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.au-title {
+  margin: 0;
+  color: #170f49;
+  font: 700 34px/46px var(--font-space), 'Space Grotesk', sans-serif;
+}
+
+/* Header */
+.au-head {
+  padding: 60px 0;
+  background: linear-gradient(200deg, #e7f4ff80 0%, #f4f1ff8c 100%);
+}
+
+.au-head__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.au-head .au-title {
+  margin-bottom: 20px;
+}
+
+.au-person {
+  display: flex;
+  gap: 50px;
+  align-items: center;
+  max-width: 750px;
+}
+
+.au-person__photo {
+  flex: none;
+  align-self: flex-start;
+  width: 180px;
+  height: 180px;
+  border: 4px solid #fff;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.au-person__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 70%;
+}
+
+.au-person__name {
+  margin: 0;
+  color: #170f49;
+  font: 700 34px/46px var(--font-space), 'Space Grotesk', sans-serif;
+}
+
+.au-person__role {
+  margin: 9px 0 20px;
+  color: #1664df;
+  font: 500 18px/20px var(--font-space), 'Space Grotesk', sans-serif;
+}
+
+.au-person__links {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.au-person__links a,
+.au-person__links img {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.au-bio {
+  margin: 22px 0 0;
+  color: #04264d;
+  font: 400 16px/1.6 var(--font);
+}
+
+/* Articles */
+.au-body {
+  padding: 35px 0;
+}
+
+.au-body__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.au-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.au-filter a {
+  color: #6f6c90;
+  font: 500 16px/1.4 var(--font-space), 'Space Grotesk', sans-serif;
+  text-decoration: none;
+}
+
+.au-filter a[aria-current='true'],
+.au-filter a:hover {
+  color: #170f49;
+  font-weight: 700;
+}
+
+.au-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.au-grid .bp-card__image {
+  height: 190px;
+}
+
+.au-empty {
+  margin: 0;
+  color: #04264d;
+  font: 400 16px/1.6 var(--font);
+}
+
+.au-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 50px;
+  font: 500 16px/1 var(--font-space), 'Space Grotesk', sans-serif;
+}
+
+.au-pages a,
+.au-pages__gap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #04264d;
+  text-decoration: none;
+}
+
+.au-pages a[aria-current='page'] {
+  background: #1455e1;
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .au-wrap {
+    padding: 0 24px;
+  }
+
+  .au-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 767px) {
+  .au-head {
+    padding: 24px 0;
+  }
+
+  .au-person {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .au-person__photo {
+    width: 140px;
+    height: 140px;
+    border-radius: 100px;
+  }
+
+  .au-person__text {
+    width: 100%;
+  }
+
+  .au-person__name {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .au-person__role {
+    margin: 5px 0 20px;
+    font-size: 16px;
+  }
+
+  .au-bio {
+    margin-top: 0;
+  }
+
+  .au-body {
+    padding: 24px 0;
+  }
+
+  .au-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}

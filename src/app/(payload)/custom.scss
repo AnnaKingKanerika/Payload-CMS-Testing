@@ -221,3 +221,23 @@ $gb-canvas: 840px;
 .upload__dragAndDropText {
   display: none !important;
 }
+
+/*
+ * Someone else is editing this page / post (Payload's document lock): "[Name] is already working on
+ * it" with two choices, Take Over and Back (texts in payload.config.ts → i18n). No read-only option,
+ * no "edited since" line.
+ */
+.document-locked__controls {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: center;
+  gap: 12px;
+
+  // Go back, View read-only, Take over → Take Over, Back.
+  > .btn:nth-child(2) {
+    display: none;
+  }
+}
+.document-locked__content > p:nth-of-type(2) {
+  display: none;
+}

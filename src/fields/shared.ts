@@ -1,4 +1,4 @@
-import { contentEditor } from '../lexical/editor'
+import { contentEditor, pageEditor } from '../lexical/editor'
 import type { CollectionSlug, Field, UploadField } from 'payload'
 import { slugField } from 'payload'
 
@@ -36,6 +36,9 @@ export const contentField: Field = {
   // Default features + the block library (src/lexical/editor.ts).
   editor: contentEditor,
 }
+
+/** Pages' content: the same editor with the Elementor layout blocks (migrated pages). */
+export const pageContentField: Field = { ...contentField, editor: pageEditor } as Field
 
 export const excerptField: Field = { name: 'excerpt', type: 'textarea' }
 
@@ -97,14 +100,20 @@ export const taxonomyColumns = (taxonomies: Taxonomy[]) =>
   taxonomies.map((t) => ({ field: taxonomyFieldNames[t], label: taxonomyLabels[t], relationTo: t as string }))
 
 export const taxonomyFields = (taxonomies: Taxonomy[]): Field[] =>
-  taxonomies.map((t) => ({
-    name: taxonomyFieldNames[t],
-    label: taxonomyLabels[t],
-    type: 'relationship',
-    relationTo: t as CollectionSlug,
-    hasMany: true,
-    admin: { position: 'sidebar' },
-  }))
+  taxonomies.flatMap((t): Field[] => [
+    {
+      name: taxonomyFieldNames[t],
+      label: taxonomyLabels[t],
+      type: 'relationship',
+      relationTo: t as CollectionSlug,
+      hasMany: true,
+      admin: { position: 'sidebar' },
+    },
+    // Tags: "Choose from the most used tags" right under the field (src/components/admin/TagSuggestions).
+    ...(t === 'tags' && taxonomyFieldNames[t] === 'tags'
+      ? [{ name: 'tagSuggestions', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/TagSuggestions#TagSuggestions' } } } as Field]
+      : []),
+  ])
 
 /** ACF wysiwyg -> rich text. */
 export const wysiwyg = (name: string, label: string): Field => ({ name, label, type: 'richText' })

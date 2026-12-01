@@ -4,7 +4,9 @@ import type { Post } from '@/payload-types'
 import { getLinker, getSingleTemplate, latest } from '@/lib/site/data'
 import { docPath, postCategoryId, termPath } from '@/lib/site/routes'
 
-import { AuthorBox, Breadcrumbs, Card, DownloadCTA, FAQ, formatDate, nameOf, VideoEmbed } from '../blocks'
+import { YouTube } from '@/sections/media'
+
+import { AuthorBox, Breadcrumbs, Card, DownloadCTA, FAQ, formatDate, nameOf } from '../blocks'
 import { Media, mediaURL } from '../Media'
 import { headingsOf, RichText } from '../RichText'
 import { faqBlockItems } from '@/blocks/faq/schema'
@@ -37,7 +39,8 @@ export async function PostTemplate({ post }: { post: Post }) {
   const category = categoryId ? linker.categories.get(categoryId) : undefined
   const toc = headingsOf(post.content)
   const hasAcfFaq = Boolean(post.faq_toggle_button && post.faq_data_v1?.some((f) => f.faq_question_v2))
-  const date = formatDate(post.post_date_standard ?? post.publishedAt)
+  // The post's date is its Published Date (the old "Post Date" field is no longer edited).
+  const date = formatDate(post.publishedAt)
   const author = nameOf(post.author)
   const reviewer = nameOf(post.reviewed_by)
 
@@ -88,7 +91,7 @@ export async function PostTemplate({ post }: { post: Post }) {
           {/* One FAQPage per page: with the ACF FAQ box shown, it carries the FAQ blocks' questions too. */}
           <RichText data={post.content} faqSchema={!hasAcfFaq} />
 
-          <VideoEmbed url={post.youtube_video_link} title={post.title} />
+          {post.youtube_video_link ? <YouTube className="bp-video" title={post.title} url={post.youtube_video_link} /> : null}
 
           {post.infographics_download_link ? (
             <div className="download-block">
@@ -105,7 +108,8 @@ export async function PostTemplate({ post }: { post: Post }) {
             />
           ) : null}
 
-          <AuthorBox author={post.author} />
+          <AuthorBox author={post.author} heading="Authored by" />
+          <AuthorBox author={post.reviewed_by} heading="Reviewed by" />
         </div>
       </div>
 

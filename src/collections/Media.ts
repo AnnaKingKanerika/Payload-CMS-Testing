@@ -146,7 +146,7 @@ export const Media: CollectionConfig = {
   upload: {
     // All image and video formats; their size limits are set in Media > Media Settings.
     // audio/*: the Audio and Playlist blocks of the editor.
-    mimeTypes: ['image/*', 'video/*', 'audio/*', 'application/pdf'],
+    mimeTypes: ['image/*', 'video/*', 'audio/*', 'application/pdf', 'application/json'],
     imageSizes: [
       { name: 'thumbnail', width: 300 },
       { name: 'medium', width: 768 },

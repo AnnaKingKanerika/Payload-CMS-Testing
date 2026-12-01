@@ -33,7 +33,7 @@ export function VideoCard({ url, poster, title }: { url: string; poster?: string
     <div className="ks-videos__card">
       <button aria-haspopup="dialog" aria-label={`Play video: ${title}`} className="ks-videos__poster" onClick={play} type="button">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" decoding="async" loading="lazy" src={poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`} />
+        <img alt="" decoding="async" loading="lazy" src={poster || `/next/yt-thumb/${id}`} />
         <svg aria-hidden="true" className="ks-videos__play" viewBox="0 0 64 64">
           <circle cx="32" cy="32" fill="#ff4f00" r="32" />
           <path d="M26 20.5v23L44 32z" fill="#fff" />

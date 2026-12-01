@@ -1,0 +1,97 @@
+// A calmer editor header (content types): Edit / Versions / API live in the ⋮ menu, "Last Modified"
+// and "Created" sit at the top right instead, and the toolbar text is 12px (labels 11px).
+
+html.kc-compact-header {
+  // Header: the tabs give way to the dates.
+  .doc-header .doc-tabs,
+  .doc-header [class*='doc-tabs'] {
+    display: none !important;
+  }
+
+  // Title and dates on one row: the title gives way ("…") when there is no room.
+  .doc-header__header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .doc-header__header > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .doc-header__header > :first-child * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Toolbar: its own date items are shown in the header now.
+  .doc-controls__meta .doc-controls__value-wrap {
+    display: none !important;
+  }
+
+  .doc-controls {
+    font-size: 12px;
+  }
+
+  .doc-controls__label,
+  .doc-controls__value,
+  .doc-controls__status,
+  .doc-controls__status * {
+    font-size: 12px;
+  }
+
+  .doc-controls__label {
+    font-size: 11px;
+  }
+
+  .doc-controls .btn,
+  .doc-controls .btn__label,
+  .doc-controls .kc-preview-btn,
+  .doc-controls .popup-button {
+    font-size: 12px;
+  }
+}
+
+.kc-header-meta {
+  flex: none;
+  margin-left: auto;
+}
+
+.kc-header-meta__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.kc-header-meta__label {
+  color: var(--theme-elevation-500);
+  font-size: 11px;
+}
+
+.kc-header-meta__value {
+  color: var(--theme-elevation-800);
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .kc-header-meta {
+    display: none;
+  }
+
+  // Without room in the header, the toolbar keeps its dates.
+  html.kc-compact-header .doc-controls__meta .doc-controls__value-wrap {
+    display: flex !important;
+  }
+}

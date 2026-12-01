@@ -222,11 +222,50 @@ export function PublishButton() {
   )
 }
 
-/** "Preview" with a label: saves unsaved edits as a draft first, then opens the page in a new tab. */
+/**
+ * "View" or "Preview", in a new tab:
+ *   View    - the document is live and has no unpublished changes: the published page (preview mode
+ *             switched off, so the visitor's view is shown, not a draft);
+ *   Preview - there are draft changes (or it was never published): saves unsaved edits as a draft
+ *             first, then opens the page with the draft.
+ */
 export function PreviewButton() {
-  const { id, collectionSlug } = useDocumentInfo()
+  const { id, collectionSlug, hasPublishedDoc, unpublishedVersionCount } = useDocumentInfo()
+  const modified = useFormModified()
   const saveDraft = useSaveDraft()
+  const live = Boolean(hasPublishedDoc) && !unpublishedVersionCount && !modified
   if (!id || !collectionSlug) return null
+  const icon = (
+    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" />
+    </svg>
+  )
+  if (live) {
+    return (
+      <a
+        className="kc-preview-btn"
+        href="#"
+        rel="noreferrer"
+        target="_blank"
+        title="Open the published page"
+        onClick={async (e) => {
+          e.preventDefault()
+          const tab = window.open('about:blank', '_blank') // opened now, so the browser does not block it
+          const res = await fetch(`/next/public-url?collection=${encodeURIComponent(collectionSlug)}&id=${encodeURIComponent(String(id))}`, { credentials: 'include' })
+          const { path } = (await res.json().catch(() => ({}))) as { path?: string | null }
+          const url = path ? `/next/exit-preview?path=${encodeURIComponent(path)}` : null
+          if (!url) {
+            tab?.close()
+            toast.error('The published page could not be found.')
+          } else if (tab) tab.location.href = url
+          else window.open(url, '_blank')
+        }}
+      >
+        View
+        {icon}
+      </a>
+    )
+  }
   const url = `/next/preview?collection=${encodeURIComponent(collectionSlug)}&id=${encodeURIComponent(String(id))}`
   return (
     <a
@@ -241,11 +280,10 @@ export function PreviewButton() {
         if (tab) tab.location.href = url
         else window.open(url, '_blank')
       }}
+      title="Open the page with the unpublished (draft) changes"
     >
       Preview
-      <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor" d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z" />
-      </svg>
+      {icon}
     </a>
   )
 }

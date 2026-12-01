@@ -42,6 +42,12 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="M4 18h7" />
     </>
   ),
+  calendar: (
+    <>
+      <rect height="16" rx="2" width="18" x="3" y="5" />
+      <path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" />
+    </>
+  ),
   reusable: (
     <>
       <path d="M17 2l4 4-4 4" />

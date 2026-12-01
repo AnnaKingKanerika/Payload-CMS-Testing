@@ -1,0 +1,44 @@
+// "Choose from the most used tags" under a post's Tags field (WordPress's tag box).
+.kc-tag-suggest {
+  margin: -6px 0 16px;
+  font-size: 12px;
+}
+
+.kc-tag-suggest__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--theme-success-500, #2271b1);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kc-tag-suggest__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-tag-suggest__tag {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--theme-elevation-800);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--theme-success-500, #2271b1);
+    text-decoration: underline;
+  }
+}
+
+.kc-tag-suggest__note {
+  margin: 8px 0 0;
+  color: var(--theme-elevation-500);
+}

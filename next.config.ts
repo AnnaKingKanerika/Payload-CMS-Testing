@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
   // so the admin (/admin/...) and the API (/api/...) keep their URLs without a trailing slash.
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
+  // WordPress's (Yoast) sitemap addresses, known to search engines: to the site's sitemap.
+  async redirects() {
+    return [
+      { source: '/sitemap_index.xml', destination: '/sitemap.xml', permanent: true },
+      { source: '/:type([a-z_-]+)-sitemap:n(\\d*).xml', destination: '/sitemap.xml', permanent: true },
+    ]
+  },
   images: {
     localPatterns: [
       {

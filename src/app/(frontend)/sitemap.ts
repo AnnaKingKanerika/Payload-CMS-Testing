@@ -43,5 +43,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const term of linker.categories.values()) {
     add(termPath(linker, 'categories', { id: term.id, slug: term.slug }), null, 0.5)
   }
+  // Author pages: everyone who wrote or reviewed a published post.
+  const people = new Set<number>()
+  const { docs: posts } = await payload.find({ collection: 'posts', where: { _status: { equals: 'published' } }, depth: 0, limit: 0, pagination: false, overrideAccess: true, select: { author: true, reviewed_by: true } })
+  for (const p of posts as unknown as { author?: number | null; reviewed_by?: number | null }[]) {
+    if (typeof p.author === 'number') people.add(p.author)
+    if (typeof p.reviewed_by === 'number') people.add(p.reviewed_by)
+  }
+  if (people.size) {
+    const { docs: users } = await payload.find({ collection: 'users', where: { id: { in: [...people] } }, depth: 0, limit: 0, pagination: false, overrideAccess: true })
+    for (const u of users as unknown as { slug?: string | null; updatedAt?: string }[]) if (u.slug) add(`/author/${u.slug}/`, u.updatedAt, 0.3)
+  }
   return out
 }

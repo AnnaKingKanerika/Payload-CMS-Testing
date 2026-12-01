@@ -1,0 +1,107 @@
+/* Voice-to-text button on form message fields (kanerika.com site script, ported). */
+/* Container for textarea with voice button */
+    .voice-input-container {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    /* Voice button styling - positioned like Grammarly */
+    .voice-input-btn {
+        position: absolute;
+        bottom: 24px;
+        right: 12px;
+        background: tomato !important;
+        border: 2px solid red;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 8px 16px !important;
+    }
+
+    .voice-input-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0, 115, 230, 0.3);
+    } 
+    
+    .voice-input-btn.listening {
+        background: #e74c3c !important;
+        border-color: #c0392b;
+        animation: kc-voice-pulse 1.5s infinite;
+    }
+
+    .voice-input-btn.listening:hover {
+        background: #e74c3c !important;
+    }
+
+    @keyframes kc-voice-pulse {
+        0%, 100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% {
+            transform: scale(1.05);
+            opacity: 0.8;
+        }
+    }
+
+    /* Microphone icons */
+    .voice-input-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: #fff;
+        transition: fill 0.3s ease;
+    }
+
+    /* Default mic icon */
+    .voice-input-btn .mic-default {
+        display: block;
+    }
+
+    .voice-input-btn .mic-listening {
+        display: none;
+    }
+
+    /* When listening, swap icons */
+    .voice-input-btn.listening .mic-default {
+        display: none;
+    }
+
+    .voice-input-btn.listening .mic-listening {
+        display: block;
+        fill: #fff;
+    }
+    
+    /* Tooltip */
+    .voice-input-btn::before {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 100%;
+        right: 0;
+        margin-bottom: 8px;
+        padding: 6px 10px;
+        background: #333;
+        color: #fff;
+        font-size: 12px;
+        white-space: nowrap;
+        border-radius: 4px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: 999;
+    }
+
+    .voice-input-btn:hover::before {
+        opacity: 1;
+    }
+
+    /* Adjust textarea padding to prevent text overlap with button */
+    .voice-input-container textarea {
+        padding-right: 60px !important;
+        padding-bottom: 50px !important;
+    }

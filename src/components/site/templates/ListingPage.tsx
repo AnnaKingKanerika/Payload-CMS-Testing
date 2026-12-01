@@ -464,7 +464,7 @@ export async function ListingPage({ archive, query, template }: { archive: Archi
                 <li className="bl-video" key={v.id ?? v.vid}>
                   <div className="bl-video__thumb">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img alt="" height={360} loading="lazy" src={`https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg`} width={480} />
+                    <img alt="" height={720} loading="lazy" src={`/next/yt-thumb/${v.vid}`} width={1280} />
                     <span aria-hidden="true" className="bl-video__play" />
                   </div>
                   <p className="bl-video__meta">{[template.videos?.channel, shortDate(v.date)].filter(Boolean).join('  •  ')}</p>

@@ -3,6 +3,7 @@ import type { CollectionAfterChangeHook, CollectionConfig, Field } from 'payload
 
 import { editorsOnly, publishedOrLoggedIn } from '../access'
 import { absolutePreviewURL } from './createContentType'
+import { elementorLayoutField } from '../elementor/blocks'
 import { listingLayoutField, listingLayoutTab } from './listingLayouts'
 
 /**
@@ -997,7 +998,7 @@ export const ReuseTemplates: CollectionConfig = {
         hideGutter: true,
         description: 'Build the section here with any blocks (Callout, CTA card, FAQ, …). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.',
       },
-      fields: [{ name: 'content', label: 'Content', type: 'richText', editor: reusableBlockEditor }],
+      fields: [{ name: 'content', label: 'Content', type: 'richText', editor: reusableBlockEditor }, elementorLayoutField],
     },
   ],
 }

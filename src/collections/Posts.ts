@@ -9,6 +9,14 @@ import { inCategory, whenChecked } from '../lib/admin/locationRules'
  * One box per ACF field group, with the group's WordPress title, location rule and field
  * settings (defaults, conditional logic) from wp-exports/acf-export-2026-11-18.json.
  */
+/**
+ * Which categories use which box, from WordPress's data (Nov 2026): Reviewed By / Read time are
+ * set on articles (Blogs, Newsroom…), FAQs on the blog categories, the YouTube link on blogs. A box
+ * no post of a category uses is hidden for it (Glossary posts use none). Hidden boxes keep their data.
+ */
+const ARTICLES = ['blogs', 'listing-blogs', 'unlisted-blogs', 'newsroom'] as const
+const BLOGS = ['blogs', 'listing-blogs', 'unlisted-blogs'] as const
+
 export const Posts = createContentType({
   slug: 'posts',
   singular: 'Post',
@@ -19,26 +27,29 @@ export const Posts = createContentType({
   hasAuthor: true,
   metaBoxes: [
     {
-      // ACF "Post Standard" (all posts)
+      // ACF "Post Standard" (all posts in WordPress; used by articles only)
       label: 'Post Standard',
+      condition: inCategory(...ARTICLES),
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'reviewed_by', label: 'Reviewed By', type: 'relationship', relationTo: 'users', admin: { width: '50%' } },
+            { name: 'reviewed_by', label: 'Reviewed By', type: 'relationship', relationTo: 'users' },
             {
+              // Kept (WordPress data) but not shown: the post's date is the Published Date in the sidebar.
               name: 'post_date_standard',
               label: 'Post Date',
               type: 'date',
-              admin: { width: '50%', date: { pickerAppearance: 'dayOnly', displayFormat: 'EEEE, MMMM d, yyyy' } },
+              admin: { hidden: true, date: { pickerAppearance: 'dayOnly', displayFormat: 'EEEE, MMMM d, yyyy' } },
             },
           ],
         },
       ],
     },
     {
-      // ACF "read time" (posts and case studies)
+      // ACF "read time" (posts and case studies; used by articles)
       label: 'Read time',
+      condition: inCategory(...ARTICLES),
       fields: [
         {
           name: 'read_time',
@@ -52,15 +63,10 @@ export const Posts = createContentType({
       ],
     },
     {
-      // ACF "Youtube Video Link" (all posts)
-      label: 'YouTube Video Link',
-      fields: [urlField('youtube_video_link', 'YouTube Video Link')],
-    },
-    {
-      // ACF "ACF FAQ Data": post_category == blogs
+      // ACF "ACF FAQ Data": post_category == blogs (Listing / Unlisted Blogs use FAQs too)
       label: 'FAQ Data',
-      description: 'Shown for posts in the Blogs category.',
-      condition: inCategory('blogs'),
+      description: 'Shown for posts in the Blogs categories.',
+      condition: inCategory(...BLOGS),
       fields: [
         { name: 'faq_toggle_button', label: 'Turn on FAQ for this post', type: 'checkbox', defaultValue: true },
         {
@@ -122,6 +128,13 @@ export const Posts = createContentType({
           filterOptions: { mimeType: { equals: 'application/pdf' } },
         },
       ],
+    },
+    {
+      // ACF "Youtube Video Link" (all posts in WordPress; used by blogs). Last, below the other boxes.
+      label: 'YouTube Video Link',
+      description: 'A video about this post: shown at the end of the article (with an HD preview).',
+      condition: inCategory(...BLOGS),
+      fields: [urlField('youtube_video_link', 'YouTube Video Link')],
     },
   ],
 })

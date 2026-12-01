@@ -21,10 +21,12 @@ import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-
 import { JSDOM } from 'jsdom'
 import fs from 'node:fs'
 import path from 'node:path'
-import { getPayload, type Payload } from 'payload'
+import { getPayload, type Payload, type RichTextField } from 'payload'
 
 import { docPath } from '../../src/lib/site/routes'
 import { getLinker } from '../../src/lib/site/data'
+
+import { postTags, postTerms } from './post-terms'
 
 const SITE_URL = (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
 const LOG_FILE = path.resolve('wp-exports/import-log/sample-posts.json')
@@ -44,6 +46,9 @@ type WPPost = {
   excerpt: { raw: string }
   categories: number[]
   tags?: number[]
+  domains_tag?: number[]
+  industries_tag?: number[]
+  services_tag?: number[]
   featured_media: number
   meta?: Record<string, unknown>
   acf?: Record<string, unknown>
@@ -150,7 +155,10 @@ async function main() {
   const posts = cache<WPPost[]>('content-posts').filter((p) => ids.includes(p.id))
   const media = new Map(cache<WPMedia[]>('media-used').map((m) => [m.id, m]))
   const wpCats = new Map(cache<{ id: number; slug: string }[]>('tax-categories').map((c) => [c.id, c.slug]))
-  const editorConfig = await editorConfigFactory.default({ config: payload.config })
+  // The Posts content editor's own settings (tables, our blocks…): Payload's default editor has no
+  // table support and silently dropped every <table> (1,000+ blog posts have one).
+  const contentField = payload.collections.posts.config.flattenedFields.find((f) => f.name === 'content') as RichTextField
+  const editorConfig = editorConfigFactory.fromField({ field: contentField })
   const linker = await getLinker()
   const log = readLog()
 
@@ -212,13 +220,13 @@ async function main() {
       faq_answer_v2: r.faq_answer_v2 ? convertHTMLToLexical({ editorConfig, html: swapDomain(r.faq_answer_v2), JSDOM }) : undefined,
     }))
     // Tags that already exist in the CMS (by slug); the others are listed, not created.
-    const wpTags = new Map(cache<{ id: number; slug: string }[]>('tax-tags').map((t) => [t.id, t.slug]))
-    const tagSlugs = (wp.tags ?? []).map((t) => wpTags.get(t)).filter(Boolean) as string[]
-    const { docs: tagDocs } = tagSlugs.length
-      ? await payload.find({ collection: 'tags', where: { slug: { in: tagSlugs } }, depth: 0, limit: 100 })
-      : { docs: [] }
-    const missingTags = tagSlugs.filter((t) => !tagDocs.some((d) => d.slug === t))
-    if (missingTags.length) console.log(`    tags not in the CMS (skipped): ${missingTags.join(', ')}`)
+    // Tags: created when a post uses them (only the tags posts use are copied, not all 3,000+).
+    const tags = await postTags(payload, wp.tags)
+    if (tags.created.length) console.log(`    new tags: ${tags.created.join(', ')}`)
+
+    // Domains / Industries / Services (the listing pages' filters).
+    const terms = await postTerms(payload, wp)
+    if (terms.missing.length) console.log(`    terms not in the CMS (skipped): ${terms.missing.join(', ')} - run import-terms.ts first`)
 
     const y = wp.yoast_head_json ?? {}
     const data = {
@@ -227,7 +235,10 @@ async function main() {
       _status: 'published',
       publishedAt: new Date(`${wp.date_gmt}Z`).toISOString(),
       categories,
-      tags: tagDocs.length ? tagDocs.map((t) => t.id) : undefined,
+      tags: tags.ids.length ? tags.ids : undefined,
+      domains: terms.domains,
+      industries: terms.industries,
+      services: terms.services,
       ...(faqRows.length
         ? { faq_toggle_button: acf.faq_toggle_button !== false, faq_data_v1: faq, faq_shortcode_v2: (acf.faq_shortcode_v2 as string) || '[blog_faq]' }
         : {}),

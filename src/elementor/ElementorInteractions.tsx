@@ -1,0 +1,526 @@
+'use client'
+
+import { useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+
+import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
+
+/**
+ * What Elementor's JavaScript did on kanerika.com, for the migrated layouts, in a few KB instead of
+ * jQuery + Elementor + Swiper: tabs, accordions, carousels (same slides per view, gap, autoplay,
+ * arrows and dots as the widget's settings), click-to-load YouTube videos and form submits
+ * (saved in Payload Form → Submissions under the form's name).
+ */
+export function ElementorInteractions() {
+  useEffect(() => {
+    // Every Elementor part of the page (a page is split around the site's shared sections).
+    const roots = [...document.querySelectorAll<HTMLElement>('.kc-el')]
+    if (!roots.length) return
+    const cleanups: (() => void)[] = []
+    for (const root of roots) {
+      root.querySelectorAll<HTMLElement>('.elementor-widget-n-tabs').forEach((w) => cleanups.push(tabs(w)))
+      root.querySelectorAll<HTMLElement>('.elementor-widget-n-accordion').forEach((w) => cleanups.push(nestedAccordion(w)))
+      root.querySelectorAll<HTMLElement>('.elementor-widget-accordion, .elementor-widget-toggle').forEach((w) => cleanups.push(classicAccordion(w)))
+      root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
+      root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
+      root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
+      root.querySelectorAll<HTMLTextAreaElement>('form.elementor-form textarea').forEach((t) => cleanups.push(voiceInput(t)))
+      // The booking calendar shortcode (render.ts bookingMounts): the site's BookingCalendar, wherever it sits.
+      root.querySelectorAll<HTMLElement>('.kb-booking-mount').forEach((m) => {
+        const el = m as HTMLElement & { _kcRoot?: ReturnType<typeof createRoot> }
+        if (!el._kcRoot) {
+          el._kcRoot = createRoot(el)
+          el._kcRoot.render(<BookingCalendar height={Number(el.dataset.height) || 700} />)
+        }
+        // Unmounted once the page is left (not on React's development re-run of this effect).
+        cleanups.push(() =>
+          setTimeout(() => {
+            if (!el.isConnected && el._kcRoot) (el._kcRoot.unmount(), (el._kcRoot = undefined))
+          }),
+        )
+      })
+    }
+    // Scripts run in page order, part after part.
+    void (async () => {
+      for (const root of roots) await runScripts(root)
+    })()
+    return () => cleanups.forEach((c) => c())
+  }, [])
+  return null
+}
+
+const settingsOf = (el: HTMLElement): Record<string, unknown> => {
+  try {
+    return JSON.parse(el.dataset.settings || el.getAttribute('data-cmplz-elementor-settings') || '{}')
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * The content's own scripts (made inert by src/elementor/render.ts): each runs once, in page order;
+ * an external one (src) is waited for before the next, so inline code using it finds it loaded.
+ */
+async function runScripts(root: Element) {
+  const scripts = [...root.querySelectorAll<HTMLScriptElement>('script[type="text/kc-script"]')].filter((s) => !s.dataset.kcRan)
+  if (!scripts.length) return
+  // Claimed at once: a second call (React runs effects twice in development) must not run any of them early.
+  scripts.forEach((s) => (s.dataset.kcRan = '1'))
+  // Those events are long past: a script waiting for them gets called right away (Rocket Loader replayed them too).
+  const late = (target: Document | Window, events: string[]) => {
+    const original = target.addEventListener.bind(target)
+    target.addEventListener = ((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
+      if (events.includes(type)) {
+        const fn = typeof listener === 'function' ? listener : () => listener.handleEvent(new Event(type))
+        return void setTimeout(() => (fn as (e: Event) => void).call(target, new Event(type)), 0)
+      }
+      return original(type, listener, options)
+    }) as typeof target.addEventListener
+    return () => (target.addEventListener = original)
+  }
+  const restore = [late(document, ['DOMContentLoaded']), late(window, ['DOMContentLoaded', 'load'])]
+  try {
+    await runEach(scripts)
+  } finally {
+    restore.forEach((r) => r())
+  }
+}
+
+async function runEach(scripts: HTMLScriptElement[]) {
+  for (const old of scripts) {
+    const s = document.createElement('script')
+    for (const a of [...old.attributes]) if (!['type', 'data-kc-ran', 'data-kc-module'].includes(a.name)) s.setAttribute(a.name, a.value)
+    if (old.dataset.kcModule) s.type = 'module'
+    if (old.src) {
+      s.async = false
+      await new Promise<void>((done) => {
+        s.onload = s.onerror = () => done()
+        old.replaceWith(s)
+      })
+    } else {
+      s.text = old.text
+      try {
+        old.replaceWith(s)
+      } catch {
+        /* a broken site script must not stop the others */
+      }
+    }
+  }
+}
+
+/**
+ * Lazy images inside a panel that was hidden (tabs, accordions) are not always fetched when the panel
+ * appears: load them now.
+ */
+function loadImages(el: Element) {
+  el.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+    img.loading = 'eager'
+    // Re-set the address so a browser that skipped it fetches it.
+    if (!img.complete || img.naturalWidth === 0) img.src = img.src
+  })
+}
+
+function tabs(w: HTMLElement) {
+  // Only this widget's own titles and panels (a panel can hold another tabs widget).
+  const own = <T extends HTMLElement>(el: T) => el.closest('.elementor-widget-n-tabs') === w
+  const titles = [...w.querySelectorAll<HTMLElement>('.e-n-tabs-heading > .e-n-tab-title')].filter(own)
+  const panels = [...w.querySelectorAll<HTMLElement>('.e-n-tabs-content > [role="tabpanel"], .e-n-tabs-content > .e-con')].filter(own)
+  // Elementor's CSS shows the first panel until its script marks the tabs as running ("e-activated").
+  const box = [...w.querySelectorAll<HTMLElement>('.e-n-tabs')].find(own)
+  box?.classList.add('e-activated')
+  const show = (i: number) => {
+    titles.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j))
+      t.tabIndex = i === j ? 0 : -1
+    })
+    panels.forEach((p, j) => p.classList.toggle('e-active', i === j))
+    if (panels[i]) loadImages(panels[i])
+  }
+  const start = Math.max(0, titles.findIndex((t) => t.getAttribute('aria-selected') === 'true'))
+  show(start)
+  const onClick = (e: Event) => {
+    const t = (e.target as HTMLElement).closest('.e-n-tab-title') as HTMLElement | null
+    const i = t ? titles.indexOf(t) : -1
+    if (i >= 0) show(i)
+  }
+  w.addEventListener('click', onClick)
+  return () => w.removeEventListener('click', onClick)
+}
+
+function nestedAccordion(w: HTMLElement) {
+  const s = settingsOf(w)
+  const items = [...w.querySelectorAll<HTMLDetailsElement>(':scope details.e-n-accordion-item')]
+  const onToggle = (e: Event) => {
+    const d = e.target as HTMLDetailsElement
+    d.querySelector('summary')?.setAttribute('aria-expanded', String(d.open))
+    if (d.open) loadImages(d)
+    if (d.open && s.max_items_expended !== 'multiple') items.forEach((o) => o !== d && (o.open = false))
+  }
+  items.forEach((d) => d.addEventListener('toggle', onToggle))
+  return () => items.forEach((d) => d.removeEventListener('toggle', onToggle))
+}
+
+function classicAccordion(w: HTMLElement) {
+  const isToggle = w.classList.contains('elementor-widget-toggle')
+  const onClick = (e: Event) => {
+    const title = (e.target as HTMLElement).closest('.elementor-tab-title') as HTMLElement | null
+    if (!title || !w.contains(title)) return
+    const content = title.nextElementSibling as HTMLElement | null
+    const open = !title.classList.contains('elementor-active')
+    if (!isToggle) {
+      w.querySelectorAll<HTMLElement>('.elementor-tab-title').forEach((t) => {
+        t.classList.remove('elementor-active')
+        t.setAttribute('aria-expanded', 'false')
+        const c = t.nextElementSibling as HTMLElement | null
+        if (c) (c.classList.remove('elementor-active'), (c.style.display = 'none'))
+      })
+    }
+    title.classList.toggle('elementor-active', open)
+    title.setAttribute('aria-expanded', String(open))
+    if (content) (content.classList.toggle('elementor-active', open), (content.style.display = open ? 'block' : 'none'))
+    if (content && open) loadImages(content)
+  }
+  w.addEventListener('click', onClick)
+  return () => w.removeEventListener('click', onClick)
+}
+
+const num = (v: unknown, fallback: number) => {
+  const n = Number(typeof v === 'object' && v ? (v as { size?: unknown }).size : v)
+  return Number.isFinite(n) && n > 0 ? n : fallback
+}
+
+/** Swiper replacement: translate the wrapper by whole slides; same settings as the widget. */
+function carousel(w: HTMLElement) {
+  const s = settingsOf(w)
+  const box = w.querySelector<HTMLElement>('.swiper, .elementor-swiper, .swiper-container')
+  const track = box?.querySelector<HTMLElement>('.swiper-wrapper')
+  if (!box || !track) return () => {}
+  const slides = [...track.children] as HTMLElement[]
+  if (!slides.length) return () => {}
+  const perView = () => {
+    const width = window.innerWidth
+    if (width <= 767) return num(s.slides_to_show_mobile ?? s.slides_per_view_mobile, 1)
+    if (width <= 1024) return num(s.slides_to_show_tablet ?? s.slides_per_view_tablet, num(s.slides_to_show ?? s.slides_per_view, 3))
+    return num(s.slides_to_show ?? s.slides_per_view, 3)
+  }
+  const gapOf = () => {
+    const width = window.innerWidth
+    const g = width <= 767 ? s.image_spacing_custom_mobile : width <= 1024 ? s.image_spacing_custom_tablet : s.image_spacing_custom
+    return num(g, s.image_spacing_custom ? num(s.image_spacing_custom, 10) : 10)
+  }
+  const step = num(s.slides_to_scroll, 1)
+  const speed = num(s.speed, 500)
+  const loop = s.infinite === 'yes' || s.loop === 'yes'
+  const autoplay = s.autoplay === 'yes'
+  const continuous = autoplay && Number(s.autoplay_speed) === 0
+  let index = 0
+  let timer: ReturnType<typeof setInterval> | null = null
+  box.classList.add('swiper-initialized', 'swiper-horizontal')
+  track.style.display = 'flex'
+  track.style.transitionTimingFunction = continuous ? 'linear' : 'ease'
+
+  // Looping (as Swiper's loop): the slides are followed by copies of themselves, so the carousel
+  // always moves the same way; past the last slide it continues into the copies, then jumps
+  // (unseen) back to the matching original.
+  const count = slides.length
+  const looping = () => loop && count > perView()
+  const copies = loop
+    ? slides.map((sl) => {
+        const c = sl.cloneNode(true) as HTMLElement
+        c.classList.add('swiper-slide-duplicate')
+        c.setAttribute('aria-hidden', 'true')
+        c.removeAttribute('id')
+        c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'))
+        track.appendChild(c)
+        return c
+      })
+    : []
+  const all = [...slides, ...copies]
+  let jump: ReturnType<typeof setTimeout> | null = null
+
+  // Pagination as the widget's setting: bullets, or "1 / 5" (fraction); classes as Swiper sets them.
+  const dots = w.querySelector<HTMLElement>('.swiper-pagination')
+  const fraction = s.pagination === 'fraction'
+  if (dots) dots.classList.add('swiper-pagination-horizontal', fraction ? 'swiper-pagination-fraction' : 'swiper-pagination-bullets', ...(fraction ? [] : ['swiper-pagination-clickable']))
+  const pageCount = () => (looping() ? Math.ceil(count / step) : Math.max(1, Math.ceil((count - perView()) / step) + 1))
+  const page = () => Math.round((((index % count) + count) % count) / step)
+  const showPage = () => {
+    if (!dots) return
+    if (fraction) {
+      dots.innerHTML = `<span class="swiper-pagination-current">${page() + 1}</span> / <span class="swiper-pagination-total">${pageCount()}</span>`
+      return
+    }
+    dots.querySelectorAll('.swiper-pagination-bullet').forEach((b, j) => b.classList.toggle('swiper-pagination-bullet-active', j === page()))
+  }
+  const layout = () => {
+    const n = perView()
+    const gap = gapOf()
+    const width = (box.clientWidth - gap * (n - 1)) / n
+    all.forEach((sl) => {
+      sl.style.width = `${width}px`
+      sl.style.marginRight = `${gap}px`
+      sl.style.flexShrink = '0'
+    })
+    copies.forEach((c) => (c.style.display = looping() ? '' : 'none'))
+    if (dots && !fraction) {
+      dots.innerHTML = Array.from({ length: pageCount() }, (_, i) => `<span class="swiper-pagination-bullet" role="button" tabindex="0" aria-label="Go to slide ${i + 1}"></span>`).join('')
+    }
+    go(((index % count) + count) % count, false)
+  }
+  const max = () => Math.max(0, count - perView())
+  const place = (position: number, ms: number) => {
+    const offset = position * (all[0].getBoundingClientRect().width + gapOf())
+    track!.style.transitionDuration = `${ms}ms`
+    track!.style.transform = `translate3d(${-offset}px,0,0)`
+  }
+  function go(i: number, animate = true) {
+    const ms = animate ? (continuous ? speed * step : speed) : 0
+    if (jump) {
+      // A move starting before the jump back was made: make it now (same picture), then move on.
+      clearTimeout(jump)
+      jump = null
+      if (looping() && index >= count) {
+        index -= count
+        i -= count
+        place(index, 0)
+        void track!.offsetWidth
+      }
+    }
+    if (looping()) {
+      if (i < 0) {
+        // Back past the first slide: from the copies' start (same picture), unseen.
+        place(count, 0)
+        void track!.offsetWidth
+        i += count
+      }
+      index = i
+      place(index, ms)
+      if (index >= count) {
+        // In the copies: back to the matching original once the move ends.
+        const back = index - count
+        jump = setTimeout(() => {
+          index = back
+          place(index, 0)
+          jump = null
+        }, ms)
+      }
+    } else {
+      const last = max()
+      index = i > last ? (loop ? 0 : last) : i < 0 ? (loop ? last : 0) : i
+      place(index, ms)
+    }
+    all.forEach((sl, j) => sl.classList.toggle('swiper-slide-active', j === index))
+    showPage()
+  }
+  const next = () => go(index + step)
+  const prev = () => go(index - step)
+  const onClick = (e: Event) => {
+    const t = e.target as HTMLElement
+    if (t.closest('.elementor-swiper-button-next, .swiper-button-next')) next()
+    else if (t.closest('.elementor-swiper-button-prev, .swiper-button-prev')) prev()
+    else {
+      const bullet = t.closest('.swiper-pagination-bullet')
+      if (bullet && dots) go([...dots.children].indexOf(bullet) * step)
+    }
+  }
+  w.addEventListener('click', onClick)
+  const start = () => {
+    if (!autoplay || timer || max() === 0) return
+    timer = setInterval(next, continuous ? speed * step : num(s.autoplay_speed, 5000))
+  }
+  const stop = () => {
+    if (timer) clearInterval(timer)
+    timer = null
+  }
+  if (s.pause_on_hover === 'yes') {
+    w.addEventListener('mouseenter', stop)
+    w.addEventListener('mouseleave', start)
+  }
+  layout()
+  start()
+  window.addEventListener('resize', layout)
+  return () => {
+    stop()
+    if (jump) clearTimeout(jump)
+    copies.forEach((c) => c.remove())
+    window.removeEventListener('resize', layout)
+    w.removeEventListener('click', onClick)
+    w.removeEventListener('mouseenter', stop)
+    w.removeEventListener('mouseleave', start)
+  }
+}
+
+/** YouTube id of a URL. */
+const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? null
+
+function video(w: HTMLElement) {
+  const s = settingsOf(w)
+  const url = String(s.youtube_url ?? '')
+  const id = youtubeId(url)
+  const overlay = w.querySelector<HTMLElement>('.elementor-custom-embed-image-overlay')
+  const holder = w.querySelector<HTMLElement>('.elementor-video')
+  if (!id || !holder) return () => {}
+  const play = () => {
+    holder.innerHTML = `<iframe class="elementor-video-iframe" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title="YouTube video" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${s.mute === 'yes' ? '&mute=1' : ''}" style="width:100%;height:100%;border:0"></iframe>`
+    if (overlay) overlay.remove()
+  }
+  if (!overlay) {
+    play()
+    return () => {}
+  }
+  overlay.addEventListener('click', play)
+  const onKey = (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && play()
+  overlay.addEventListener('keydown', onKey)
+  return () => {
+    overlay.removeEventListener('click', play)
+    overlay.removeEventListener('keydown', onKey)
+  }
+}
+
+/** Elementor form → /next/elementor-form (saved under the form's name in Payload Form). */
+function form(f: HTMLFormElement) {
+  const onSubmit = async (e: Event) => {
+    e.preventDefault()
+    const button = f.querySelector<HTMLButtonElement>('button[type="submit"]')
+    f.querySelectorAll('.elementor-message').forEach((m) => m.remove())
+    const data: Record<string, string> = {}
+    new FormData(f).forEach((v, k) => {
+      const m = k.match(/^form_fields\[(.+)\]$/)
+      if (m && typeof v === 'string') data[m[1]] = data[m[1]] ? `${data[m[1]]}, ${v}` : v
+    })
+    const name = f.getAttribute('name') || f.querySelector<HTMLInputElement>('input[name="form_name"]')?.value || 'Website form'
+    button?.setAttribute('disabled', '')
+    try {
+      const res = await fetch('/next/elementor-form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form: name, fields: data, page: document.title, pageUrl: location.href }),
+      })
+      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; redirect?: string }
+      if (out.redirect) return void (location.href = out.redirect)
+      const msg = document.createElement('div')
+      msg.className = `elementor-message ${out.ok ? 'elementor-message-success' : 'elementor-message-danger'}`
+      msg.setAttribute('role', 'alert')
+      msg.textContent = out.ok ? f.dataset.successMessage || 'Thank you! We will get back to you shortly.' : out.error || 'Something went wrong. Please try again.'
+      f.appendChild(msg)
+      if (out.ok) f.reset()
+    } finally {
+      button?.removeAttribute('disabled')
+    }
+  }
+  f.addEventListener('submit', onSubmit)
+  return () => f.removeEventListener('submit', onSubmit)
+}
+
+type Recognition = {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  maxAlternatives: number
+  start: () => void
+  stop: () => void
+  onresult: ((e: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null
+  onend: (() => void) | null
+  onerror: ((e: { error: string }) => void) | null
+}
+const MIC = '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>'
+
+/**
+ * The microphone button kanerika.com adds to form message fields (speech → text, the browser's own
+ * speech recognition; styles in public/elementor/voice-input.css). Same behaviour as the site script.
+ */
+function voiceInput(textarea: HTMLTextAreaElement) {
+  if (textarea.closest('.voice-input-container') || textarea.offsetParent === null) return () => {}
+  const wrapper = document.createElement('div')
+  wrapper.className = 'voice-input-container'
+  textarea.parentNode!.insertBefore(wrapper, textarea)
+  wrapper.appendChild(textarea)
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'voice-input-btn'
+  button.setAttribute('data-tooltip', 'Click to speak')
+  button.setAttribute('aria-label', 'Voice input')
+  button.innerHTML = `<svg class="mic-icon mic-default" viewBox="0 0 24 24">${MIC}</svg><svg class="mic-icon mic-listening" viewBox="0 0 24 24">${MIC}<path d="M19 10v4M22 9v6M16 11v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+  wrapper.appendChild(button)
+
+  let listening = false
+  let recognition: Recognition | null = null
+  let silence: ReturnType<typeof setTimeout> | undefined
+  const stop = () => {
+    recognition?.stop()
+    listening = false
+    button.classList.remove('listening')
+    button.setAttribute('data-tooltip', 'Click to speak')
+    clearTimeout(silence)
+  }
+  const onClick = (e: Event) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (listening) return stop()
+    const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition
+    if (!SR) return void alert('Speech recognition not supported in this browser')
+    recognition = new SR()
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognition.lang = 'en-US'
+    recognition.maxAlternatives = 1
+    listening = true
+    button.classList.add('listening')
+    button.setAttribute('data-tooltip', 'Listening... Click to stop')
+    const base = textarea.value
+    let session = ''
+    recognition.onresult = (event) => {
+      clearTimeout(silence)
+      let final = ''
+      let interim = ''
+      for (let i = 0; i < event.results.length; i++) {
+        const r = event.results[i]
+        if (r.isFinal) final += r[0].transcript + ' '
+        else interim += r[0].transcript
+      }
+      if (final) session += final
+      let text = base
+      if (session || interim) {
+        if (text && !/[.!?]$/.test(text)) text += '. '
+        else if (text) text += ' '
+        text += session + interim
+      }
+      textarea.value = text.trim()
+      textarea.dispatchEvent(new Event('input', { bubbles: true }))
+      silence = setTimeout(stop, 5000)
+    }
+    recognition.onend = () => {
+      if (!listening) return
+      try {
+        recognition?.start()
+      } catch {
+        stop()
+      }
+    }
+    recognition.onerror = (event) => {
+      if (event.error === 'no-speech') {
+        if (listening) {
+          try {
+            recognition?.start()
+          } catch {
+            stop()
+          }
+        }
+      } else if (event.error !== 'aborted') {
+        stop()
+        if (event.error === 'not-allowed') alert('Microphone access denied')
+      }
+    }
+    try {
+      recognition.start()
+    } catch {
+      stop()
+    }
+  }
+  button.addEventListener('click', onClick)
+  return () => {
+    stop()
+    button.removeEventListener('click', onClick)
+  }
+}

@@ -4,6 +4,7 @@ import React from 'react'
 
 import { PreviewBar } from '@/components/site/PreviewBar'
 import { ArchiveTemplate } from '@/components/site/templates/ArchiveTemplate'
+import { AuthorTemplate } from '@/components/site/templates/AuthorTemplate'
 import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate'
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
@@ -11,7 +12,7 @@ import { ArticleSchema } from '@/components/site/ArticleSchema'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
 import { getLinker, getSeoSettings, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
-import { archiveMetadata, seoMetadata, withSiteName } from '@/lib/site/metadata'
+import { archiveMetadata, authorMetadata, seoMetadata, withSiteName } from '@/lib/site/metadata'
 import { docPath } from '@/lib/site/routes'
 
 type Props = {
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolved = await resolvePath(segments)
   const seo = await getSeoSettings()
   if (resolved.kind === 'archive') return archiveMetadata(resolved, seo)
+  if (resolved.kind === 'author') return authorMetadata(resolved, seo)
   if (resolved.kind !== 'doc') return { title: { absolute: withSiteName('Page not found', seo) } }
   return seoMetadata(await getLinker(), resolved.collection, resolved.doc as never, await isPreview(), seo)
 }
@@ -54,6 +56,10 @@ export default async function ContentPage({ params, searchParams }: Props) {
         <ArchiveTemplate archive={resolved} query={await searchParams} />
       </>
     )
+  }
+
+  if (resolved.kind === 'author') {
+    return <AuthorTemplate archive={resolved} query={await searchParams} />
   }
 
   const linker = await getLinker()

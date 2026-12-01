@@ -55,7 +55,7 @@ export function YouTube({ url, poster, title, className }: { url?: string | null
   const id = youTubeId(url)
   const [play, setPlay] = useState(false)
   if (!id) return null
-  const thumb = poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+  const thumb = poster || `/next/yt-thumb/${id}`
   return (
     <div className={`ks-yt${className ? ` ${className}` : ''}`}>
       {play ? (

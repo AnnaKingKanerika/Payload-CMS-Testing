@@ -14,6 +14,7 @@ import { SmartLink } from '../../SmartLink'
 import { BlogToc } from './BlogToc'
 import { PostCard } from './articleParts'
 import { RelatedCarousel } from './RelatedCarousel'
+import { YouTube } from '@/sections/media'
 import '../listing-page.css'
 import './post-page.css'
 import './blog-post.css'
@@ -48,7 +49,8 @@ async function person(rel: unknown): Promise<Person | null> {
     designation: u.designation,
     bio: (u as { bio?: string | null }).bio,
     photo: mediaURL(u.author_profile_picture as MediaType | null, 'thumbnail') ?? mediaURL(u.author_profile_picture as MediaType | null) ?? DEFAULT_AVATAR,
-    profile: u.author_linkedin_url,
+    // "View Profile" opens their author page, as on kanerika.com.
+    profile: u.slug ? `/author/${u.slug}/` : u.author_linkedin_url,
   }
 }
 
@@ -84,15 +86,26 @@ function PersonBox({ heading, person: p, profileLabel }: { heading: string; pers
     <div className="bp-person">
       <p className="bp-person__heading">{heading}</p>
       <div className="bp-person__row">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt={p.name} className="bp-person__photo" height={120} loading="lazy" src={p.photo} width={120} />
+        {p.profile?.startsWith('/') ? (
+          <Link aria-hidden="true" href={p.profile} tabIndex={-1}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt={p.name} className="bp-person__photo" height={120} loading="lazy" src={p.photo} width={120} />
+          </Link>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt={p.name} className="bp-person__photo" height={120} loading="lazy" src={p.photo} width={120} />
+        )}
         <div className="bp-person__text">
           <p className="bp-person__name">
             <strong>{p.name}</strong>
             {p.designation ? <span> | {p.designation}</span> : null}
           </p>
           {p.bio ? <p className="bp-person__bio">{p.bio}</p> : null}
-          {p.profile ? (
+          {p.profile?.startsWith('/') ? (
+            <Link className="bp-person__link" href={p.profile}>
+              {profileLabel}
+            </Link>
+          ) : p.profile ? (
             <a className="bp-person__link" href={p.profile} rel="noopener noreferrer" target="_blank">
               {profileLabel}
             </a>
@@ -244,6 +257,8 @@ export async function BlogPost({ post, template, variant = 'blog' }: { post: Pos
             <div className="bp-content">
               {/* One FAQPage per page: with the FAQ below, it also carries the FAQ blocks' questions. */}
               <RichText data={post.content} faqSchema={!schema} />
+              {/* The post's "YouTube Video Link" (meta box): at the end of the article, HD preview, player on click. */}
+              {post.youtube_video_link ? <YouTube className="bp-video" title={post.title} url={post.youtube_video_link} /> : null}
               {faqItems.length ? (
                 <section className="bp-faq">
                   {contentHasFaqHeading ? null : <h2 id={anchorId(FAQ_HEADING)}>{FAQ_HEADING}</h2>}

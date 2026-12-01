@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import type { Media } from '@/payload-types'
 
-import type { Archive } from './data'
+import type { Archive, AuthorArchive } from './data'
 import { docPath, type Linker } from './routes'
 
 type SEODoc = {
@@ -70,6 +70,20 @@ export function seoMetadata(
 }
 
 /** Category and tag archives: title and description from the term. */
+/** An author page: "<Name>" (page N), their bio as the description. */
+export function authorMetadata(author: AuthorArchive, seo: SiteSeo): Metadata {
+  const name = author.user.name || 'Author'
+  const suffix = author.page > 1 ? ` - Page ${author.page}` : ''
+  const path = author.page > 1 ? `${author.basePath}page/${author.page}/` : author.basePath
+  return {
+    title: { absolute: withSiteName(`${name}${suffix}`, seo) },
+    description: author.user.bio || seo.defaultDescription || undefined,
+    alternates: { canonical: path },
+    robots: seo.noindexSite ? { index: false, follow: false } : undefined,
+    openGraph: { title: name, url: path, siteName: seo.siteName, type: 'profile' },
+  }
+}
+
 export function archiveMetadata(archive: Archive, seo: SiteSeo): Metadata {
   const suffix = archive.page > 1 ? ` - Page ${archive.page}` : ''
   const path = archive.page > 1 ? `${archive.basePath}page/${archive.page}/` : archive.basePath

@@ -99,8 +99,10 @@ export function VideoEmbed({ url, title }: { url?: string | null; title: string 
   )
 }
 
-export function AuthorBox({ author }: { author: number | User | null | undefined }) {
+/** A post's author or reviewer: photo, name, designation, bio and their author page (or LinkedIn). */
+export function AuthorBox({ author, heading }: { author: number | User | null | undefined; heading?: string }) {
   if (!author || typeof author !== 'object') return null
+  const profile = author.slug ? `/author/${author.slug}/` : null
   return (
     <aside className="author-box">
       {author.author_profile_picture && typeof author.author_profile_picture === 'object' ? (
@@ -111,10 +113,16 @@ export function AuthorBox({ author }: { author: number | User | null | undefined
         <img alt="" className="author-box__photo" height={96} src="/brand/default-avatar.svg" width={96} />
       )}
       <div>
+        {heading ? <p className="author-box__heading">{heading}</p> : null}
         <p className="author-box__name">{author.name ?? 'Kanerika'}</p>
         {author.designation ? <p className="author-box__role">{author.designation}</p> : null}
-        {author.author_linkedin_url ? (
-          <a href={author.author_linkedin_url} target="_blank" rel="noopener noreferrer">
+        {author.bio ? <p className="author-box__bio">{author.bio}</p> : null}
+        {profile ? (
+          <Link className="author-box__link" href={profile}>
+            View Profile ⇒
+          </Link>
+        ) : author.author_linkedin_url ? (
+          <a className="author-box__link" href={author.author_linkedin_url} rel="noopener noreferrer" target="_blank">
             LinkedIn
           </a>
         ) : null}

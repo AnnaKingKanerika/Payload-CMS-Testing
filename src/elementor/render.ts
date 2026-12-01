@@ -1,0 +1,298 @@
+import { convertLexicalToHTML, defaultHTMLConverters, type HTMLConverters } from '@payloadcms/richtext-lexical/html'
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+
+/**
+ * Draws the Elementor layout blocks (src/elementor/blocks.ts) as the same HTML Elementor writes on
+ * kanerika.com: element ids, classes, widget markup. The page's stored Elementor CSS then styles it
+ * exactly as on WordPress. Strings, not React: some widgets are an HTML "shell" copied from
+ * kanerika.com with placeholders for their editable titles and panels (tabs, accordion, carousel).
+ */
+
+export type MediaInfo = { url: string; alt?: string | null; width?: number | null; height?: number | null }
+export type MediaLookup = (value: unknown) => MediaInfo | null
+/** A Reuse Template used by a "Template" widget: its layout content and Elementor id. */
+export type TemplateInfo = { content: Content; wpId?: number | null }
+export type Lookups = {
+  media: MediaLookup
+  template: (value: unknown) => TemplateInfo | null
+  /** The page's title, for templates that show it (Elementor's "Page Title" dynamic tag). */
+  pageTitle?: string | null
+}
+
+const escHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/**
+ * Elementor's "Page Title" dynamic tag in shared templates: the service-page form says "Get Started
+ * with {title} Solutions", pre-fills "I need help with {title} solutions." and sends the title in a
+ * hidden field. The template was imported with the first page's title in those places; each page
+ * shows its own.
+ */
+function withPageTitle(html: string, title: string) {
+  const t = escHtml(title)
+  return html
+    .replace(/(Get Started with )([^<]{1,120}?)( Solutions)(?=<|$)/g, `$1${t}$3`)
+    .replace(/(I need help with )([^<]{1,120}?)( solutions\.)/g, `$1${t}$3`)
+    .replace(/(<input[^>]*name="form_fields\[page_url\]"[^>]*value=")[^"]*(")/g, `$1${t}$2`)
+}
+
+type Content = SerializedEditorState | null | undefined
+type Markup = Record<string, unknown> & {
+  /** Inner HTML copied from kanerika.com with <!--kc:…--> placeholders (shell widgets). */
+  shell?: string
+  /** Heading / title element class. */
+  titleClass?: string
+  /** Button <a> class. */
+  aClass?: string
+  /** Image <img> class (e.g. "attachment-large size-large wp-image-123"). */
+  imgClass?: string
+  /** Icon after the text (buttons). */
+  iconAfter?: boolean
+  /** Icon box / image box: the icon or image is a link too. */
+  iconLinked?: boolean
+  /** Icon list laid out inline. */
+  inline?: boolean
+}
+type Item = {
+  label?: string | null
+  url?: string | null
+  icon?: string | null
+  image?: unknown
+  elementId?: string | null
+  classes?: string | null
+  content?: Content
+}
+type Widget = {
+  widgetType: string
+  elementId?: string | null
+  classes?: string | null
+  title?: string | null
+  titleTag?: string | null
+  body?: Content
+  description?: string | null
+  prefix?: string | null
+  number?: string | null
+  suffix?: string | null
+  image?: unknown
+  url?: string | null
+  newTab?: boolean | null
+  icon?: string | null
+  template?: unknown
+  items?: Item[] | null
+  html?: string | null
+  markup?: Markup | null
+  dataSettings?: string | null
+}
+type Container = {
+  elementId?: string | null
+  classes?: string | null
+  tag?: string | null
+  boxed?: boolean | null
+  link?: string | null
+  dataSettings?: string | null
+  content?: Content
+}
+
+export const esc = (s: unknown) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+/**
+ * Titles, descriptions, list items: Elementor allows inline HTML in them (a coloured <span>, <br>,
+ * <strong>), so they are written as entered, like Elementor does; line breaks typed in the
+ * textarea become <br>.
+ */
+const textHtml = (s: unknown) => String(s ?? '').replace(/\r?\n/g, '<br>')
+const cls = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+const target = (newTab?: boolean | null) => (newTab ? ' target="_blank" rel="noopener"' : '')
+const SAFE_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span'])
+const tagOf = (t: string | null | undefined, fallback: string) => (t && SAFE_TAGS.has(t) ? t : fallback)
+
+/**
+ * Scripts in the content (HTML widgets: the Zoho jobs list, the site's own small scripts) are made
+ * inert here and run once, in order, by ElementorInteractions after the page is shown — like
+ * WordPress's Cloudflare Rocket Loader did (its "<hex>-text/javascript" type stopped them running as
+ * they were), and also when the page is opened by a link without a full reload. Data scripts
+ * (JSON-LD…) are left alone.
+ */
+export function inertScripts(html: string): string {
+  return html.replace(/<script\b([^>]*)>/gi, (tag, attrs: string) => {
+    const type = attrs.match(/\stype=["']([^"']*)["']/i)?.[1]?.toLowerCase()
+    const runnable = !type || /(^|-)(text|application)\/(java|ecma)script$/.test(type) || type === 'module'
+    if (!runnable) return tag
+    const rest = attrs.replace(/\s(type|data-cfasync)=["'][^"']*["']/gi, '')
+    return `<script type="text/kc-script"${type === 'module' ? ' data-kc-module="1"' : ''}${rest}>`
+  })
+}
+
+/**
+ * WordPress's booking calendar shortcode ([dynamic_calendly_widget]: a skeleton "bookings-container"
+ * plus a script asking kanerika.com which calendar to show) wherever it sits — in a tab, a column…:
+ * replaced by a mount point for the site's own BookingCalendar (mounted by ElementorInteractions).
+ */
+export function bookingMounts(html: string): string {
+  let out = ''
+  let from = 0
+  for (;;) {
+    const start = html.indexOf('<div id="bookings-container-', from)
+    if (start < 0) break
+    const mark = html.indexOf('dk_ip_fallback_location', start)
+    const end = mark < 0 ? -1 : html.indexOf('</script>', mark)
+    if (end < 0) break
+    const height = Number(html.slice(start, start + 200).match(/data-height="(\d+)"/)?.[1]) || 700
+    out += html.slice(from, start) + `<div class="kb-booking-mount" data-height="${height}"></div>`
+    from = end + '</script>'.length
+  }
+  return out + html.slice(from)
+}
+
+export function renderElementor(content: Content, lookups: Lookups): string {
+  const media = lookups.media
+  if (!content?.root) return ''
+  const converters: HTMLConverters = {
+    ...defaultHTMLConverters,
+    // Empty paragraphs between layout blocks (the editor keeps one) add no space. A paragraph holding
+    // only a non-breaking space is a spacer written on purpose (WordPress's "<p>&nbsp;</p>"): kept.
+    paragraph: (args) => {
+      const children = args.nodesToHTML({ nodes: (args.node as unknown as { children?: never[] }).children ?? [] }).join('')
+      if (!children.replace(/[ \t\r\n]/g, '')) return ''
+      return (defaultHTMLConverters.paragraph as (a: typeof args) => string)(args)
+    },
+    blocks: {
+      elContainer: ({ node }) => container(node.fields as unknown as Container, media),
+      elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
+    },
+  }
+  return inertScripts(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false })))
+
+  function nested(c: Content) {
+    return renderElementor(c, lookups)
+  }
+
+  function container(f: Container, m: MediaLookup): string {
+    void m
+    const id = f.elementId ?? ''
+    const tag = f.tag && /^(div|section|header|footer|article|aside|nav|a)$/.test(f.tag) ? f.tag : 'div'
+    const href = tag === 'a' && f.link ? ` href="${esc(f.link)}"` : ''
+    const settings = f.dataSettings ? ` data-settings="${esc(f.dataSettings)}"` : ''
+    const inner = nested(f.content)
+    return `<${tag}${href} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, f.classes))}" data-id="${esc(id)}" data-element_type="container" data-e-type="container"${settings}>${f.boxed ? `<div class="e-con-inner">${inner}</div>` : inner}</${tag}>`
+  }
+
+  function widget(w: Widget, m: MediaLookup): string {
+    const id = w.elementId ?? ''
+    const type = w.widgetType === 'static' ? String(w.markup?.type ?? 'html') : w.widgetType
+    const settings = w.dataSettings ? ` data-settings="${esc(w.dataSettings)}"` : ''
+    const open = `<div class="${esc(cls('elementor-element', id && `elementor-element-${id}`, w.classes))}" data-id="${esc(id)}" data-element_type="widget" data-e-type="widget"${settings} data-widget_type="${esc(type)}.default">`
+    return `${open}${inner(w, m)}</div>`
+  }
+
+  function img(value: unknown, m: MediaLookup, imgClass?: string, eager = false): string {
+    const info = m(value)
+    if (!info) return ''
+    const size = info.width && info.height ? ` width="${info.width}" height="${info.height}"` : ''
+    return `<img${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${size} src="${esc(info.url)}"${imgClass ? ` class="${esc(imgClass)}"` : ''} alt="${esc(info.alt ?? '')}">`
+  }
+
+  /** A shell widget: its copied HTML with titles and panels put back in. */
+  function fromShell(w: Widget): string {
+    const shell = w.markup?.shell ?? ''
+    const items = w.items ?? []
+    return shell
+      .replace(/<!--kc:title:(\d+)-->/g, (_m, i) => textHtml(items[Number(i)]?.label ?? ''))
+      // The panel's own element (an Elementor container with its id, role, aria…) stays in the shell;
+      // only what is inside it comes from the editable panel content.
+      .replace(/<!--kc:panel:(\d+)-->/g, (_m, i) => nested(items[Number(i)]?.content))
+      .replace(/<!--kc:url-->/g, esc(w.url ?? ''))
+      .replace(/<!--kc:title-->/g, textHtml(w.title ?? ''))
+  }
+
+  function inner(w: Widget, m: MediaLookup): string {
+    const mk = w.markup ?? {}
+    const link = (html: string, url?: string | null, extra = '') => (url ? `<a href="${esc(url)}"${target(w.newTab)}${extra}>${html}</a>` : html)
+    switch (w.widgetType) {
+      case 'heading': {
+        const tag = tagOf(w.titleTag, 'h2')
+        return `<${tag} class="${esc(mk.titleClass ?? 'elementor-heading-title elementor-size-default')}">${link(textHtml(w.title), w.url)}</${tag}>`
+      }
+      case 'text-editor': {
+        if (w.html?.trim()) return w.html
+        const out = nested(w.body)
+        // The original had no paragraph around its text: the editor's single paragraph is dropped.
+        const one = mk.inline ? out.match(/^\s*<p[^>]*>([\s\S]*)<\/p>\s*$/) : null
+        return one && !/<\/p>/i.test(one[1]) ? one[1] : out
+      }
+      case 'image': {
+        const image = img(w.image, m, mk.imgClass, Boolean(mk.eager))
+        const caption = mk.caption ? `<figcaption class="widget-image-caption wp-caption-text">${textHtml(mk.caption)}</figcaption>` : ''
+        const body = link(image, w.url)
+        return caption ? `<figure class="wp-caption">${body}${caption}</figure>` : body
+      }
+      case 'button': {
+        const icon = w.icon ? `<span class="elementor-button-icon">${w.icon}</span>` : ''
+        const text = `<span class="elementor-button-text">${textHtml(w.title)}</span>`
+        const content = `<span class="elementor-button-content-wrapper">${mk.iconAfter ? text + icon : icon + text}</span>`
+        const aClass = esc(mk.aClass ?? 'elementor-button elementor-button-link elementor-size-sm')
+        return w.url
+          ? `<a class="${aClass}" href="${esc(w.url)}"${target(w.newTab)}>${content}</a>`
+          : `<a class="${aClass.replace('elementor-button-link', '').trim()}" role="button">${content}</a>`
+      }
+      case 'icon-box':
+      case 'image-box': {
+        const isIcon = w.widgetType === 'icon-box'
+        const p = isIcon ? 'elementor-icon-box' : 'elementor-image-box'
+        const tag = tagOf(w.titleTag, 'h3')
+        const media = isIcon
+          ? w.icon
+            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="elementor-icon" tabindex="-1" aria-label="${esc(w.title ?? '')}">${w.icon}</a>` : `<span class="elementor-icon">${w.icon}</span>`}</div>`
+            : ''
+          : w.image
+            ? `<figure class="${p}-img">${link(img(w.image, m, mk.imgClass), w.url, ' tabindex="-1"')}</figure>`
+            : ''
+        const title = w.title ? `<${tag} class="${p}-title">${w.url ? `<a href="${esc(w.url)}"${target(w.newTab)}>${textHtml(w.title)}</a>` : isIcon ? `<span>${textHtml(w.title)}</span>` : textHtml(w.title)}</${tag}>` : ''
+        const desc = w.description ? `<p class="${p}-description">${textHtml(w.description)}</p>` : ''
+        return `<div class="${p}-wrapper">${media}<div class="${p}-content">${title}${desc}</div></div>`
+      }
+      case 'icon-list': {
+        const ulClass = cls('elementor-icon-list-items', mk.inline && 'elementor-inline-items')
+        const lis = (w.items ?? [])
+          .map((it) => {
+            const body = `${it.icon ? `<span class="elementor-icon-list-icon">${it.icon}</span>` : ''}<span class="elementor-icon-list-text">${textHtml(it.label)}</span>`
+            return `<li class="${cls('elementor-icon-list-item', mk.inline && 'elementor-inline-item')}">${it.url ? `<a href="${esc(it.url)}">${body}</a>` : body}</li>`
+          })
+          .join('')
+        return `<ul class="${ulClass}">${lis}</ul>`
+      }
+      case 'icon':
+        return `<div class="elementor-icon-wrapper">${w.url ? `<a class="elementor-icon" href="${esc(w.url)}"${target(w.newTab)}>${w.icon ?? ''}</a>` : `<div class="elementor-icon">${w.icon ?? ''}</div>`}</div>`
+      case 'counter': {
+        const tag = tagOf(w.titleTag, 'p')
+        const title = w.title ? `<${tag} class="elementor-counter-title">${textHtml(w.title)}</${tag}>` : ''
+        const n = esc(w.number ?? '')
+        const numbers = `<div class="elementor-counter-number-wrapper"><span class="elementor-counter-number-prefix">${esc(w.prefix ?? '')}</span><span class="elementor-counter-number" data-to-value="${n}">${n}</span><span class="elementor-counter-number-suffix">${esc(w.suffix ?? '')}</span></div>`
+        return `<div class="elementor-counter">${mk.titleAfter ? numbers + title : title + numbers}</div>`
+      }
+      case 'spacer':
+        return '<div class="elementor-spacer"><div class="elementor-spacer-inner"></div></div>'
+      case 'divider':
+        return w.html?.trim() ? w.html : '<div class="elementor-divider"><span class="elementor-divider-separator"></span></div>'
+      case 'nested-accordion':
+      case 'accordion':
+      case 'nested-tabs':
+      case 'nested-carousel':
+      case 'video':
+        return fromShell(w)
+      case 'template': {
+        const t = lookups.template(w.template)
+        if (!t) return ''
+        const inner = lookups.pageTitle ? withPageTitle(nested(t.content), lookups.pageTitle) : nested(t.content)
+        const body = `<div class="elementor-template"><div data-elementor-type="container" data-elementor-id="${esc(t.wpId ?? '')}" class="elementor elementor-${esc(t.wpId ?? '')}" data-elementor-post-type="elementor_library">${inner}</div></div>`
+        return mk.widgetContainer === false ? body : `<div class="elementor-widget-container">${body}</div>`
+      }
+      case 'html':
+      case 'static':
+      case 'form':
+      case 'image-carousel':
+      case 'breadcrumbs':
+      default:
+        return mk.shell ? fromShell(w) : (w.html ?? '')
+    }
+  }
+}

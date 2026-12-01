@@ -16,6 +16,7 @@
 import type { Block, Field } from 'payload'
 import type React from 'react'
 
+import { BookingCalendar, type BookingCalendarProps } from './booking/BookingCalendar'
 import { Callout, CALLOUT_COLORS, type CalloutProps } from './callout/Callout'
 import { colorField } from './fields'
 import { CTA_COLORS, CTA_ICONS, CTACard, type CTACardProps } from './cta/CTACard'
@@ -100,11 +101,12 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
   // Custom
   {
     kind: 'block',
+    // Named "TL;DR" in the editor (its main use); the slug stays "callout" so saved posts are unchanged.
     slug: 'callout',
-    label: 'Callout',
+    label: 'TL;DR',
     icon: 'callout',
     category: 'custom',
-    keywords: ['tldr', 'tl;dr', 'summary', 'note', 'box', 'highlight', 'colour', 'color', 'section', 'notice'],
+    keywords: ['callout', 'tldr', 'tl;dr', 'summary', 'key takeaways', 'note', 'box', 'highlight', 'colour', 'color', 'section', 'notice'],
     Component: Callout as React.ComponentType<CalloutProps>,
     fields: [
       {
@@ -204,6 +206,27 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
         admin: { description: 'Build or edit forms in Payload Form → All Forms. Answers are saved in Payload Form → Submissions.' },
       },
       { name: 'heading', label: 'Heading above the form (optional)', type: 'text' },
+    ],
+  },
+  {
+    // WordPress shortcode [dynamic_calendly_widget]: the Microsoft Bookings calendar for the
+    // visitor's location (src/lib/booking.ts). One component, used on any page or post.
+    kind: 'block',
+    slug: 'bookingCalendar',
+    label: 'Booking Calendar',
+    icon: 'calendar',
+    category: 'custom',
+    keywords: ['booking', 'calendar', 'meeting', 'schedule', 'consultation', 'microsoft bookings', 'calendly', 'appointment', 'demo'],
+    Component: BookingCalendar as React.ComponentType<BookingCalendarProps>,
+    fields: [
+      {
+        name: 'height',
+        label: 'Height (px)',
+        type: 'number',
+        defaultValue: 700,
+        min: 320,
+        admin: { description: 'The calendar for the visitor’s location (Canada / US regions / rest of the world) is chosen automatically.' },
+      },
     ],
   },
   // WordPress core blocks, one file per inserter category (src/blocks/library).

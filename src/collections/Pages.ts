@@ -4,6 +4,7 @@ import { sectionsField } from '../sections/blocks'
 import { createContentType } from './createContentType'
 import { wysiwyg } from '../fields/shared'
 import { urlField } from '../fields/url'
+import { elementorLayoutField } from '../elementor/blocks'
 import { childOf, forgetPage, rememberPage, whenChecked } from '../lib/admin/locationRules'
 
 /**
@@ -55,6 +56,8 @@ export const Pages = createContentType({
   },
   // Elementor-style full-width sections (src/sections), below the content editor.
   mainFields: [sectionsField],
+  // Pages migrated from Elementor: their stored styling (src/elementor/blocks.ts).
+  sidebarFields: [elementorLayoutField],
   // Gutenberg "Summary" panel: Parent, Order, Template, as in WordPress's Page Attributes.
   summaryFields: [
     {

@@ -31,6 +31,7 @@ import { RowLabel as RowLabel_a22f15833f5c099d83eec5874403c04c } from '../../../
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MetaBoxesToggle as MetaBoxesToggle_0f7ff0aba8440c525f77718568fbe96c } from '../../../components/admin/MetaBoxes'
 import { SlugField as SlugField_d66ddfc75b0270bf9636e30c2125444d } from '../../../components/admin/SlugField'
+import { TagSuggestions as TagSuggestions_6898fc56b869952df5e5f7fc653fa452 } from '../../../components/admin/TagSuggestions'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -43,6 +44,8 @@ import { EditorChrome as EditorChrome_d42ca5767409040cb113f23b3000cd28 } from '.
 import { RedirectPrompt as RedirectPrompt_0309e97e79bcca4602607003947fa879 } from '../../../components/admin/RedirectPrompt'
 import { UpdateHistory as UpdateHistory_798f585ac93edca3e71c505d04a00274 } from '../../../components/admin/UpdateHistory'
 import { LeavePrompt as LeavePrompt_c834f0cc3a73452c5afc9b159cee723f } from '../../../components/admin/LeavePrompt'
+import { EditorHeaderMeta as EditorHeaderMeta_593f5068ef9f46c549176efd2e0c305f } from '../../../components/admin/EditorMenu'
+import { EditorMenuItems as EditorMenuItems_593f5068ef9f46c549176efd2e0c305f } from '../../../components/admin/EditorMenu'
 import { PreviewButton as PreviewButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { PublishButton as PublishButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { ListView as ListView_379461f3ac57f35284ae1a86594df334 } from '../../../components/admin/ListView'
@@ -75,6 +78,7 @@ import { EmailStatus as EmailStatus_47be40a91f121d50de31bcbd5d92966a } from '../
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { ColorScheme as ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78 } from '../../../components/admin/ColorScheme'
 import { AdminBar as AdminBar_2a333af2285cca14e47a2f1bbeec8788 } from '../../../components/admin/AdminBar'
+import { LockedByName as LockedByName_a628434115d88c055da09c3e571b8ca9 } from '../../../components/admin/LockedByName'
 import { Icon as Icon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { Logo as Logo_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -118,6 +122,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/MetaBoxes#MetaBoxesToggle": MetaBoxesToggle_0f7ff0aba8440c525f77718568fbe96c,
   "/components/admin/SlugField#SlugField": SlugField_d66ddfc75b0270bf9636e30c2125444d,
+  "/components/admin/TagSuggestions#TagSuggestions": TagSuggestions_6898fc56b869952df5e5f7fc653fa452,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -130,6 +135,8 @@ export const importMap = {
   "/components/admin/RedirectPrompt#RedirectPrompt": RedirectPrompt_0309e97e79bcca4602607003947fa879,
   "/components/admin/UpdateHistory#UpdateHistory": UpdateHistory_798f585ac93edca3e71c505d04a00274,
   "/components/admin/LeavePrompt#LeavePrompt": LeavePrompt_c834f0cc3a73452c5afc9b159cee723f,
+  "/components/admin/EditorMenu#EditorHeaderMeta": EditorHeaderMeta_593f5068ef9f46c549176efd2e0c305f,
+  "/components/admin/EditorMenu#EditorMenuItems": EditorMenuItems_593f5068ef9f46c549176efd2e0c305f,
   "/components/admin/EditorButtons#PreviewButton": PreviewButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/EditorButtons#PublishButton": PublishButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/ListView#ListView": ListView_379461f3ac57f35284ae1a86594df334,
@@ -162,6 +169,7 @@ export const importMap = {
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,
   "/components/admin/ColorScheme#ColorScheme": ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78,
   "/components/admin/AdminBar#AdminBar": AdminBar_2a333af2285cca14e47a2f1bbeec8788,
+  "/components/admin/LockedByName#LockedByName": LockedByName_a628434115d88c055da09c3e571b8ca9,
   "/components/admin/Brand#Icon": Icon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#Logo": Logo_81fda60f3e3709e861f40982a767707d,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,

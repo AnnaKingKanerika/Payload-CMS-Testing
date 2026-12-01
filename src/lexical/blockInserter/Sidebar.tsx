@@ -1,6 +1,5 @@
 'use client'
 
-import { DndContext, DragOverlay, PointerSensor, useDraggable, useSensor, useSensors, type DragMoveEvent } from '@dnd-kit/core'
 import type { PluginComponent } from '@payloadcms/richtext-lexical'
 import { useEditorConfigContext } from '@payloadcms/richtext-lexical/client'
 import { useLexicalComposerContext } from '@payloadcms/richtext-lexical/lexical/react/LexicalComposerContext'
@@ -11,7 +10,8 @@ import { createPortal } from 'react-dom'
 import { BlockIcon } from '@/blocks/icons'
 import { BLOCK_CATEGORIES, type InserterItem } from '@/blocks/registry'
 
-import { dropLineAt, insertEntry, registerInsertHistory, registerSelectionTracker, registerTrailingParagraph, type DropLine } from './insert'
+import { insertEntry, registerInsertHistory, registerSelectionTracker, registerTrailingParagraph } from './insert'
+import { useRecentBlocks } from './recent'
 import { INSERTER_PREFERENCE, inserterStore, useInserter } from './store'
 import './sidebar.scss'
 
@@ -24,32 +24,29 @@ const matches = (item: InserterItem, q: string) => {
   return words.every((w) => hay.includes(w))
 }
 
-/** One block box: drag it into the content, or click / Enter to insert after the selected block. */
+/**
+ * One block box. The whole box is the button: a click (or Enter / Space) inserts the block after the
+ * selected one. Hovering or focusing it shows an "Insert" label. (Dragging into the content was
+ * removed: it left glitching ghost blocks on the edit screen.)
+ */
 function BlockBox({ item, onInsert }: { item: InserterItem; onInsert: (item: InserterItem) => void }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: item.key ?? item.slug, data: { item } })
   return (
-    <div
-      {...attributes}
-      {...listeners}
-      aria-roledescription="draggable block"
+    <button
+      aria-label={`Insert ${item.label}`}
       aria-selected={false}
-      className={`kc-ins__box${isDragging ? ' kc-ins__box--dragging' : ''}`}
+      className="kc-ins__box"
       data-key={item.key ?? item.slug}
       data-slug={item.slug}
       onClick={() => onInsert(item)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onInsert(item)
-        }
-      }}
-      ref={setNodeRef}
       role="option"
-      tabIndex={0}
+      type="button"
     >
       <BlockIcon name={item.icon} />
       <span className="kc-ins__label">{item.label}</span>
-    </div>
+      <span aria-hidden="true" className="kc-ins__insert">
+        Insert
+      </span>
+    </button>
   )
 }
 
@@ -87,8 +84,6 @@ export const BlockInserterSidebar: PluginComponent<InserterClientProps> = ({ cli
   const [host, setHost] = useState<HTMLElement | null>(null)
   const [narrow, setNarrow] = useState(false)
   const [query, setQuery] = useState('')
-  const [active, setActive] = useState<InserterItem | null>(null)
-  const [line, setLine] = useState<DropLine | null>(null)
   const loaded = useRef(false)
   const searchRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -96,6 +91,7 @@ export const BlockInserterSidebar: PluginComponent<InserterClientProps> = ({ cli
   const [saved, setSaved] = useState<InserterItem[]>([])
   const items = useMemo(() => [...(clientProps?.items ?? []), ...saved], [clientProps?.items, saved])
   const mainEditor = depth <= 1
+  const { remember } = useRecentBlocks()
 
   // This editor is the one the sidebar inserts into; the toolbar "+" shows while it exists.
   useEffect(() => {
@@ -188,18 +184,13 @@ export const BlockInserterSidebar: PluginComponent<InserterClientProps> = ({ cli
   }, [open, close])
 
   const insert = useCallback(
-    (item: InserterItem, target: Parameters<typeof insertEntry>[3] = null) => {
-      insertEntry(editor, editorConfig, item, target)
+    (item: InserterItem) => {
+      insertEntry(editor, editorConfig, item, null)
+      remember(item.key ?? item.slug)
       if (narrow) close()
     },
-    [editor, editorConfig, close, narrow],
+    [editor, editorConfig, close, narrow, remember],
   )
-
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
-  const pointer = (e: DragMoveEvent) => {
-    const start = e.activatorEvent as PointerEvent
-    return { x: start.clientX + e.delta.x, y: start.clientY + e.delta.y }
-  }
 
   const groups = useMemo(
     () =>
@@ -239,26 +230,6 @@ export const BlockInserterSidebar: PluginComponent<InserterClientProps> = ({ cli
           value={query}
         />
       </div>
-      <DndContext
-        onDragCancel={() => {
-          setActive(null)
-          setLine(null)
-        }}
-        onDragEnd={(e) => {
-          const p = pointer(e)
-          const drop = dropLineAt(editor, p.x, p.y)
-          const item = e.active.data.current?.item as InserterItem | undefined
-          setActive(null)
-          setLine(null)
-          if (drop && item) insert(item, drop.target) // outside the content: nothing happens
-        }}
-        onDragMove={(e) => {
-          const p = pointer(e)
-          setLine(dropLineAt(editor, p.x, p.y))
-        }}
-        onDragStart={(e) => setActive((e.active.data.current?.item as InserterItem) ?? null)}
-        sensors={sensors}
-      >
         <div
           aria-label="Blocks"
           className="kc-ins__list"
@@ -295,21 +266,6 @@ export const BlockInserterSidebar: PluginComponent<InserterClientProps> = ({ cli
             </p>
           )}
         </div>
-        {createPortal(
-          <>
-            <DragOverlay dropAnimation={null}>
-              {active ? (
-                <div className="kc-ins__box kc-ins__box--ghost">
-                  <BlockIcon name={active.icon} />
-                  <span className="kc-ins__label">{active.label}</span>
-                </div>
-              ) : null}
-            </DragOverlay>
-            {line ? <div aria-hidden="true" className="kc-ins__line" style={{ top: line.top - 1, left: line.left, width: line.width }} /> : null}
-          </>,
-          document.body,
-        )}
-      </DndContext>
     </aside>
   )
 

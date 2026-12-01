@@ -16,6 +16,7 @@ import type {
   ReuseTemplate,
   SeoSetting,
   Tag,
+  User,
   Webinar,
 } from '@/payload-types'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG } from '@/globals/SeoSettings'
@@ -113,9 +114,18 @@ export type Archive = {
   basePath: string
 }
 
+/** An author page: /author/<slug>/[page/N/] (WordPress's author archive URLs). */
+export type AuthorArchive = {
+  user: User
+  page: number
+  /** Path of page 1, e.g. /author/sagar_uppili/ */
+  basePath: string
+}
+
 export type Resolved =
   | ({ kind: 'doc' } & ContentDoc)
   | ({ kind: 'archive' } & Archive)
+  | ({ kind: 'author' } & AuthorArchive)
   | { kind: 'redirect'; to: string; permanent: boolean }
   | { kind: 'not-found' }
 
@@ -216,6 +226,16 @@ export const resolvePath = cache(async (segments: string[]): Promise<Resolved> =
           basePath: `${tagPrefix}${slug}/`,
         }
       }
+    }
+  }
+
+  // 4b. Author pages: /author/{slug}/[page/N/]. Only for people who wrote or reviewed a published post.
+  const authorMatch = paged.path.match(/^\/author\/([^/]+)\/$/)
+  if (authorMatch) {
+    const payload = await getPayloadClient()
+    const user = (await payload.find({ collection: 'users', where: { slug: { equals: authorMatch[1] } }, depth: 1, limit: 1, overrideAccess: true })).docs[0] as User | undefined
+    if (user && (await authorPostCount(user.id)) > 0) {
+      return { kind: 'author', user, page: paged.page, basePath: `/author/${user.slug}/` }
     }
   }
 
@@ -321,6 +341,19 @@ export async function latest<C extends ContentCollection>(collection: C, limit: 
     sort: '-publishedAt',
     overrideAccess: true,
   })
+}
+
+/** Published posts a person wrote or reviewed (what their author page lists). */
+export const authorPostsWhere = (userId: number): Where => ({ or: [{ author: { equals: userId } }, { reviewed_by: { equals: userId } }] })
+
+export async function authorPostCount(userId: number): Promise<number> {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({
+    collection: 'posts',
+    where: { and: [authorPostsWhere(userId), { _status: { equals: 'published' } }] },
+    overrideAccess: true,
+  })
+  return totalDocs
 }
 
 /** A category and all its sub-categories (WordPress archives include child categories). */

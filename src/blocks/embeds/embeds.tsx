@@ -176,7 +176,7 @@ export function YouTubeEmbedBlock({ url, start, title, caption }: YouTubeEmbedPr
         ) : (
           <button aria-label={`Play video: ${name}`} className="kb-e-yt__poster" onClick={() => setPlay(true)} type="button">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" decoding="async" loading="lazy" src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} />
+            <img alt="" decoding="async" loading="lazy" src={`/next/yt-thumb/${id}`} />
             <svg aria-hidden="true" className="kb-e-yt__play" height="48" viewBox="0 0 68 48" width="68">
               <path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="red" />
               <path d="M45 24 27 14v20z" fill="#fff" />

@@ -615,6 +615,40 @@ h3 {
   font-size: 0.92rem;
 }
 
+/* Author + reviewer boxes: the second sits right under the first. Bio and the author page link. */
+.author-box + .author-box {
+  margin-top: 16px;
+}
+
+.author-box {
+  align-items: flex-start;
+}
+
+.author-box__heading {
+  margin-bottom: 4px !important;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.author-box__bio {
+  margin-top: 8px !important;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.author-box__link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--blue-bright);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
 .download-block {
   display: grid;
   grid-template-columns: 200px 1fr;
@@ -835,4 +869,25 @@ h3 {
 .pagination a {
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Page-loading bar (NavigationProgress): from a link click until the next page shows. */
+.kc-nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 100000;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.kc-nav-progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue-bright), var(--sky));
+  box-shadow: 0 0 8px rgba(22, 100, 223, 0.6);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+html.kc-loading,
+html.kc-loading * {
+  cursor: progress !important;
 }
