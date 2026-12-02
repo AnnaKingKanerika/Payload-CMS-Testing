@@ -14,6 +14,7 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Containers } from './collections/Containers'
+import { Popups } from './collections/Popups'
 import { ReuseTemplates } from './collections/ReuseTemplates'
 import { Checklists, DataSheets, PillarPages } from './collections/Resources'
 import { taxonomyCollections } from './collections/taxonomies'
@@ -94,7 +95,7 @@ export default buildConfig({
       // WordPress-style admin bar on top of every admin page: View Frontend, Search, Settings.
       // ColorScheme first: it sets the user's colour scheme (Account menu > Color Scheme) before paint.
       // LockedByName: the "already working on it" dialog names the person instead of their e-mail.
-      header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar', '/components/admin/LockedByName#LockedByName'],
+      header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar', '/components/admin/LockedByName#LockedByName', '/components/admin/NavigationProgress#AdminNavigationProgress'],
       graphics: {
         Logo: '/components/admin/Brand#Logo',
         Icon: '/components/admin/Brand#Icon',
@@ -119,6 +120,7 @@ export default buildConfig({
     Webinars,
     ReuseTemplates,
     Containers,
+    Popups,
     FormSubmissions,
     ...taxonomyCollections,
     Media,

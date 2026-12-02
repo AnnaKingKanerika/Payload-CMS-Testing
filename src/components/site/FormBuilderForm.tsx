@@ -24,13 +24,15 @@ type Props = {
   /** Confirmation message (drawn on the server), shown after a successful submit. */
   confirmation: React.ReactNode
   redirectTo: string | null
+  /** The form's title: popups set to open after this form listen for it (src/components/site/popups). */
+  formName?: string
 }
 
 /**
  * A Form Builder form on the website. Submits to /api/form-entries (Payload Form → Submissions), which
  * also sends the form's emails. Then shows the confirmation message or goes to the redirect page.
  */
-export function FormBuilderForm({ formId, fields, submitLabel, confirmation, redirectTo }: Props) {
+export function FormBuilderForm({ formId, fields, submitLabel, confirmation, redirectTo, formName }: Props) {
   const router = useRouter()
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -39,7 +41,8 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
     e.preventDefault()
     setState('sending')
     setError(null)
-    const data = new FormData(e.currentTarget)
+    const formEl = e.currentTarget
+    const data = new FormData(formEl)
     const submissionData = fields
       .filter((f) => f.name && f.blockType !== 'message')
       .map((f) => ({
@@ -56,6 +59,7 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
         const body = await res.json().catch(() => null)
         throw new Error(body?.errors?.[0]?.message || 'Something went wrong. Please try again.')
       }
+      document.dispatchEvent(new CustomEvent('kc:form-sent', { detail: { form: formName ?? String(formId), element: formEl } }))
       if (redirectTo) return router.push(redirectTo)
       setState('done')
     } catch (err) {

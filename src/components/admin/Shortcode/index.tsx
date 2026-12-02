@@ -6,7 +6,7 @@ import React, { useState } from 'react'
  * A shortcode editors copy into the Content (like WordPress shortcodes), e.g. [webinar_speakers]:
  * the code, a Copy button and a help line. Layout only: nothing is stored.
  */
-export function Shortcode({ code, help }: { code: string; help?: string }) {
+export function Shortcode({ code, help, label = 'Shortcode' }: { code: string; help?: string; label?: string }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -22,7 +22,7 @@ export function Shortcode({ code, help }: { code: string; help?: string }) {
   }
   return (
     <div className="field-type kc-shortcode" style={{ marginBottom: 'var(--base)' }}>
-      <span className="field-label">Shortcode</span>
+      <span className="field-label">{label}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <code
           id={`kc-shortcode-${code}`}

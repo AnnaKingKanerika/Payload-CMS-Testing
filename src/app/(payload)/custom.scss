@@ -241,3 +241,25 @@ $gb-canvas: 840px;
 .document-locked__content > p:nth-of-type(2) {
   display: none;
 }
+
+/* Page-loading bar (components/admin/NavigationProgress, the website's NavigationProgress): from a
+   click on a link until the next admin screen shows. */
+.kc-nav-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 100000;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.kc-nav-progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, #1664df, #38bdf8);
+  box-shadow: 0 0 8px rgba(22, 100, 223, 0.6);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+html.kc-loading,
+html.kc-loading * {
+  cursor: progress !important;
+}

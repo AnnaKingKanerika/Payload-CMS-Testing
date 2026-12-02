@@ -7,6 +7,7 @@ import { BackToTop } from '@/components/site/BackToTop'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { NavigationProgress } from '@/components/site/NavigationProgress'
+import { PopupHost } from '@/components/site/popups/PopupHost'
 import { SiteAdminBar } from '@/components/site/SiteAdminBar'
 
 import './styles.css'
@@ -58,6 +59,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <BackToTop />
+        {/* Manage → Popups: opened by links or by themselves; content loaded when one opens. */}
+        <PopupHost />
         {/* Appearance > Additional CSS: last, so it overrides every other style. */}
         <AdditionalCss />
       </body>

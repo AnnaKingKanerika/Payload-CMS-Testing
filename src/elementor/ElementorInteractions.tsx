@@ -16,31 +16,7 @@ export function ElementorInteractions() {
     // Every Elementor part of the page (a page is split around the site's shared sections).
     const roots = [...document.querySelectorAll<HTMLElement>('.kc-el')]
     if (!roots.length) return
-    const cleanups: (() => void)[] = []
-    for (const root of roots) {
-      root.querySelectorAll<HTMLElement>('.elementor-widget-n-tabs').forEach((w) => cleanups.push(tabs(w)))
-      root.querySelectorAll<HTMLElement>('.elementor-widget-n-accordion').forEach((w) => cleanups.push(nestedAccordion(w)))
-      root.querySelectorAll<HTMLElement>('.elementor-widget-accordion, .elementor-widget-toggle').forEach((w) => cleanups.push(classicAccordion(w)))
-      root.querySelectorAll<HTMLElement>('.accordion-section.local_pages').forEach((s) => cleanups.push(faqPages(s)))
-      root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
-      root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
-      root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
-      root.querySelectorAll<HTMLTextAreaElement>('form.elementor-form textarea').forEach((t) => cleanups.push(voiceInput(t)))
-      // The booking calendar shortcode (render.ts bookingMounts): the site's BookingCalendar, wherever it sits.
-      root.querySelectorAll<HTMLElement>('.kb-booking-mount').forEach((m) => {
-        const el = m as HTMLElement & { _kcRoot?: ReturnType<typeof createRoot> }
-        if (!el._kcRoot) {
-          el._kcRoot = createRoot(el)
-          el._kcRoot.render(<BookingCalendar height={Number(el.dataset.height) || 700} />)
-        }
-        // Unmounted once the page is left (not on React's development re-run of this effect).
-        cleanups.push(() =>
-          setTimeout(() => {
-            if (!el.isConnected && el._kcRoot) (el._kcRoot.unmount(), (el._kcRoot = undefined))
-          }),
-        )
-      })
-    }
+    const cleanups = roots.map((root) => enhanceElementor(root))
     // Scripts run in page order, part after part.
     void (async () => {
       for (const root of roots) await runScripts(root)
@@ -48,6 +24,38 @@ export function ElementorInteractions() {
     return () => cleanups.forEach((c) => c())
   }, [])
   return null
+}
+
+/**
+ * Elementor's widgets inside one part of a page (or a popup's content): tabs, accordions, carousels,
+ * videos, forms, the booking calendar. Returns what undoes it.
+ */
+export function enhanceElementor(root: HTMLElement): () => void {
+  const cleanups: (() => void)[] = []
+  root.querySelectorAll<HTMLElement>('.elementor-widget-n-tabs').forEach((w) => cleanups.push(tabs(w)))
+  root.querySelectorAll<HTMLElement>('.elementor-widget-n-accordion').forEach((w) => cleanups.push(nestedAccordion(w)))
+  root.querySelectorAll<HTMLElement>('.elementor-widget-accordion, .elementor-widget-toggle').forEach((w) => cleanups.push(classicAccordion(w)))
+  root.querySelectorAll<HTMLElement>('.accordion-section.local_pages').forEach((s) => cleanups.push(faqPages(s)))
+  root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
+  root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
+  root.querySelectorAll<HTMLElement>('.elementor-widget-lottie').forEach((w) => cleanups.push(lottie(w)))
+  root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
+  root.querySelectorAll<HTMLTextAreaElement>('form.elementor-form textarea').forEach((t) => cleanups.push(voiceInput(t)))
+  // The booking calendar shortcode (render.ts bookingMounts): the site's BookingCalendar, wherever it sits.
+  root.querySelectorAll<HTMLElement>('.kb-booking-mount').forEach((m) => {
+    const el = m as HTMLElement & { _kcRoot?: ReturnType<typeof createRoot> }
+    if (!el._kcRoot) {
+      el._kcRoot = createRoot(el)
+      el._kcRoot.render(<BookingCalendar height={Number(el.dataset.height) || 700} />)
+    }
+    // Unmounted once the page is left (not on React's development re-run of this effect).
+    cleanups.push(() =>
+      setTimeout(() => {
+        if (!el.isConnected && el._kcRoot) (el._kcRoot.unmount(), (el._kcRoot = undefined))
+      }),
+    )
+  })
+  return () => cleanups.forEach((c) => c())
 }
 
 const settingsOf = (el: HTMLElement): Record<string, unknown> => {
@@ -62,7 +70,7 @@ const settingsOf = (el: HTMLElement): Record<string, unknown> => {
  * The content's own scripts (made inert by src/elementor/render.ts): each runs once, in page order;
  * an external one (src) is waited for before the next, so inline code using it finds it loaded.
  */
-async function runScripts(root: Element) {
+export async function runScripts(root: Element) {
   const scripts = [...root.querySelectorAll<HTMLScriptElement>('script[type="text/kc-script"]')].filter((s) => !s.dataset.kcRan)
   if (!scripts.length) return
   // Claimed at once: a second call (React runs effects twice in development) must not run any of them early.
@@ -454,6 +462,61 @@ function carousel(w: HTMLElement) {
 }
 
 /** YouTube id of a URL. */
+/**
+ * Elementor's Lottie widget: the animation file (Media), played when it comes into view (or on hover /
+ * click, as set), looped, at the widget's speed and between its start and end points. The player
+ * (lottie-web, SVG only) is loaded only on pages that have one.
+ */
+function lottie(w: HTMLElement) {
+  const s = settingsOf(w) as Record<string, any>
+  const url = String((s.source === 'external_url' ? s.source_external_url?.url : s.source_json?.url) || s.source_json?.url || '')
+  const box = w.querySelector<HTMLElement>('.e-lottie__animation')
+  if (!url || !box) return () => {}
+  let anim: { play(): void; pause(): void; stop(): void; destroy(): void; setSpeed(n: number): void; setDirection(d: 1 | -1): void; playSegments(seg: [number, number], force: boolean): void; totalFrames: number; addEventListener(ev: string, fn: () => void): void } | null = null
+  let gone = false
+  const offs: (() => void)[] = []
+  const trigger = String(s.trigger || 'arriving_to_viewport')
+  const loop = s.loop === 'yes'
+  const start = Number(s.start_point?.size ?? 0)
+  const end = Number(s.end_point?.size ?? 100)
+  const play = () => {
+    if (!anim) return
+    if (start > 0 || end < 100) anim.playSegments([Math.round((anim.totalFrames * start) / 100), Math.round((anim.totalFrames * end) / 100)], true)
+    else anim.play()
+  }
+  void import('lottie-web/build/player/lottie_light').then(({ default: player }) => {
+    if (gone) return
+    box.innerHTML = ''
+    anim = player.loadAnimation({ container: box, renderer: 'svg', loop, autoplay: false, path: url }) as unknown as typeof anim
+    if (!anim) return
+    anim.setSpeed(Number(s.play_speed?.size) || 1)
+    if (s.reverse === 'yes') anim.setDirection(-1)
+    anim.addEventListener('DOMLoaded', () => {
+      if (trigger === 'on_hover') {
+        const on = () => play()
+        const off = () => anim?.pause()
+        w.addEventListener('mouseenter', on)
+        w.addEventListener('mouseleave', off)
+        offs.push(() => (w.removeEventListener('mouseenter', on), w.removeEventListener('mouseleave', off)))
+      } else if (trigger === 'on_click') {
+        const on = () => play()
+        w.addEventListener('click', on)
+        offs.push(() => w.removeEventListener('click', on))
+      } else if (trigger === 'arriving_to_viewport' && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(([e]) => (e.isIntersecting ? play() : anim?.pause()))
+        io.observe(w)
+        offs.push(() => io.disconnect())
+      } else play()
+    })
+  })
+  return () => {
+    gone = true
+    offs.forEach((o) => o())
+    anim?.destroy()
+    anim = null
+  }
+}
+
 const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? null
 
 function video(w: HTMLElement) {
@@ -465,6 +528,8 @@ function video(w: HTMLElement) {
   if (!id || !holder) return () => {}
   const play = () => {
     holder.innerHTML = `<iframe class="elementor-video-iframe" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title="YouTube video" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${s.mute === 'yes' ? '&mute=1' : ''}" style="width:100%;height:100%;border:0"></iframe>`
+    // The holder takes the wrapper's (16:9) height, as Elementor's own player did by replacing it.
+    holder.style.height = '100%'
     if (overlay) overlay.remove()
   }
   if (!overlay) {
@@ -506,7 +571,11 @@ function form(f: HTMLFormElement) {
       msg.setAttribute('role', 'alert')
       msg.textContent = out.ok ? f.dataset.successMessage || 'Thank you! We will get back to you shortly.' : out.error || 'Something went wrong. Please try again.'
       f.appendChild(msg)
-      if (out.ok) f.reset()
+      if (out.ok) {
+        f.reset()
+        // Popups set to open after this form (src/components/site/popups).
+        document.dispatchEvent(new CustomEvent('kc:form-sent', { detail: { form: name, element: f } }))
+      }
     } finally {
       button?.removeAttribute('disabled')
     }

@@ -1,0 +1,143 @@
+/* Popups (src/components/site/popups/PopupHost.tsx): the browser's dialog window, sized and styled
+   by each popup's Look settings (CSS variables set on the dialog). */
+
+html:has(dialog.kc-popup[open]) {
+  overflow: hidden;
+}
+
+dialog.kc-popup {
+  width: min(var(--kc-popup-width, 640px), calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kc-popup-radius, 16px);
+  background: var(--kc-popup-bg, #fff);
+  color: inherit;
+  overflow: visible;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+}
+
+dialog.kc-popup::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+dialog.kc-popup--bottom {
+  margin-bottom: 16px;
+}
+
+.kc-popup__box {
+  position: relative;
+  max-height: calc(100dvh - 32px);
+  padding: var(--kc-popup-padding, 0);
+  overflow: auto;
+  border-radius: inherit;
+  overscroll-behavior: contain;
+}
+
+/* On the corner, so it never covers the popup's own content. */
+.kc-popup__close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+.kc-popup__close:hover,
+.kc-popup__close:focus-visible {
+  background: #fff;
+  color: #000;
+}
+
+/* The Elementor wrapper carries the page background (body rules): the popup sets its own. */
+.kc-popup .kc-el {
+  background: transparent;
+}
+
+/* Popups written in the CMS (no Elementor layout): plain text spacing. */
+.kc-popup__text {
+  padding: 32px 32px 8px;
+}
+
+.kc-popup__text:empty {
+  display: none;
+}
+
+.kc-popup__text > :first-child {
+  margin-top: 0;
+}
+
+.kc-popup__form {
+  padding: 8px 32px 32px;
+}
+
+/* Video popups: the video fills the window over a dark backdrop. */
+dialog.kc-popup--video {
+  background: #000;
+  box-shadow: none;
+}
+
+dialog.kc-popup--video::backdrop {
+  background: rgb(0 0 0 / 0.85);
+}
+
+dialog.kc-popup--video .kc-popup__close {
+  top: -44px;
+  right: 0;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.kc-popup--fade[open],
+  dialog.kc-popup--fade[open]::backdrop {
+    animation: kc-popup-fade 0.3s ease-out;
+  }
+
+  dialog.kc-popup--slideUp[open] {
+    animation: kc-popup-slide 0.4s ease-out;
+  }
+
+  dialog.kc-popup--zoom[open] {
+    animation: kc-popup-zoom 0.3s ease-out;
+  }
+
+  dialog.kc-popup--slideUp[open]::backdrop,
+  dialog.kc-popup--zoom[open]::backdrop {
+    animation: kc-popup-fade 0.3s ease-out;
+  }
+}
+
+@keyframes kc-popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kc-popup-slide {
+  from {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+}
+
+@keyframes kc-popup-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}

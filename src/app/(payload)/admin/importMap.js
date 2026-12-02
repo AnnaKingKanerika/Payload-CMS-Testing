@@ -52,6 +52,7 @@ import { ListView as ListView_379461f3ac57f35284ae1a86594df334 } from '../../../
 import { Shortcode as Shortcode_7da5a9b1c3d083aee3a5025af7a815f8 } from '../../../components/admin/Shortcode'
 import { BooleanCell as BooleanCell_b353e67bd28460401c49d9c1749b9d76 } from '../../../components/admin/BooleanCell'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { PopupLinkHelp as PopupLinkHelp_27bb233867c6236bed23f391644babe6 } from '../../../components/admin/PopupLinkHelp'
 import { ListingField as ListingField_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { ListingCell as ListingCell_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { MediaLibrary as MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35 } from '../../../components/admin/MediaLibrary'
@@ -79,6 +80,7 @@ import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components
 import { ColorScheme as ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78 } from '../../../components/admin/ColorScheme'
 import { AdminBar as AdminBar_2a333af2285cca14e47a2f1bbeec8788 } from '../../../components/admin/AdminBar'
 import { LockedByName as LockedByName_a628434115d88c055da09c3e571b8ca9 } from '../../../components/admin/LockedByName'
+import { AdminNavigationProgress as AdminNavigationProgress_a62ac8f7362534e5f864c61bdac321d4 } from '../../../components/admin/NavigationProgress'
 import { Icon as Icon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { Logo as Logo_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -143,6 +145,7 @@ export const importMap = {
   "/components/admin/Shortcode#Shortcode": Shortcode_7da5a9b1c3d083aee3a5025af7a815f8,
   "/components/admin/BooleanCell#BooleanCell": BooleanCell_b353e67bd28460401c49d9c1749b9d76,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "/components/admin/PopupLinkHelp#PopupLinkHelp": PopupLinkHelp_27bb233867c6236bed23f391644babe6,
   "/components/admin/CategoryListingLink#ListingField": ListingField_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/CategoryListingLink#ListingCell": ListingCell_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/MediaLibrary#MediaLibrary": MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35,
@@ -170,6 +173,7 @@ export const importMap = {
   "/components/admin/ColorScheme#ColorScheme": ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78,
   "/components/admin/AdminBar#AdminBar": AdminBar_2a333af2285cca14e47a2f1bbeec8788,
   "/components/admin/LockedByName#LockedByName": LockedByName_a628434115d88c055da09c3e571b8ca9,
+  "/components/admin/NavigationProgress#AdminNavigationProgress": AdminNavigationProgress_a62ac8f7362534e5f864c61bdac321d4,
   "/components/admin/Brand#Icon": Icon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#Logo": Logo_81fda60f3e3709e861f40982a767707d,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,

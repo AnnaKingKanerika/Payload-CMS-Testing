@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { getPayloadClient, isPreview } from '@/lib/site/data'
+import { isPreview } from '@/lib/site/data'
 
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import '@/blocks/blocks.css'
@@ -8,10 +8,10 @@ import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSection
 
 import { ELEMENTOR_ASSETS_VERSION } from './assetsVersion'
 import { ElementorInteractions } from './ElementorInteractions'
-import { renderElementor, type MediaInfo, type TemplateInfo } from './render'
+import { idOf, loadElementorLookups } from './lookups'
+import { renderElementor } from './render'
 
 type Content = Parameters<typeof renderElementor>[0]
-type TemplateDoc = { id: number; _status?: string; templateType?: string; block?: { content?: Content; elementor?: { wpId?: number | null; css?: string | null } | null } | null }
 
 /**
  * Elementor templates drawn with the site's own Reusable Container instead (one component used
@@ -20,28 +20,6 @@ type TemplateDoc = { id: number; _status?: string; templateType?: string; block?
  */
 const SHARED_SECTIONS: Record<number, string> = {
   662: GET_STARTED_CONTAINER,
-}
-
-const idOf = (v: unknown): number | null =>
-  typeof v === 'number' ? v : v && typeof v === 'object' && typeof (v as { id?: unknown }).id === 'number' ? (v as { id: number }).id : null
-
-/** Media and Reuse Template ids used anywhere in a layout (any depth). */
-function collect(value: unknown, media: Set<number>, templates: Set<number>) {
-  if (!value || typeof value !== 'object') return
-  if (Array.isArray(value)) return value.forEach((v) => collect(v, media, templates))
-  const o = value as Record<string, unknown>
-  if (o.type === 'block' && o.fields && typeof o.fields === 'object') {
-    const f = o.fields as Record<string, unknown>
-    const image = idOf(f.image)
-    if (image) media.add(image)
-    const template = idOf(f.template)
-    if (template) templates.add(template)
-    for (const it of (f.items as { image?: unknown }[] | undefined) ?? []) {
-      const i = idOf(it?.image)
-      if (i) media.add(i)
-    }
-  }
-  for (const v of Object.values(o)) collect(v, media, templates)
 }
 
 /**
@@ -62,46 +40,8 @@ export async function ElementorContent({
   bodyClasses?: string | null
   css?: string | null
 }) {
-  const payload = await getPayloadClient()
   const draft = await isPreview()
-  const mediaIds = new Set<number>()
-  const templateIds = new Set<number>()
-  collect(content, mediaIds, templateIds)
-
-  // Templates (and the templates / media they use in turn).
-  const templates = new Map<number, TemplateInfo & { css?: string | null }>()
-  let pending = [...templateIds]
-  while (pending.length) {
-    const { docs } = await payload.find({ collection: 'reuse-templates', where: { id: { in: pending } }, depth: 0, limit: pending.length, draft, overrideAccess: true })
-    pending = []
-    for (const d of docs as unknown as TemplateDoc[]) {
-      if (d.templateType !== 'block' || (!draft && d._status !== 'published')) continue
-      templates.set(d.id, { content: d.block?.content, wpId: d.block?.elementor?.wpId, css: d.block?.elementor?.css })
-      const more = new Set<number>()
-      collect(d.block?.content, mediaIds, more)
-      for (const t of more) if (!templates.has(t) && !templateIds.has(t)) (templateIds.add(t), pending.push(t))
-    }
-  }
-
-  const media = new Map<number, MediaInfo>()
-  if (mediaIds.size) {
-    const { docs } = await payload.find({ collection: 'media', where: { id: { in: [...mediaIds] } }, depth: 0, limit: mediaIds.size, overrideAccess: true })
-    for (const d of docs as unknown as { id: number; url?: string | null; alt?: string | null; width?: number | null; height?: number | null }[]) {
-      if (d.url) media.set(d.id, { url: d.url, alt: d.alt, width: d.width, height: d.height })
-    }
-  }
-
-  const lookups = {
-    pageTitle,
-    media: (v: unknown) => {
-      const id = idOf(v)
-      return id ? (media.get(id) ?? null) : null
-    },
-    template: (v: unknown) => {
-      const id = idOf(v)
-      return id ? (templates.get(id) ?? null) : null
-    },
-  }
+  const { lookups, templates } = await loadElementorLookups(content, { draft, pageTitle })
 
   // The layout in parts: Elementor sections, and in between the site's shared sections (a
   // top-level section that only calls one of the SHARED_SECTIONS templates).
