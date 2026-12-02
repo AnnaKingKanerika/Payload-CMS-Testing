@@ -1,0 +1,28 @@
+import fallback from './media-fallback.json'
+
+/**
+ * Media files whose storage cannot serve them (Vercel Blob suspended or unreachable: an empty 204,
+ * a 4xx/5xx answer) are sent, with a temporary redirect, to the same file on kanerika.com, where it
+ * was copied from. media-fallback.json: Payload filename → original WordPress upload URL (built from
+ * the import's WordPress snapshot). Files that came from nowhere else (uploaded in the CMS) have
+ * no fallback. When storage works, nothing here runs.
+ */
+const MAP = fallback as Record<string, string>
+const FILE = /^\/api\/media\/file\/([^/?#]+)$/
+
+export function withMediaFallback<C>(handler: (req: Request, ctx: C) => Promise<Response>) {
+  return async (req: Request, ctx: C): Promise<Response> => {
+    const name = new URL(req.url).pathname.match(FILE)?.[1]
+    const res = await handler(req, ctx)
+    if (!name || (res.status !== 204 && res.status < 400)) return res
+    let file = name
+    try {
+      file = decodeURIComponent(name)
+    } catch {
+      /* keep as is */
+    }
+    const url = MAP[file]
+    if (!url) return res
+    return new Response(null, { status: 307, headers: { Location: url, 'Cache-Control': 'public, max-age=300' } })
+  }
+}

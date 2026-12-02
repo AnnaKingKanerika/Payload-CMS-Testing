@@ -11,7 +11,10 @@ import {
   REST_PUT,
 } from '@payloadcms/next/routes'
 
-export const GET = REST_GET(config)
+import { withMediaFallback } from '@/lib/mediaFallback'
+
+// Media files storage cannot serve go to their original copy on kanerika.com (src/lib/mediaFallback.ts).
+export const GET = withMediaFallback(REST_GET(config))
 export const POST = REST_POST(config)
 export const DELETE = REST_DELETE(config)
 export const PATCH = REST_PATCH(config)
