@@ -21,6 +21,7 @@ export function ElementorInteractions() {
       root.querySelectorAll<HTMLElement>('.elementor-widget-n-tabs').forEach((w) => cleanups.push(tabs(w)))
       root.querySelectorAll<HTMLElement>('.elementor-widget-n-accordion').forEach((w) => cleanups.push(nestedAccordion(w)))
       root.querySelectorAll<HTMLElement>('.elementor-widget-accordion, .elementor-widget-toggle').forEach((w) => cleanups.push(classicAccordion(w)))
+      root.querySelectorAll<HTMLElement>('.accordion-section.local_pages').forEach((s) => cleanups.push(faqPages(s)))
       root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
       root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
       root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
@@ -158,6 +159,108 @@ function nestedAccordion(w: HTMLElement) {
   }
   items.forEach((d) => d.addEventListener('toggle', onToggle))
   return () => items.forEach((d) => d.removeEventListener('toggle', onToggle))
+}
+
+/**
+ * FAQ sections in pages (".accordion-section.local_pages" around a ".loadMore-accordion"), as
+ * kanerika.com's Custom Code snippet does: 10 questions a page with Previous / numbers / Next
+ * (fewer numbers on phones), every answer closed, and the category buttons (".faq-btn" in a
+ * ".category_buttons" before it) filtering questions by their title. Button styles: the site's
+ * Additional CSS (.accordion-pagination, .accordion-page-btn).
+ */
+function faqPages(section: HTMLElement) {
+  const PER_PAGE = 10
+  const accordion = section.querySelector<HTMLElement>('.loadMore-accordion')
+  const all = [...(accordion?.querySelectorAll<HTMLDetailsElement>('.e-n-accordion .e-n-accordion-item') ?? [])]
+  if (!accordion || !all.length) return () => {}
+  let shown = all
+  let current = 1
+  const bar = document.createElement('div')
+  bar.className = 'accordion-pagination'
+  bar.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:20px 10px'
+  const button = (text: string) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'accordion-page-btn'
+    b.textContent = text
+    return b
+  }
+  const prev = button('Previous')
+  const next = button('Next')
+  const numbers = document.createElement('div')
+  numbers.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;justify-content:center'
+  bar.append(prev, numbers, next)
+  accordion.after(bar)
+
+  const pages = () => Math.ceil(shown.length / PER_PAGE)
+  const mobile = () => window.innerWidth <= 768
+  const number = (n: number) => {
+    const b = button(String(n))
+    if (n === current) b.classList.add('active')
+    b.addEventListener('click', () => show(n, true))
+    numbers.append(b)
+  }
+  const dots = () => {
+    const s = document.createElement('span')
+    s.textContent = '...'
+    s.style.cssText = 'padding:8px 12px;color:#04264d'
+    numbers.append(s)
+  }
+  const update = () => {
+    const total = pages()
+    bar.style.display = total <= 1 ? 'none' : 'flex'
+    if (total <= 1) return
+    numbers.replaceChildren()
+    if (mobile()) {
+      number(current)
+      if (current < total) (dots(), number(total))
+    } else {
+      let from = Math.max(1, current - 2)
+      let to = Math.min(total, current + 2)
+      if (current <= 3) to = Math.min(5, total)
+      if (current >= total - 2) from = Math.max(1, total - 4)
+      if (from > 1) (number(1), from > 2 && dots())
+      for (let i = from; i <= to; i++) number(i)
+      if (to < total) (to < total - 1 && dots(), number(total))
+    }
+    prev.disabled = current === 1
+    next.disabled = current === total
+    prev.textContent = mobile() ? 'Prev' : 'Previous'
+  }
+  const show = (n: number, scroll: boolean) => {
+    current = n
+    const start = (n - 1) * PER_PAGE
+    all.forEach((d) => ((d.style.display = 'none'), (d.open = false)))
+    shown.slice(start, start + PER_PAGE).forEach((d) => (d.style.display = 'block'))
+    update()
+    if (scroll) window.scrollTo({ top: accordion.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' })
+  }
+  const onPrev = () => current > 1 && show(current - 1, true)
+  const onNext = () => current < pages() && show(current + 1, true)
+  prev.addEventListener('click', onPrev)
+  next.addEventListener('click', onNext)
+
+  // Category buttons: the nearest ".category_buttons" before the accordion.
+  let filters = accordion.previousElementSibling
+  while (filters && !filters.classList.contains('category_buttons')) filters = filters.previousElementSibling
+  const filterButtons = [...(filters?.querySelectorAll<HTMLElement>('.faq-btn') ?? [])]
+  const onFilter = (e: Event) => {
+    const b = e.currentTarget as HTMLElement
+    filterButtons.forEach((o) => o.classList.toggle('active', o === b))
+    const text = b.querySelector('.elementor-button-text')?.textContent?.trim()
+    if (!text) return
+    shown = text === 'All' ? all : all.filter((d) => d.querySelector('.e-n-accordion-item-title-text')?.textContent?.includes(text))
+    show(1, false)
+  }
+  filterButtons.forEach((b) => b.addEventListener('click', onFilter))
+  window.addEventListener('resize', update)
+  show(1, false)
+  return () => {
+    window.removeEventListener('resize', update)
+    filterButtons.forEach((b) => b.removeEventListener('click', onFilter))
+    bar.remove()
+    all.forEach((d) => (d.style.display = ''))
+  }
 }
 
 function classicAccordion(w: HTMLElement) {

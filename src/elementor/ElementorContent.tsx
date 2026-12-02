@@ -166,6 +166,13 @@ export async function ElementorContent({
       <link href={`/elementor/base-pre.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
       <style dangerouslySetInnerHTML={{ __html: allCss }} />
       <link href={`/elementor/base-post.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
+      {/*
+        A page's "body { height: 100vh }" (the AI agents' upload tool) is harmless on WordPress: the
+        page scrolls past the body. Here body rules style the content wrapper, and a fixed height
+        would let the content spill over the sections after it (the shared Get Started form). The
+        wrapper always takes its content's height.
+      */}
+      <style dangerouslySetInnerHTML={{ __html: '.kc-el{height:auto!important;min-height:0!important;max-height:none!important}' }} />
       {/* The site-wide voice-to-text button on form message fields (ElementorInteractions). */}
       <link href={`/elementor/voice-input.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
       {parts.map((part, i) =>

@@ -21,6 +21,8 @@ const SKIP_INLINE = new Set(['wp-img-auto-sizes-contain-inline-css', 'wp-emoji-s
 const SAFELIST = [
   /^swiper/, /^e-n-/, /^e-active/, /active$/, /^is-/, /open/, /^e-collapsed/, /^elementor-active/, /^elementor-tab/,
   /^e-con/, /^e-flex/, /^e-grid/, /^animated/, /^elementor-animation/, /^fadeIn/, /^slideIn/, /^e-lottie/, /^kc-/,
+  // Built by the FAQ pagination (ElementorInteractions faqPages).
+  /^accordion-pag/,
 ]
 
 /** Stylesheets and inline styles in the order they appear in the page's <head>/<body>. */
