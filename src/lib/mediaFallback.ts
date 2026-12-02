@@ -21,7 +21,8 @@ export function withMediaFallback<C>(handler: (req: Request, ctx: C) => Promise<
     } catch {
       /* keep as is */
     }
-    const url = MAP[file]
+    // A resized copy ("photo-300x200.webp"): the original image it was made from.
+    const url = MAP[file] ?? MAP[file.replace(/-\d+x\d+(?=\.[a-z0-9]+$)/i, '')]
     if (!url) return res
     return new Response(null, { status: 307, headers: { Location: url, 'Cache-Control': 'public, max-age=300' } })
   }
