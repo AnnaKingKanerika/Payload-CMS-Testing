@@ -144,6 +144,9 @@ export const Media: CollectionConfig = {
     beforeChange: [setUploader],
   },
   upload: {
+    // Without Vercel Blob, files go to ./media; MEDIA_DIR sends a script's files elsewhere (a
+    // production import run while Blob is unavailable must not mix its files with local ones).
+    ...(process.env.MEDIA_DIR ? { staticDir: process.env.MEDIA_DIR } : {}),
     // All image and video formats; their size limits are set in Media > Media Settings.
     // audio/*: the Audio and Playlist blocks of the editor.
     mimeTypes: ['image/*', 'video/*', 'audio/*', 'application/pdf', 'application/json'],
