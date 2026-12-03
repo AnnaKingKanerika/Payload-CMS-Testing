@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import type { Media as MediaType, Post } from '@/payload-types'
@@ -9,6 +8,7 @@ import { mediaURL } from '../../Media'
 import { InfoCard } from '../ListingPage'
 import { NoInspect } from './NoInspect'
 import { GatedDownload } from './GatedDownload'
+import { Crumbs } from './articleParts'
 import '../listing-page.css'
 import './post-page.css'
 
@@ -37,12 +37,6 @@ async function sidebarPosts(post: Post, categoryIds: number[], count: number) {
   })
   return docs as Post[]
 }
-
-const Chevron = () => (
-  <svg aria-hidden="true" className="pp-crumbs__sep" height="13" viewBox="0 0 8 13" width="8">
-    <path d="m1.5 1.5 5 5-5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-  </svg>
-)
 
 /**
  * Infographic post (Elementor "Infographic Single Page" 90073): breadcrumbs, then two columns.
@@ -80,17 +74,7 @@ export async function InfographicPost({ post, template }: { post: Post; template
     <article className="pp pp--infographic">
       <NoInspect />
       <div className="container pp-wrap">
-        <nav aria-label="Breadcrumb" className="pp-crumbs">
-          <Link href="/">Home</Link>
-          <Chevron />
-          {category ? (
-            <>
-              <Link href={termPath(linker, 'categories', category)}>{category.name}</Link>
-              <Chevron />
-            </>
-          ) : null}
-          <span aria-current="page">{post.title}</span>
-        </nav>
+        <Crumbs category={category ? { name: category.name, href: termPath(linker, 'categories', category) } : undefined} className="pp-crumbs" title={post.title} />
 
         <div className={showSide ? 'pp-cols' : undefined}>
           <div className="pp-main">

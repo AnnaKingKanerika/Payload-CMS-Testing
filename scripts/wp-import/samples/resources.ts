@@ -180,7 +180,7 @@ async function main() {
         const url = typeof acf.datasheet_download_link === 'string' ? acf.datasheet_download_link : ''
         if (/kanerika\.com\/wp-content\/uploads\/.+\.pdf$/i.test(url)) {
           extra.datasheet_pdf = (await media.toMedia({ __media: url, alt: `${wp.title.raw} (datasheet)` })) ?? undefined
-        } else if (url) extra.datasheet_download_link = url
+        } else if (url) console.log(`    ! datasheet file is not a kanerika.com PDF (${url}): upload it as the Datasheet PDF`)
       }
 
       const y = wp.yoast_head_json ?? {}

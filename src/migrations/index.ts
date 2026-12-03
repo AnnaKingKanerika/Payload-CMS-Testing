@@ -12,6 +12,7 @@ import * as migration_20261126_223802_elementor_layout from './20261126_223802_e
 import * as migration_20261127_080205_additional_css from './20261127_080205_additional_css';
 import * as migration_20261130_161305_author_slug from './20261130_161305_author_slug';
 import * as migration_20261202_082055_popups from './20261202_082055_popups';
+import * as migration_20261203_141706_remove_download_links from './20261203_141706_remove_download_links';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261202_082055_popups.up,
     down: migration_20261202_082055_popups.down,
-    name: '20261202_082055_popups'
+    name: '20261202_082055_popups',
+  },
+  {
+    up: migration_20261203_141706_remove_download_links.up,
+    down: migration_20261203_141706_remove_download_links.down,
+    name: '20261203_141706_remove_download_links'
   },
 ];

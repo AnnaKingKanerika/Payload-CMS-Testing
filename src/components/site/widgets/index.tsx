@@ -5,7 +5,7 @@ import type { Where } from 'payload'
 import type { Media as MediaType } from '@/payload-types'
 import { getLinker, getPayloadClient, getSiteTemplates, isPreview, latest } from '@/lib/site/data'
 import { docPath, termPath, type Linker } from '@/lib/site/routes'
-import type { ArchivesProps, CalendarProps, LatestPostsProps, PageListProps, RssProps, TagCloudProps, TermsListProps } from '@/blocks/widgets/previews'
+import type { ArchivesProps, CalendarProps, LatestPostsProps, PageListProps, RssProps, TermsListProps } from '@/blocks/widgets/previews'
 import { type CustomHtmlProps, SocialIconsBlock, type SocialIconsProps } from '@/blocks/widgets/static'
 
 import { formatDate } from '../blocks'
@@ -230,34 +230,6 @@ export async function TermsListWidget({ title, taxonomy, showCount, hierarchical
   )
 }
 
-/** Tag Cloud: terms sized by how many published posts use them (8pt to 22pt, as WordPress). */
-export async function TagCloudWidget({ title, taxonomy, limit, showCount }: TagCloudProps) {
-  const tax: Taxonomy = taxonomy === 'categories' ? 'categories' : 'tags'
-  const linker = await getLinker()
-  const terms = (await termsOf(tax, linker))
-    .filter((t) => t.count > 0)
-    .sort((a, b) => b.count - a.count)
-    .slice(0, limit || 30)
-    .sort((a, b) => a.name.localeCompare(b.name))
-  if (!terms.length) return null
-  const min = Math.min(...terms.map((t) => t.count))
-  const max = Math.max(...terms.map((t) => t.count))
-  const size = (n: number) => (max === min ? 13 : 8 + ((n - min) / (max - min)) * 14)
-  return (
-    <div className="kb-w kb-w-cloud">
-      <Heading title={title} />
-      <p className="kb-w-cloud__items">
-        {terms.map((t) => (
-          <Link href={t.href as string} key={t.id} style={{ fontSize: `${size(t.count).toFixed(1)}pt` }}>
-            {t.name}
-            {showCount ? <span className="kb-w-count"> ({t.count})</span> : null}
-          </Link>
-        ))}
-      </p>
-    </div>
-  )
-}
-
 /** Latest Posts: the newest posts (optionally of some categories), as a list or a grid. */
 export async function LatestPostsWidget({ title, count, categories, layout, columns, showImage, showDate, showExcerpt }: LatestPostsProps) {
   const ids = ((categories as unknown[] | null | undefined) ?? []).map((c) => (typeof c === 'object' && c ? (c as { id: number }).id : (c as number)))
@@ -398,7 +370,6 @@ export const WIDGET_RENDERERS: Record<string, (props: Record<string, unknown>) =
   calendar: (p) => <CalendarWidget {...(p as CalendarProps)} />,
   termsList: (p) => <TermsListWidget {...(p as TermsListProps)} />,
   categoriesList: (p) => <TermsListWidget {...(p as TermsListProps)} taxonomy="categories" />,
-  tagCloud: (p) => <TagCloudWidget {...(p as TagCloudProps)} />,
   latestPosts: (p) => <LatestPostsWidget {...(p as LatestPostsProps)} />,
   pageList: (p) => <PageListWidget {...(p as PageListProps)} />,
   rss: (p) => <RssWidget {...(p as RssProps)} />,

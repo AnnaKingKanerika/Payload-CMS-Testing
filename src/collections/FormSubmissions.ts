@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { editorsOnly, loggedIn } from '../access'
+import { trackingField } from '../fields/tracking'
 
 /**
  * OLD list, no longer written to: the website's forms now save in Payload Form → Submissions
@@ -60,30 +61,6 @@ export const FormSubmissions: CollectionConfig = {
       ],
     },
     { name: 'consent', label: 'Agreed to marketing messages', type: 'checkbox', admin: { readOnly: true } },
-    {
-      // The Elementor forms' hidden fields: where the visitor came from (ads / campaigns).
-      name: 'tracking',
-      label: 'Campaign tracking (UTM / GCLID)',
-      type: 'group',
-      admin: { readOnly: true },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            { name: 'utm_source', label: 'UTM Source', type: 'text', admin: { width: '33%' } },
-            { name: 'utm_medium', label: 'UTM Medium', type: 'text', admin: { width: '33%' } },
-            { name: 'utm_campaign', label: 'UTM Campaign', type: 'text', admin: { width: '34%' } },
-          ],
-        },
-        {
-          type: 'row',
-          fields: [
-            { name: 'utm_term', label: 'UTM Term', type: 'text', admin: { width: '33%' } },
-            { name: 'utm_content', label: 'UTM Content', type: 'text', admin: { width: '33%' } },
-            { name: 'gclid', label: 'GCLID', type: 'text', admin: { width: '34%' } },
-          ],
-        },
-      ],
-    },
+    trackingField(),
   ],
 }

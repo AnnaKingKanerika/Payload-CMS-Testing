@@ -1,30 +1,10 @@
+@use '../dialog' as *;
+
 // "The URL changed: add a redirect?" prompt (WordPress / Yoast style dialog).
 .kc-redirect-prompt {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgb(0 0 0 / 45%);
+  @include dialog(560px);
 
   &__box {
-    width: min(560px, 100%);
-    padding: 24px 28px;
-    border-radius: 6px;
-    background: #fff;
-    box-shadow: 0 10px 40px rgb(0 0 0 / 25%);
-    color: #1d2327;
-    font-size: 14px;
-    line-height: 1.5;
-
-    h2 {
-      margin: 0 0 10px;
-      font-size: 20px;
-      font-weight: 600;
-    }
-
     p {
       margin: 0 0 14px;
     }

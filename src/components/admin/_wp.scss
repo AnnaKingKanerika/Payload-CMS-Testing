@@ -1,0 +1,37 @@
+// WordPress admin colours and the notice bar, shared by the list screens (ListView, MediaLibrary).
+$wp-border: #c3c4c7;
+$wp-link: var(--kc-scheme-button, #2271b1);
+$wp-text: #1d2327;
+$wp-muted: #646970;
+
+// WordPress admin notice: white bar with a coloured left edge (--success / --error) and a close button.
+@mixin wp-notice($margin-bottom) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $margin-bottom;
+  padding: 2px 12px;
+  border: 1px solid $wp-border;
+  border-left-width: 4px;
+  background: #fff;
+
+  p {
+    margin: 8px 0;
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: $wp-muted;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  &--success {
+    border-left-color: #00a32a;
+  }
+
+  &--error {
+    border-left-color: #d63638;
+  }
+}

@@ -105,11 +105,3 @@ export const RssPreview = (p: RssProps) => (
     title={p.title || 'RSS'}
   />
 )
-
-export type TagCloudProps = { title?: string | null; taxonomy?: string | null; limit?: number | null; showCount?: boolean | null }
-export const TagCloudPreview = (p: TagCloudProps) => (
-  <WidgetSummary
-    lines={[p.taxonomy === 'categories' ? 'Categories' : 'Tags', `Up to ${p.limit || 30}, sized by how many posts use them`, yes(p.showCount, 'With post counts')]}
-    title={p.title || 'Tag Cloud'}
-  />
-)

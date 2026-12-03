@@ -5,6 +5,21 @@ $border: #e0e0e0;
 $text: #1e1e1e;
 $accent: #3858e9;
 
+// Hover / keyboard focus of a block tile (inserter grid and the results list).
+@mixin tile-hover {
+  &:hover,
+  &:focus-visible {
+    border-color: $border;
+    background: #f6f7f7;
+    color: $accent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $accent;
+    outline-offset: -2px;
+  }
+}
+
 .kc-ins {
   display: none;
 }
@@ -115,17 +130,7 @@ $accent: #3858e9;
   cursor: pointer;
   user-select: none;
 
-  &:hover,
-  &:focus-visible {
-    border-color: $border;
-    background: #f6f7f7;
-    color: $accent;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $accent;
-    outline-offset: -2px;
-  }
+  @include tile-hover;
 
   // On hover / keyboard focus the name gives way to an "Insert" pill (same place, same height).
   // The whole box is clickable.
@@ -318,17 +323,7 @@ $accent: #3858e9;
   text-align: center;
   cursor: pointer;
 
-  &:hover,
-  &:focus-visible {
-    border-color: $border;
-    background: #f6f7f7;
-    color: $accent;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $accent;
-    outline-offset: -2px;
-  }
+  @include tile-hover;
 }
 
 .kc-qi__label {

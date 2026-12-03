@@ -197,6 +197,23 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
 
   const colCount = 2 + visible.length
 
+  // Column headings: shown above and below the table, as on WordPress list screens.
+  const headRow = (
+    <tr>
+      <th className={`${cls}__check`} scope="col">
+        <input aria-label="Select all" checked={allChecked} onChange={toggleAll} type="checkbox" />
+      </th>
+      <th className={`${cls}__col-title`} scope="col">
+        {sortLink('title', 'Title')}
+      </th>
+      {visible.map((c) => (
+        <th className={`${cls}__col-${c.key}`} key={c.key} scope="col">
+          {c.key === 'date' ? sortLink('date', 'Date') : c.label}
+        </th>
+      ))}
+    </tr>
+  )
+
   return (
     <Gutter className={cls}>
       {/* Screen Options */}
@@ -310,19 +327,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
       <div className={`${cls}__table-wrap`}>
         <table className={`${cls}__table${prefs.mode === 'extended' ? ` ${cls}__table--extended` : ''}`}>
           <thead>
-            <tr>
-              <th className={`${cls}__check`} scope="col">
-                <input aria-label="Select all" checked={allChecked} onChange={toggleAll} type="checkbox" />
-              </th>
-              <th className={`${cls}__col-title`} scope="col">
-                {sortLink('title', 'Title')}
-              </th>
-              {visible.map((c) => (
-                <th className={`${cls}__col-${c.key}`} key={c.key} scope="col">
-                  {c.key === 'date' ? sortLink('date', 'Date') : c.label}
-                </th>
-              ))}
-            </tr>
+            {headRow}
           </thead>
           <tbody>
             {data.rows.length === 0 ? (
@@ -443,19 +448,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
             )}
           </tbody>
           <tfoot>
-            <tr>
-              <th className={`${cls}__check`} scope="col">
-                <input aria-label="Select all" checked={allChecked} onChange={toggleAll} type="checkbox" />
-              </th>
-              <th className={`${cls}__col-title`} scope="col">
-                {sortLink('title', 'Title')}
-              </th>
-              {visible.map((c) => (
-                <th className={`${cls}__col-${c.key}`} key={c.key} scope="col">
-                  {c.key === 'date' ? sortLink('date', 'Date') : c.label}
-                </th>
-              ))}
-            </tr>
+            {headRow}
           </tfoot>
         </table>
       </div>

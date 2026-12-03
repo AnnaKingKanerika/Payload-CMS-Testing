@@ -2265,10 +2265,6 @@ export interface Checklist {
    */
   checklist_pdf?: (number | null) | Media;
   /**
-   * Only needed when the file is somewhere else. The PDF above is used first.
-   */
-  checklist_download_link?: string | null;
-  /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
@@ -2345,10 +2341,6 @@ export interface DataSheet {
    * Visitors get this file after filling in the download form (it opens in a new tab).
    */
   datasheet_pdf?: (number | null) | Media;
-  /**
-   * Only needed when the file is somewhere else. The PDF above is used first.
-   */
-  datasheet_download_link?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -4165,7 +4157,6 @@ export interface ChecklistsSelect<T extends boolean = true> {
   title?: T;
   content?: T;
   checklist_pdf?: T;
-  checklist_download_link?: T;
   generateSlug?: T;
   slug?: T;
   publishedAt?: T;
@@ -4214,7 +4205,6 @@ export interface DataSheetsSelect<T extends boolean = true> {
   title?: T;
   content?: T;
   datasheet_pdf?: T;
-  datasheet_download_link?: T;
   generateSlug?: T;
   slug?: T;
   publishedAt?: T;

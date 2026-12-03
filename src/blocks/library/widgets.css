@@ -114,16 +114,6 @@
   font-weight: 700;
 }
 
-/* Tag cloud */
-.kb-w-cloud .kb-w-cloud__items {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3em 0.8em;
-  margin: 0;
-  line-height: 1.4;
-}
-
 /* Latest posts */
 .kb-w .kb-w-latest__list,
 .kb-w .kb-w-latest__grid {

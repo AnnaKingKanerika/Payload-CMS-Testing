@@ -9,7 +9,7 @@ import { docPath, type Linker } from '@/lib/site/routes'
 import { formatDate } from '../../blocks'
 import { Media } from '../../Media'
 
-/** Pieces shared by the Glossary, Newsroom and Listing blog post pages. */
+/** Pieces shared by the post pages (Blog, Glossary, Newsroom, Listing blog, Infographic, Whitepaper). */
 
 export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://kanerika.com').replace(/\/$/, '')
 
@@ -25,10 +25,10 @@ export const ArrowRight = () => (
   </svg>
 )
 
-/** Home › category › post title. */
-export function Crumbs({ category, title, className = '' }: { category?: { name: string; href: string }; title: string; className?: string }) {
+/** Home › category › post title. `className`: the nav's classes (each post template has its own look). */
+export function Crumbs({ category, title, className = 'pp-crumbs pp-crumbs--wp ap-crumbs' }: { category?: { name: string; href: string }; title: string; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={`pp-crumbs pp-crumbs--wp ap-crumbs ${className}`}>
+    <nav aria-label="Breadcrumb" className={className}>
       <Link href="/">Home</Link>
       <Chevron />
       {category ? (
@@ -91,20 +91,20 @@ export async function latestPosts(categoryIds: number[], excludeId: number, coun
 }
 
 /** Elementor Posts widget, "Cards" skin: image, date, title, Read More. The whole card is the link. */
-export function PostCard({ post, linker, readMore, className = '' }: { post: Post; linker: Linker; readMore?: string | null; className?: string }) {
+export function PostCard({ post, linker, readMore, className = '', prefix = 'ap' }: { post: Post; linker: Linker; readMore?: string | null; className?: string; prefix?: 'ap' | 'bp' }) {
   return (
-    <article className={`ap-card ${className}`}>
-      <div className="ap-card__image">
+    <article className={`${prefix}-card${className ? ` ${className}` : ''}`}>
+      <div className={`${prefix}-card__image`}>
         <Media media={post.featuredImage as MediaType} size="medium" />
       </div>
-      <div className="ap-card__body">
-        {post.publishedAt ? <time className="ap-card__date">{formatDate(post.publishedAt)}</time> : null}
-        <h3 className="ap-card__title">
+      <div className={`${prefix}-card__body`}>
+        {post.publishedAt ? <time className={`${prefix}-card__date`}>{formatDate(post.publishedAt)}</time> : null}
+        <h3 className={`${prefix}-card__title`}>
           <Link className="bl-stretch" href={docPath(linker, 'posts', post)}>
             {post.title}
           </Link>
         </h3>
-        <span className="ap-card__more">
+        <span className={`${prefix}-card__more`}>
           {readMore || 'Read More'} <ArrowRight />
         </span>
       </div>

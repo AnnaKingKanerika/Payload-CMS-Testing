@@ -12,7 +12,7 @@ import { Media, mediaURL } from '../../Media'
 import { anchorId, headingsOf, plainText, RichText } from '../../RichText'
 import { SmartLink } from '../../SmartLink'
 import { BlogToc } from './BlogToc'
-import { PostCard } from './articleParts'
+import { ArrowRight, Crumbs, PostCard, SITE } from './articleParts'
 import { RelatedCarousel } from './RelatedCarousel'
 import { YouTube } from '@/sections/media'
 import '../listing-page.css'
@@ -20,20 +20,7 @@ import './post-page.css'
 import './blog-post.css'
 
 const DEFAULT_AVATAR = '/brand/default-avatar.svg'
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://kanerika.com').replace(/\/$/, '')
 const FAQ_HEADING = 'Frequently Asked Questions'
-
-const Chevron = () => (
-  <svg aria-hidden="true" className="pp-crumbs__sep" height="13" viewBox="0 0 8 13" width="8">
-    <path d="m1.5 1.5 5 5-5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-  </svg>
-)
-
-const ArrowRight = () => (
-  <svg aria-hidden="true" height="14" viewBox="0 0 16 14" width="16">
-    <path d="M1 7h13M8.5 1.5 14 7l-5.5 5.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-  </svg>
-)
 
 /** Public details of an author / reviewer (no e-mail or account data). */
 type Person = { name: string; designation?: string | null; bio?: string | null; photo: string; profile?: string | null }
@@ -194,17 +181,7 @@ export async function BlogPost({ post, template, variant = 'blog' }: { post: Pos
   return (
     <article className={`pp bp${listing ? ' bp--listing' : ''}`}>
       <div className="container pp-wrap bp-wrap">
-        <nav aria-label="Breadcrumb" className="pp-crumbs pp-crumbs--wp bp-crumbs">
-          <Link href="/">Home</Link>
-          <Chevron />
-          {category ? (
-            <>
-              <Link href={termPath(linker, 'categories', category)}>{category.name}</Link>
-              <Chevron />
-            </>
-          ) : null}
-          <span aria-current="page">{post.title}</span>
-        </nav>
+        <Crumbs category={category ? { name: category.name, href: termPath(linker, 'categories', category) } : undefined} className="pp-crumbs pp-crumbs--wp bp-crumbs" title={post.title} />
 
         {listing ? <div className="bp-top">{head}</div> : null}
 
@@ -303,22 +280,7 @@ export async function BlogPost({ post, template, variant = 'blog' }: { post: Pos
               ) : related.length ? (
                 <RelatedCarousel label={t.relatedHeading || 'Related resources'}>
                   {related.map((r) => (
-                    <article className="bp-card" key={r.id}>
-                      <div className="bp-card__image">
-                        <Media media={r.featuredImage as MediaType} size="medium" />
-                      </div>
-                      <div className="bp-card__body">
-                        {r.publishedAt ? <time className="bp-card__date">{formatDate(r.publishedAt)}</time> : null}
-                        <h3 className="bp-card__title">
-                          <Link className="bl-stretch" href={docPath(linker, 'posts', r)}>
-                            {r.title}
-                          </Link>
-                        </h3>
-                        <span className="bp-card__more">
-                          {t.readMoreLabel || 'Read More'} <ArrowRight />
-                        </span>
-                      </div>
-                    </article>
+                    <PostCard key={r.id} linker={linker} post={r} prefix="bp" readMore={t.readMoreLabel} />
                   ))}
                 </RelatedCarousel>
               ) : null}

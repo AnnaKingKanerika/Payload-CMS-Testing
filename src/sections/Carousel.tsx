@@ -4,8 +4,8 @@ import React, { Children, useCallback, useEffect, useRef, useState } from 'react
 
 export type PerView = { desktop?: number | null; tablet?: number | null; mobile?: number | null } | null | undefined
 
-const Chevron = ({ dir }: { dir: 'prev' | 'next' }) => (
-  <svg aria-hidden="true" fill="none" height="24" viewBox="0 0 24 24" width="24">
+const Chevron = ({ dir, size }: { dir: 'prev' | 'next'; size: number }) => (
+  <svg aria-hidden="true" fill="none" height={size} viewBox="0 0 24 24" width={size}>
     <path d={dir === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" />
   </svg>
 )
@@ -34,6 +34,8 @@ export function Carousel({
   dots = false,
   speed,
   stopOnInteraction = false,
+  fraction = false,
+  arrowSize = 24,
   className,
 }: {
   children: React.ReactNode
@@ -50,6 +52,10 @@ export function Carousel({
   speed?: number
   /** Elementor "Pause on Interaction": an arrow / dot click stops the autoplay for good. */
   stopOnInteraction?: boolean
+  /** A "3 / 11" counter beside the arrows (Elementor "fraction" pagination). */
+  fraction?: boolean
+  /** Arrow icon size in px. */
+  arrowSize?: number
   className?: string
 }) {
   const slides = Children.toArray(children)
@@ -188,11 +194,16 @@ export function Carousel({
       {arrows && slides.length > 1 ? (
         <>
           <button aria-label="Previous" className="ks-car__arrow ks-car__arrow--prev" disabled={!loop && state.start} onClick={() => { interacted(); go(-1) }} type="button">
-            <Chevron dir="prev" />
+            <Chevron dir="prev" size={arrowSize} />
           </button>
           <button aria-label="Next" className="ks-car__arrow ks-car__arrow--next" disabled={!loop && state.end} onClick={() => { interacted(); go(1) }} type="button">
-            <Chevron dir="next" />
+            <Chevron dir="next" size={arrowSize} />
           </button>
+          {fraction ? (
+            <p aria-live="polite" className="ks-car__fraction">
+              <span>{Math.min(state.index + 1, slides.length)}</span> / <span>{slides.length}</span>
+            </p>
+          ) : null}
         </>
       ) : null}
       {dots && state.pages > 1 ? (

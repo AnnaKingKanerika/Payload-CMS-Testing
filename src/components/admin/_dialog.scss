@@ -1,0 +1,29 @@
+// Shared look of the admin's centred dialogs (LeavePrompt, RedirectPrompt): a dimmed overlay
+// with a white box. Use inside the dialog's block: `.kc-x { @include dialog(540px); }`.
+@mixin dialog($width) {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 45%);
+
+  &__box {
+    width: min($width, 100%);
+    padding: 24px 28px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 10px 40px rgb(0 0 0 / 25%);
+    color: #1d2327;
+    font-size: 14px;
+    line-height: 1.5;
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+  }
+}

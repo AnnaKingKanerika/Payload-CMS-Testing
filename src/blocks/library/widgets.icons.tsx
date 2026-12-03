@@ -64,10 +64,4 @@ export const WIDGETS_ICONS: Record<string, React.ReactNode> = {
       <path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6" />
     </>
   ),
-  tagCloud: (
-    <>
-      <path d="M3 12V4h8l9 9-8 8z" />
-      <circle cx="7.5" cy="8.5" r="1.3" />
-    </>
-  ),
 }

@@ -64,7 +64,7 @@ try {
   check('Request: missing organization refused', r.s === 400, `status ${r.s}`)
 
   // ---- Download forms (gated PDFs): checklist, datasheet
-  for (const [col, fileFields] of [['checklists', ['checklist_pdf', 'checklist_download_link']], ['data-sheets', ['datasheet_pdf', 'datasheet_download_link']]] as const) {
+  for (const [col, fileFields] of [['checklists', ['checklist_pdf']], ['data-sheets', ['datasheet_pdf']]] as const) {
     const docs = (await payload.find({ collection: col as never, where: { _status: { equals: 'published' } } as never, depth: 1, limit: 20, overrideAccess: true })).docs as any[]
     const doc = docs.find((d) => fileFields.some((f) => (typeof d[f] === 'object' ? d[f]?.url : d[f])))
     if (!doc) { mark(`Download (${col}): no published item with a file to test`, 'FAIL'); continue }

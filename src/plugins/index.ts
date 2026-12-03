@@ -4,6 +4,7 @@ import type { CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Fiel
 
 import { editorsOnly, editorsOrSEO, loggedIn } from '../access'
 import { notifyOnSubmission } from '../lib/email/notify'
+import { trackingField } from '../fields/tracking'
 
 /**
  * Payload's official plugins, set up for the Kanerika CMS. They all appear in the admin under
@@ -60,31 +61,7 @@ const entryFields: Field[] = [
       { name: 'pageUrl', label: 'Page URL', type: 'text', admin: { width: '50%', readOnly: true } },
     ],
   },
-  {
-    // The Elementor forms' hidden fields: where the visitor came from (ads / campaigns).
-    name: 'tracking',
-    label: 'Campaign tracking (UTM / GCLID)',
-    type: 'group',
-    admin: { readOnly: true },
-    fields: [
-      {
-        type: 'row',
-        fields: [
-          { name: 'utm_source', label: 'UTM Source', type: 'text', admin: { width: '33%' } },
-          { name: 'utm_medium', label: 'UTM Medium', type: 'text', admin: { width: '33%' } },
-          { name: 'utm_campaign', label: 'UTM Campaign', type: 'text', admin: { width: '34%' } },
-        ],
-      },
-      {
-        type: 'row',
-        fields: [
-          { name: 'utm_term', label: 'UTM Term', type: 'text', admin: { width: '33%' } },
-          { name: 'utm_content', label: 'UTM Content', type: 'text', admin: { width: '33%' } },
-          { name: 'gclid', label: 'GCLID', type: 'text', admin: { width: '34%' } },
-        ],
-      },
-    ],
-  },
+  trackingField(),
 ]
 
 const inPluginsGroup = (collection: CollectionConfig, access: CollectionConfig['access']): CollectionConfig => ({

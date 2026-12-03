@@ -103,9 +103,9 @@ export async function POST(request: Request): Promise<Response> {
 /** Addresses the download forms refuse, as on kanerika.com. */
 const FREE_MAIL = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com']
 
-/** Files given out by the download forms, first match wins: a chosen PDF, then a link field. */
+/** Files given out by the download forms, first match wins: a chosen PDF, then the infographic link field. */
 const DOWNLOAD_FILES = ['infographic_pdf', 'whitepaper_pdf', 'checklist_pdf', 'datasheet_pdf'] as const
-const DOWNLOAD_FIELDS = ['infographics_download_link', 'checklist_download_link', 'datasheet_download_link'] as const
+const DOWNLOAD_FIELDS = ['infographics_download_link'] as const
 
 /**
  * Content types with a download form. Checklists and datasheets have one fixed form (their own

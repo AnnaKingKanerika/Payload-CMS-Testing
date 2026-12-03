@@ -1,6 +1,5 @@
 import { createContentType } from './createContentType'
 import { image } from '../fields/shared'
-import { urlField } from '../fields/url'
 
 /** A PDF kept in Media; visitors get it after the download form (it opens in a new tab). */
 const pdfField = (name: string, label: string) => ({
@@ -23,9 +22,6 @@ export const Checklists = createContentType({
       label: 'Checklist',
       fields: [
         pdfField('checklist_pdf', 'Checklist PDF'),
-        urlField('checklist_download_link', 'Checklist Download Link', {
-          description: 'Only needed when the file is somewhere else. The PDF above is used first.',
-        }),
       ],
     },
   ],
@@ -44,9 +40,6 @@ export const DataSheets = createContentType({
       label: 'Datasheet Custom Fields',
       fields: [
         pdfField('datasheet_pdf', 'Datasheet PDF'),
-        urlField('datasheet_download_link', 'Datasheet Download Link', {
-          description: 'Only needed when the file is somewhere else. The PDF above is used first.',
-        }),
       ],
     },
   ],

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 import type { Post } from '@/payload-types'
@@ -9,13 +8,8 @@ import { formatDate } from '../../blocks'
 import { mediaURL } from '../../Media'
 import { RichText } from '../../RichText'
 import { WhitepaperForm } from './WhitepaperForm'
+import { Crumbs } from './articleParts'
 import './post-page.css'
-
-const Chevron = () => (
-  <svg aria-hidden="true" className="pp-crumbs__sep" height="13" viewBox="0 0 8 13" width="8">
-    <path d="m1.5 1.5 5 5-5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-  </svg>
-)
 
 const Calendar = () => (
   <svg aria-hidden="true" className="pp-wp__cal" height="18" viewBox="0 0 18 18" width="18">
@@ -41,17 +35,7 @@ export async function WhitepaperPost({ post, template }: { post: Post; template:
   return (
     <article className="pp pp--whitepaper">
       <div className="container pp-wrap">
-        <nav aria-label="Breadcrumb" className="pp-crumbs pp-crumbs--wp">
-          <Link href="/">Home</Link>
-          <Chevron />
-          {category ? (
-            <>
-              <Link href={termPath(linker, 'categories', category)}>{category.name}</Link>
-              <Chevron />
-            </>
-          ) : null}
-          <span aria-current="page">{post.title}</span>
-        </nav>
+        <Crumbs category={category ? { name: category.name, href: termPath(linker, 'categories', category) } : undefined} className="pp-crumbs pp-crumbs--wp" title={post.title} />
 
         <div className="pp-wp">
           <div className="pp-wp__main">

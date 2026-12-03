@@ -9,7 +9,6 @@ import {
   LatestPostsPreview,
   PageListPreview,
   RssPreview,
-  TagCloudPreview,
   TermsListPreview,
 } from '../widgets/previews'
 import { CustomHtmlPreview, SearchBlock, ShortcodePreview, SocialIconsBlock, SOCIAL_PLATFORMS } from '../widgets/static'
@@ -361,36 +360,6 @@ export const WIDGETS_BLOCKS: RegistryEntry[] = [
       {
         type: 'row',
         fields: [colorField('iconColor', 'Icon colour', { width: '40%' }), colorField('backgroundColor', 'Circle colour', { width: '40%' }), check('newTab', 'New tab', true, '20%')],
-      },
-    ],
-  },
-  {
-    kind: 'block',
-    slug: 'tagCloud',
-    label: 'Tag Cloud',
-    icon: 'tagCloud',
-    category: 'widgets',
-    keywords: ['tags', 'cloud', 'keywords', 'taxonomy'],
-    Component: C(TagCloudPreview),
-    fields: [
-      title(''),
-      {
-        type: 'row',
-        fields: [
-          {
-            name: 'taxonomy',
-            label: 'Taxonomy',
-            type: 'select',
-            defaultValue: 'tags',
-            options: [
-              { label: 'Tags', value: 'tags' },
-              { label: 'Categories', value: 'categories' },
-            ],
-            admin: { width: '40%' },
-          },
-          { name: 'limit', label: 'How many', type: 'number', defaultValue: 30, min: 1, max: 100, admin: { width: '30%' } },
-          check('showCount', 'Show post counts', false, '30%'),
-        ],
       },
     ],
   },
