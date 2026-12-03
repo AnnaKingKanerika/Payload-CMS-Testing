@@ -13,6 +13,7 @@ import * as migration_20261127_080205_additional_css from './20261127_080205_add
 import * as migration_20261130_161305_author_slug from './20261130_161305_author_slug';
 import * as migration_20261202_082055_popups from './20261202_082055_popups';
 import * as migration_20261203_141706_remove_download_links from './20261203_141706_remove_download_links';
+import * as migration_20261203_152005_blog_last_updated from './20261203_152005_blog_last_updated';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261203_141706_remove_download_links.up,
     down: migration_20261203_141706_remove_download_links.down,
-    name: '20261203_141706_remove_download_links'
+    name: '20261203_141706_remove_download_links',
+  },
+  {
+    up: migration_20261203_152005_blog_last_updated.up,
+    down: migration_20261203_152005_blog_last_updated.down,
+    name: '20261203_152005_blog_last_updated'
   },
 ];

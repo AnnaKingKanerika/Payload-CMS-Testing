@@ -9,6 +9,7 @@ import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
 import { ArticleSchema } from '@/components/site/ArticleSchema'
+import { modifiedDate } from '@/lib/site/postDates'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
 import { getLinker, getSeoSettings, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
@@ -66,7 +67,12 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
       ) : null}
       <Template {...resolved} query={query} />
       {resolved.collection === 'posts' ? (
-        <ArticleSchema path={docPath(linker, 'posts', resolved.doc as never)} post={resolved.doc} siteName={(await getSeoSettings()).siteName} />
+        <ArticleSchema
+          modified={modifiedDate(resolved.doc, linker)}
+          path={docPath(linker, 'posts', resolved.doc as never)}
+          post={resolved.doc}
+          siteName={(await getSeoSettings()).siteName}
+        />
       ) : null}
     </>
   )

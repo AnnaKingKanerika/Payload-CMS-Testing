@@ -4,6 +4,7 @@ import type { Media } from '@/payload-types'
 
 import type { Archive, AuthorArchive } from './data'
 import { docPath, type Linker } from './routes'
+import { modifiedDate } from './postDates'
 
 type SEODoc = {
   title?: string | null
@@ -63,6 +64,13 @@ export function seoMetadata(
       url: path,
       siteName: seo.siteName,
       type: collection === 'posts' ? 'article' : 'website',
+      // article:published_time / article:modified_time (as Yoast); modified: src/lib/site/postDates.ts.
+      ...(collection === 'posts'
+        ? {
+            publishedTime: (doc.publishedAt as string | undefined) || (doc.createdAt as string | undefined),
+            modifiedTime: modifiedDate(doc as unknown as Parameters<typeof modifiedDate>[0], linker),
+          }
+        : {}),
       images: image ? [{ url: image }] : undefined,
     },
     twitter: { card: 'summary_large_image', site: seo.twitterHandle || undefined },

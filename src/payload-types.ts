@@ -989,6 +989,10 @@ export interface Post {
   reviewed_by?: (number | null) | User;
   post_date_standard?: string | null;
   /**
+   * The day the post was substantially updated. Shown as "Last Updated" under the title and used as the modified date for search engines. It only counts when it is after the published date and not in the future; otherwise the published date is used.
+   */
+  substantive_update_date?: string | null;
+  /**
    * 0 = calculated from the text (200 words a minute). Enter a number to show that instead.
    */
   read_time?: number | null;
@@ -3397,6 +3401,7 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   reviewed_by?: T;
   post_date_standard?: T;
+  substantive_update_date?: T;
   read_time?: T;
   faq_toggle_button?: T;
   faq_data_v1?:

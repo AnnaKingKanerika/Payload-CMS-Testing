@@ -10,7 +10,7 @@ import { absoluteUrl } from '@/lib/site/siteUrl'
  * Type", default BlogPosting; "WebPage" = none), headline, description, image, published and
  * modified dates, author and publisher, and the page's own URL.
  */
-export function ArticleSchema({ post, path, siteName }: { post: Post; path: string; siteName: string }) {
+export function ArticleSchema({ post, path, siteName, modified }: { post: Post; path: string; siteName: string; modified: string }) {
   const meta = (post.meta ?? {}) as { title?: string | null; description?: string | null; image?: number | Media | null; schemaType?: string | null }
   const type = isSchemaType(meta.schemaType) ? meta.schemaType : 'BlogPosting'
   if (type === 'WebPage') return null
@@ -26,7 +26,8 @@ export function ArticleSchema({ post, path, siteName }: { post: Post; path: stri
     description: meta.description || (typeof post.excerpt === 'string' ? post.excerpt : undefined) || undefined,
     image: image ? [absoluteUrl(image)] : undefined,
     datePublished: post.publishedAt || post.createdAt,
-    dateModified: post.updatedAt,
+    // Blogs: the Last Updated rule (src/lib/site/postDates.ts); other posts: their last save.
+    dateModified: modified,
     author: author?.name ? { '@type': 'Person', name: author.name } : { '@type': 'Organization', name: siteName },
     publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: absoluteUrl('/brand/kanerika-logo.svg') } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },

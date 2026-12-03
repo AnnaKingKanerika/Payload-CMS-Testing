@@ -13,6 +13,7 @@ import { anchorId, headingsOf, plainText, RichText } from '../../RichText'
 import { SmartLink } from '../../SmartLink'
 import { BlogToc } from './BlogToc'
 import { ArrowRight, Crumbs, PostCard, SITE } from './articleParts'
+import { inBlogs, lastUpdated } from '@/lib/site/postDates'
 import { RelatedCarousel } from './RelatedCarousel'
 import { YouTube } from '@/sections/media'
 import '../listing-page.css'
@@ -140,34 +141,69 @@ export async function BlogPost({ post, template, variant = 'blog' }: { post: Pos
       ])
     : null
   const promo = listing ? null : t.promo
+  // "Last Updated": Blogs only, when the date counts (src/lib/site/postDates.ts).
+  const updated = inBlogs(post, linker) ? lastUpdated(post) : null
   const contact = t.contact
+
+  const authorItem = author ? (
+    <li>
+      <a className="bp-meta__author" href="#author-section">
+        by {author.name}
+      </a>
+    </li>
+  ) : null
+  const guest =
+    t.guestLabel && t.guestUrl ? (
+      <SmartLink className="bp-guest" href={t.guestUrl}>
+        {t.guestLabel} <ArrowRight />
+      </SmartLink>
+    ) : null
 
   const head = (
     <>
       <header className="bp-head">
-        <h1 className="bp-title">{post.title}</h1>
-        <div className="bp-meta">
-          <ul className="bp-meta__list">
-            <li>{readTime(post)} min read</li>
-            {post.publishedAt ? (
-              <li>
-                on <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-              </li>
-            ) : null}
-            {author ? (
-              <li>
-                <a className="bp-meta__author" href="#author-section">
-                  by {author.name}
-                </a>
-              </li>
-            ) : null}
-          </ul>
-          {t.guestLabel && t.guestUrl ? (
-            <SmartLink className="bp-guest" href={t.guestUrl}>
-              {t.guestLabel} <ArrowRight />
-            </SmartLink>
-          ) : null}
-        </div>
+        {listing ? (
+          // Listing blogs (as kanerika.com): title, then read time · date · author on one line.
+          <>
+            <h1 className="bp-title">{post.title}</h1>
+            <div className="bp-meta">
+              <ul className="bp-meta__list">
+                <li>{readTime(post)} min read</li>
+                {post.publishedAt ? (
+                  <li>
+                    on <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                  </li>
+                ) : null}
+                {authorItem}
+              </ul>
+              {guest}
+            </div>
+          </>
+        ) : (
+          // Blogs (as kanerika.com): read time and author above the title; dates under it.
+          <>
+            <ul className="bp-meta__list bp-meta__list--top">
+              <li>{readTime(post)} min read</li>
+              {authorItem}
+            </ul>
+            <h1 className="bp-title">{post.title}</h1>
+            <div className="bp-meta">
+              <ul className="bp-meta__list">
+                {post.publishedAt ? (
+                  <li>
+                    Published <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                  </li>
+                ) : null}
+                {updated ? (
+                  <li>
+                    Last Updated <time dateTime={updated}>{formatDate(updated)}</time>
+                  </li>
+                ) : null}
+              </ul>
+              {guest}
+            </div>
+          </>
+        )}
       </header>
 
       {post.featuredImage ? (

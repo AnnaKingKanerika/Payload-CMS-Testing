@@ -142,9 +142,13 @@
   color: #1664df;
 }
 
-/* Title, read time · date · author, Submit Guest Post */
+/* Read time · author, title, Published · Last Updated, Submit Guest Post (as kanerika.com) */
 .bp-main {
   min-width: 0;
+}
+
+.bp-head .bp-meta__list--top {
+  margin-bottom: 24px;
 }
 
 .bp-title {
@@ -667,6 +671,10 @@
 
   .bp-meta {
     margin-top: 16px;
+  }
+
+  .bp-head .bp-meta__list--top {
+    margin-bottom: 16px;
   }
 
   .bp-banner {

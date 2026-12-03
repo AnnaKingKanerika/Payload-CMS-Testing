@@ -44,6 +44,18 @@ export const Posts = createContentType({
             },
           ],
         },
+        {
+          // WordPress ACF "substantive_update_date" (Blogs only): src/lib/site/postDates.ts.
+          name: 'substantive_update_date',
+          label: 'Last Updated',
+          type: 'date',
+          admin: {
+            condition: inCategory('blogs'),
+            date: { pickerAppearance: 'dayOnly', displayFormat: 'MMMM d, yyyy' },
+            description:
+              'The day the post was substantially updated. Shown as "Last Updated" under the title and used as the modified date for search engines. It only counts when it is after the published date and not in the future; otherwise the published date is used.',
+          },
+        },
       ],
     },
     {
