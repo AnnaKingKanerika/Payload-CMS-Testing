@@ -30,6 +30,7 @@ import { emailAdapter } from './lib/email/adapter'
 import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
 import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
 import { formBuilder, importExport, PLUGINS_GROUP } from './plugins'
+import { siteCachePlugin } from './lib/site/siteCache'
 import { ElContainerBlock, ElWidgetBlock } from './elementor/blocks'
 import { primeLocationRules } from './lib/admin/locationRules'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -299,5 +300,7 @@ export default buildConfig({
     // Form Builder and Import/Export (src/plugins).
     formBuilder,
     importExport,
+    // Last: clears the cached website pages after content changes, in every collection above.
+    siteCachePlugin,
   ],
 })

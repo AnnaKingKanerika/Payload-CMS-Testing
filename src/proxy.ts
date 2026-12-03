@@ -63,6 +63,30 @@ function withGateCookie(res: NextResponse, token: string) {
 const APP_PATHS = /^\/(admin|api|next|_next)(\/|$)/
 
 /**
+ * Website pages are cached and the same for every visitor (src/app/(frontend)/[...segments]/page.tsx).
+ * A request whose page depends on more than its path is sent to the live route instead
+ * (src/app/(frontend)/kc-live), which builds the page on every request:
+ * - previews (draft mode cookie, or the header / footer template preview cookie);
+ * - a query string with anything other than ad / analytics tracking parameters (listing filters
+ *   ?industries=…, ?topic=…, or parameters this list does not know).
+ * Tracking parameters (?gclid=…, ?utm_source=…) do not change the page: those visits get the cached one
+ * (as does Next.js's own ?_rsc=…, added when a link inside the site is followed).
+ */
+const LIVE_PREFIX = '/kc-live'
+/** Website addresses with a route of their own (src/app/(frontend)/search): never sent to the live route. */
+const OWN_ROUTES = /^\/search(\/|$)/
+const PREVIEW_COOKIES = ['__prerender_bypass', 'kc-template-preview'] // Next.js draft mode; TEMPLATE_PREVIEW_COOKIE (src/lib/site/data.ts)
+const TRACKING_PARAM =
+  /^(_rsc|utm_[a-z0-9_]+|gclid|gclsrc|gbraid|wbraid|gad_source|gad_campaignid|dclid|fbclid|msclkid|li_fat_id|twclid|ttclid|igshid|yclid|_gl|_ga|_gac|mc_cid|mc_eid|hsa_[a-z]+|_hsenc|_hsmi|srsltid|s_kwcid|ef_id|trk|ref)$/i
+
+function needsLivePage(req: NextRequest): boolean {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return true
+  if (PREVIEW_COOKIES.some((name) => req.cookies.has(name))) return true
+  for (const key of req.nextUrl.searchParams.keys()) if (!TRACKING_PARAM.test(key)) return true
+  return false
+}
+
+/**
  * Redirects (Plugins → Redirects), served here so every hit is counted. The rule set comes from
  * /next/redirect-rules (built from the database only when a redirect or page changed) and is kept
  * in memory for RULES_TTL_MS, so the database is not queried on every request. If it cannot be
@@ -112,6 +136,11 @@ async function route(req: NextRequest, event: NextFetchEvent): Promise<Response>
   const { pathname } = req.nextUrl
   const secret = process.env.PAYLOAD_SECRET
 
+  // The live route has no address of its own (only the proxy's rewrites reach it): its URL goes to the page's.
+  if (pathname === LIVE_PREFIX || pathname.startsWith(`${LIVE_PREFIX}/`)) {
+    return NextResponse.redirect(new URL(`${pathname.slice(LIVE_PREFIX.length) || '/'}${req.nextUrl.search}`, req.url), 301)
+  }
+
   // 1. Redirects, before anything else (as WordPress's Redirection plugin): the visitor gets the
   // redirect at once, and the hit is recorded in the background (atomic hits + 1).
   if (secret && !APP_PATHS.test(pathname)) {
@@ -158,7 +187,10 @@ async function route(req: NextRequest, event: NextFetchEvent): Promise<Response>
   // (with the meta tag and robots.txt). Settings come from the same 30-second cache as the login gate.
   const settings = await loadSettings(req, secret)
   const site = () => {
-    const res = NextResponse.next()
+    const live = !APP_PATHS.test(pathname) && !OWN_ROUTES.test(pathname) && needsLivePage(req)
+    const res = live
+      ? NextResponse.rewrite(new URL(`${LIVE_PREFIX}${pathname}${req.nextUrl.search}`, req.url))
+      : NextResponse.next()
     if (settings?.noindex && !APP_PATHS.test(pathname)) res.headers.set('X-Robots-Tag', 'noindex, nofollow')
     return res
   }

@@ -9,7 +9,8 @@ import { getHomePage, getLinker, getSeoSettings, isPreview, latest } from '@/lib
 import { seoMetadata } from '@/lib/site/metadata'
 import { docPath } from '@/lib/site/routes'
 
-export const dynamic = 'force-dynamic'
+/** Cached like every website page, see src/app/(frontend)/[...segments]/page.tsx. */
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const home = await getHomePage()

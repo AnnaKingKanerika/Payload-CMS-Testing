@@ -69,7 +69,8 @@ export async function readFeed(url: string): Promise<FeedItem[]> {
       method: 'GET',
       headers: { Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml', 'User-Agent': 'Mozilla/5.0 (Kanerika website RSS widget)' },
       signal: AbortSignal.timeout(5000),
-      cache: 'no-store',
+      // Not no-store: that would stop the page holding the widget from being cached.
+      next: { revalidate: 3600 },
       redirect: 'follow',
     })
     if (!res.ok) throw new Error(String(res.status))

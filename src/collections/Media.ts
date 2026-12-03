@@ -9,6 +9,7 @@ import type {
 import { APIError } from 'payload'
 
 import { loggedIn } from '../access'
+import { originUrl } from '../lib/mediaFallback'
 import { wpIdField } from '../fields/shared'
 import { altFromFilename, titleFromFilename } from '../lib/admin/mediaText'
 import {
@@ -89,11 +90,18 @@ const renameIfTaken: CollectionBeforeOperationHook = async ({ args, operation, r
  */
 const fileUrlsWithoutSlash: CollectionAfterReadHook = ({ doc }) => {
   const strip = (u: unknown) => (typeof u === 'string' && /\.[a-z0-9]{2,5}\/$/i.test(u) ? u.slice(0, -1) : u)
-  if (doc?.url) doc.url = strip(doc.url)
-  if (doc?.thumbnailURL) doc.thumbnailURL = strip(doc.thumbnailURL)
+  // MEDIA_FROM_ORIGIN=1 (set on Vercel while imported images are not in its storage): files copied
+  // from kanerika.com link straight to their original there, instead of going through
+  // /api/media/file/… and its redirect (src/lib/mediaFallback.ts), one request less per image.
+  // Files uploaded in the CMS have no original and keep their own address.
+  const fromOrigin = process.env.MEDIA_FROM_ORIGIN === '1'
+  const address = (u: unknown, filename: unknown) =>
+    (fromOrigin && typeof filename === 'string' && filename && originUrl(filename)) || strip(u)
+  if (doc?.url) doc.url = address(doc.url, doc.filename)
+  if (doc?.thumbnailURL) doc.thumbnailURL = address(doc.thumbnailURL, doc.sizes?.thumbnail?.filename)
   if (doc?.sizes && typeof doc.sizes === 'object') {
-    for (const size of Object.values(doc.sizes as Record<string, { url?: unknown } | null>)) {
-      if (size?.url) size.url = strip(size.url)
+    for (const size of Object.values(doc.sizes as Record<string, { url?: unknown; filename?: unknown } | null>)) {
+      if (size?.url) size.url = address(size.url, size.filename)
     }
   }
   return doc

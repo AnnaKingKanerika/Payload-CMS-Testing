@@ -1,95 +1,28 @@
 import type { Metadata } from 'next'
-import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import React from 'react'
 
-import { PreviewBar } from '@/components/site/PreviewBar'
-import { ArchiveTemplate } from '@/components/site/templates/ArchiveTemplate'
-import { AuthorTemplate } from '@/components/site/templates/AuthorTemplate'
-import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate'
-import { PageTemplate } from '@/components/site/templates/PageTemplate'
-import { PostTemplate } from '@/components/site/templates/PostTemplate'
-import { ArticleSchema } from '@/components/site/ArticleSchema'
-import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
-import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
-import { getLinker, getSeoSettings, isPreview, resolvePath, type ContentDoc } from '@/lib/site/data'
-import { archiveMetadata, authorMetadata, seoMetadata, withSiteName } from '@/lib/site/metadata'
-import { docPath } from '@/lib/site/routes'
+import { ContentPage, contentMetadata } from '@/components/site/ContentRoute'
 
-type Props = {
-  params: Promise<{ segments: string[] }>
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+type Props = { params: Promise<{ segments: string[] }> }
+
+/**
+ * Website pages, cached: each page is built on its first visit and then served from Vercel's
+ * network to every visitor. Publishing (or unpublishing, editing, deleting) anything in the CMS
+ * clears the cache (src/lib/site/siteCache.ts), so the next visit gets the new version; pages also
+ * rebuild on their own every hour. Query strings are ignored here (?utm_…, ?gclid=… from ads get
+ * the cached page); the proxy sends previews and listing filters to the live route instead
+ * (src/app/(frontend)/kc-live, see src/proxy.ts).
+ */
+export const revalidate = 3600
+export const dynamicParams = true
+export function generateStaticParams() {
+  return []
 }
-
-/** Rendered on request, so a publish or a permalink change shows up on the next page load. */
-export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { segments } = await params
-  const resolved = await resolvePath(segments)
-  const seo = await getSeoSettings()
-  if (resolved.kind === 'archive') return archiveMetadata(resolved, seo)
-  if (resolved.kind === 'author') return authorMetadata(resolved, seo)
-  if (resolved.kind !== 'doc') return { title: { absolute: withSiteName('Page not found', seo) } }
-  return seoMetadata(await getLinker(), resolved.collection, resolved.doc as never, await isPreview(), seo)
+  return contentMetadata((await params).segments)
 }
 
-export default async function ContentPage({ params, searchParams }: Props) {
-  const { segments } = await params
-  const resolved = await resolvePath(segments)
-
-  if (resolved.kind === 'redirect') {
-    // Keep the query string (e.g. listing filters), unless the rule sets its own.
-    const qs = new URLSearchParams(
-      Object.entries(await searchParams).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : v === undefined ? [] : [[k, v]])),
-    ).toString()
-    const to = qs && !resolved.to.includes('?') ? `${resolved.to}?${qs}` : resolved.to
-    if (resolved.permanent) permanentRedirect(to)
-    redirect(to)
-  }
-  if (resolved.kind === 'not-found') notFound()
-
-  const preview = await isPreview()
-  if (resolved.kind === 'archive') {
-    return (
-      <>
-        {preview ? <PreviewBar path={resolved.basePath} /> : null}
-        <ArchiveTemplate archive={resolved} query={await searchParams} />
-      </>
-    )
-  }
-
-  if (resolved.kind === 'author') {
-    return <AuthorTemplate archive={resolved} query={await searchParams} />
-  }
-
-  const linker = await getLinker()
-  return (
-    <>
-      {preview ? (
-        <PreviewBar path={docPath(linker, resolved.collection, resolved.doc as never)} status={resolved.doc._status} />
-      ) : null}
-      <Template {...resolved} query={await searchParams} />
-      {resolved.collection === 'posts' ? (
-        <ArticleSchema path={docPath(linker, 'posts', resolved.doc as never)} post={resolved.doc} siteName={(await getSeoSettings()).siteName} />
-      ) : null}
-    </>
-  )
-}
-
-function Template(props: ContentDoc & { query?: Record<string, string | string[] | undefined> }) {
-  switch (props.collection) {
-    case 'posts':
-      return <PostTemplate post={props.doc} />
-    case 'pages':
-      return <PageTemplate page={props.doc} />
-    case 'case-studies':
-      return <CaseStudyTemplate cs={props.doc} />
-    case 'webinars':
-      return <WebinarTemplate webinar={props.doc} />
-    case 'checklists':
-    case 'data-sheets':
-    case 'pillar-pages':
-      // Knowledge Hub pages show one linked article at a time: ?topic=<article slug>.
-      return <ResourceTemplate collection={props.collection} doc={props.doc} query={props.query} />
-  }
+export default async function Page({ params }: Props) {
+  return <ContentPage segments={(await params).segments} query={{}} />
 }
