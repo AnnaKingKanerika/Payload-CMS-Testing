@@ -1067,6 +1067,10 @@ export interface Post {
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
     /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
+    /**
      * Leave empty to use the page URL.
      */
     canonical?: string | null;
@@ -1275,6 +1279,10 @@ export interface Page {
      */
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
+    /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
     /**
      * Leave empty to use the page URL.
      */
@@ -2219,6 +2227,10 @@ export interface CaseStudy {
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
     /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
+    /**
      * Leave empty to use the page URL.
      */
     canonical?: string | null;
@@ -2296,6 +2308,10 @@ export interface Checklist {
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
     /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
+    /**
      * Leave empty to use the page URL.
      */
     canonical?: string | null;
@@ -2368,6 +2384,10 @@ export interface DataSheet {
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
     /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
+    /**
      * Leave empty to use the page URL.
      */
     canonical?: string | null;
@@ -2435,6 +2455,10 @@ export interface PillarPage {
      */
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
+    /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
     /**
      * Leave empty to use the page URL.
      */
@@ -2542,6 +2566,10 @@ export interface Webinar {
      */
     image?: (number | null) | Media;
     focusKeyphrase?: string | null;
+    /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
     /**
      * Leave empty to use the page URL.
      */
@@ -3440,6 +3468,7 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T
@@ -3530,6 +3559,7 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T
@@ -4134,6 +4164,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T
@@ -4182,6 +4213,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T
@@ -4225,6 +4257,7 @@ export interface DataSheetsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T
@@ -4267,6 +4300,7 @@ export interface PillarPagesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T
@@ -4333,6 +4367,7 @@ export interface WebinarsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
         focusKeyphrase?: T;
+        cornerstone?: T;
         canonical?: T;
         robots?:
           | T

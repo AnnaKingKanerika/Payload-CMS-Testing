@@ -1,6 +1,7 @@
 import React from 'react'
 
 import type { Checklist } from '@/payload-types'
+import { getListingCrumb } from '@/lib/site/data'
 
 import { formatDate } from '../../blocks'
 import { mediaURL } from '../../Media'
@@ -26,7 +27,8 @@ export const CONSENT =
  * Left: the featured image as a 450px banner, the date, the content. Right (sticky): "Download Your
  * Checklist" and the checklist form; after it is sent the Checklist PDF opens in a new tab.
  */
-export function ChecklistPage({ doc }: { doc: Checklist }) {
+export async function ChecklistPage({ doc }: { doc: Checklist }) {
+  const listing = (await getListingCrumb('checklists')) ?? { label: 'Checklists', href: '/resources/checklists/' }
   const banner = mediaURL(doc.featuredImage, 'large') ?? mediaURL(doc.featuredImage)
   const date = formatDate(doc.publishedAt)
 
@@ -34,7 +36,7 @@ export function ChecklistPage({ doc }: { doc: Checklist }) {
     <article className="rs rs--checklist">
       <div className="rs-crumbs-row rs-crumbs-row--checklist">
         <div className="rs-wrap">
-          <Crumbs items={[{ label: 'Checklists', href: '/resources/checklists/' }, { label: doc.title }]} />
+          <Crumbs items={[listing, { label: doc.title }]} />
         </div>
       </div>
 

@@ -23,12 +23,13 @@ import { SEO_DEFAULTS, SEO_SETTINGS_SLUG } from '@/globals/SeoSettings'
 
 import { GENERAL_SETTINGS_SLUG } from '../loginGate'
 import type { SiteSeo } from './metadata'
-import { BASED_COLLECTIONS, matchStructure, PERMALINKS_SLUG, toPermalinkSettings } from './permalinks'
+import { BASED_COLLECTIONS, matchStructure, PERMALINKS_SLUG, toPermalinkSettings, type BasedCollection } from './permalinks'
 import {
   categoryPath,
   docPath,
   HOME_PAGE_PATH,
   slugify,
+  termPath,
   type ContentCollection,
   type Linker,
   type TermInfo,
@@ -322,6 +323,25 @@ async function findRedirect(path: string, linker: Linker): Promise<Resolved | nu
   if (!to || to === path) return null
   return { kind: 'redirect', to, permanent: rule.type !== '302' }
 }
+
+/** The listing (category archive) each content type belongs to, by category slug. */
+const LISTING_CATEGORY: Record<BasedCollection, string> = {
+  'case-studies': 'case-studies',
+  checklists: 'checklists',
+  'data-sheets': 'datasheets',
+  'pillar-pages': 'knowledge-hub',
+  webinars: 'events-and-webinars',
+}
+
+/**
+ * The middle breadcrumb of a content type's item (Home > {listing} > title): the listing's name and
+ * address, taken from its category, so a renamed listing updates every breadcrumb.
+ */
+export const getListingCrumb = cache(async (collection: BasedCollection): Promise<{ label: string; href: string } | null> => {
+  const linker = await getLinker()
+  const term = [...linker.categories.values()].find((c) => c.slug === LISTING_CATEGORY[collection])
+  return term ? { label: term.name, href: termPath(linker, 'categories', term) } : null
+})
 
 /** The page shown at "/": a page with the path /home/, if there is one. */
 export const getHomePage = cache(async () => (await findOne('pages', { path: { equals: HOME_PAGE_PATH } })) as Page | null)

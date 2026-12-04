@@ -162,9 +162,8 @@ const headerFields: Field[] = [
               {
                 type: 'row',
                 fields: [
-                  // No longer shown in the menu (plain text links); hidden, data kept.
-                  { name: 'description', label: 'Short description', type: 'text', admin: { hidden: true } },
-                  { name: 'icon', label: 'Icon', type: 'upload', relationTo: 'media', admin: { hidden: true } },
+                  { name: 'description', label: 'Short description', type: 'text', admin: { width: '70%' } },
+                  { name: 'icon', label: 'Icon', type: 'upload', relationTo: 'media', admin: { width: '30%' } },
                 ],
               },
             ],

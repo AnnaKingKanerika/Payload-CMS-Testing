@@ -69,6 +69,12 @@ export default buildConfig({
   },
   admin: {
     user: Users.slug,
+    // Local dev only: skip the login screen and sign in as DEV_AUTO_LOGIN_EMAIL (set in .env).
+    // Never active on Vercel: builds there always run with NODE_ENV=production.
+    autoLogin:
+      process.env.NODE_ENV !== 'production' && process.env.DEV_AUTO_LOGIN_EMAIL
+        ? { email: process.env.DEV_AUTO_LOGIN_EMAIL, prefillOnly: false }
+        : false,
     // Always in the import map, also when it is generated without a Blob token (local dev):
     // Vercel Blob's browser upload handler, used on Vercel (clientUploads).
     dependencies: {
@@ -212,6 +218,16 @@ export default buildConfig({
       fields: ({ defaultFields }) => [
         ...defaultFields,
         { name: 'focusKeyphrase', label: 'Focus Keyphrase', type: 'text' },
+        {
+          // Yoast's "Cornerstone content" switch: marks the site's most important, most complete articles.
+          name: 'cornerstone',
+          label: 'This article is cornerstone content',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            description: 'Your most important, most complete articles: the ones other posts should link to.',
+          },
+        },
         {
           name: 'canonical',
           label: 'Canonical URL',

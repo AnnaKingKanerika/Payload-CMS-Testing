@@ -431,10 +431,19 @@
   gap: 16px;
 }
 
+/* The photo (or the profile link around it) never shrinks: a squeezed box made it an oval. */
+.bp-person__photo-link {
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+
 .bp-person__photo {
   flex: none;
   width: 120px;
+  max-width: none;
   height: 120px;
+  aspect-ratio: 1;
   border: 3px solid #fff;
   border-radius: 50%;
   object-fit: cover;

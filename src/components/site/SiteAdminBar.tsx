@@ -14,6 +14,9 @@ import './site-admin-bar.css'
  */
 
 type Link = { label: string; href: string }
+
+/** Admin links open in a new tab, so the page being viewed stays open. */
+const NEW_TAB = { rel: 'noopener', target: '_blank' } as const
 type BarData = {
   user: { name: string; email: string; avatar: string | null } | null
   admin?: string
@@ -81,40 +84,40 @@ export function SiteAdminBar() {
     <div className="wpbar" role="navigation" aria-label="Toolbar">
       <ul className="wpbar__group">
         <li className="wpbar__menu">
-          <a className="wpbar__item wpbar__item--site" href={admin}>
+          <a {...NEW_TAB} className="wpbar__item wpbar__item--site" href={admin}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="" height={18} src="/brand/favicon-32.png" width={18} />
             <span>Kanerika</span>
           </a>
           <ul className="wpbar__dropdown">
             <li>
-              <a href={admin}>Dashboard</a>
+              <a {...NEW_TAB} href={admin}>Dashboard</a>
             </li>
             <li>
-              <a href={`${admin}/collections/posts`}>Posts</a>
+              <a {...NEW_TAB} href={`${admin}/collections/posts`}>Posts</a>
             </li>
             <li>
-              <a href={`${admin}/collections/pages`}>Pages</a>
+              <a {...NEW_TAB} href={`${admin}/collections/pages`}>Pages</a>
             </li>
             <li>
-              <a href={`${admin}/collections/media`}>Media</a>
+              <a {...NEW_TAB} href={`${admin}/collections/media`}>Media</a>
             </li>
             <li>
-              <a href={`${admin}/collections/reuse-templates`}>Reuse Templates</a>
+              <a {...NEW_TAB} href={`${admin}/collections/reuse-templates`}>Reuse Templates</a>
             </li>
           </ul>
         </li>
 
         {data.newItems?.length ? (
           <li className="wpbar__menu">
-            <a className="wpbar__item" href={data.newItems[0].href}>
+            <a {...NEW_TAB} className="wpbar__item" href={data.newItems[0].href}>
               {Icon.plus}
               <span>New</span>
             </a>
             <ul className="wpbar__dropdown">
               {data.newItems.map((n) => (
                 <li key={n.href}>
-                  <a href={n.href}>{n.label}</a>
+                  <a {...NEW_TAB} href={n.href}>{n.label}</a>
                 </li>
               ))}
             </ul>
@@ -123,7 +126,7 @@ export function SiteAdminBar() {
 
         {data.edit?.map((e) => (
           <li key={e.href}>
-            <a aria-label={e.label} className="wpbar__item" href={e.href} title={e.label}>
+            <a {...NEW_TAB} aria-label={e.label} className="wpbar__item" href={e.href} title={e.label}>
               {Icon.pencil}
               <span>{e.label}</span>
             </a>
@@ -133,7 +136,7 @@ export function SiteAdminBar() {
 
       <ul className="wpbar__group wpbar__group--right">
         <li className="wpbar__menu wpbar__menu--right">
-          <a className="wpbar__item" href={data.profile ?? `${admin}/account`}>
+          <a {...NEW_TAB} className="wpbar__item" href={data.profile ?? `${admin}/account`}>
             <span className="wpbar__howdy">Howdy, {data.user.name}</span>
             {data.user.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -150,7 +153,7 @@ export function SiteAdminBar() {
               <span>{data.user.email}</span>
             </li>
             <li>
-              <a href={data.profile ?? `${admin}/account`}>Edit Profile</a>
+              <a {...NEW_TAB} href={data.profile ?? `${admin}/account`}>Edit Profile</a>
             </li>
             <li>
               <button onClick={logOut} type="button">

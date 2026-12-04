@@ -2,7 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import type { PillarPage, Post } from '@/payload-types'
-import { getLinker, latest } from '@/lib/site/data'
+import { getLinker, getListingCrumb, latest } from '@/lib/site/data'
 import { docPath } from '@/lib/site/routes'
 
 import { mediaURL } from '../../Media'
@@ -77,6 +77,7 @@ function PillarCard({ page, href, active }: { page: PillarPage; href: string; ac
  */
 export async function KnowledgeHubPage({ doc, topic }: { doc: PillarPage; topic?: string }) {
   const linker = await getLinker()
+  const listing = await getListingCrumb('pillar-pages')
   // Oldest first, as on kanerika.com (Elementor Posts widget, order ascending).
   const pages = [...(await latest('pillar-pages', 20)).docs].reverse()
   const topics = pillarTopics(doc.content)
@@ -91,7 +92,7 @@ export async function KnowledgeHubPage({ doc, topic }: { doc: PillarPage; topic?
       <div className="rs-crumbs-row rs-crumbs-row--kh">
         <div className="rs-wrap">
           <div className="khp-pad">
-            <Crumbs items={[{ label: doc.title }]} />
+            <Crumbs items={[...(listing ? [listing] : []), { label: doc.title }]} />
           </div>
         </div>
       </div>

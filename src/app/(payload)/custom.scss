@@ -263,3 +263,11 @@ html.kc-loading,
 html.kc-loading * {
   cursor: progress !important;
 }
+
+// Editor tables fill the writing area. Payload lays tables out "fixed" at their content's width,
+// which squeezes every column to a few characters when no column widths are saved (all tables
+// imported from WordPress). Widths set by dragging a column edge still apply.
+.rich-text-lexical .LexicalEditorTheme__table {
+  width: 100%;
+  table-layout: auto;
+}

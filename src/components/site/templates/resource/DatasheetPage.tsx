@@ -2,8 +2,8 @@ import Link from 'next/link'
 import React from 'react'
 
 import type { DataSheet } from '@/payload-types'
-import { getLinker, latest } from '@/lib/site/data'
-import { docPath, termPath } from '@/lib/site/routes'
+import { getLinker, getListingCrumb, latest } from '@/lib/site/data'
+import { docPath } from '@/lib/site/routes'
 
 import { formatDate } from '../../blocks'
 import { mediaURL } from '../../Media'
@@ -27,7 +27,7 @@ const Arrow = () => (
 export async function DatasheetPage({ doc }: { doc: DataSheet }) {
   const linker = await getLinker()
   const recent = (await latest('data-sheets', 3)).docs
-  const listing = [...linker.categories.values()].find((c) => c.slug === 'datasheets')
+  const listing = await getListingCrumb('data-sheets')
   const image = mediaURL(doc.featuredImage)
   const media = typeof doc.featuredImage === 'object' ? doc.featuredImage : null
 
@@ -35,7 +35,7 @@ export async function DatasheetPage({ doc }: { doc: DataSheet }) {
     <article className="rs rs--datasheet">
       <div className="rs-crumbs-row rs-crumbs-row--datasheet">
         <div className="rs-wrap">
-          <Crumbs items={[{ label: doc.title }]} />
+          <Crumbs items={[...(listing ? [listing] : []), { label: doc.title }]} />
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export async function DatasheetPage({ doc }: { doc: DataSheet }) {
                 )
               })}
             </div>
-            <Link className="rs-recent__all" href={listing ? termPath(linker, 'categories', listing) : '/resources/datasheets/'}>
+            <Link className="rs-recent__all" href={listing?.href ?? '/resources/datasheets/'}>
               View all Datasheets <Arrow />
             </Link>
           </div>

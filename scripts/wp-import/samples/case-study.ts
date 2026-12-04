@@ -252,7 +252,9 @@ async function main() {
   }
 }
 
-main().then(
+// Run only as a script (import-content-types.ts imports the extractor above).
+if (/samples[\\/]case-study\.ts$/.test(process.argv[1] ?? ''))
+  main().then(
   () => process.exit(0),
   (e) => {
     console.error(e)

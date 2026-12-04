@@ -2,6 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import type { Media as MediaType, Webinar } from '@/payload-types'
+import { getListingCrumb } from '@/lib/site/data'
 
 import { Media, mediaURL } from '../../Media'
 import { hasText, RichText } from '../../RichText'
@@ -110,7 +111,8 @@ function Speakers({ heading, speakers }: { heading: string; speakers: Speaker[] 
  * Content); beside them the sticky "Register" form (upcoming) or "Watch Now" form (on demand).
  * The banner is the Featured Image. No previous / next links.
  */
-export function WebinarPage({ webinar }: { webinar: Webinar }) {
+export async function WebinarPage({ webinar }: { webinar: Webinar }) {
+  const listing = (await getListingCrumb('webinars')) ?? { label: 'Events and Webinars', href: '/resources/events-and-webinars/' }
   const onDemand = isOnDemand(webinar)
   const date = longDate(webinar.webinar_date)
   const start = clock(webinar.start_time)
@@ -133,7 +135,7 @@ export function WebinarPage({ webinar }: { webinar: Webinar }) {
         <nav aria-label="Breadcrumb" className="wb-crumbs">
           <Link href="/">Home</Link>
           <Chevron />
-          <Link href="/resources/events-and-webinars/">Webinars</Link>
+          <Link href={listing.href}>{listing.label}</Link>
           <Chevron />
           <span aria-current="page">{webinar.title}</span>
         </nav>

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import type { CaseStudy } from '@/payload-types'
+import { getListingCrumb } from '@/lib/site/data'
 import { YouTube } from '@/sections/media'
 
 import { Media } from '../Media'
@@ -28,6 +29,7 @@ const Chevron = () => (
  * hidden on kanerika.com, so it is not shown here either (the fields are kept); no previous/next links.
  */
 export async function CaseStudyTemplate({ cs }: { cs: CaseStudy }) {
+  const listing = (await getListingCrumb('case-studies')) ?? { label: 'Case Studies', href: '/resources/case-studies/' }
   const counters = ([1, 2, 3] as const)
     .map((n) => ({ number: cs[`counter_${n}_number`], text: cs[`counter_${n}_text`] }))
     .filter((c) => c.number || c.text)
@@ -43,7 +45,7 @@ export async function CaseStudyTemplate({ cs }: { cs: CaseStudy }) {
         </span>{' '}
         <Chevron />{' '}
         <span>
-          <Link href="/resources/case-studies/">Case Studies</Link>
+          <Link href={listing.href}>{listing.label}</Link>
         </span>{' '}
         <Chevron />{' '}
         <span aria-current="page" className="cs-crumbs__last">

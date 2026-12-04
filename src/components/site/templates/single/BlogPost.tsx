@@ -75,7 +75,7 @@ function PersonBox({ heading, person: p, profileLabel }: { heading: string; pers
       <p className="bp-person__heading">{heading}</p>
       <div className="bp-person__row">
         {p.profile?.startsWith('/') ? (
-          <Link aria-hidden="true" href={p.profile} tabIndex={-1}>
+          <Link aria-hidden="true" className="bp-person__photo-link" href={p.profile} tabIndex={-1}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt={p.name} className="bp-person__photo" height={120} loading="lazy" src={p.photo} width={120} />
           </Link>

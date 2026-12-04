@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { SmartLink } from './SmartLink'
 import { SocialIcons, type SocialLink } from './socialIcons'
@@ -46,6 +46,12 @@ const Arrow = () => (
     <path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
   </svg>
 )
+/** Shown when a card has no icon uploaded. */
+const DefaultIcon = () => (
+  <svg aria-hidden="true" height="1em" viewBox="0 0 24 24" width="1em">
+    <path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" fill="currentColor" opacity=".85" />
+  </svg>
+)
 const SearchIcon = () => (
   <svg aria-hidden="true" height="22" viewBox="0 0 24 24" width="22">
     <circle cx="10.5" cy="10.5" fill="none" r="7" stroke="currentColor" strokeWidth="2.2" />
@@ -82,7 +88,7 @@ function Pane({ tab }: { tab: NavTab }) {
             <div className="kh-intro__text">
               {tab.intro.icon ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img alt="" className="kh-intro__icon" height={44} src={tab.intro.icon} width={44} />
+                <img alt="" className="kh-intro__icon" src={tab.intro.icon} />
               ) : null}
               {tab.intro.text ? <p>{tab.intro.text}</p> : null}
             </div>
@@ -106,10 +112,21 @@ function Pane({ tab }: { tab: NavTab }) {
 
       {tab.cards.length ? (
         <ul className={`kh-cards kh-cards--${tab.columns}`}>
-          {tab.cards.map((c) => (
-            <li key={c.url + c.label}>
+          {tab.cards.map((c, n) => (
+            <li key={c.url + c.label} style={{ '--i': Math.min(n, 12) } as React.CSSProperties}>
               <SmartLink className="kh-card" href={c.url}>
-                {c.label}
+                <span className="kh-card__icon">
+                  {c.icon ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img alt="" height={36} loading="lazy" src={c.icon} width={36} />
+                  ) : (
+                    <DefaultIcon />
+                  )}
+                </span>
+                <span className="kh-card__text">
+                  <span className="kh-card__title">{c.label}</span>
+                  {c.description ? <span className="kh-card__desc">{c.description}</span> : null}
+                </span>
               </SmartLink>
             </li>
           ))}
@@ -153,41 +170,18 @@ function MegaPanel({
   menu,
   active,
   setActive,
-  anchor,
 }: {
   menu: NavMenu
   active: number
   setActive: (i: number) => void
-  /** The menu button that opened the panel: a one-section panel is placed under it. */
-  anchor: HTMLElement | null
 }) {
+  // A one-section panel (Industries) fills the same full-width box as the others, cards 3 per row.
   const single = menu.tabs.length === 1
-  const box = useRef<HTMLDivElement>(null)
-  const [left, setLeft] = useState<number | null>(null)
-  // A one-section panel (Industries) is a short list: a compact box under its menu item, kept
-  // inside the page width. Desktop only (the mobile menu is a full-width accordion).
-  useLayoutEffect(() => {
-    if (!single || !anchor) return
-    const place = () => {
-      const el = box.current
-      const wrap = el?.parentElement
-      if (!el || !wrap || window.innerWidth <= 1024) return setLeft(null)
-      const w = wrap.getBoundingClientRect()
-      const pad = parseFloat(getComputedStyle(wrap).paddingLeft) || 0
-      const room = w.width - 2 * pad - el.offsetWidth
-      setLeft(Math.max(0, Math.min(anchor.getBoundingClientRect().left - w.left - pad - 28, room)))
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [single, anchor])
   return (
     <div className="kh-mega">
       <div className="container">
         <div
           className={`kh-mega__box${single ? ' kh-mega__box--single' : ''}`}
-          ref={box}
-          style={single && left !== null ? { marginLeft: left } : undefined}
         >
           {single ? (
             <Pane tab={menu.tabs[0]} />
@@ -247,7 +241,6 @@ function MegaPanel({
 
 export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social }: Props) {
   const [open, setOpen] = useState<number | null>(null)
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [tabs, setTabs] = useState<Record<number, number>>({})
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -316,7 +309,6 @@ export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social
                       className="kh__label"
                       onClick={(e) => {
                         setSearchOpen(false)
-                        setAnchor(e.currentTarget)
                         setOpen(isOpen ? null : i)
                       }}
                       type="button"
@@ -330,7 +322,7 @@ export function HeaderNav({ logo, menu, cta, call, search, mobileButtons, social
                     </SmartLink>
                   )}
                   {hasMega && isOpen ? (
-                    <MegaPanel active={tabs[i] ?? 0} anchor={anchor} menu={m}setActive={(t) => setTabs((s) => ({ ...s, [i]: t }))} />
+                    <MegaPanel active={tabs[i] ?? 0} menu={m} setActive={(t) => setTabs((s) => ({ ...s, [i]: t }))} />
                   ) : null}
                 </li>
               )

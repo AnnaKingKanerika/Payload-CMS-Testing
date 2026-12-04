@@ -196,6 +196,8 @@ async function route(req: NextRequest, event: NextFetchEvent): Promise<Response>
   }
 
   if (process.env.LOGIN_GATE_DISABLED === '1') return site()
+  // Local dev auto-login (see admin.autoLogin in payload.config.ts): no hidden login URL needed.
+  if (process.env.NODE_ENV !== 'production' && process.env.DEV_AUTO_LOGIN_EMAIL && isAdmin) return NextResponse.next()
   // Only /admin and single-segment paths can be affected by the login gate.
   if (!isAdmin && !/^\/[a-z0-9-]+$/i.test(path)) return site()
   if (!settings?.loginPath) return site()
