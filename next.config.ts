@@ -19,6 +19,22 @@ const nextConfig: NextConfig = {
       { source: '/:type([a-z_-]+)-sitemap:n(\\d*).xml', destination: '/sitemap.xml', permanent: true },
     ]
   },
+  // Videos straight from the Blob store's CDN (cached near the visitor, byte ranges for seeking),
+  // not through the Payload file route, which streams every request through a server function
+  // uncached. Same /api/media/file/... addresses, so content and the admin need no change.
+  // Images are not affected (next/image resizes and caches them).
+  async rewrites() {
+    const store = process.env.BLOB_READ_WRITE_TOKEN?.split('_')[3]?.toLowerCase()
+    if (!store) return []
+    return {
+      beforeFiles: [
+        {
+          source: '/api/media/file/:file([^/]+\\.(?:mp4|webm|mov|m4v))',
+          destination: `https://${store}.public.blob.vercel-storage.com/:file`,
+        },
+      ],
+    }
+  },
   images: {
     localPatterns: [
       {
