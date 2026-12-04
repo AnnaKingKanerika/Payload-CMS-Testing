@@ -1,12 +1,34 @@
 import React from 'react'
 
-/** Colour presets of the CTA cards (as on kanerika.com's blog posts). */
+/**
+ * Styles of the CTA card: one per kind of box on kanerika.com's blog posts. A style sets the colour,
+ * the icon and the small label (when the label is left empty). "Custom" lets the editor pick both.
+ */
+export const CTA_STYLES = [
+  { value: 'service', label: 'Service', color: 'purple', icon: 'gear', eyebrow: 'Kanerika Service' },
+  { value: 'casestudy', label: 'Case Study', color: 'blue', icon: 'chart', eyebrow: 'Case Study' },
+  { value: 'checklist', label: 'Checklist', color: 'brown', icon: 'check', eyebrow: 'Checklist' },
+  { value: 'demo', label: 'Demo / Talk to us', color: 'navy', icon: 'calendar', eyebrow: 'Talk to Kanerika' },
+  { value: 'datasheet', label: 'Datasheet', color: 'slate', icon: 'document', eyebrow: 'Datasheet' },
+  { value: 'webinar', label: 'Webinar', color: 'pink', icon: 'playCircle', eyebrow: 'On-Demand Webinar' },
+  { value: 'whitepaper', label: 'Whitepaper', color: 'teal', icon: 'book', eyebrow: 'Whitepaper' },
+  { value: 'assessment', label: 'AI Assessment', color: 'amber', icon: 'target', eyebrow: 'AI Assessment' },
+  { value: 'roi', label: 'ROI Calculator', color: 'green', icon: 'dollar', eyebrow: 'ROI Calculator' },
+  { value: 'custom', label: 'Custom (choose colour and icon)', color: '', icon: '', eyebrow: '' },
+] as const
+
+/** Colours of the CTA cards (as on kanerika.com's blog posts). */
 export const CTA_COLORS = [
   { label: 'Purple (Service)', value: 'purple' },
   { label: 'Brown (Checklist)', value: 'brown' },
   { label: 'Slate (Datasheet)', value: 'slate' },
   { label: 'Blue (Case study)', value: 'blue' },
   { label: 'Navy (Demo / Contact)', value: 'navy' },
+  { label: 'Pink (Webinar)', value: 'pink' },
+  { label: 'Teal (Whitepaper)', value: 'teal' },
+  { label: 'Amber (AI Assessment)', value: 'amber' },
+  { label: 'Green (ROI Calculator)', value: 'green' },
+  { label: 'Red', value: 'red' },
   { label: 'Orange', value: 'orange' },
 ] as const
 
@@ -17,6 +39,11 @@ export const CTA_ICONS = [
   { label: 'Chart (case study)', value: 'chart' },
   { label: 'Calendar (demo)', value: 'calendar' },
   { label: 'Play (video)', value: 'play' },
+  { label: 'Play in a circle (webinar)', value: 'playCircle' },
+  { label: 'Book (whitepaper)', value: 'book' },
+  { label: 'Target (assessment)', value: 'target' },
+  { label: 'Dollar (ROI)', value: 'dollar' },
+  { label: 'Info', value: 'info' },
   { label: 'No icon', value: 'none' },
 ] as const
 
@@ -42,9 +69,39 @@ const ICONS: Record<string, React.ReactNode> = {
     </>
   ),
   play: <path d="M8 5v14l11-7z" />,
+  playCircle: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M10 8l6 4-6 4z" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z" />
+      <path d="M8 7h8M8 11h8" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" fill="currentColor" r="1.2" />
+    </>
+  ),
+  dollar: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" />
+    </>
+  ),
 }
 
+const STYLE = new Map<string, (typeof CTA_STYLES)[number]>(CTA_STYLES.map((s) => [s.value, s]))
+
 export type CTACardProps = {
+  /** A style from CTA_STYLES; empty (cards saved before styles existed) or "custom": colour and icon below. */
+  style?: string | null
   color?: string | null
   icon?: string | null
   eyebrow?: string | null
@@ -59,10 +116,14 @@ export type CTACardProps = {
  * CTA card: a white card with a coloured border, an icon, a small label, a title, a line of text
  * and a button (the "Kanerika Service" / "Checklist" / "Case Study" boxes of kanerika.com's posts).
  */
-export function CTACard({ color, icon, eyebrow, title, description, buttonLabel, buttonUrl, newTab }: CTACardProps) {
-  const glyph = icon && icon !== 'none' ? ICONS[icon] : null
+export function CTACard({ style, color, icon, eyebrow, title, description, buttonLabel, buttonUrl, newTab }: CTACardProps) {
+  const preset = style && style !== 'custom' ? STYLE.get(style) : undefined
+  const tone = preset?.color || color || 'purple'
+  const iconName = preset?.icon || icon
+  const glyph = iconName && iconName !== 'none' ? ICONS[iconName] : null
+  const label = eyebrow || preset?.eyebrow
   return (
-    <aside className={`kb-cta kb-cta--${color || 'purple'}`}>
+    <aside className={`kb-cta kb-cta--${tone}`}>
       {glyph ? (
         <span aria-hidden="true" className="kb-cta__icon">
           <svg fill="none" height="28" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="28">
@@ -70,7 +131,7 @@ export function CTACard({ color, icon, eyebrow, title, description, buttonLabel,
           </svg>
         </span>
       ) : null}
-      {eyebrow ? <p className="kb-cta__eyebrow">{eyebrow}</p> : null}
+      {label ? <p className="kb-cta__eyebrow">{label}</p> : null}
       {title ? <p className="kb-cta__title">{title}</p> : <p className="kb-cta__title kb-cta__title--empty">Add a title with “Edit”.</p>}
       {description ? <p className="kb-cta__text">{description}</p> : null}
       {buttonLabel && buttonUrl ? (

@@ -19,7 +19,17 @@ import type React from 'react'
 import { BookingCalendar, type BookingCalendarProps } from './booking/BookingCalendar'
 import { Callout, CALLOUT_COLORS, type CalloutProps } from './callout/Callout'
 import { colorField } from './fields'
-import { CTA_COLORS, CTA_ICONS, CTACard, type CTACardProps } from './cta/CTACard'
+import { CTA_COLORS, CTA_ICONS, CTA_STYLES, CTACard, type CTACardProps } from './cta/CTACard'
+import {
+  ExpertQuote,
+  ImageHighlight,
+  Podcast,
+  VideoCTA,
+  type ExpertQuoteProps,
+  type ImageHighlightProps,
+  type PodcastProps,
+  type VideoCTAProps,
+} from './cta/ContentBlocks'
 import { FAQ, type FAQProps } from './faq/FAQ'
 import { FormPreview } from './form/FormPreview'
 import { ReusablePreview } from './reusable/ReusablePreview'
@@ -144,13 +154,22 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
     Component: CTACard as React.ComponentType<CTACardProps>,
     fields: [
       {
+        name: 'style',
+        label: 'Style',
+        type: 'select',
+        defaultValue: 'service',
+        options: CTA_STYLES.map(({ label, value }) => ({ label, value })),
+        admin: { description: 'Sets the colour, the icon and the small label. Changing the CTA card design changes every card of this style.' },
+      },
+      {
         type: 'row',
+        admin: { condition: (_, sibling) => !sibling?.style || sibling.style === 'custom' },
         fields: [
           { name: 'color', label: 'Colour', type: 'select', defaultValue: 'purple', options: [...CTA_COLORS], admin: { width: '50%' } },
           { name: 'icon', label: 'Icon', type: 'select', defaultValue: 'gear', options: [...CTA_ICONS], admin: { width: '50%' } },
         ],
       },
-      { name: 'eyebrow', label: 'Small label', type: 'text', defaultValue: 'Kanerika Service' },
+      { name: 'eyebrow', label: 'Small label', type: 'text', admin: { description: 'Empty: the style’s label (e.g. “Case Study”).' } },
       { name: 'title', label: 'Title', type: 'text', required: true },
       { name: 'description', label: 'Text', type: 'textarea' },
       {
@@ -161,6 +180,75 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
           { name: 'newTab', label: 'New tab', type: 'checkbox', defaultValue: true, admin: { width: '15%' } },
         ],
       },
+    ],
+  },
+  {
+    kind: 'block',
+    slug: 'videoCta',
+    label: 'Video CTA',
+    icon: 'youtubeEmbed',
+    category: 'custom',
+    keywords: ['youtube', 'video', 'watch', 'cta', 'webinar', 'demo video'],
+    Component: VideoCTA as React.ComponentType<VideoCTAProps>,
+    fields: [
+      { name: 'eyebrow', label: 'Small label', type: 'text', defaultValue: 'Watch on YouTube' },
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'description', label: 'Text', type: 'textarea' },
+      { name: 'url', label: 'YouTube link', type: 'text', required: true, admin: { description: 'A youtube.com or youtu.be link.' } },
+    ],
+  },
+  {
+    kind: 'block',
+    slug: 'podcast',
+    label: 'Podcast',
+    icon: 'audio',
+    category: 'custom',
+    keywords: ['spotify', 'podcast', 'episode', 'audio', 'listen'],
+    Component: Podcast as React.ComponentType<PodcastProps>,
+    fields: [
+      { name: 'url', label: 'Spotify link', type: 'text', required: true, admin: { description: 'A Spotify episode or show link.' } },
+      { name: 'title', label: 'Title (for screen readers)', type: 'text' },
+    ],
+  },
+  {
+    kind: 'block',
+    slug: 'expertQuote',
+    label: 'Expert Quote',
+    icon: 'pullquote',
+    category: 'custom',
+    keywords: ['quote', 'expert', 'testimonial', 'said', 'citation', 'person'],
+    Component: ExpertQuote as React.ComponentType<ExpertQuoteProps>,
+    fields: [
+      { name: 'quote', label: 'Quote', type: 'textarea', required: true },
+      {
+        type: 'row',
+        fields: [
+          { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image' } }, admin: { width: '34%' } },
+          { name: 'name', label: 'Name', type: 'text', required: true, admin: { width: '33%' } },
+          { name: 'role', label: 'Role / company', type: 'text', admin: { width: '33%' } },
+        ],
+      },
+      {
+        type: 'row',
+        fields: [
+          { name: 'sourceText', label: 'Source text', type: 'text', admin: { width: '40%', description: 'E.g. “Said on”.' } },
+          { name: 'linkText', label: 'Source link text', type: 'text', admin: { width: '30%' } },
+          { name: 'linkUrl', label: 'Source link', type: 'text', admin: { width: '30%' } },
+        ],
+      },
+    ],
+  },
+  {
+    kind: 'block',
+    slug: 'imageHighlight',
+    label: 'Image Highlight',
+    icon: 'image',
+    category: 'custom',
+    keywords: ['infographic', 'diagram', 'image', 'figure', 'chart', 'highlight'],
+    Component: ImageHighlight as React.ComponentType<ImageHighlightProps>,
+    fields: [
+      { name: 'image', label: 'Image', type: 'upload', relationTo: 'media', required: true, filterOptions: { mimeType: { contains: 'image' } } },
+      { name: 'caption', label: 'Caption', type: 'text' },
     ],
   },
 
