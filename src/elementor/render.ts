@@ -143,6 +143,26 @@ export function bookingMounts(html: string): string {
   return out + html.slice(from)
 }
 
+/**
+ * Elementor's Image Carousel with "lazy load" on: each slide's <img> carries its file in data-src (no
+ * src) next to a spinner, and WordPress's Swiper script swapped it in. The site has no such script, so
+ * the file goes straight into src (with the browser's own lazy loading) and the spinner is dropped.
+ */
+export function lazySwiperImages(html: string): string {
+  if (!html.includes('swiper-lazy')) return html
+  return html
+    .replace(/<img\b([^>]*\bclass="[^"]*\bswiper-lazy\b[^"]*"[^>]*)>/gi, (tag, attrs: string) => {
+      if (/\ssrc=/i.test(attrs)) return tag
+      const out = attrs
+        .replace(/\sdata-src=/i, ' src=')
+        .replace(/\sdata-srcset=/i, ' srcset=')
+        .replace(/\sdata-sizes=/i, ' sizes=')
+        .replace(/\bswiper-lazy\b/, '')
+      return `<img${out}${/\sloading=/i.test(out) ? '' : ' loading="lazy"'} decoding="async">`
+    })
+    .replace(/<div class="swiper-lazy-preloader[^"]*"><\/div>/gi, '')
+}
+
 export function renderElementor(content: Content, lookups: Lookups): string {
   const media = lookups.media
   if (!content?.root) return ''
@@ -160,7 +180,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
     },
   }
-  return inertScripts(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false })))
+  return inertScripts(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))
 
   function nested(c: Content) {
     return renderElementor(c, lookups)
