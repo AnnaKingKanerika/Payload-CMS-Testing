@@ -181,6 +181,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     { key: 'draft' as const, label: 'Drafts', count: data.counts.draft },
     { key: 'trash' as const, label: 'Trash', count: data.counts.trash },
   ].filter((l) => l.key === 'all' || l.key === query.status || (l.count ?? 0) > 0)
+  const showCornerstone = query.cornerstone || data.counts.cornerstone > 0
 
   const sortLink = (field: ListQuery['orderby'], label: string) => {
     const active = query.orderby === field
@@ -262,18 +263,32 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
         <ul className={`${cls}__views`}>
           {statusLinks.map((l, i) => (
             <li key={l.key}>
-              {query.status === l.key ? (
+              {query.status === l.key && !query.cornerstone ? (
                 <strong>
                   {l.label} <span className={`${cls}__count`}>({l.count})</span>
                 </strong>
               ) : (
-                <Link href={href({ status: l.key, paged: 1 })} prefetch={false}>
+                <Link href={href({ status: l.key, cornerstone: false, paged: 1 })} prefetch={false}>
                   {l.label} <span className={`${cls}__count`}>({l.count})</span>
                 </Link>
               )}
-              {i < statusLinks.length - 1 ? <span className={`${cls}__sep`}> |</span> : null}
+              {i < statusLinks.length - 1 || showCornerstone ? <span className={`${cls}__sep`}> |</span> : null}
             </li>
           ))}
+          {/* Yoast SEO's view on WordPress's All Posts screen. */}
+          {showCornerstone ? (
+            <li>
+              {query.cornerstone ? (
+                <strong>
+                  Cornerstone content <span className={`${cls}__count`}>({data.counts.cornerstone})</span>
+                </strong>
+              ) : (
+                <Link href={href({ status: 'all', cornerstone: true, paged: 1 })} prefetch={false}>
+                  Cornerstone content <span className={`${cls}__count`}>({data.counts.cornerstone})</span>
+                </Link>
+              )}
+            </li>
+          ) : null}
         </ul>
 
         <form
@@ -363,6 +378,12 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
                           {row.title}
                         </Link>
                       )}
+                      {row.cornerstone ? (
+                        <span aria-label="Cornerstone content" className={`${cls}__cornerstone`} title="Cornerstone content">
+                          {' '}
+                          ★
+                        </span>
+                      ) : null}
                       {row.status === 'draft' ? <span className={`${cls}__state`}> — Draft</span> : null}
                       {row.changed ? (
                         <span className={`${cls}__state`} title="Published, with saved edits that are not live yet: open it and click Publish changes.">

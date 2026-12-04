@@ -113,6 +113,7 @@ export async function ListView(props: ListViewServerProps) {
   const inTrash = query.status === 'trash'
   if (inTrash) and.push({ deletedAt: { exists: true } })
   if (query.status === 'mine' && user && cfg.hasAuthor) and.push({ author: { equals: user.id } })
+  if (query.cornerstone) and.push({ 'meta.cornerstone': { equals: true } })
   if (query.s) and.push({ or: [{ title: { like: query.s } }, { slug: { like: query.s } }] })
   if (query.author && cfg.hasAuthor) and.push({ author: { equals: query.author } })
   for (const [field, id] of Object.entries(query.terms)) and.push({ [field]: { in: [id] } })
@@ -134,7 +135,7 @@ export async function ListView(props: ListViewServerProps) {
 
   const taxonomyOrder = cfg.taxonomies.find((t) => t.field === 'categories') ?? cfg.taxonomies[0]
 
-  const [result, all, mine, publish, draft, trashed, monthDocs, termOptions, general, linker] = await Promise.all([
+  const [result, all, mine, publish, draft, trashed, cornerstone, monthDocs, termOptions, general, linker] = await Promise.all([
     payload.find({
       collection: slug,
       where,
@@ -150,6 +151,7 @@ export async function ListView(props: ListViewServerProps) {
     payload.count({ collection: slug, where: { _status: { equals: 'published' } }, ...access }),
     payload.count({ collection: slug, where: { _status: { equals: 'draft' } }, ...access }),
     payload.count({ collection: slug, where: { deletedAt: { exists: true } }, trash: true, ...access }),
+    payload.count({ collection: slug, where: { 'meta.cornerstone': { equals: true } }, ...access }),
     payload.find({
       collection: slug,
       depth: 0,
@@ -208,7 +210,7 @@ export async function ListView(props: ListViewServerProps) {
   const rows: Row[] = (result.docs as unknown as Doc[]).map((doc) => {
     const published = doc._status === 'published'
     const scheduledAt = !published ? scheduled.get(String(doc.id)) : undefined
-    const meta = (doc.meta ?? {}) as { title?: string | null; description?: string | null }
+    const meta = (doc.meta ?? {}) as { title?: string | null; description?: string | null; cornerstone?: boolean | null }
     const dateISO = (published ? doc.publishedAt : null) ?? doc.updatedAt
     const trashedAt = typeof doc.deletedAt === 'string' ? doc.deletedAt : undefined
     return {
@@ -242,6 +244,7 @@ export async function ListView(props: ListViewServerProps) {
       trashedAt,
       seoTitle: meta.title ?? undefined,
       metaDesc: meta.description ?? undefined,
+      cornerstone: meta.cornerstone === true,
       canDelete,
     }
   })
@@ -266,7 +269,7 @@ export async function ListView(props: ListViewServerProps) {
     newHref: perms?.create ? formatAdminURL({ adminRoute, path: `/collections/${slug}/create` }) : null,
     baseHref,
     query,
-    counts: { all: all.totalDocs, mine: mine?.totalDocs, publish: publish.totalDocs, future: scheduledCount, draft: draft.totalDocs, trash: trashed.totalDocs },
+    counts: { all: all.totalDocs, mine: mine?.totalDocs, publish: publish.totalDocs, future: scheduledCount, draft: draft.totalDocs, trash: trashed.totalDocs, cornerstone: cornerstone.totalDocs },
     rows,
     totalDocs: result.totalDocs,
     totalPages: Math.max(1, result.totalPages),
