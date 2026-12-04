@@ -230,9 +230,12 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         const text = `<span class="elementor-button-text">${textHtml(w.title)}</span>`
         const content = `<span class="elementor-button-content-wrapper">${mk.iconAfter ? text + icon : icon + text}</span>`
         const aClass = esc(mk.aClass ?? 'elementor-button elementor-button-link elementor-size-sm')
+        // A button without a link (WordPress printed href=""): no href, so it does not reload the
+        // page. tabindex="-1" keeps it out of the shared reset "a:not([href]):not([tabindex])
+        // { color: inherit }", which would otherwise turn its white text dark on the gradient.
         return w.url
           ? `<a class="${aClass}" href="${esc(w.url)}"${target(w.newTab)}>${content}</a>`
-          : `<a class="${aClass.replace('elementor-button-link', '').trim()}" role="button">${content}</a>`
+          : `<a class="${aClass.replace('elementor-button-link', '').trim()}" role="button" tabindex="-1">${content}</a>`
       }
       case 'icon-box':
       case 'image-box': {
