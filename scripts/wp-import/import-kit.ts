@@ -115,7 +115,13 @@ export async function importKit(payload: Payload, opts: Opts) {
         return [children ? { ...node, children } : node]
       })
     return {
-      lexical: (html) => linkUploads((convertHTMLToLexical({ editorConfig, html, JSDOM }).root.children ?? []) as unknown as LNode[]),
+      // A link without an address (e.g. WordPress's <a role="button"> of a button left unlinked) is
+      // kept as its text: the editor refuses links with an empty URL.
+      lexical: (html) =>
+        linkUploads(
+          (convertHTMLToLexical({ editorConfig, html: html.replace(/<a\b(?![^>]*\bhref="[^"\s]+")[^>]*>([\s\S]*?)<\/a>/gi, '$1'), JSDOM }).root
+            .children ?? []) as unknown as LNode[],
+        ),
       swap,
       mediaId: (u) => urlMap.get(u)?.id,
       reusable: (ref) => opts.reusable?.(ref),
