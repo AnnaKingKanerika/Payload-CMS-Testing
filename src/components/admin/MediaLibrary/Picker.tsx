@@ -200,7 +200,10 @@ export function PickerLayout(props: Props) {
               <form
                 className={`${cls}__search`}
                 onSubmit={(e) => {
+                  // The picker sits inside the post's edit form: without stopPropagation, Enter here
+                  // also submits (saves) the post, which reloads the drawer and loses the picked file.
                   e.preventDefault()
+                  e.stopPropagation()
                   go({ s: searchRef.current?.value.trim() ?? '' })
                 }}
                 role="search"

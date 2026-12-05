@@ -1,8 +1,8 @@
 'use client'
 
-import { Gutter, Link, useConfig, useListDrawerContext, useModal } from '@payloadcms/ui'
+import { Gutter, Link, useConfig, useListDrawerContext, useListQuery, useModal } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { LocalTime } from '../LocalTime'
 
 import { AttachmentDetails } from './AttachmentDetails'
@@ -46,6 +46,18 @@ export function MediaClient({ data }: { data: MediaData }) {
   const drawer = useListDrawerContext()
   const picker = Boolean(drawer?.isInDrawer && drawer.onSelect)
   const { closeModal } = useModal()
+  // The field's own limit (filterOptions, e.g. PDF only for Whitepaper PDF). Payload does not hand
+  // the filter itself to a custom list view, only the files it found with it (useListQuery().data).
+  // When that list is smaller than the library and all one type, the picker keeps to that type.
+  const { data: listData } = useListQuery()
+  const baseWhere = useMemo(() => {
+    if (!picker || !listData || listData.totalDocs >= data.totalDocs) return null
+    const types = [...new Set((listData.docs as { mimeType?: string }[]).map((d) => d.mimeType).filter(Boolean))]
+    if (types.length === 1) return { mimeType: { equals: types[0] } }
+    if (types.length && types.every((t) => t!.startsWith('image/'))) return { mimeType: { like: 'image/' } }
+    return null
+  }, [picker, listData, data.totalDocs])
+  const pdfOnly = baseWhere?.mimeType && 'equals' in baseWhere.mimeType && baseWhere.mimeType.equals === 'application/pdf'
   /** Picker: the file clicked (shown in Attachment details; "Select" confirms it). */
   const [picked, setPicked] = useState<MediaItem | null>(null)
   const [pickerTab, setPickerTab] = useState<'library' | 'upload'>('library')
@@ -83,6 +95,7 @@ export function MediaClient({ data }: { data: MediaData }) {
 
   const [items, setItems] = useState<MediaItem[]>(data.items)
   const [hasMore, setHasMore] = useState(data.hasMore)
+  const [totalDocs, setTotalDocs] = useState(data.totalDocs)
   const [page, setPage] = useState(1)
   const [loadingMore, setLoadingMore] = useState(false)
   const [bulk, setBulk] = useState(false)
@@ -98,21 +111,30 @@ export function MediaClient({ data }: { data: MediaData }) {
 
   // New server data (filters changed, upload or delete finished): start over from page 1.
   useEffect(() => {
+    // The server list does not know the field's limit: load the allowed files instead.
+    if (baseWhere) {
+      setItems([])
+      void reload(filters)
+      return
+    }
     setItems(data.items)
     setHasMore(data.hasMore)
+    setTotalDocs(data.totalDocs)
     setPage(1)
     setSelected(new Set())
   }, [data.items, data.hasMore])
 
   /** One page of items for the given filters, from the REST API. */
   const fetchPage = async (f: MediaFilters, pageNo: number) => {
-    const params = toQueryParams(filtersToWhere(f), 'where')
+    const own = filtersToWhere(f)
+    const where = baseWhere ? (Object.keys(own).length ? { and: [baseWhere, own] } : baseWhere) : own
+    const params = toQueryParams(where, 'where')
     params.set('limit', String(PAGE_SIZE))
     params.set('page', String(pageNo))
     params.set('depth', '1')
     params.set('sort', '-createdAt')
     const res = await fetch(`${api}?${params}`, { credentials: 'include' })
-    return (await res.json()) as { docs: Parameters<typeof toMediaItem>[0][]; hasNextPage: boolean }
+    return (await res.json()) as { docs: Parameters<typeof toMediaItem>[0][]; hasNextPage: boolean; totalDocs: number }
   }
 
   /** Reloads page 1 in place (picker mode, where the page address must not change). */
@@ -121,6 +143,7 @@ export function MediaClient({ data }: { data: MediaData }) {
       const body = await fetchPage(f, 1)
       setItems(body.docs.map(toMediaItem))
       setHasMore(body.hasNextPage)
+      setTotalDocs(body.totalDocs)
       setPage(1)
     } catch {
       setNotice({ kind: 'error', text: 'Could not load the media files. Try again.' })
@@ -291,7 +314,7 @@ export function MediaClient({ data }: { data: MediaData }) {
             Select Files
           </button>
           <input
-            accept="image/*,video/*,application/pdf"
+            accept={pdfOnly ? 'application/pdf' : 'image/*,video/*,application/pdf'}
             hidden
             multiple
             onChange={(e) => {
@@ -301,7 +324,7 @@ export function MediaClient({ data }: { data: MediaData }) {
             ref={fileInput}
             type="file"
           />
-          <p className={`${cls}__uploader-note`}>Images, videos and PDF files.</p>
+          <p className={`${cls}__uploader-note`}>{pdfOnly ? 'This field takes PDF files only.' : 'Images, videos and PDF files.'}</p>
           {data.limits.length ? (
             <p className={`${cls}__uploader-note`}>
               Maximum upload file size: {data.limits.join(' · ')}
@@ -350,7 +373,7 @@ export function MediaClient({ data }: { data: MediaData }) {
         picked={picked}
         setTab={setPickerTab}
         tab={pickerTab}
-        totalDocs={data.totalDocs}
+        totalDocs={totalDocs}
         uploader={uploader}
         api={api}
       />

@@ -28,6 +28,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { getPayload, type Payload, type RichTextField } from 'payload'
 
+import { decode } from './entities'
+
 import { docPath } from '../../src/lib/site/routes'
 import { getLinker } from '../../src/lib/site/data'
 
@@ -75,6 +77,12 @@ async function main() {
   const payload = await getPayload({ config })
   const created = readJson<Created>(CREATED_FILE, { posts: [], media: [] })
   const reusableMap = readJson<Record<string, number>>(REUSABLE_FILE, {})
+  // The map can outlive the database (e.g. after a reset): forget entries whose Reuse Template is gone,
+  // so they are created again below instead of leaving posts pointing at a missing template.
+  const templateIds = new Set(
+    (await payload.find({ collection: 'reuse-templates', pagination: false, depth: 0, draft: true, overrideAccess: true, select: { title: true } })).docs.map((d) => Number(d.id)),
+  )
+  for (const [wpBlock, id] of Object.entries(reusableMap)) if (!templateIds.has(id)) delete reusableMap[wpBlock]
 
   // --- What the CMS has (loaded once) ---
   const postDocs = (await payload.find({ collection: 'posts', pagination: false, depth: 0, draft: true, overrideAccess: true, select: { slug: true, wpId: true } })).docs as unknown as { id: number; slug: string; wpId?: number | null }[]
@@ -112,6 +120,16 @@ async function main() {
     }
     created.posts = created.posts.filter((x) => !ids.includes(x.wpId))
     fs.writeFileSync(CREATED_FILE, JSON.stringify(created, null, 1))
+  }
+  // A WordPress draft that was never saved with a title or slug has none (WordPress makes one on
+  // publishing). The CMS needs both: such a draft gets one from its title, or "draft-<WordPress ID>".
+  for (const p of all) {
+    if (p.status === 'publish') continue
+    if (!decode(p.title.raw).trim()) p.title.raw = `Untitled draft (WordPress ${p.id})`
+    if (!p.slug) {
+      const base = decode(p.title.raw).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 80).replace(/-+$/, '')
+      p.slug = base && !base.startsWith('untitled-draft') && !haveSlug.has(base) ? base : `draft-${p.id}`
+    }
   }
   const todo: WPPost[] = []
   const skipped: { wpId: number; slug: string; why: string }[] = []
@@ -154,7 +172,7 @@ async function main() {
   type AcfFile = { url?: string; alt?: string; title?: string } | undefined
   async function acfExtras(wp: WPPost) {
     const acf = wp.acf ?? {}
-    const file = async (f: AcfFile, alt: string) => (f?.url ? (await ensureMedia(f.url, f.alt || f.title || alt))?.id : undefined)
+    const file = async (f: AcfFile, alt: string) => (f?.url ? (await ensureMedia(f.url, decode(f.alt || f.title || alt)))?.id : undefined)
     const out: Record<string, unknown> = {}
     if (typeof acf.post_date_standard === 'string' && acf.post_date_standard) {
       const d = new Date(`${acf.post_date_standard.replace(/^\w+,\s*/, '')} 12:00 UTC`)
@@ -166,7 +184,7 @@ async function main() {
     if (typeof acf.infographic_about === 'string' && acf.infographic_about) out.infographic_about = acf.infographic_about
     const dl = typeof acf.infographics_download_link === 'string' ? acf.infographics_download_link.trim() : ''
     // A file on kanerika.com becomes the Infographic PDF (Media); a link elsewhere stays a link.
-    if (/kanerika\.com\/wp-content\/uploads\//.test(dl)) out.infographic_pdf = (await ensureMedia(dl, `${wp.title.raw} (download)`))?.id
+    if (/kanerika\.com\/wp-content\/uploads\//.test(dl)) out.infographic_pdf = (await ensureMedia(dl, `${decode(wp.title.raw)} (download)`))?.id
     else if (dl) out.infographics_download_link = dl
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined))
   }
@@ -216,7 +234,7 @@ async function main() {
       const cv = await converterFor(raw)
       const swap = cv.swap
       const featured = wpMedia.get(wp.featured_media)
-      const featuredDoc = featured ? await ensureMedia(featured.source_url, featured.alt_text || featured.title.raw) : undefined
+      const featuredDoc = featured ? await ensureMedia(featured.source_url, decode(featured.alt_text || featured.title.raw)) : undefined
       const children = convertBlocks(parseBlocks(raw), cv)
       const extras = await acfExtras(wp)
 
@@ -236,7 +254,7 @@ async function main() {
       const lastUpdated = typeof acf.substantive_update_date === 'string' && acf.substantive_update_date ? acf.substantive_update_date : undefined
 
       const data = {
-        title: wp.title.raw,
+        title: decode(wp.title.raw),
         slug: wp.slug,
         _status: published ? 'published' : 'draft',
         publishedAt: new Date(`${wp.date_gmt}Z`).toISOString(),
@@ -263,14 +281,15 @@ async function main() {
         content: children.length ? rootOf(children) : undefined,
         featuredImage: featuredDoc?.id,
         ...extras,
-        read_time: Number(acf.read_time) || 0,
+        // Negative values exist on WordPress (e.g. -2): 0 = worked out from the text.
+        read_time: Math.max(0, Number(acf.read_time) || 0),
         wpId: wp.id,
         meta: {
-          title: y.title,
-          description: y.description,
+          title: decode(y.title),
+          description: decode(y.description),
           focusKeyphrase: (wp.meta?._yoast_wpseo_focuskw as string) || undefined,
           robots: { noindex: y.robots?.index === 'noindex', nofollow: y.robots?.follow === 'nofollow' },
-          og: { title: y.og_title, description: y.og_description },
+          og: { title: decode(y.og_title), description: decode(y.og_description) },
         },
       }
       count(report.byCategory, `${slugs.join('+')} ${data._status}`)

@@ -69,7 +69,8 @@ export async function Nav(props: NavProps) {
       kind: 'link',
       id: `nav-${cfg.collection}${view === 'create' ? '-create' : ''}`,
       label: cfg.label ?? resolveLabel(collection.labels?.plural, i18n, cfg.collection),
-      href: view === 'create' ? `${base}/create` : base,
+      // base already ends in "/" (trailingSlash): "posts//create" cost an extra redirect.
+      href: view === 'create' ? `${base.replace(/\/+$/, '')}/create/` : base,
       match: view,
     }
   }

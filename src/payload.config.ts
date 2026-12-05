@@ -216,7 +216,24 @@ export default buildConfig({
         return s?.defaultDescription || ''
       },
       fields: ({ defaultFields }) => [
-        ...defaultFields,
+        // The search preview follows the slug and categories as they change (the plugin's own one
+        // only works out the address when the editor opens).
+        ...defaultFields.map((f) =>
+          'name' in f && f.name === 'preview' && f.type === 'ui'
+            ? {
+                ...f,
+                admin: {
+                  ...f.admin,
+                  components: {
+                    Field: {
+                      path: '/components/admin/SeoPreview#SeoPreview',
+                      clientProps: (f.admin?.components?.Field as { clientProps?: Record<string, unknown> } | undefined)?.clientProps,
+                    },
+                  },
+                },
+              }
+            : f,
+        ),
         { name: 'focusKeyphrase', label: 'Focus Keyphrase', type: 'text' },
         {
           // Yoast's "Cornerstone content" switch: marks the site's most important, most complete articles.

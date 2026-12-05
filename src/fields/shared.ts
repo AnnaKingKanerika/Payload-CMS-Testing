@@ -2,6 +2,8 @@ import { contentEditor, pageEditor } from '../lexical/editor'
 import type { CollectionSlug, Field, UploadField } from 'payload'
 import { slugField } from 'payload'
 
+import { toSlug } from '../lib/slug'
+
 /** WordPress post/term ID, kept for traceability and re-runnable imports. */
 export const wpIdField: Field = {
   name: 'wpId',
@@ -18,6 +20,8 @@ export const slug = (opts: { unique?: boolean } = {}) =>
     useAsSlug: 'title',
     position: 'sidebar',
     disableUnique: opts.unique === false,
+    // Payload's own slugify keeps every separator ("a - b" -> "a---b"); ours collapses them.
+    slugify: ({ valueToSlugify }) => (typeof valueToSlugify === 'string' ? toSlug(valueToSlugify) : undefined),
     // The sidebar shows the slug on one line with "Edit"; it is edited in a popup (SlugField).
     overrides: (row) => {
       for (const f of row.fields) {

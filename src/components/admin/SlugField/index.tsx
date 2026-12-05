@@ -6,19 +6,8 @@ import { FieldLabel, useDocumentInfo, useField, useFormFields } from '@payloadcm
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { toSlug } from '../../../lib/slug'
 import './index.scss'
-
-/** WordPress-style slug: lower case, accents removed, anything else becomes "-". */
-export const toSlug = (text: string) =>
-  text
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 200)
 
 /**
  * The sidebar's "Slug": one line with the page's address and an Edit button; the editing happens in

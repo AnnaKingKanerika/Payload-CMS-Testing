@@ -15,7 +15,7 @@ export const titleFromFilename = (filename: string) =>
 const NOISE = [
   /\b\d{2,5}x\d{2,5}\b/gi, // 1200x425
   /\b(v|ver|version)\s?\d+\b/gi, // v2
-  /\b(final|copy|edited|scaled|new|img|image|photo|pic|screenshot)\b/gi,
+  /\b(final|copy|edited|scaled|new|img|image|photo|pic|screenshot|compressed|resized|optimi[sz]ed|utc)\b/gi,
   /\b\d{1,2}[- ](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[- ]\d{2,4}\b/gi, // 17-Nov-2026
   /\b\d{4}[- ]?\d{2}[- ]?\d{2}\b/g, // 2026-11-19
   /\b\d+\b/g, // stray numbers
