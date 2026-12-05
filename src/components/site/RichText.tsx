@@ -84,6 +84,7 @@ async function FormBlock({ form, heading }: { form: unknown; heading?: string })
         fields={fields}
         formId={doc.id}
         formName={doc.title}
+        recaptcha={(doc as { recaptcha?: boolean | null }).recaptcha !== false}
         redirectTo={redirectTo}
         submitLabel={doc.submitButtonLabel || 'Submit'}
       />

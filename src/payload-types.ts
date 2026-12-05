@@ -90,6 +90,7 @@ export interface Config {
     media: Media;
     users: User;
     redirects: Redirect;
+    'form-categories': FormCategory;
     forms: Form;
     'form-entries': FormEntry;
     exports: Export;
@@ -122,6 +123,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'form-categories': FormCategoriesSelect<false> | FormCategoriesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-entries': FormEntriesSelect<false> | FormEntriesSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
@@ -2772,29 +2774,58 @@ export interface Form {
   fields?:
     | (
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'checkbox';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'country';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'email';
@@ -2820,20 +2851,45 @@ export interface Form {
             blockType: 'message';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: number | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             required?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'number';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: string | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
             placeholder?: string | null;
             options?:
               | {
@@ -2848,38 +2904,83 @@ export interface Form {
             blockType: 'select';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'state';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: string | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             required?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'text';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: string | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             required?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'textarea';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: string | null;
             options?:
               | {
@@ -2894,11 +2995,24 @@ export interface Form {
             blockType: 'radio';
           }
         | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
             name: string;
+            /**
+             * Shown to visitors above the field.
+             */
             label?: string | null;
             width?: number | null;
             required?: boolean | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             */
             defaultValue?: string | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'date';
@@ -2935,12 +3049,30 @@ export interface Form {
         } | null);
     url?: string | null;
   };
+  /**
+   * Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email.
+   */
   emails?:
     | {
+        /**
+         * Main recipient(s), comma separated. {{email}} sends it to the visitor who filled in the form.
+         */
         emailTo?: string | null;
+        /**
+         * Also receive a copy (visible to everyone on the email). Comma separated.
+         */
         cc?: string | null;
+        /**
+         * Also receive a hidden copy. Comma separated.
+         */
         bcc?: string | null;
+        /**
+         * Where replies go, e.g. {{email}} to answer the visitor directly. Empty: the From address.
+         */
         replyTo?: string | null;
+        /**
+         * Sender shown in the inbox, e.g. Kanerika <marketing@kanerika.com>. Empty: the site’s email settings.
+         */
         emailFrom?: string | null;
         subject: string;
         message?: {
@@ -2961,6 +3093,30 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Group of this form, used to filter All Forms. Add a new one with +.
+   */
+  category?: (number | null) | FormCategory;
+  /**
+   * Invisible spam check on every submit (Google reCAPTCHA v3). Untick only for forms that must work without it.
+   */
+  recaptcha?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Groups for the forms, used to filter All Forms (e.g. Ongoing Webinars, ROI Calculators, Service Page Forms).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-categories".
+ */
+export interface FormCategory {
+  id: number;
+  name: string;
+  /**
+   * Optional: which forms belong here.
+   */
+  description?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3369,6 +3525,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'form-categories';
+        value: number | FormCategory;
       } | null)
     | ({
         relationTo: 'forms';
@@ -5114,6 +5274,16 @@ export interface RedirectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-categories_select".
+ */
+export interface FormCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -5139,6 +5309,7 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               required?: T;
+              placeholder?: T;
               id?: T;
               blockName?: T;
             };
@@ -5149,6 +5320,7 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               required?: T;
+              placeholder?: T;
               id?: T;
               blockName?: T;
             };
@@ -5166,6 +5338,7 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               defaultValue?: T;
+              placeholder?: T;
               required?: T;
               id?: T;
               blockName?: T;
@@ -5196,6 +5369,7 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               required?: T;
+              placeholder?: T;
               id?: T;
               blockName?: T;
             };
@@ -5206,6 +5380,7 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               defaultValue?: T;
+              placeholder?: T;
               required?: T;
               id?: T;
               blockName?: T;
@@ -5217,6 +5392,7 @@ export interface FormsSelect<T extends boolean = true> {
               label?: T;
               width?: T;
               defaultValue?: T;
+              placeholder?: T;
               required?: T;
               id?: T;
               blockName?: T;
@@ -5247,6 +5423,7 @@ export interface FormsSelect<T extends boolean = true> {
               width?: T;
               required?: T;
               defaultValue?: T;
+              placeholder?: T;
               id?: T;
               blockName?: T;
             };
@@ -5273,6 +5450,8 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
+  category?: T;
+  recaptcha?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6220,6 +6399,7 @@ export interface TaskCreateCollectionExport {
       | 'media'
       | 'users'
       | 'redirects'
+      | 'form-categories'
       | 'forms'
       | 'form-entries'
       | 'exports'

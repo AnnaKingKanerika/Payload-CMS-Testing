@@ -308,6 +308,7 @@ export function PopupHost() {
               fields={fields}
               formId={popup.form.id}
               formName={popup.form.name}
+              recaptcha={popup.form.recaptcha !== false}
               redirectTo={popup.form.redirectTo}
               submitLabel={popup.form.submitLabel}
             />

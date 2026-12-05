@@ -89,7 +89,7 @@ export function balanceBraces(css: string): string {
  * ("text-align:{{VALUE}}") are dropped, stray braces are fixed, and any other declaration the parser
  * cannot read is removed on its own (a browser ignores just that declaration), never the whole file.
  */
-function parseLikeABrowser(input: string, source: string): Root | null {
+export function parseLikeABrowser(input: string, source: string): Root | null {
   let css = balanceBraces(input.replace(/[\w-]+\s*:[^;{}]*\{\{[^{}]*\}\}[^;{}]*;?/g, ''))
   for (let attempt = 0; attempt < 200; attempt++) {
     try {
@@ -113,12 +113,17 @@ function parseLikeABrowser(input: string, source: string): Root | null {
   return null
 }
 
-/** Every class, id and tag name in a piece of HTML. */
-function tokens(html: string) {
+/**
+ * Every class, id and tag name in a piece of HTML, and the classes its scripts add
+ * (classList.add / toggle / replace): states like "aairoi-is-visible" that show a calculator's
+ * results are not in the saved markup, but their rules must be kept.
+ */
+export function tokens(html: string) {
   const classes = new Set<string>()
   const ids = new Set<string>()
   const tags = new Set<string>(['html', 'body'])
   for (const m of html.matchAll(/\bclass=(["'])([^"']*)\1/g)) for (const c of m[2].split(/\s+/)) if (c) classes.add(c)
+  for (const m of html.matchAll(/classList\.(?:add|toggle|replace)\(([^)]{1,200})\)/g)) for (const q of m[1].matchAll(/["']([A-Za-z_][\w-]*)["']/g)) classes.add(q[1])
   for (const m of html.matchAll(/\bid=(["'])([^"']*)\1/g)) ids.add(m[2])
   for (const m of html.matchAll(/<([a-z][a-z0-9-]*)/gi)) tags.add(m[1].toLowerCase())
   return { classes, ids, tags }
@@ -131,7 +136,7 @@ const simplify = (sel: string) =>
     .replace(/::?[a-z-]+/gi, '')
     .replace(/\[[^\]]*\]/g, '')
 
-function selectorUsed(sel: string, t: ReturnType<typeof tokens>): boolean {
+export function selectorUsed(sel: string, t: ReturnType<typeof tokens>): boolean {
   const s = simplify(sel)
   for (const m of s.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
     const c = m[1].replace(/\\/g, '')
@@ -156,7 +161,7 @@ const isWrapperOrElementor = (first: string, wrapperClasses: Set<string>) =>
  * start from a class the wrapper carries (".elementor-kit-6 …") or from Elementor's own classes
  * already match only the page content and stay as they are.
  */
-function scopeSelector(sel: string, wrapperClasses: Set<string>): string {
+export function scopeSelector(sel: string, wrapperClasses: Set<string>): string {
   const trimmed = sel.trim()
   const W = ':where(.kc-el)'
   const replaced = trimmed.replace(/^(?::root|html)(?=$|[\s.>#:[])/, W).replace(/(^|[\s>+~])body(?=$|[\s.>#:[])/g, `$1${W}`)

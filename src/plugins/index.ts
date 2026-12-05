@@ -1,6 +1,9 @@
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
-import type { CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Field } from 'payload'
+import type { Block, CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Config, Field } from 'payload'
+
+import { FormCategories } from '../collections/FormCategories'
+import { addSubmissionDetails, checkRecaptcha } from '../lib/forms/submissionChecks'
 
 import { editorsOnly, editorsOrSEO, loggedIn } from '../access'
 import { notifyOnSubmission } from '../lib/email/notify'
@@ -64,6 +67,133 @@ const entryFields: Field[] = [
   trackingField(),
 ]
 
+/** Each field type's name, shown in the header of its row (src/components/admin/FormFieldLabel). */
+const FIELD_TYPE_LABELS: Record<string, string> = {
+  text: 'Text',
+  textarea: 'Text Area',
+  email: 'Email',
+  number: 'Number',
+  select: 'Select',
+  radio: 'Radio',
+  checkbox: 'Checkbox',
+  date: 'Date',
+  country: 'Country',
+  state: 'State',
+  message: 'Message (text block)',
+}
+
+/** Field types that get a Placeholder box (Select already has one; checkbox / radio / message have no box). */
+const WITH_PLACEHOLDER = ['text', 'textarea', 'email', 'number', 'date', 'country', 'state']
+
+const DEFAULT_VALUE_HELP = 'Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.'
+
+/** Clearer words on a field row's own settings: Field ID instead of "Name", help on default values. */
+function relabelFieldSettings(fields: Field[]): Field[] {
+  return fields.map((f) => {
+    if (f.type === 'row') return { ...f, fields: relabelFieldSettings(f.fields) }
+    if (!('name' in f)) return f
+    if (f.name === 'name' && f.type === 'text')
+      return {
+        ...f,
+        label: 'Field ID',
+        admin: {
+          ...f.admin,
+          description: 'Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.',
+        },
+      } as Field
+    if (f.name === 'label' && f.type === 'text') return { ...f, label: 'Label', admin: { ...f.admin, description: 'Shown to visitors above the field.' } } as Field
+    if (f.name === 'defaultValue') return { ...f, label: 'Default Value', admin: { ...f.admin, description: DEFAULT_VALUE_HELP } } as Field
+    if (f.name === 'placeholder') return { ...f, label: 'Placeholder', admin: { ...f.admin, description: 'Grey hint shown inside the empty field.' } } as Field
+    return f
+  })
+}
+
+/** The form's field types: Field ID label, Placeholder box, row header with the field's own label. */
+function formFieldBlocks(blocks: Block[]): Block[] {
+  return blocks.map((block) => {
+    let fields = relabelFieldSettings(block.fields)
+    if (WITH_PLACEHOLDER.includes(block.slug)) {
+      const at = fields.findIndex((f) => f.type === 'row' && f.fields.some((s) => 'name' in s && s.name === 'defaultValue'))
+      const placeholderRow: Field = {
+        type: 'row',
+        fields: [{ name: 'placeholder', label: 'Placeholder', type: 'text', admin: { width: '50%', description: 'Grey hint shown inside the empty field.' } }],
+      }
+      fields = at >= 0 ? [...fields.slice(0, at + 1), placeholderRow, ...fields.slice(at + 1)] : [...fields, placeholderRow]
+    }
+    return {
+      ...block,
+      fields,
+      admin: {
+        ...block.admin,
+        // The header shows the type and the field's label ("03 Text Area Message") instead of an
+        // "Untitled" name box.
+        disableBlockName: true,
+        components: {
+          ...block.admin?.components,
+          Label: { path: '/components/admin/FormFieldLabel#FormFieldLabel', clientProps: { typeLabel: FIELD_TYPE_LABELS[block.slug] ?? block.slug } },
+        },
+      },
+    }
+  })
+}
+
+const EMAIL_LABELS: Record<string, [string, string?]> = {
+  emailTo: ['Send to', 'Main recipient(s), comma separated. {{email}} sends it to the visitor who filled in the form.'],
+  cc: ['CC', 'Also receive a copy (visible to everyone on the email). Comma separated.'],
+  bcc: ['BCC', 'Also receive a hidden copy. Comma separated.'],
+  replyTo: ['Reply-to', 'Where replies go, e.g. {{email}} to answer the visitor directly. Empty: the From address.'],
+  emailFrom: ['From', 'Sender shown in the inbox, e.g. Kanerika <marketing@kanerika.com>. Empty: the site’s email settings.'],
+  subject: ['Subject'],
+  message: ['Message'],
+}
+
+function relabelEmailFields(fields: Field[]): Field[] {
+  return fields.map((f) => {
+    if (f.type === 'row') return { ...f, fields: relabelEmailFields(f.fields) }
+    if (!('name' in f) || !EMAIL_LABELS[f.name]) return f
+    const [label, description] = EMAIL_LABELS[f.name]
+    return { ...f, label, admin: { ...f.admin, ...(description ? { description } : {}) } } as Field
+  })
+}
+
+/**
+ * Settings of All Forms: clearer email settings, field rows, and the sidebar's Category and
+ * reCAPTCHA switch.
+ */
+const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
+  ...defaultFields.map((f): Field => {
+    if (f.type === 'blocks' && f.name === 'fields') return { ...f, blocks: formFieldBlocks(f.blocks) }
+    if (f.type === 'array' && f.name === 'emails')
+      return {
+        ...f,
+        label: 'Email notifications',
+        labels: { singular: 'Email', plural: 'Emails' },
+        admin: {
+          ...f.admin,
+          description:
+            'Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email.',
+          components: { ...f.admin?.components, RowLabel: '/components/admin/FormFieldLabel#EmailRowLabel' },
+        },
+        fields: relabelEmailFields(f.fields),
+      } as Field
+    return f
+  }),
+  {
+    name: 'category',
+    label: 'Category',
+    type: 'relationship',
+    relationTo: 'form-categories' as CollectionSlug,
+    admin: { position: 'sidebar', description: 'Group of this form, used to filter All Forms. Add a new one with +.' },
+  },
+  {
+    name: 'recaptcha',
+    label: 'Protect with reCAPTCHA',
+    type: 'checkbox',
+    defaultValue: true,
+    admin: { position: 'sidebar', description: 'Invisible spam check on every submit (Google reCAPTCHA v3). Untick only for forms that must work without it.' },
+  },
+]
+
 const inPluginsGroup = (collection: CollectionConfig, access: CollectionConfig['access']): CollectionConfig => ({
   ...collection,
   admin: { ...collection.admin, group: PLUGINS_GROUP },
@@ -75,7 +205,19 @@ const inPluginsGroup = (collection: CollectionConfig, access: CollectionConfig['
  * "Form" block. Visitors' answers are saved in Payload Form → Submissions, and the form's emails are
  * sent with the site's email settings (once SMTP is set up).
  */
-export const formBuilder = formBuilderPlugin({
+/** The site's address for the admin's form preview (as src/collections/createContentType.ts absolutePreviewURL). */
+function formPreviewURL(req: { headers: Headers; payload: { config: { serverURL?: string } } }, id: unknown): string | null {
+  if (id == null || id === '') return null
+  const path = `/form-preview/${id}/`
+  const configured = process.env.NEXT_PUBLIC_SERVER_URL || req.payload.config.serverURL
+  if (configured) return `${configured.replace(/\/$/, '')}${path}`
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  if (!host) return path
+  const proto = req.headers.get('x-forwarded-proto')?.split(',')[0] ?? (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https')
+  return `${proto}://${host}${path}`
+}
+
+const formBuilderBase = formBuilderPlugin({
   // A form's own emails (All Forms → Emails): none for bulk imports (context.skipNotify).
   beforeEmail: (emails, { req }) => (req.context?.skipNotify ? [] : emails),
   fields: {
@@ -99,13 +241,32 @@ export const formBuilder = formBuilderPlugin({
   formOverrides: {
     admin: {
       group: FORMS_GROUP,
-      defaultColumns: ['title', 'updatedAt'],
-      // "How to use forms" guide popup: on All Forms and on a form's edit screen.
+      defaultColumns: ['title', 'category', 'recaptcha', 'updatedAt'],
       components: {
+        // "How to use forms" guide popup: on All Forms and on a form's edit screen.
         beforeList: [{ path: '/components/admin/HelpGuide#HelpGuide', clientProps: { topic: 'forms' } }],
-        edit: { beforeDocumentControls: [{ path: '/components/admin/HelpGuide#HelpGuide', clientProps: { topic: 'forms' } }] },
+        // Category dropdown above the list (src/components/admin/FormCategoryFilter).
+        beforeListTable: ['/components/admin/FormCategoryFilter#FormCategoryFilter'],
+        edit: {
+          beforeDocumentControls: [
+            // As in the post editor: side menu closed while editing, "All Forms" back button.
+            '/components/admin/EditorChrome#EditorChrome',
+            { path: '/components/admin/HelpGuide#HelpGuide', clientProps: { topic: 'forms' } },
+          ],
+        },
       },
+      // Live Preview (the eye button at the top): the form as visitors see it, beside the editor,
+      // following every change before it is saved (src/app/(frontend)/form-preview).
+      livePreview: {
+        url: ({ data, req }) => formPreviewURL(req as never, data?.id) ?? '',
+        breakpoints: [
+          { label: 'Mobile', name: 'mobile', width: 390, height: 844 },
+          { label: 'Desktop', name: 'desktop', width: 1200, height: 900 },
+        ],
+      },
+      preview: (doc, { req }) => formPreviewURL(req as never, doc?.id),
     },
+    fields: formFields,
     // Read: the website draws the form for every visitor.
     access: { read: () => true, create: editorsOnly, update: editorsOnly, delete: editorsOnly },
   },
@@ -129,11 +290,17 @@ export const formBuilder = formBuilderPlugin({
       ...[...defaultFields, ...entryFields, actionsLogField].map(notInEditView),
     ],
     // Settings → Email: notification of every new submission (forms without their own emails).
-    hooks: { beforeChange: [fillNameAndEmail], afterChange: [notifyOnSubmission] },
+    // Website submits: reCAPTCHA check (forms with it on), then page, page URL and date / time added
+    // to the answers (src/lib/forms/submissionChecks.ts).
+    hooks: { beforeValidate: [checkRecaptcha], beforeChange: [addSubmissionDetails, fillNameAndEmail], afterChange: [notifyOnSubmission] },
     // Create: visitors submit forms. Entries are read in the admin and never edited.
     access: { read: loggedIn, create: () => true, update: () => false, delete: editorsOnly },
   },
 })
+
+/** Form Builder, plus Payload Form → Form Categories (the forms' Category field). */
+export const formBuilder = (config: Config): Config | Promise<Config> =>
+  formBuilderBase({ ...config, collections: [...(config.collections ?? []), FormCategories] })
 
 /** Collections that can be exported to / imported from CSV or JSON. */
 const IMPORT_EXPORT_SLUGS = [

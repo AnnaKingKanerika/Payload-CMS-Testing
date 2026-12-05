@@ -58,6 +58,8 @@ export type PopupContent = {
     submitLabel: string
     confirmationHtml: string
     redirectTo: string | null
+    /** "Protect with reCAPTCHA" on the form. */
+    recaptcha?: boolean
   } | null
   look: PopupLook
 }

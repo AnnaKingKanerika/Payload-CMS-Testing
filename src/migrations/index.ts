@@ -15,6 +15,7 @@ import * as migration_20261202_082055_popups from './20261202_082055_popups';
 import * as migration_20261203_141706_remove_download_links from './20261203_141706_remove_download_links';
 import * as migration_20261203_152005_blog_last_updated from './20261203_152005_blog_last_updated';
 import * as migration_20261204_073810_cornerstone from './20261204_073810_cornerstone';
+import * as migration_20261205_135044_form_categories_recaptcha_placeholders from './20261205_135044_form_categories_recaptcha_placeholders';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261204_073810_cornerstone.up,
     down: migration_20261204_073810_cornerstone.down,
-    name: '20261204_073810_cornerstone'
+    name: '20261204_073810_cornerstone',
+  },
+  {
+    up: migration_20261205_135044_form_categories_recaptcha_placeholders.up,
+    down: migration_20261205_135044_form_categories_recaptcha_placeholders.down,
+    name: '20261205_135044_form_categories_recaptcha_placeholders'
   },
 ];

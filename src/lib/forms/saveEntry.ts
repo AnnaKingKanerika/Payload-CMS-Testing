@@ -51,8 +51,11 @@ const confirmation = {
   },
 }
 
-/** The id of the form with this title, created (with these fields) when it does not exist yet. */
-export async function ensureForm(payload: Payload, title: string, fieldNames: string[]): Promise<number> {
+/**
+ * The id of the form with this title, created (with these fields) when it does not exist yet.
+ * `defaults`: more settings for a form created here (e.g. its emails); an existing form is left as editors set it.
+ */
+export async function ensureForm(payload: Payload, title: string, fieldNames: string[], defaults: Record<string, unknown> = {}): Promise<number> {
   const cached = formIds.get(title)
   if (cached) return cached
   const { docs } = await payload.find({ collection: 'forms', where: { title: { equals: title } }, depth: 0, limit: 1, overrideAccess: true })
@@ -69,7 +72,7 @@ export async function ensureForm(payload: Payload, title: string, fieldNames: st
       }))
     const created = await payload.create({
       collection: 'forms',
-      data: { title, fields, submitButtonLabel: 'Submit', confirmationType: 'message', confirmationMessage: confirmation } as never,
+      data: { title, fields, submitButtonLabel: 'Submit', confirmationType: 'message', confirmationMessage: confirmation, ...defaults } as never,
       overrideAccess: true,
     })
     id = created.id as number
@@ -86,12 +89,12 @@ export async function saveFormEntry(
   payload: Payload,
   formTitle: string,
   values: Record<string, string | boolean | undefined | null>,
-  meta: { page?: string; pageUrl?: string; tracking?: Tracking } = {},
+  meta: { page?: string; pageUrl?: string; tracking?: Tracking; formDefaults?: Record<string, unknown> } = {},
 ): Promise<number> {
   const answers = Object.entries(values)
     .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
     .map(([field, v]) => ({ field, value: v === true ? 'Yes' : String(v) }))
-  const form = await ensureForm(payload, formTitle, Object.keys(values))
+  const form = await ensureForm(payload, formTitle, Object.keys(values), meta.formDefaults)
   const tracking = Object.fromEntries(TRACKING_KEYS.map((k) => [k, meta.tracking?.[k] || undefined]))
   const doc = await payload.create({
     collection: FORM_ENTRIES_SLUG,

@@ -1,0 +1,94 @@
+import config from '@payload-config'
+import { getPayload } from 'payload'
+
+import { MIGRATION_ROI_EMAILS } from '@/lib/forms/roiEmails'
+import { saveFormEntry } from '@/lib/forms/saveEntry'
+
+/**
+ * The ROI calculators migrated from WordPress (FLIP Migration, AP Automation, AI Strategy, Data Analytics, Agentic AI)
+ * post the visitor's details and results to WordPress's /wp-admin/admin-ajax.php?action=…, which
+ * emailed the team. Here each entry is saved in Payload Form → Submissions under the calculator's
+ * form (created in All Forms on its first entry; its notification emails are set there), and the
+ * reply has WordPress's shape ({ success, data }) — two calculators show the results only after it.
+ * Plain checks: known actions only, limited fields and lengths, a few posts per minute per address.
+ */
+const FORMS: Record<string, string> = {
+  send_roi_alert: 'ROI Calculator – FLIP Migration',
+  send_flip_ap_roi_alert: 'ROI Calculator – FLIP AP Automation',
+  send_ai_roi_alert: 'ROI Calculator – AI Strategy',
+  send_data_analytics_roi_alert: 'ROI Calculator – Data Analytics',
+  send_agentic_ai_roi_alert: 'ROI Calculator – Agentic AI',
+}
+
+/** Settings of a calculator's form when it is created: its emails (as WordPress sent them). */
+const FORM_DEFAULTS: Record<string, Record<string, unknown>> = {
+  send_roi_alert: { emails: MIGRATION_ROI_EMAILS },
+}
+
+const recent = new Map<string, number[]>()
+const LIMIT = 5
+const WINDOW_MS = 60_000
+
+const fail = (message: string, status: number) => Response.json({ success: false, data: { message } }, { status })
+
+/** A value as text: numbers and yes/no as written, lists and objects as short JSON. */
+function asText(v: unknown): string {
+  if (v === null || v === undefined) return ''
+  if (typeof v === 'string') return v.trim().slice(0, 2000)
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+  try {
+    return JSON.stringify(v).slice(0, 2000)
+  } catch {
+    return ''
+  }
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const action = new URL(request.url).searchParams.get('action') ?? ''
+  const formTitle = FORMS[action]
+  if (!formTitle) return fail('Unknown request.', 400)
+
+  let body: Record<string, unknown>
+  try {
+    const parsed = await request.json()
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
+    body = parsed as Record<string, unknown>
+  } catch {
+    return fail('Please fill in the form again.', 400)
+  }
+
+  const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
+  const now = Date.now()
+  const times = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
+  if (times.length >= LIMIT) return fail('Too many requests in a short time. Please try again in a minute.', 429)
+
+  const values: Record<string, string> = {}
+  for (const [k, v] of Object.entries(body).slice(0, 60)) {
+    const key = k.replace(/[^\w-]/g, '').slice(0, 60)
+    const value = asText(v)
+    if (key && value) values[key] = value
+  }
+  const name = values.name || values.full_name || values.fullName
+  const email = values.email || values.business_email || values.businessEmail
+  if (!name) return fail('Please enter your name.', 400)
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid business email address.', 400)
+
+  times.push(now)
+  recent.set(ip, times)
+  const pageUrl = (values.page_url || request.headers.get('referer') || '').slice(0, 500)
+  // The emails greet the visitor by first name ("there" without one, as WordPress did).
+  const first_name = name.split(/\s+/)[0] || 'there'
+  try {
+    const payload = await getPayload({ config })
+    await saveFormEntry(
+      payload,
+      formTitle,
+      { name, email, first_name, ...values, page_url: pageUrl },
+      { page: formTitle.replace('ROI Calculator – ', '') + ' ROI Calculator', pageUrl, formDefaults: FORM_DEFAULTS[action] },
+    )
+  } catch (err) {
+    console.error('ROI calculator entry not saved:', err)
+    return fail('Your request could not be sent. Please try again.', 500)
+  }
+  return Response.json({ success: true, data: { message: 'Thank you! Your ROI results are ready.' } })
+}

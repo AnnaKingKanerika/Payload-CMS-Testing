@@ -190,6 +190,7 @@ export async function popupContent(key: string): Promise<PopupContent | null> {
         field.blockType === 'message' ? { ...field, message: undefined, htmlString: lexicalHtml(field.message as SerializedEditorState) } : field,
       ) as never,
       submitLabel: f.submitButtonLabel || 'Submit',
+      recaptcha: (f as { recaptcha?: boolean | null }).recaptcha !== false,
       confirmationHtml: lexicalHtml(f.confirmationMessage) || '<p>Thank you! We have received your message.</p>',
       redirectTo:
         f.confirmationType !== 'redirect'

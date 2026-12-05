@@ -163,6 +163,34 @@ export function lazySwiperImages(html: string): string {
     .replace(/<div class="swiper-lazy-preloader[^"]*"><\/div>/gi, '')
 }
 
+/**
+ * Content copied from kanerika.com while Cloudflare Rocket Loader was on: it prefixed every inline
+ * handler (onclick="…") with "if (!window.__cfRLUnblockHandlers) return false;" and marked the element
+ * data-cf-modified-…, and only set that flag after its own script loaded. The site has no Rocket
+ * Loader, so the guard is removed and the handlers run as written (the ROI calculators' tabs and buttons).
+ */
+export function rocketLoaderHandlers(html: string): string {
+  if (!html.includes('__cfRLUnblockHandlers')) return html
+  return html
+    .replace(/if\s*\(\s*!window\.__cfRLUnblockHandlers\s*\)\s*return false;\s*/g, '')
+    .replace(/\sdata-cf-modified-[\w-]*=""/g, '')
+}
+
+/**
+ * Service and migration page forms (Elementor "Service Page Form" / "Migration Page Form"): an empty
+ * Message box is filled in with "I need help with <page> solutions.", as WordPress pages had it
+ * typed in. <page> is the form's hidden page_title field (e.g. "AI Consulting"). A message already
+ * set on the page is kept.
+ */
+export function prefillServiceMessages(html: string): string {
+  if (!/name="(?:[^"]*Service Page Form|Migration Page Form)"/.test(html)) return html
+  return html.replace(/<form\b[^>]*name="(?:[^"]*Service Page Form|Migration Page Form)"[^>]*>[\s\S]*?<\/form>/g, (form) => {
+    const title = form.match(/name="form_fields\[page_title\]"[^>]*value="([^"]+)"/)?.[1]?.trim()
+    if (!title) return form
+    return form.replace(/(<textarea\b[^>]*name="form_fields\[message\]"[^>]*>)\s*(<\/textarea>)/, `$1I need help with ${title} solutions.$2`)
+  })
+}
+
 export function renderElementor(content: Content, lookups: Lookups): string {
   const media = lookups.media
   if (!content?.root) return ''
@@ -180,7 +208,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
     },
   }
-  return inertScripts(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))
+  return inertScripts(rocketLoaderHandlers(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))))
 
   function nested(c: Content) {
     return renderElementor(c, lookups)
