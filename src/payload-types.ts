@@ -327,9 +327,12 @@ export interface ElWidgetBlock {
 export interface Media {
   id: number;
   /**
-   * Describe the purpose of the image. Filled in automatically on upload.
+   * Required for images. Describe what the image shows, for people using screen readers and for search engines (not the file name).
    */
   alt?: string | null;
+  /**
+   * Required. A short name for the file, shown in the Media Library.
+   */
   title?: string | null;
   caption?: string | null;
   description?: string | null;

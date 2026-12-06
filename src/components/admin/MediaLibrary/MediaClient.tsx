@@ -3,6 +3,7 @@
 import { Gutter, Link, useConfig, useListDrawerContext, useListQuery, useModal } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { altProblem, titleFromFilename, titleProblem } from '../../../lib/admin/mediaText'
 import { LocalTime } from '../LocalTime'
 
 import { AttachmentDetails } from './AttachmentDetails'
@@ -23,6 +24,8 @@ import {
 const cls = 'kc-media'
 
 type Upload = { name: string; state: 'uploading' | 'done' | 'error'; message?: string }
+/** A file chosen for upload, waiting for its title and alt text. */
+type Pending = { file: File; title: string; alt: string; image: boolean }
 type Notice = { kind: 'success' | 'error'; text: string } | null
 
 const formatSize = (bytes?: number | null) => {
@@ -102,6 +105,8 @@ export function MediaClient({ data }: { data: MediaData }) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [uploaderOpen, setUploaderOpen] = useState(false)
   const [uploads, setUploads] = useState<Upload[]>([])
+  const [pending, setPending] = useState<Pending[]>([])
+  const [triedUpload, setTriedUpload] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [notice, setNotice] = useState<Notice>(null)
   const [busy, setBusy] = useState(false)
@@ -196,19 +201,45 @@ export function MediaClient({ data }: { data: MediaData }) {
       if (!keep) list = list.filter((f) => !again.includes(f))
       if (!list.length) return
     }
+    // Every file needs a title, every image alt text (Media collection): asked for before uploading.
     setUploaderOpen(true)
-    setUploads(list.map((f) => ({ name: f.name, state: 'uploading' })))
+    setUploads([])
+    setTriedUpload(false)
+    setPending(list.map((file) => ({ file, title: titleFromFilename(file.name), alt: '', image: file.type.startsWith('image/') })))
+  }
+
+  const pendingProblems = (p: Pending) => ({
+    title: titleProblem(p.title),
+    alt: p.image ? altProblem(p.alt, p.file.name) : null,
+  })
+  const pendingReady = pending.every((p) => {
+    const e = pendingProblems(p)
+    return !e.title && !e.alt
+  })
+
+  const sendUploads = async () => {
+    setTriedUpload(true)
+    if (!pending.length || !pendingReady) return
+    const list = pending
+    setPending([])
+    setUploads(list.map((p) => ({ name: p.file.name, state: 'uploading' })))
     let ok = 0
     let lastUploaded: MediaItem | null = null
     for (let i = 0; i < list.length; i++) {
-      const file = list[i]
+      const { file, title, alt, image } = list[i]
       const form = new FormData()
       form.append('file', file)
-      // No alt text or title here: the server fills both in on upload (Media collection hooks).
+      form.append('_payload', JSON.stringify(image ? { title: title.trim(), alt: alt.trim() } : { title: title.trim() }))
       try {
         const res = await fetch(api, { method: 'POST', credentials: 'include', body: form })
-        const body = (await res.json().catch(() => ({}))) as { errors?: { message: string }[]; doc?: Parameters<typeof toMediaItem>[0] }
-        if (!res.ok || body.errors?.length) throw new Error(body.errors?.map((e) => e.message).join(' ') || 'Upload failed.')
+        const body = (await res.json().catch(() => ({}))) as {
+          errors?: { message: string; data?: { errors?: { message: string }[] } }[]
+          doc?: Parameters<typeof toMediaItem>[0]
+        }
+        if (!res.ok || body.errors?.length) {
+          const msg = body.errors?.[0]?.data?.errors?.map((e) => e.message).join(' ') || body.errors?.map((e) => e.message).join(' ')
+          throw new Error(msg || 'Upload failed.')
+        }
         if (body.doc) lastUploaded = toMediaItem(body.doc)
         ok++
         setUploads((prev) => prev.map((u, j) => (j === i ? { ...u, state: 'done' } : u)))
@@ -219,7 +250,7 @@ export function MediaClient({ data }: { data: MediaData }) {
       }
     }
     if (ok) {
-      setNotice({ kind: 'success', text: `${ok} ${ok === 1 ? 'file' : 'files'} uploaded. Alt text and titles were filled in automatically; check them in Attachment details.` })
+      setNotice({ kind: 'success', text: `${ok} ${ok === 1 ? 'file' : 'files'} uploaded.` })
       if (picker) {
         // Back to the library with the new file selected, ready to confirm.
         await reload(filters)
@@ -330,6 +361,65 @@ export function MediaClient({ data }: { data: MediaData }) {
               Maximum upload file size: {data.limits.join(' · ')}
               {data.bypassLimits ? ' (these limits do not apply to you)' : ''}
             </p>
+          ) : null}
+          {pending.length ? (
+            <div className={`${cls}__pending`}>
+              <p className={`${cls}__pending-title`}>
+                Add a title{pending.some((p) => p.image) ? ' and alt text' : ''} before uploading
+              </p>
+              <p className={`${cls}__uploader-note`}>
+                Alt text describes what the image shows, for screen readers and search engines, e.g. “Kanerika team at the
+                Microsoft AI summit”. It cannot be the file name.
+              </p>
+              {pending.map((p, i) => {
+                const e = pendingProblems(p)
+                const set = (patch: Partial<Pending>) => setPending((prev) => prev.map((x, j) => (j === i ? { ...x, ...patch } : x)))
+                return (
+                  <div className={`${cls}__pending-row`} key={`${p.file.name}-${i}`}>
+                    <div className={`${cls}__pending-file`}>
+                      <strong>{p.file.name}</strong>
+                      <span>{formatSize(p.file.size)}</span>
+                      <button
+                        className={`${cls}__link`}
+                        onClick={() => setPending((prev) => prev.filter((_, j) => j !== i))}
+                        type="button"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <label>
+                      Title <span aria-hidden="true">*</span>
+                      <input onChange={(ev) => set({ title: ev.target.value })} required type="text" value={p.title} />
+                      {triedUpload && e.title ? <span className={`${cls}__field-error`}>{e.title}</span> : null}
+                    </label>
+                    {p.image ? (
+                      <label>
+                        Alternative Text <span aria-hidden="true">*</span>
+                        <textarea
+                          onChange={(ev) => set({ alt: ev.target.value })}
+                          placeholder="Describe what the image shows"
+                          required
+                          rows={2}
+                          value={p.alt}
+                        />
+                        {triedUpload && e.alt ? <span className={`${cls}__field-error`}>{e.alt}</span> : null}
+                      </label>
+                    ) : null}
+                  </div>
+                )
+              })}
+              <div className={`${cls}__pending-actions`}>
+                <button className={`${cls}__button ${cls}__button--primary`} onClick={() => void sendUploads()} type="button">
+                  Upload {pending.length} {pending.length === 1 ? 'file' : 'files'}
+                </button>
+                <button className={`${cls}__button`} onClick={() => setPending([])} type="button">
+                  Cancel
+                </button>
+                {triedUpload && !pendingReady ? (
+                  <span className={`${cls}__field-error`}>Fill in the highlighted fields first.</span>
+                ) : null}
+              </div>
+            </div>
           ) : null}
           {uploads.length ? (
             <ul className={`${cls}__uploads`}>

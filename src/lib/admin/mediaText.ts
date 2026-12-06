@@ -35,6 +35,30 @@ export const altFromFilename = (filename: string) => {
 }
 
 /**
+ * Why alt text cannot be saved, or null when it can. Used when an editor uploads or saves an image
+ * (Media collection). Stricter than nothing, looser than isWeakAlt: words taken from a well-named
+ * file ("Databricks logo") are accepted here, a raw file name or a placeholder is not.
+ */
+export const altProblem = (alt: string | null | undefined, filename?: string | null): string | null => {
+  const a = (alt ?? '').trim()
+  if (!a) return 'Alt text is required for images: describe what the image shows.'
+  if (/\.(jpe?g|png|webp|gif|svg|avif|bmp|tiff?)\b/i.test(a)) return 'Alt text cannot be a file name: describe what the image shows.'
+  if (filename && a.toLowerCase() === filename.replace(/\.[a-z0-9]+$/i, '').toLowerCase() && /[-_]/.test(a))
+    return 'Alt text cannot be the file name: describe what the image shows.'
+  if (!/\s/.test(a) && /[-_]/.test(a)) return 'Alt text cannot be a file name: use words, e.g. "Kanerika team at the Microsoft summit".'
+  if (/^(untitled|image|img|photo|picture|pic|screenshot|graphic|placeholder|thumbnail)(\s*\d+)?$/i.test(a) || /^\d+$/.test(a))
+    return `“${a}” does not describe the image: say what it shows.`
+  if (/\buntitled\b/i.test(a) || /\(?\s*\d{2,5}\s*[x×]\s*\d{2,5}\s*(px)?\s*\)?/i.test(a))
+    return 'Alt text cannot be "Untitled" or an image size: describe what the image shows.'
+  if (a.length < 3) return 'Alt text is too short: describe what the image shows.'
+  return null
+}
+
+/** Why a title cannot be saved, or null. */
+export const titleProblem = (title: string | null | undefined): string | null =>
+  (title ?? '').trim() ? null : 'Title is required.'
+
+/**
  * Alt text that does not describe the image: empty, the file name (or its words), a file
  * extension, "Untitled", a size such as "(1200 x 600 px)", a bare number or a generic word.
  * Used by the dashboard's Site Health "Image alt text" check.

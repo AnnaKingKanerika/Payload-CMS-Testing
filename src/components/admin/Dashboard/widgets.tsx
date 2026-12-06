@@ -2,7 +2,7 @@ import type { CollectionSlug, Payload, SanitizedPermissions, TypedUser, Where } 
 
 import React from 'react'
 
-import { isWeakAlt } from '../../../lib/admin/mediaText'
+import { altProblem } from '../../../lib/admin/mediaText'
 import type { WidgetId } from './layout'
 
 /** Content types shown on the dashboard, in sidebar order. */
@@ -407,7 +407,8 @@ async function SiteHealth(ctx: WidgetContext) {
   )
 
   const [imagesWithoutAlt, lockedUsers, redirects] = await Promise.all([
-    // Images whose alt text does not describe them (empty, the file name, "Untitled (1200 x 600 px)"…).
+    // Images whose alt text could not be saved today (empty, a file name, "Untitled (1200 x 600 px)"…):
+    // the same rule as an upload or save (altProblem).
     ctx.payload
       .find({
         collection: 'media',
@@ -417,7 +418,7 @@ async function SiteHealth(ctx: WidgetContext) {
         pagination: false,
         select: { alt: true, filename: true },
       })
-      .then((r) => (r.docs as unknown as { alt?: string | null; filename?: string | null }[]).filter((d) => isWeakAlt(d.alt, d.filename)).length)
+      .then((r) => (r.docs as unknown as { alt?: string | null; filename?: string | null }[]).filter((d) => altProblem(d.alt, d.filename)).length)
       .catch(() => null),
     ctx.payload
       .count({ collection: 'users', where: { lockUntil: { greater_than: new Date().toISOString() } } })
@@ -440,8 +441,8 @@ async function SiteHealth(ctx: WidgetContext) {
           'All images have descriptive alt text.'
         ) : (
           <>
-            <a href={listUrl(ctx, 'media')}>{imagesWithoutAlt.toLocaleString('en-US')} images</a> have missing or weak alt text
-            (empty, the file name, or “Untitled (1200 x 600 px)”). Describe what each image shows.
+            <a href={listUrl(ctx, 'media')}>{imagesWithoutAlt.toLocaleString('en-US')} images</a> have missing alt text, or a file name
+            or “Untitled (1200 x 600 px)” as alt text. Describe what each image shows.
           </>
         ),
     })

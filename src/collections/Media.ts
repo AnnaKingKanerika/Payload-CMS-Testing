@@ -11,7 +11,7 @@ import { APIError } from 'payload'
 import { loggedIn } from '../access'
 import { originUrl } from '../lib/mediaFallback'
 import { wpIdField } from '../fields/shared'
-import { altFromFilename, titleFromFilename } from '../lib/admin/mediaText'
+import { altFromFilename, altProblem, titleFromFilename, titleProblem } from '../lib/admin/mediaText'
 import {
   canBypass,
   formatMB,
@@ -108,11 +108,12 @@ const fileUrlsWithoutSlash: CollectionAfterReadHook = ({ doc }) => {
 }
 
 /**
- * New uploads get WordPress's defaults automatically: a Title from the file name and, for images,
- * alt text (from the file name today; see src/lib/admin/mediaText.ts). Editors can change both.
+ * Import scripts (no signed-in user) get WordPress's defaults: a Title from the file name and, for
+ * images, alt text from it (src/lib/admin/mediaText.ts). People uploading in the admin type both:
+ * the Media Library uploader asks for them, and the fields below refuse an upload without them.
  */
 const fillDefaults: CollectionBeforeValidateHook = ({ data, operation, req }) => {
-  if (operation !== 'create' || !data) return data
+  if (operation !== 'create' || !data || req.user) return data
   const filename = (data.filename as string | undefined) ?? req.file?.name ?? ''
   const mime = (data.mimeType as string | undefined) ?? req.file?.mimetype ?? ''
   if (!data.title?.trim?.() && filename) data.title = titleFromFilename(filename)
@@ -126,7 +127,7 @@ const setUploader: CollectionBeforeChangeHook = ({ data, operation, req }) => {
   return data
 }
 
-/** WordPress media library. Images need alt text (filled automatically on upload); PDFs and videos do not. */
+/** WordPress media library. Every file needs a title; images also need alt text (fields below). */
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
@@ -170,19 +171,25 @@ export const Media: CollectionConfig = {
       name: 'alt',
       label: 'Alternative Text',
       type: 'textarea',
-      admin: { description: 'Describe the purpose of the image. Filled in automatically on upload.' },
-      validate: (
-        value: string | null | undefined,
-        { data, operation }: { data: { mimeType?: string }; operation?: string },
-      ) => {
-        // On upload it is filled in automatically (fillDefaults), so only an edit can leave it empty.
-        if (operation !== 'create' && data?.mimeType?.startsWith('image/') && !value?.trim()) {
-          return 'Alt text is required for images.'
-        }
-        return true
+      admin: {
+        description:
+          'Required for images. Describe what the image shows, for people using screen readers and for search engines (not the file name).',
+      },
+      // Checked for people in the admin (uploads and saves); import scripts have no user and get the
+      // file name's words (fillDefaults). Same rule as the dashboard's Site Health check.
+      validate: (value: string | null | undefined, { data, req }: { data: { mimeType?: string; filename?: string }; req: { user?: unknown; file?: { mimetype?: string; name?: string } } }) => {
+        const mime = data?.mimeType ?? req?.file?.mimetype ?? ''
+        if (!req?.user || !mime.startsWith('image/')) return true
+        return altProblem(value, data?.filename ?? req?.file?.name) ?? true
       },
     },
-    { name: 'title', label: 'Title', type: 'text' },
+    {
+      name: 'title',
+      label: 'Title',
+      type: 'text',
+      admin: { description: 'Required. A short name for the file, shown in the Media Library.' },
+      validate: (value: string | null | undefined, { req }: { req: { user?: unknown } }) => (!req?.user ? true : (titleProblem(value) ?? true)),
+    },
     { name: 'caption', label: 'Image Caption', type: 'textarea' },
     { name: 'description', label: 'Description', type: 'textarea' },
     {

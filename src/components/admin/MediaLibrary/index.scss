@@ -124,6 +124,84 @@
   cursor: pointer;
 }
 
+/* Title + alt text for each chosen file, before uploading. */
+.kc-media__pending {
+  max-width: 640px;
+  margin: 20px auto 0;
+  text-align: left;
+}
+
+.kc-media__pending-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kc-media__pending-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #dcdcde;
+  background: #f6f7f7;
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+
+    span[aria-hidden] {
+      color: #d63638;
+    }
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 400;
+  }
+}
+
+.kc-media__pending-file {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: $wp-muted;
+  }
+}
+
+.kc-media__link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b32d2e;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.kc-media__field-error {
+  color: #d63638;
+  font-weight: 400;
+}
+
+.kc-media__pending-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
 .kc-media__uploads {
   max-width: 560px;
   margin: 16px auto 0;
