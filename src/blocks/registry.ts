@@ -32,6 +32,7 @@ import {
 } from './cta/ContentBlocks'
 import { FAQ, type FAQProps } from './faq/FAQ'
 import { FormPreview } from './form/FormPreview'
+import { YouTubeFeedBlockPreview } from '../components/site/YouTubeFeed/YouTubeFeedBlockPreview'
 import { ReusablePreview } from './reusable/ReusablePreview'
 import { DESIGN_BLOCKS } from './library/design'
 import { EMBEDS_BLOCKS } from './library/embeds'
@@ -314,6 +315,27 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
         defaultValue: 700,
         min: 320,
         admin: { description: 'The calendar for the visitor’s location (Canada / US regions / rest of the world) is chosen automatically.' },
+      },
+    ],
+  },
+  {
+    // Plugins → YouTube Feeds (like Smash Balloon): a playlist or channel as a grid, carousel, list
+    // or gallery. The feed's look is set on the feed, so every page using it stays the same.
+    kind: 'block',
+    slug: 'youtubeFeed',
+    label: 'YouTube Feed',
+    icon: 'youtubeEmbed',
+    category: 'embeds',
+    keywords: ['youtube', 'feed', 'playlist', 'channel', 'videos', 'podcast', 'smash balloon', 'gallery', 'carousel'],
+    Component: YouTubeFeedBlockPreview as React.ComponentType<{ feed?: unknown }>,
+    fields: [
+      {
+        name: 'feed',
+        label: 'Feed',
+        type: 'relationship',
+        relationTo: 'youtube-feeds',
+        required: true,
+        admin: { description: 'Set feeds up (playlist, layout, colours) in Plugins → YouTube Feeds.' },
       },
     ],
   },

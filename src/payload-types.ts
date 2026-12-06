@@ -80,6 +80,7 @@ export interface Config {
     'reuse-templates': ReuseTemplate;
     containers: Container;
     popups: Popup;
+    'youtube-feeds': YoutubeFeed;
     'form-submissions': FormSubmission;
     categories: Category;
     tags: Tag;
@@ -113,6 +114,7 @@ export interface Config {
     'reuse-templates': ReuseTemplatesSelect<false> | ReuseTemplatesSelect<true>;
     containers: ContainersSelect<false> | ContainersSelect<true>;
     popups: PopupsSelect<false> | PopupsSelect<true>;
+    'youtube-feeds': YoutubeFeedsSelect<false> | YoutubeFeedsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -3124,6 +3126,73 @@ export interface FormCategory {
   createdAt: string;
 }
 /**
+ * Show a YouTube playlist or channel on the website, like Smash Balloon. Set a feed up here, then add it to a page or post with the “YouTube Feed” block, or paste its shortcode.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-feeds".
+ */
+export interface YoutubeFeed {
+  id: number;
+  /**
+   * For you only, e.g. “The Digital Shift podcast”.
+   */
+  name: string;
+  /**
+   * Paste a playlist link, a channel link, a channel ID (UC…) or a handle (@name). The playlist or channel must be public.
+   */
+  source: string;
+  layout?: ('grid' | 'carousel' | 'list' | 'gallery') | null;
+  columns?: number | null;
+  columnsTablet?: number | null;
+  columnsMobile?: number | null;
+  gap?: number | null;
+  radius?: number | null;
+  accentColor?: string | null;
+  /**
+   * Then “Load more” shows this many more.
+   */
+  perPage?: number | null;
+  /**
+   * Without a YouTube API key, YouTube gives the 15 newest only.
+   */
+  maxVideos?: number | null;
+  sort?: ('playlist' | 'newest') | null;
+  /**
+   * New videos appear within this time. Saving the feed refreshes it now.
+   */
+  cacheHours?: number | null;
+  loadMore?: boolean | null;
+  loadMoreText?: string | null;
+  playMode?: ('popup' | 'inline' | 'youtube') | null;
+  showTitle?: boolean | null;
+  showDate?: boolean | null;
+  showDescription?: boolean | null;
+  showPlayIcon?: boolean | null;
+  descriptionLength?: number | null;
+  /**
+   * Optional, e.g. “Latest episodes”.
+   */
+  heading?: string | null;
+  showChannel?: boolean | null;
+  subscribeButton?: boolean | null;
+  subscribeText?: string | null;
+  /**
+   * Empty: the playlist’s channel.
+   */
+  channelUrl?: string | null;
+  /**
+   * The Smash Balloon feed this replaces, so its shortcode [youtube-feed feed=N] keeps working. Optional.
+   */
+  wpFeedId?: number | null;
+  /**
+   * Found from the link.
+   */
+  sourceType?: string | null;
+  sourceId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Entries sent from the website’s forms. They are saved by the website, not typed in here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3488,6 +3557,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'popups';
         value: number | Popup;
+      } | null)
+    | ({
+        relationTo: 'youtube-feeds';
+        value: number | YoutubeFeed;
       } | null)
     | ({
         relationTo: 'form-submissions';
@@ -5051,6 +5124,43 @@ export interface PopupsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-feeds_select".
+ */
+export interface YoutubeFeedsSelect<T extends boolean = true> {
+  name?: T;
+  source?: T;
+  layout?: T;
+  columns?: T;
+  columnsTablet?: T;
+  columnsMobile?: T;
+  gap?: T;
+  radius?: T;
+  accentColor?: T;
+  perPage?: T;
+  maxVideos?: T;
+  sort?: T;
+  cacheHours?: T;
+  loadMore?: T;
+  loadMoreText?: T;
+  playMode?: T;
+  showTitle?: T;
+  showDate?: T;
+  showDescription?: T;
+  showPlayIcon?: T;
+  descriptionLength?: T;
+  heading?: T;
+  showChannel?: T;
+  subscribeButton?: T;
+  subscribeText?: T;
+  channelUrl?: T;
+  wpFeedId?: T;
+  sourceType?: T;
+  sourceId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions_select".
  */
 export interface FormSubmissionsSelect<T extends boolean = true> {
@@ -6392,6 +6502,7 @@ export interface TaskCreateCollectionExport {
       | 'reuse-templates'
       | 'containers'
       | 'popups'
+      | 'youtube-feeds'
       | 'form-submissions'
       | 'categories'
       | 'tags'

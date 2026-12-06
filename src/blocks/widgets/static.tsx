@@ -107,7 +107,9 @@ export const normalizeShortcode = (code?: string | null) => (code ?? '').trim().
 export function ShortcodePreview({ code }: { code?: string | null }) {
   const c = normalizeShortcode(code)
   if (!c) return <p className="kb-widget-empty">Type a shortcode with “Edit”, e.g. [webinar_speakers].</p>
-  const known = KNOWN_SHORTCODES[c.toLowerCase()]
+  const known =
+    KNOWN_SHORTCODES[c.toLowerCase()] ??
+    (/^\[youtube-feed\s+(id|feed)\s*=\s*["']?\d+["']?\s*\]$/i.test(c) ? 'A YouTube feed (Plugins → YouTube Feeds) shows here.' : undefined)
   return (
     <div className={`kb-w-shortcode${known ? '' : ' kb-w-shortcode--unknown'}`}>
       <code>{c}</code>

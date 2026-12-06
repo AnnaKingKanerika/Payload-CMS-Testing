@@ -3,6 +3,7 @@
 @import './library/design.css';
 @import './library/widgets.css';
 @import './library/embeds.css';
+@import '../components/site/YouTubeFeed/youtube-feed.css';
 
 /*
  * Selectors use two classes, so the website's article styles (.prose h2, .prose p) do not change

@@ -53,6 +53,7 @@ import { Shortcode as Shortcode_7da5a9b1c3d083aee3a5025af7a815f8 } from '../../.
 import { BooleanCell as BooleanCell_b353e67bd28460401c49d9c1749b9d76 } from '../../../components/admin/BooleanCell'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { PopupLinkHelp as PopupLinkHelp_27bb233867c6236bed23f391644babe6 } from '../../../components/admin/PopupLinkHelp'
+import { YouTubeFeedShortcode as YouTubeFeedShortcode_c7d3e3860647dec9fe3131ac41310e21 } from '../../../components/admin/YouTubeFeedShortcode'
 import { ListingField as ListingField_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { ListingCell as ListingCell_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { MediaLibrary as MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35 } from '../../../components/admin/MediaLibrary'
@@ -149,6 +150,7 @@ export const importMap = {
   "/components/admin/BooleanCell#BooleanCell": BooleanCell_b353e67bd28460401c49d9c1749b9d76,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/PopupLinkHelp#PopupLinkHelp": PopupLinkHelp_27bb233867c6236bed23f391644babe6,
+  "/components/admin/YouTubeFeedShortcode#YouTubeFeedShortcode": YouTubeFeedShortcode_c7d3e3860647dec9fe3131ac41310e21,
   "/components/admin/CategoryListingLink#ListingField": ListingField_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/CategoryListingLink#ListingCell": ListingCell_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/MediaLibrary#MediaLibrary": MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35,

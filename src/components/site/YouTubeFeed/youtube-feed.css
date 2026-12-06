@@ -1,0 +1,390 @@
+/* YouTube Feed (Plugins → YouTube Feeds): src/components/site/YouTubeFeed/YouTubeFeed.tsx */
+.kb-ytf {
+  --ytf-accent: #ff0000;
+  --ytf-cols: 3;
+  --ytf-cols-t: 2;
+  --ytf-cols-m: 1;
+  --ytf-gap: 20px;
+  --ytf-radius: 12px;
+  margin: 0 0 2.5rem;
+  width: 100%;
+}
+
+.kb-ytf__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.kb-ytf__heading {
+  margin: 0;
+}
+.kb-ytf__channel {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.kb-ytf__channel span {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.kb-ytf__viewport {
+  position: relative;
+}
+.kb-ytf__items {
+  display: grid;
+  grid-template-columns: repeat(var(--ytf-cols), minmax(0, 1fr));
+  gap: var(--ytf-gap);
+}
+
+.kb-ytf__item {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--ytf-radius);
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+a.kb-ytf__item:hover,
+a.kb-ytf__item:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  outline: none;
+}
+a.kb-ytf__item:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--ytf-accent),
+    0 10px 28px rgba(15, 23, 42, 0.16);
+}
+
+.kb-ytf__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0f0f0f;
+}
+.kb-ytf__media img,
+.kb-ytf__media iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+a.kb-ytf__item:hover .kb-ytf__media img {
+  transform: scale(1.04);
+}
+
+.kb-ytf__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  opacity: 0.92;
+  transition: opacity 0.2s ease;
+}
+.kb-ytf__play-bg {
+  fill: #212121;
+  fill-opacity: 0.8;
+  transition: fill 0.2s ease;
+}
+a.kb-ytf__item:hover .kb-ytf__play,
+.kb-ytf__stage:hover .kb-ytf__play {
+  opacity: 1;
+}
+a.kb-ytf__item:hover .kb-ytf__play-bg,
+.kb-ytf__stage:hover .kb-ytf__play-bg {
+  fill: var(--ytf-accent);
+  fill-opacity: 1;
+}
+
+.kb-ytf__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+.kb-ytf__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.kb-ytf__date {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+.kb-ytf__desc {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* List: thumbnail beside the text, one per row. */
+.kb-ytf--list .kb-ytf__items {
+  grid-template-columns: 1fr;
+}
+.kb-ytf--list .kb-ytf__item {
+  display: grid;
+  grid-template-columns: minmax(200px, 38%) 1fr;
+}
+.kb-ytf--list .kb-ytf__text {
+  justify-content: center;
+}
+
+/* Carousel: one row that scrolls sideways (swipe, or the arrows). */
+.kb-ytf--carousel .kb-ytf__items {
+  display: grid;
+  grid-auto-columns: calc((100% - (var(--ytf-cols) - 1) * var(--ytf-gap)) / var(--ytf-cols));
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+.kb-ytf--carousel .kb-ytf__item {
+  scroll-snap-align: start;
+}
+.kb-ytf__arrow {
+  position: absolute;
+  z-index: 2;
+  top: 30%;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+  color: #111;
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+}
+.kb-ytf__arrow:hover {
+  background: var(--ytf-accent);
+  color: #fff;
+}
+.kb-ytf__arrow--prev {
+  left: -12px;
+}
+.kb-ytf__arrow--next {
+  right: -12px;
+}
+
+/* Gallery: a large player, the videos as thumbnails below. */
+.kb-ytf__stage {
+  position: relative;
+  margin-bottom: var(--ytf-gap);
+  overflow: hidden;
+  border-radius: var(--ytf-radius);
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.kb-ytf__stage .kb-ytf__play {
+  width: 84px;
+  height: 59px;
+}
+.kb-ytf__stage-play {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.kb-ytf--gallery .kb-ytf__items {
+  grid-template-columns: repeat(calc(var(--ytf-cols) + 2), minmax(0, 1fr));
+}
+.kb-ytf--gallery .kb-ytf__item .kb-ytf__text {
+  padding: 8px 10px 10px;
+}
+.kb-ytf--gallery .kb-ytf__item .kb-ytf__title {
+  font-size: 0.85rem;
+}
+.kb-ytf--gallery .kb-ytf__item .kb-ytf__play {
+  width: 40px;
+  height: 28px;
+}
+.kb-ytf__item--active {
+  box-shadow: 0 0 0 3px var(--ytf-accent);
+}
+
+/* Load more + Subscribe */
+.kb-ytf__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+.kb-ytf__more,
+.kb-ytf__subscribe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border: 2px solid var(--ytf-accent);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.kb-ytf__more {
+  background: transparent;
+  color: var(--ytf-accent);
+}
+.kb-ytf__more:hover {
+  background: var(--ytf-accent);
+  color: #fff;
+}
+.kb-ytf__subscribe {
+  background: var(--ytf-accent);
+  color: #fff;
+}
+.kb-ytf__subscribe:hover {
+  filter: brightness(0.92);
+}
+.kb-ytf__subscribe svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* Popup player */
+.kb-ytf__modal {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.kb-ytf__modal-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  animation: kb-ytf-fade 0.2s ease;
+}
+.kb-ytf__modal-box {
+  position: relative;
+  width: min(960px, 100%);
+  animation: kb-ytf-pop 0.25s ease;
+}
+.kb-ytf__modal-player {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+}
+.kb-ytf__modal-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.kb-ytf__modal-title {
+  margin: 12px 0 0;
+  color: #f1f1f1;
+  font-size: 0.95rem;
+}
+.kb-ytf__modal-close {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+.kb-ytf__modal-close:hover,
+.kb-ytf__modal-close:focus-visible {
+  background: rgba(255, 255, 255, 0.32);
+}
+@keyframes kb-ytf-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kb-ytf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.kb-ytf__error {
+  padding: 12px 16px;
+  border-left: 4px solid #d63638;
+  border-radius: 4px;
+  background: #fff5f5;
+  color: #7a1919;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1024px) {
+  .kb-ytf__items {
+    grid-template-columns: repeat(var(--ytf-cols-t), minmax(0, 1fr));
+  }
+  .kb-ytf--carousel .kb-ytf__items {
+    grid-auto-columns: calc((100% - (var(--ytf-cols-t) - 1) * var(--ytf-gap)) / var(--ytf-cols-t));
+  }
+  .kb-ytf--gallery .kb-ytf__items {
+    grid-template-columns: repeat(calc(var(--ytf-cols-t) + 1), minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .kb-ytf__items {
+    grid-template-columns: repeat(var(--ytf-cols-m), minmax(0, 1fr));
+  }
+  .kb-ytf--carousel .kb-ytf__items {
+    grid-auto-columns: 85%;
+  }
+  .kb-ytf--list .kb-ytf__item {
+    grid-template-columns: 1fr;
+  }
+  .kb-ytf--gallery .kb-ytf__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kb-ytf__arrow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-ytf *,
+  .kb-ytf *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -16,6 +16,8 @@ import { faqBlockItems, faqPageSchema, jsonLd } from '@/blocks/faq/schema'
 import { type BuilderField, FormBuilderForm } from './FormBuilderForm'
 import { mediaURL } from './Media'
 import { WIDGET_RENDERERS } from './widgets'
+import { YouTubeFeedServer } from './YouTubeFeed/YouTubeFeedServer'
+import { parseFeedShortcode } from '@/lib/youtube/server'
 import '@/blocks/blocks.css'
 
 /**
@@ -30,6 +32,9 @@ const blockConverters = Object.fromEntries(
     ({ node }: { node: { fields: Record<string, unknown> } }) => {
       if (e.slug === 'reusable') return <ReusableBlock template={node.fields.template} />
       if (e.slug === 'form') return <FormBlock form={node.fields.form} heading={node.fields.heading as string | undefined} />
+      if (e.slug === 'youtubeFeed') return <YouTubeFeedServer feed={node.fields.feed} />
+      // [youtube-feed id=…] / WordPress's [youtube-feed feed=…] in a Shortcode block.
+      if (e.slug === 'shortcode' && parseFeedShortcode(node.fields.code as string)) return <YouTubeFeedServer shortcode={node.fields.code as string} />
       const Widget = WIDGET_RENDERERS[e.slug]
       return Widget ? <>{Widget(node.fields)}</> : <e.Component {...node.fields} />
     },
@@ -155,6 +160,13 @@ const makeConverters = (linker: Linker): JSXConvertersFunction => ({ defaultConv
         {media.caption ? <figcaption>{media.caption}</figcaption> : null}
       </figure>
     )
+  },
+  // A paragraph holding only a YouTube feed shortcode ([youtube-feed id=3]): the feed.
+  paragraph: (args) => {
+    const text = (args.node.children ?? []).map((c) => (c as { text?: string }).text ?? '').join('')
+    if (text.includes('[youtube-feed') && parseFeedShortcode(text)) return <YouTubeFeedServer shortcode={text} />
+    const fallback = defaultConverters.paragraph
+    return typeof fallback === 'function' ? fallback(args) : null
   },
   blocks: blockConverters,
 })

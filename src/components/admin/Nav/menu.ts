@@ -164,6 +164,8 @@ export const navMenu: MenuGroupConfig[] = [
           { viewPath: '/plugins', label: 'Installed Plugins' },
           { collection: 'redirects', label: 'Redirects' },
           { global: 'seo-settings', label: 'SEO Settings' },
+          // Like Smash Balloon: playlists and channels shown as video grids (src/collections/YouTubeFeeds.ts).
+          { collection: 'youtube-feeds', label: 'YouTube Feeds' },
           { collection: 'exports', label: 'Export' },
           { collection: 'imports', label: 'Import' },
         ],

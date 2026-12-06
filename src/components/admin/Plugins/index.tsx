@@ -38,12 +38,13 @@ export async function PluginsView(props: AdminViewServerProps) {
       return null
     }
   }
-  const [forms, entries, redirects, exportsN, importsN] = await Promise.all([
+  const [forms, entries, redirects, exportsN, importsN, ytFeeds] = await Promise.all([
     count('forms'),
     count('form-entries'),
     count('redirects'),
     count('exports'),
     count('imports'),
+    count('youtube-feeds'),
   ])
   const col = (slug: string, label: string, n?: number | null): PluginLink | null =>
     canRead(slug) ? { label, href: `/admin/collections/${slug}`, count: n } : null
@@ -84,6 +85,17 @@ export async function PluginsView(props: AdminViewServerProps) {
       active: true,
       links: keep([col('exports', 'Export history', exportsN), col('imports', 'Import history', importsN)]),
       howTo: 'Open a list (e.g. All Posts) and use the Export or Import button at the top. Choose the fields, filters and format.',
+    },
+    {
+      name: 'YouTube Feeds',
+      packageName: 'Kanerika (built in, replaces Smash Balloon Feeds for YouTube)',
+      description:
+        'Show a YouTube playlist or channel as a grid, carousel, list or gallery of videos that play in a popup, with Load More and a Subscribe button. Videos refresh on their own.',
+      active: true,
+      links: keep([col('youtube-feeds', 'YouTube Feeds', ytFeeds)]),
+      howTo: process.env.YOUTUBE_API_KEY
+        ? 'Add a feed (paste the playlist or channel link), then put it on a page or post with the "YouTube Feed" block or its shortcode.'
+        : 'Add a feed (paste the playlist or channel link), then put it on a page or post with the "YouTube Feed" block or its shortcode. Without a YouTube API key (YOUTUBE_API_KEY in Vercel) a feed shows the 15 newest videos.',
     },
     {
       name: 'Vercel Blob Storage',

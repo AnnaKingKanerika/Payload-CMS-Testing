@@ -15,6 +15,7 @@ import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Containers } from './collections/Containers'
 import { Popups } from './collections/Popups'
+import { YouTubeFeeds } from './collections/YouTubeFeeds'
 import { ReuseTemplates } from './collections/ReuseTemplates'
 import { Checklists, DataSheets, PillarPages } from './collections/Resources'
 import { taxonomyCollections } from './collections/taxonomies'
@@ -128,6 +129,7 @@ export default buildConfig({
     ReuseTemplates,
     Containers,
     Popups,
+    YouTubeFeeds,
     FormSubmissions,
     ...taxonomyCollections,
     Media,
