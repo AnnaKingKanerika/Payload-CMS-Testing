@@ -6323,13 +6323,30 @@ export interface SeoSetting {
   createdAt?: string | null;
 }
 /**
- * Form notification emails. The mail server and its password are set by the site administrator (environment variables), not here.
+ * The mail server the website sends from, and who gets form notification emails.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "email-settings".
  */
 export interface EmailSetting {
   id: number;
+  /**
+   * The account the website sends its emails from. Microsoft 365: server smtp.office365.com, port 587, STARTTLS, the mailbox address as username (Authenticated SMTP must be on for that mailbox). Leave Server empty to use the settings in Vercel.
+   */
+  smtp?: {
+    host?: string | null;
+    port?: number | null;
+    security?: ('starttls' | 'ssl' | 'none') | null;
+    username?: string | null;
+    newPassword?: string | null;
+    passwordEncrypted?: string | null;
+    hasPassword?: boolean | null;
+    /**
+     * Usually the same mailbox as the username (Microsoft 365 only sends as that mailbox or one it may send as).
+     */
+    fromAddress?: string | null;
+    fromName?: string | null;
+  };
   /**
    * Sent for every form on the site (Get Started, Newsletter, downloads, webinars, Form Builder forms). A form that has its own emails in Payload Form → All Forms sends those instead.
    */
@@ -6457,6 +6474,19 @@ export interface SeoSettingsSelect<T extends boolean = true> {
  * via the `definition` "email-settings_select".
  */
 export interface EmailSettingsSelect<T extends boolean = true> {
+  smtp?:
+    | T
+    | {
+        host?: T;
+        port?: T;
+        security?: T;
+        username?: T;
+        newPassword?: T;
+        passwordEncrypted?: T;
+        hasPassword?: T;
+        fromAddress?: T;
+        fromName?: T;
+      };
   notifyOnSubmission?: T;
   recipients?: T;
   subjectPrefix?: T;

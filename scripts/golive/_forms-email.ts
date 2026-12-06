@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { smtpStatus } from '@/lib/email/adapter'
 const p = await getPayload({ config })
-console.log('@@DB', (process.env.DATABASE_URL || '').replace(/^.*@/, '').replace(/\/.*/, ''), '| SMTP in this env:', smtpStatus().configured)
+console.log('@@DB', (process.env.DATABASE_URL || '').replace(/^.*@/, '').replace(/\/.*/, ''), '| SMTP in this env:', (await smtpStatus(p)).configured)
 const forms = (await p.find({ collection: 'forms' as never, limit: 0, pagination: false, depth: 0, overrideAccess: true })).docs as any[]
 const since = new Date(Date.now() - 30 * 864e5).toISOString()
 for (const f of forms) {

@@ -2,7 +2,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 
 import { EMAIL_SETTINGS_SLUG } from '../../globals/EmailSettings'
-import { smtpConfigured } from './adapter'
+import { getSmtpConfig } from './adapter'
 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -45,7 +45,7 @@ export const notifyOnSubmission: CollectionAfterChangeHook = async ({ doc, opera
   // context.skipNotify: bulk imports (e.g. the WordPress submissions) send no emails.
   if (operation !== 'create' || req.context?.skipNotify) return doc
   const log = (status: ActionLogEntry['status'], message: string) => logAction(req, doc.id, doc.actionsLog, { action: 'Email notification', status, message })
-  if (!smtpConfigured()) {
+  if (!(await getSmtpConfig(req.payload))) {
     await log('skipped', 'Not sent: email (SMTP) is not set up yet.')
     return doc
   }
