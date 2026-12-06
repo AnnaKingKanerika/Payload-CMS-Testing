@@ -1,0 +1,85 @@
+/*
+ * ROI calculators migrated from WordPress (AI Strategy, AP Automation, FLIP Migration, Agentic AI,
+ * Data Analytics). Their own CSS lives in each page; these rules sit on top of it for every page.
+ */
+
+/*
+ * Form messages ("Please enter your name.", "Please use your business email.") show as a small
+ * alert in the top-right corner of the screen, in view wherever the visitor is, instead of a strip
+ * at the bottom of the form. They appear and disappear exactly as the calculator's own script
+ * shows and hides them. Data Analytics' email message stays under its email field.
+ */
+.kc-el .k-error,
+.kc-el #kroi-err.k-err,
+.kc-el .aairoi-error,
+.kc-el #kdaRoiFormError.kda-roi-error-message {
+  position: fixed;
+  top: 88px;
+  right: 20px;
+  z-index: 10000;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 12px 16px 12px 40px;
+  border: 1px solid #ffd4d0;
+  border-left: 4px solid #d92d20;
+  border-radius: 10px;
+  background: #fff1f0
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23d92d20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='8' x2='12' y2='12'/%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'/%3E%3C/svg%3E")
+    no-repeat 13px 13px;
+  box-shadow: 0 10px 30px rgba(4, 38, 77, 0.18);
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  animation: kc-roi-toast-in 0.25s ease-out;
+}
+@keyframes kc-roi-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/*
+ * FLIP Migration: its panels fade in with "animation: kroi-in both", which keeps a transform after
+ * the animation ends. A transformed parent pins a fixed element to itself, so the alert sat off
+ * screen. "backwards" looks the same and leaves no transform behind.
+ */
+.kc-el #kroi .k-view {
+  animation-fill-mode: backwards;
+}
+/* Logged-in editors: below the admin bar too. */
+body:has(.wpbar) .kc-el .k-error,
+body:has(.wpbar) .kc-el #kroi-err.k-err,
+body:has(.wpbar) .kc-el .aairoi-error,
+body:has(.wpbar) .kc-el #kdaRoiFormError.kda-roi-error-message {
+  top: 120px;
+}
+@media (max-width: 600px) {
+  .kc-el .k-error,
+  .kc-el #kroi-err.k-err,
+  .kc-el .aairoi-error,
+  .kc-el #kdaRoiFormError.kda-roi-error-message {
+    top: 76px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/*
+ * "Download PDF Report" (AI Strategy, AP Automation): an outlined button that fills blue with white
+ * text on hover. Its own CSS kept the background white (!important) while turning the text white,
+ * so the text vanished.
+ */
+.kc-el .k-pdf-btn:hover {
+  background: #1664df !important;
+  border-color: #1664df !important;
+  color: #fff !important;
+}

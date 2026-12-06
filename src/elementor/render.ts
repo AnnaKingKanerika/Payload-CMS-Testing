@@ -177,6 +177,27 @@ export function rocketLoaderHandlers(html: string): string {
 }
 
 /**
+ * ROI calculators: after Calculate (and Edit inputs) the visitor is brought to the top of the
+ * calculator, so the results are in view.
+ * - AI Strategy / AP Automation scroll to `$("kroi").offsetTop`: that is measured from the nearest
+ *   positioned section, not the page, so the page jumped to the hero. They scroll the element into view.
+ * - Data Analytics swaps the form for the results without scrolling: the results come into view.
+ * The header offset comes from the [id] scroll-margin-top rule of the shared CSS.
+ */
+export function roiCalculatorScroll(html: string): string {
+  if (!/offsetTop|kdaRoiResults/.test(html)) return html
+  return html
+    .replace(
+      /window\.scrollTo\(\s*\{\s*top:\s*\$\(\s*"([\w-]+)"\s*\)\.offsetTop,\s*behavior:\s*"smooth"\s*,?\s*\}\s*\)/g,
+      'document.getElementById("$1").scrollIntoView({ behavior: "smooth", block: "start" })',
+    )
+    .replace(
+      /(resultsPanel\.hidden\s*=\s*false;)(?![^;]*scrollIntoView)/,
+      '$1 resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });',
+    )
+}
+
+/**
  * Service and migration page forms (Elementor "Service Page Form" / "Migration Page Form"): an empty
  * Message box is filled in with "I need help with <page> solutions.", as WordPress pages had it
  * typed in. <page> is the form's hidden page_title field (e.g. "AI Consulting"). A message already
@@ -208,7 +229,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
     },
   }
-  return inertScripts(rocketLoaderHandlers(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))))
+  return inertScripts(roiCalculatorScroll(rocketLoaderHandlers(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false })))))))
 
   function nested(c: Content) {
     return renderElementor(c, lookups)

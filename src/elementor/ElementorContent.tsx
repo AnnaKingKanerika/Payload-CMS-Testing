@@ -10,6 +10,7 @@ import { ELEMENTOR_ASSETS_VERSION } from './assetsVersion'
 import { ElementorInteractions } from './ElementorInteractions'
 import { idOf, loadElementorLookups } from './lookups'
 import { renderElementor } from './render'
+import './roi-calculators.css'
 
 type Content = Parameters<typeof renderElementor>[0]
 

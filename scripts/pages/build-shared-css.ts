@@ -19,7 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { getPayload } from 'payload'
 
-import { dropUnusedVars, localizeAssets, pageSheets, purgeSheets, segmentSheets, varsRead, type Sheet } from './elementor/css'
+import { buttonFocusFixes, dropUnusedVars, localizeAssets, pageSheets, purgeSheets, segmentSheets, varsRead, type Sheet } from './elementor/css'
 import { contentHtml, originalHtml } from './elementor/live'
 
 type WPPage = { id: number; status: string; link: string; content: { rendered?: string } }
@@ -146,8 +146,8 @@ async function main() {
     return dropUnusedVars(css, new Set([...read, ...kit]))
   }
   const before = preCss.length + postCss.length + [...owns.values()].reduce((n, c) => n + c.length, 0)
-  preCss = keep(preCss)
-  postCss = keep(postCss)
+  preCss = buttonFocusFixes(keep(preCss))
+  postCss = buttonFocusFixes(keep(postCss))
   for (const [id, css] of owns) owns.set(id, keep(css))
   const after = preCss.length + postCss.length + [...owns.values()].reduce((n, c) => n + c.length, 0)
   console.log(`unused CSS variables removed: ${Math.round((before - after) / 1024)} KB`)

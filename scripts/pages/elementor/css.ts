@@ -437,3 +437,41 @@ export function dropUnusedVars(css: string, read: Set<string>): string {
 
 /** URLs a CSS text points at (fonts, background images) on kanerika.com. */
 export const cssAssetUrls = (css: string) => [...new Set([...css.matchAll(/url\(\s*['"]?(https?:\/\/(?:www\.)?kanerika\.com\/[^'")\s]+)['"]?\s*\)/g)].map((m) => m[1]))]
+
+/** A plain button selector in its focused state: "button:focus", "[type=submit]:focus", 'input[type="button"]:focus'… */
+const BUTTON_FOCUS = /(?:^|[\s>])(?:button|(?:input)?\[type="?(?:button|submit)"?\]):focus$/
+
+/**
+ * Clicked buttons keep their own look (applied to the shared files by build-shared-css.ts).
+ * - The theme's reset and the style kit colour every button on hover AND focus (#c36 pink / kit navy,
+ *   white text). A button keeps focus after a click, so it stayed in that colour, and a button whose
+ *   own CSS fixes its background (white, !important) was left with white text on white. Focus is
+ *   taken out of those rules; hover is unchanged.
+ * - Additional CSS removed every focused button's border, and its "outline: 0px auto" drew the
+ *   browser's black focus ring around a clicked button. The border stays and the ring rule goes;
+ *   keyboard focus keeps the theme's :focus-visible outline rule.
+ */
+export function buttonFocusFixes(css: string): string {
+  const root = postcss.parse(css)
+  root.walkRules((rule: Rule) => {
+    const focus = rule.selectors.filter((s) => BUTTON_FOCUS.test(s.trim()))
+    if (!focus.length) return
+    const props = new Set<string>()
+    rule.walkDecls((d) => void props.add(d.prop))
+    const colours = props.has('background-color') || props.has('background') || props.has('color')
+    if (colours && rule.selectors.some((s) => /:hover$/.test(s.trim()))) {
+      const rest = rule.selectors.filter((s) => !focus.includes(s))
+      if (rest.length) rule.selectors = rest
+      else rule.remove()
+      return
+    }
+    rule.walkDecls('outline', (d) => {
+      if (/\bauto\b/.test(d.value)) d.remove()
+    })
+    rule.walkDecls('border', (d) => {
+      if (/^0(px)?\s+solid\s+transparent$/.test(d.value.trim())) d.remove()
+    })
+    if (!rule.nodes.length) rule.remove()
+  })
+  return root.toString()
+}
