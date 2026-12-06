@@ -16,6 +16,7 @@ type Entry = {
   submissionData?: Answer[]
   page?: string | null
   pageUrl?: string | null
+  formName?: string | null
   tracking?: Record<string, string | null> | null
   actionsLog?: LogEntry[] | null
 }
@@ -95,7 +96,7 @@ export function SubmissionView() {
         <header className="kc-sub__head">
           <strong>Submission #{entry.id}</strong>
           <span>
-            {form?.title ?? 'Website form'} · <LocalTime format="datetime" iso={entry.createdAt} />
+            {form?.title ?? entry.formName ?? 'Website form'} · <LocalTime format="datetime" iso={entry.createdAt} />
           </span>
         </header>
         <table className="kc-sub__table">

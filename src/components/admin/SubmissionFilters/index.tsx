@@ -66,11 +66,16 @@ function conditions(where: Where | undefined): Where[] {
 export function SubmissionFilters() {
   const { query, refineListData } = useListQuery()
   const [forms, setForms] = useState<FormOption[]>([])
+  // Titles of deleted forms that still have entries (the entries' saved Form name).
+  const [deleted, setDeleted] = useState<string[]>([])
   const current = useMemo(() => conditions(query?.where as Where | undefined), [query?.where])
 
+  // The dropdown's value: a form's id, or "name:<title>" for a deleted form.
   const formId = useMemo(() => {
     const c = current.find((w) => 'form' in w) as { form?: { equals?: unknown } } | undefined
-    return c?.form?.equals != null ? String(c.form.equals) : ''
+    if (c?.form?.equals != null) return String(c.form.equals)
+    const n = current.find((w) => 'formName' in w) as { formName?: { equals?: unknown } } | undefined
+    return n?.formName?.equals != null ? `name:${String(n.formName.equals)}` : ''
   }, [current])
   const dates = useMemo(() => {
     const out: { gte?: string; lt?: string } = {}
@@ -91,6 +96,12 @@ export function SubmissionFilters() {
       .then((r) => (r.ok ? r.json() : { docs: [] }))
       .then((d: { docs: FormOption[] }) => setForms(d.docs))
       .catch(() => undefined)
+    fetch('/api/form-entries?limit=5000&depth=0&pagination=false&where[form][exists]=false&where[formName][exists]=true&select[formName]=true', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : { docs: [] }))
+      .then((d: { docs: { formName?: string | null }[] }) =>
+        setDeleted([...new Set(d.docs.map((e) => e.formName).filter((n): n is string => Boolean(n)))].sort((a, b) => a.localeCompare(b))),
+      )
+      .catch(() => undefined)
   }, [])
 
   const apply = (next: { form?: string; range?: Range; from?: string; to?: string }) => {
@@ -98,10 +109,10 @@ export function SubmissionFilters() {
     const r = next.range ?? range
     const b = bounds(r, next.from ?? from, next.to ?? to)
     // Keep any other filter; replace only the form and date conditions.
-    const others = current.filter((w) => !('form' in w) && !('createdAt' in w))
+    const others = current.filter((w) => !('form' in w) && !('formName' in w) && !('createdAt' in w))
     const and: Where[] = [
       ...others,
-      ...(f ? [{ form: { equals: Number(f) } }] : []),
+      ...(f.startsWith('name:') ? [{ formName: { equals: f.slice(5) } }] : f ? [{ form: { equals: Number(f) } }] : []),
       ...(b.gte ? [{ createdAt: { greater_than_equal: b.gte } }] : []),
       ...(b.lt ? [{ createdAt: { less_than: b.lt } }] : []),
     ]
@@ -117,6 +128,15 @@ export function SubmissionFilters() {
             {f.title}
           </option>
         ))}
+        {deleted.length ? (
+          <optgroup label="Deleted forms">
+            {deleted.map((n) => (
+              <option key={n} value={`name:${n}`}>
+                {n}
+              </option>
+            ))}
+          </optgroup>
+        ) : null}
       </select>
       <select
         aria-label="Date"

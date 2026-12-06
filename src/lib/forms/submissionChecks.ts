@@ -1,5 +1,6 @@
-import type { CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionBeforeValidateHook } from 'payload'
 import { APIError } from 'payload'
+import { sql } from '@payloadcms/db-postgres'
 
 /**
  * Hooks of Payload Form → Submissions (src/plugins/index.ts).
@@ -64,4 +65,30 @@ export const addSubmissionDetails: CollectionBeforeChangeHook = ({ data, operati
   if (!has('submitted_at')) answers.push({ field: 'submitted_at', value: submittedAt() })
   data.submissionData = answers
   return data
+}
+
+/**
+ * Every new entry keeps its form's title (Form column of Submissions): it stays when the form is
+ * later deleted from All Forms. A name already given (e.g. a moved entry) is kept.
+ */
+export const fillFormName: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
+  if (operation !== 'create' || data.formName) return data
+  const formId = data?.form && typeof data.form === 'object' ? (data.form as { id: number }).id : data?.form
+  if (!formId) return data
+  const form = (await req.payload
+    .findByID({ collection: 'forms', id: formId as number, depth: 0, req, overrideAccess: true, select: { title: true } as never })
+    .catch(() => null)) as { title?: string } | null
+  if (form?.title) data.formName = form.title.slice(0, 300)
+  return data
+}
+
+/**
+ * All Forms: a renamed form passes its new title to its entries' saved form name (Submissions'
+ * Form column and filter), so the name stays the form's current one.
+ */
+export const syncEntryFormNames: CollectionAfterChangeHook = async ({ doc, operation, previousDoc, req }) => {
+  if (operation !== 'update' || !doc?.title || doc.title === previousDoc?.title) return doc
+  const db = (req.payload.db as unknown as { drizzle?: { execute: (q: unknown) => Promise<unknown> } }).drizzle
+  if (db) await db.execute(sql`update form_entries set form_name = ${String(doc.title).slice(0, 300)} where form_id = ${doc.id}`)
+  return doc
 }

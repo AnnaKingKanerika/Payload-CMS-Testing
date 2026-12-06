@@ -63,8 +63,10 @@ import { HelpGuide as HelpGuide_3b109cb443206ebe35ec0ae869ee1628 } from '../../.
 import { RedirectsList as RedirectsList_0582aff8f6c823d38dcbdbf6d3c47381 } from '../../../components/admin/RedirectsList'
 import { FormFieldLabel as FormFieldLabel_343f0c522fcf5f8268e069693f3847a1 } from '../../../components/admin/FormFieldLabel'
 import { EmailRowLabel as EmailRowLabel_343f0c522fcf5f8268e069693f3847a1 } from '../../../components/admin/FormFieldLabel'
+import { FormCategoryCell as FormCategoryCell_86da12ab29a427db0d56a8364d1b5a04 } from '../../../components/admin/FormCategoryCell'
 import { FormCategoryFilter as FormCategoryFilter_e15fc246f005f4429cd9ad3c5d901564 } from '../../../components/admin/FormCategoryFilter'
 import { SubmissionView as SubmissionView_ffaeee21df2df39f9d8792d7f3d6e5e9 } from '../../../components/admin/SubmissionView'
+import { SubmissionFormCell as SubmissionFormCell_5b26c5b96d08712ff98d3e5534d1032a } from '../../../components/admin/SubmissionFormCell'
 import { SubmissionFilters as SubmissionFilters_7bb38dd568fc18fb0d4edf52d6555da4 } from '../../../components/admin/SubmissionFilters'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -160,8 +162,10 @@ export const importMap = {
   "/components/admin/RedirectsList#RedirectsList": RedirectsList_0582aff8f6c823d38dcbdbf6d3c47381,
   "/components/admin/FormFieldLabel#FormFieldLabel": FormFieldLabel_343f0c522fcf5f8268e069693f3847a1,
   "/components/admin/FormFieldLabel#EmailRowLabel": EmailRowLabel_343f0c522fcf5f8268e069693f3847a1,
+  "/components/admin/FormCategoryCell#FormCategoryCell": FormCategoryCell_86da12ab29a427db0d56a8364d1b5a04,
   "/components/admin/FormCategoryFilter#FormCategoryFilter": FormCategoryFilter_e15fc246f005f4429cd9ad3c5d901564,
   "/components/admin/SubmissionView#SubmissionView": SubmissionView_ffaeee21df2df39f9d8792d7f3d6e5e9,
+  "/components/admin/SubmissionFormCell#SubmissionFormCell": SubmissionFormCell_5b26c5b96d08712ff98d3e5534d1032a,
   "/components/admin/SubmissionFilters#SubmissionFilters": SubmissionFilters_7bb38dd568fc18fb0d4edf52d6555da4,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,

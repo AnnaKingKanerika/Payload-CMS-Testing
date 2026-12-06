@@ -3,7 +3,7 @@ import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import type { Block, CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Config, Field } from 'payload'
 
 import { FormCategories } from '../collections/FormCategories'
-import { addSubmissionDetails, checkRecaptcha } from '../lib/forms/submissionChecks'
+import { addSubmissionDetails, checkRecaptcha, fillFormName, syncEntryFormNames } from '../lib/forms/submissionChecks'
 
 import { editorsOnly, editorsOrSEO, loggedIn } from '../access'
 import { notifyOnSubmission } from '../lib/email/notify'
@@ -43,6 +43,20 @@ const fillNameAndEmail: CollectionBeforeChangeHook = ({ data, operation }) => {
 /** What happened after a submission: notification emails, import (src/lib/email/notify.ts logAction). */
 const actionsLogField: Field = { name: 'actionsLog', label: 'Actions Log', type: 'json', admin: { readOnly: true } }
 
+/**
+ * An entry's link to its form may be empty: deleting a form from All Forms keeps its entries
+ * (their form name stays in formName) instead of being refused. The website always sends a form.
+ * Its list column shows the saved form name for entries of a deleted form.
+ */
+const optionalForm = (field: Field): Field =>
+  'name' in field && field.name === 'form'
+    ? ({
+        ...field,
+        required: false,
+        admin: { ...(field.admin ?? {}), components: { ...(field.admin?.components ?? {}), Cell: '/components/admin/SubmissionFormCell#SubmissionFormCell' } },
+      } as Field)
+    : field
+
 /** Keeps a field (and its data) but does not draw it on the edit screen. */
 // (A CSS class, not admin.condition: a condition would also make required fields optional in the database.)
 const notInEditView = (field: Field): Field =>
@@ -64,6 +78,9 @@ const entryFields: Field[] = [
       { name: 'pageUrl', label: 'Page URL', type: 'text', admin: { width: '50%', readOnly: true } },
     ],
   },
+  // The form's title when the entry was saved: the entry keeps it after its form is deleted
+  // (All Forms cleanup), so Submissions still show and filter by it.
+  { name: 'formName', label: 'Form name', type: 'text', index: true, admin: { readOnly: true } },
   trackingField(),
 ]
 
@@ -183,7 +200,12 @@ const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
     label: 'Category',
     type: 'relationship',
     relationTo: 'form-categories' as CollectionSlug,
-    admin: { position: 'sidebar', description: 'Group of this form, used to filter All Forms. Add a new one with +.' },
+    admin: {
+      position: 'sidebar',
+      description: 'Group of this form, used to filter All Forms. Add a new one with +.',
+      // All Forms list: a dropdown in each row that saves the category straight away.
+      components: { Cell: '/components/admin/FormCategoryCell#FormCategoryCell' },
+    },
   },
   {
     name: 'recaptcha',
@@ -267,6 +289,8 @@ const formBuilderBase = formBuilderPlugin({
       preview: (doc, { req }) => formPreviewURL(req as never, doc?.id),
     },
     fields: formFields,
+    // A renamed form passes its new title to its entries' saved form name.
+    hooks: { afterChange: [syncEntryFormNames] },
     // Read: the website draws the form for every visitor.
     access: { read: () => true, create: editorsOnly, update: editorsOnly, delete: editorsOnly },
   },
@@ -277,7 +301,7 @@ const formBuilderBase = formBuilderPlugin({
       group: FORMS_GROUP,
       useAsTitle: 'name',
       defaultColumns: ['name', 'email', 'form', 'page', 'createdAt'],
-      listSearchableFields: ['name', 'email', 'page'],
+      listSearchableFields: ['name', 'email', 'page', 'formName'],
       description: 'Answers sent from every form on the website. They are saved by the website, not typed in here.',
       // Form + date filters above the list, as in WordPress (src/components/admin/SubmissionFilters).
       components: { beforeListTable: ['/components/admin/SubmissionFilters#SubmissionFilters'] },
@@ -287,12 +311,12 @@ const formBuilderBase = formBuilderPlugin({
     // but are not drawn on that screen.
     fields: ({ defaultFields }) => [
       { name: 'kcSubmission', type: 'ui', admin: { components: { Field: '/components/admin/SubmissionView#SubmissionView' } } },
-      ...[...defaultFields, ...entryFields, actionsLogField].map(notInEditView),
+      ...[...defaultFields.map(optionalForm), ...entryFields, actionsLogField].map(notInEditView),
     ],
     // Settings → Email: notification of every new submission (forms without their own emails).
     // Website submits: reCAPTCHA check (forms with it on), then page, page URL and date / time added
     // to the answers (src/lib/forms/submissionChecks.ts).
-    hooks: { beforeValidate: [checkRecaptcha], beforeChange: [addSubmissionDetails, fillNameAndEmail], afterChange: [notifyOnSubmission] },
+    hooks: { beforeValidate: [checkRecaptcha], beforeChange: [addSubmissionDetails, fillFormName, fillNameAndEmail], afterChange: [notifyOnSubmission] },
     // Create: visitors submit forms. Entries are read in the admin and never edited.
     access: { read: loggedIn, create: () => true, update: () => false, delete: editorsOnly },
   },

@@ -3296,7 +3296,7 @@ export interface Redirect {
  */
 export interface FormEntry {
   id: number;
-  form: number | Form;
+  form?: (number | null) | Form;
   submissionData?:
     | {
         field: string;
@@ -3308,6 +3308,7 @@ export interface FormEntry {
   email?: string | null;
   page?: string | null;
   pageUrl?: string | null;
+  formName?: string | null;
   tracking?: {
     utm_source?: string | null;
     utm_medium?: string | null;
@@ -5585,6 +5586,7 @@ export interface FormEntriesSelect<T extends boolean = true> {
   email?: T;
   page?: T;
   pageUrl?: T;
+  formName?: T;
   tracking?:
     | T
     | {

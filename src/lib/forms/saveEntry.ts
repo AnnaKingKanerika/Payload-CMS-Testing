@@ -2,6 +2,8 @@ import type { Payload } from 'payload'
 
 import { FORM_ENTRIES_SLUG } from '@/plugins'
 
+import { placeholderFor } from './placeholders'
+
 /**
  * Every website form saves its answers here: a Form Builder entry (Payload Form → Submissions) of
  * the form with that name (Payload Form → All Forms). The site's own forms (Get Started, Newsletter,
@@ -69,6 +71,7 @@ export async function ensureForm(payload: Payload, title: string, fieldNames: st
         label: FIELDS[n].label,
         required: n === 'name' || n === 'email',
         width: 100,
+        ...(FIELDS[n].type === 'checkbox' ? {} : { placeholder: placeholderFor({ name: n, label: FIELDS[n].label, blockType: FIELDS[n].type }) }),
       }))
     const created = await payload.create({
       collection: 'forms',
