@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 /**
- * A muted, looping background video that downloads and plays only while on screen
- * (e.g. the active hero slide); off-screen it pauses. Shows the poster until it plays.
+ * A muted, looping background video that plays only while on screen (e.g. the active hero slide);
+ * off-screen it pauses. It downloads when shown, or in a carousel when it is the next slide. Shows
+ * the poster until it plays.
  */
 export function AutoVideo({ src, poster, className }: { src: string; poster?: string | null; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -24,7 +25,33 @@ export function AutoVideo({ src, poster, className }: { src: string; poster?: st
       { threshold: [0, 0.5] },
     )
     io.observe(v)
-    return () => io.disconnect()
+    // In a carousel, start downloading when the slide is next to the one shown, so it plays as it
+    // slides in. Only while the carousel itself is on screen.
+    const track = v.closest('.ks-car__track')
+    if (!track) return () => io.disconnect()
+    let trackSeen = false
+    let besideShown = false
+    const check = () => {
+      if (trackSeen && besideShown) setLoad(true)
+    }
+    const near = new IntersectionObserver(
+      ([e]) => {
+        besideShown = e.isIntersecting
+        check()
+      },
+      { root: track, rootMargin: '0px 100% 0px 100%' },
+    )
+    const seen = new IntersectionObserver(([e]) => {
+      trackSeen = e.isIntersecting
+      check()
+    })
+    near.observe(v)
+    seen.observe(track)
+    return () => {
+      io.disconnect()
+      near.disconnect()
+      seen.disconnect()
+    }
   }, [])
 
   return (
@@ -36,7 +63,7 @@ export function AutoVideo({ src, poster, className }: { src: string; poster?: st
       muted
       playsInline
       poster={poster ?? undefined}
-      preload="none"
+      preload={load ? 'auto' : 'none'}
       ref={ref}
       src={load ? src : undefined}
     />
