@@ -180,6 +180,9 @@ async function main() {
     const haveWpId = new Set(existing.map((d) => Number(d.wpId)).filter(Boolean))
     const haveSlug = new Set(existing.map((d) => d.slug))
     const all = cache<WPItem[]>(`content-${type.wp}`).filter((p) => ['publish', 'draft', 'private'].includes(p.status) && (!ids.length || ids.includes(p.id)))
+    // A WordPress draft that was never saved with a slug has none, and the slug made from its title
+    // is often taken (copies of a published item): such a draft gets "draft-<WordPress ID>".
+    for (const p of all) if (p.status !== 'publish' && !p.slug) p.slug = `draft-${p.id}`
     const todo = all.filter((p) => {
       const why = haveWpId.has(p.id) ? 'already in the CMS (WordPress ID)' : p.slug && haveSlug.has(p.slug) ? 'already in the CMS (same slug)' : ''
       if (why) report.skipped.push({ type: type.cms, wpId: p.id, slug: p.slug, why })
