@@ -16,6 +16,9 @@ import { FilterSelect } from './FilterSelect'
 import { EventsListing } from './listing/EventsListing'
 import { GlossaryListing } from './listing/GlossaryListing'
 import { SidebarListing } from './listing/SidebarListing'
+import { VideoTabsListing } from './listing/VideoTabsListing'
+import { YouTubeFeedServer } from '../YouTubeFeed/YouTubeFeedServer'
+import '../YouTubeFeed/youtube-feed.css'
 import './listing-page.css'
 
 type Query = Record<string, string | string[] | undefined>
@@ -187,6 +190,50 @@ export function InfoCard({ item, href, buttonLabel }: { item: Item; href: string
 type Item = Post | CaseStudy | DataSheet | Checklist
 const SOURCES = ['posts', 'case-studies', 'data-sheets', 'checklists'] as const
 
+/** Breadcrumbs and the banner (when the template has a banner heading): the top of every listing layout. */
+export function ListingHead({ archive, banner }: { archive: Archive; banner: ListingTemplate['banner'] }) {
+  const bannerImage = mediaURL(banner?.image as MediaType, 'large')
+  const bannerImageMobile = mediaURL(banner?.imageMobile as MediaType, 'large')
+  return (
+    <>
+      <div className="container">
+        <nav aria-label="Breadcrumb" className="bl-crumbs">
+          <Link href="/">Home</Link>
+          <svg aria-hidden="true" height="10" viewBox="0 0 8 12" width="7">
+            <path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+          <span aria-current="page">{archive.term.name}</span>
+        </nav>
+      </div>
+
+      {banner?.heading ? (
+        <section className="bl-banner">
+          <div className="container">
+            <div
+              className={`bl-banner__box${bannerImage ? '' : ' bl-banner__box--plain'}`}
+              style={{
+                ...(bannerImage ? { backgroundImage: `url(${bannerImage})` } : {}),
+                ...(bannerImageMobile ? { ['--bl-banner-img-m' as string]: `url(${bannerImageMobile})` } : {}),
+                ...(banner.height ? { ['--bl-banner-h' as string]: `${banner.height}px` } : {}),
+              }}
+            >
+              <div className="bl-banner__text">
+                {banner.eyebrow ? <p className="bl-banner__eyebrow">{banner.eyebrow}</p> : null}
+                <h1 className="bl-banner__heading">{banner.heading}</h1>
+                {banner.buttonLabel ? (
+                  <SmartLink className="bl-banner__btn" href={banner.buttonUrl || '#listing-grid'}>
+                    {banner.buttonLabel} <Arrow />
+                  </SmartLink>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+    </>
+  )
+}
+
 /**
  * A category's listing page (Reuse Templates > Listing page), replicating the Elementor archive
  * templates on kanerika.com: Blogs (Latest Articles, grid with author cards, video library), Case
@@ -199,6 +246,7 @@ export async function ListingPage({ archive, query, template }: { archive: Archi
   if (template.layout === 'events') return <EventsListing archive={archive} template={template} />
   if (template.layout === 'glossary') return <GlossaryListing archive={archive} template={template} />
   if (template.layout === 'sidebar') return <SidebarListing archive={archive} template={template} />
+  if (template.layout === 'videos') return <VideoTabsListing archive={archive} template={template} />
   const linker = await getLinker()
   const source = SOURCES.find((s) => s === template.source) ?? 'posts'
   const perPage = Math.min(48, Math.max(3, template.perPage || 6))
@@ -275,46 +323,13 @@ export async function ListingPage({ archive, query, template }: { archive: Archi
   const videos = (template.videos?.items ?? []).map((v) => ({ ...v, vid: youtubeId(v.url) })).filter((v) => v.vid)
   const [main, ...side] = (newest?.docs ?? []) as Post[]
   const banner = template.banner
-  const bannerImage = mediaURL(banner?.image as MediaType, 'large')
   const cta = template.cta
   const form = template.contactForm
   const headingIsH1 = !banner?.heading && !(showLatest && main)
 
   return (
     <div className={`bl bl--${source} bl--card-${card}${card === 'blog' ? '' : ' bl--filled'}`}>
-      <div className="container">
-        <nav aria-label="Breadcrumb" className="bl-crumbs">
-          <Link href="/">Home</Link>
-          <svg aria-hidden="true" height="10" viewBox="0 0 8 12" width="7">
-            <path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-          <span aria-current="page">{archive.term.name}</span>
-        </nav>
-      </div>
-
-      {banner?.heading ? (
-        <section className="bl-banner">
-          <div className="container">
-            <div
-              className={`bl-banner__box${bannerImage ? '' : ' bl-banner__box--plain'}`}
-              style={{
-                ...(bannerImage ? { backgroundImage: `url(${bannerImage})` } : {}),
-                ...(banner.height ? { ['--bl-banner-h' as string]: `${banner.height}px` } : {}),
-              }}
-            >
-              <div className="bl-banner__text">
-                {banner.eyebrow ? <p className="bl-banner__eyebrow">{banner.eyebrow}</p> : null}
-                <h1 className="bl-banner__heading">{banner.heading}</h1>
-                {banner.buttonLabel ? (
-                  <SmartLink className="bl-banner__btn" href={banner.buttonUrl || '#listing-grid'}>
-                    {banner.buttonLabel} <Arrow />
-                  </SmartLink>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <ListingHead archive={archive} banner={banner} />
 
       {template.intro ? (
         <section className="bl-intro">
@@ -455,7 +470,14 @@ export async function ListingPage({ archive, query, template }: { archive: Archi
         </div>
       </section>
 
-      {videos.length ? (
+      {template.videos?.feed ? (
+        <section className="bl-videos bl-videos--feed">
+          <div className="container">
+            {template.videos.heading ? <h2 className="bl-videos__heading">{template.videos.heading}</h2> : null}
+            <YouTubeFeedServer feed={template.videos.feed} />
+          </div>
+        </section>
+      ) : videos.length ? (
         <section className="bl-videos">
           <div className="container">
             {template.videos?.heading ? <h2 className="bl-videos__heading">{template.videos.heading}</h2> : null}

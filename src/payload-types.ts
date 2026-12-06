@@ -621,7 +621,7 @@ export interface ReuseTemplate {
     /**
      * The page design. Its own settings are in the "Layout options" tab.
      */
-    layout?: ('grid' | 'events' | 'glossary' | 'sidebar') | null;
+    layout?: ('grid' | 'events' | 'glossary' | 'sidebar' | 'videos') | null;
     source?: ('posts' | 'case-studies' | 'data-sheets' | 'checklists' | 'webinars' | 'pillar-pages') | null;
     perPage?: number | null;
     /**
@@ -689,11 +689,15 @@ export interface ReuseTemplate {
       buttonUrl?: string | null;
     };
     /**
-     * Empty list hides the section.
+     * A YouTube feed, or videos listed by hand. Neither: no section.
      */
     videos?: {
       heading?: string | null;
       channel?: string | null;
+      /**
+       * Its videos, layout and "View More" come from Plugins → YouTube Feeds. Chosen: the videos below are not shown.
+       */
+      feed?: (number | null) | YoutubeFeed;
       items?:
         | {
             title: string;
@@ -775,6 +779,18 @@ export interface ReuseTemplate {
        */
       categories?: (number | Category)[] | null;
       readMoreLabel?: string | null;
+    };
+    videoTabs?: {
+      /**
+       * One YouTube feed per tab, in this order; the first is open when the page loads. Feeds are set up in Plugins → YouTube Feeds.
+       */
+      tabs?:
+        | {
+            label: string;
+            feed: number | YoutubeFeed;
+            id?: string | null;
+          }[]
+        | null;
     };
   };
   single?: {
@@ -927,6 +943,73 @@ export interface Category {
   description?: string | null;
   parent?: (number | null) | Category;
   wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Show a YouTube playlist or channel on the website, like Smash Balloon. Set a feed up here, then add it to a page or post with the “YouTube Feed” block, or paste its shortcode.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-feeds".
+ */
+export interface YoutubeFeed {
+  id: number;
+  /**
+   * For you only, e.g. “The Digital Shift podcast”.
+   */
+  name: string;
+  /**
+   * Paste a playlist link, a channel link, a channel ID (UC…) or a handle (@name). The playlist or channel must be public.
+   */
+  source: string;
+  layout?: ('grid' | 'carousel' | 'list' | 'gallery') | null;
+  columns?: number | null;
+  columnsTablet?: number | null;
+  columnsMobile?: number | null;
+  gap?: number | null;
+  radius?: number | null;
+  accentColor?: string | null;
+  /**
+   * Then “Load more” shows this many more.
+   */
+  perPage?: number | null;
+  /**
+   * Without a YouTube API key, YouTube gives the 15 newest only.
+   */
+  maxVideos?: number | null;
+  sort?: ('playlist' | 'newest') | null;
+  /**
+   * New videos appear within this time. Saving the feed refreshes it now.
+   */
+  cacheHours?: number | null;
+  loadMore?: boolean | null;
+  loadMoreText?: string | null;
+  playMode?: ('popup' | 'inline' | 'youtube') | null;
+  showTitle?: boolean | null;
+  showDate?: boolean | null;
+  showDescription?: boolean | null;
+  showPlayIcon?: boolean | null;
+  descriptionLength?: number | null;
+  /**
+   * Optional, e.g. “Latest episodes”.
+   */
+  heading?: string | null;
+  showChannel?: boolean | null;
+  subscribeButton?: boolean | null;
+  subscribeText?: string | null;
+  /**
+   * Empty: the playlist’s channel.
+   */
+  channelUrl?: string | null;
+  /**
+   * The Smash Balloon feed this replaces, so its shortcode [youtube-feed feed=N] keeps working. Optional.
+   */
+  wpFeedId?: number | null;
+  /**
+   * Found from the link.
+   */
+  sourceType?: string | null;
+  sourceId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3126,73 +3209,6 @@ export interface FormCategory {
   createdAt: string;
 }
 /**
- * Show a YouTube playlist or channel on the website, like Smash Balloon. Set a feed up here, then add it to a page or post with the “YouTube Feed” block, or paste its shortcode.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "youtube-feeds".
- */
-export interface YoutubeFeed {
-  id: number;
-  /**
-   * For you only, e.g. “The Digital Shift podcast”.
-   */
-  name: string;
-  /**
-   * Paste a playlist link, a channel link, a channel ID (UC…) or a handle (@name). The playlist or channel must be public.
-   */
-  source: string;
-  layout?: ('grid' | 'carousel' | 'list' | 'gallery') | null;
-  columns?: number | null;
-  columnsTablet?: number | null;
-  columnsMobile?: number | null;
-  gap?: number | null;
-  radius?: number | null;
-  accentColor?: string | null;
-  /**
-   * Then “Load more” shows this many more.
-   */
-  perPage?: number | null;
-  /**
-   * Without a YouTube API key, YouTube gives the 15 newest only.
-   */
-  maxVideos?: number | null;
-  sort?: ('playlist' | 'newest') | null;
-  /**
-   * New videos appear within this time. Saving the feed refreshes it now.
-   */
-  cacheHours?: number | null;
-  loadMore?: boolean | null;
-  loadMoreText?: string | null;
-  playMode?: ('popup' | 'inline' | 'youtube') | null;
-  showTitle?: boolean | null;
-  showDate?: boolean | null;
-  showDescription?: boolean | null;
-  showPlayIcon?: boolean | null;
-  descriptionLength?: number | null;
-  /**
-   * Optional, e.g. “Latest episodes”.
-   */
-  heading?: string | null;
-  showChannel?: boolean | null;
-  subscribeButton?: boolean | null;
-  subscribeText?: string | null;
-  /**
-   * Empty: the playlist’s channel.
-   */
-  channelUrl?: string | null;
-  /**
-   * The Smash Balloon feed this replaces, so its shortcode [youtube-feed feed=N] keeps working. Optional.
-   */
-  wpFeedId?: number | null;
-  /**
-   * Found from the link.
-   */
-  sourceType?: string | null;
-  sourceId?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Entries sent from the website’s forms. They are saved by the website, not typed in here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4837,6 +4853,7 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
           | {
               heading?: T;
               channel?: T;
+              feed?: T;
               items?:
                 | T
                 | {
@@ -4898,6 +4915,17 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
               tags?: T;
               categories?: T;
               readMoreLabel?: T;
+            };
+        videoTabs?:
+          | T
+          | {
+              tabs?:
+                | T
+                | {
+                    label?: T;
+                    feed?: T;
+                    id?: T;
+                  };
             };
       };
   single?:

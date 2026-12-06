@@ -500,6 +500,13 @@
   background: #dceeff center / cover no-repeat;
 }
 
+/* "Background image on phones" (the banner's imageMobile), when the template has one. */
+@media (max-width: 767px) {
+  .bl-banner__box[style*='--bl-banner-img-m'] {
+    background-image: var(--bl-banner-img-m) !important;
+  }
+}
+
 /* No background image (Datasheets, Checklists): kanerika.com's "grad4" gradient. */
 .bl-banner__box--plain {
   padding: 40px;

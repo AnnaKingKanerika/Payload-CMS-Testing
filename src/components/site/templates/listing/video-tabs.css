@@ -1,0 +1,86 @@
+/* Videos page tabs (kanerika.com archive template 74799: nested tabs ".playist-tab-main-cus-css"). */
+.bl-vtabs {
+  padding: 40px 0 64px;
+}
+
+.bl-vtabs__heading {
+  position: sticky;
+  top: 100px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 34px;
+  padding: 10px 0;
+  background: #fff;
+}
+
+.bl-vtabs__tab {
+  flex: 0 0 auto;
+  padding: 8px 18px;
+  border: 1px solid #d7d7d7;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 500 1rem/1.5 'Schibsted Grotesk', var(--font, sans-serif);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.bl-vtabs__tab:hover {
+  border-color: #1877f2;
+  color: #1877f2;
+}
+
+.bl-vtabs__tab[aria-selected='true'] {
+  border-color: #0067e7;
+  background: #0067e7;
+  color: #fff;
+  font-weight: 600;
+}
+
+.bl-vtabs__tab:focus-visible {
+  outline: 2px solid #0067e7;
+  outline-offset: 2px;
+}
+
+.bl-vtabs__panel[hidden] {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bl-vtabs {
+    padding: 24px 0 40px;
+  }
+
+  .bl-vtabs__heading {
+    top: 63px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-bottom: 20px;
+    scrollbar-width: none;
+  }
+
+  .bl-vtabs__heading::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bl-vtabs__tab {
+    white-space: nowrap;
+  }
+}
+
+/* Banner heading kept clear of the picture, as kanerika.com's ".videoHeading" (438px, 240px ≤1024px). */
+.bl--videos .bl-banner__heading {
+  max-width: 438px;
+}
+
+@media (max-width: 1024px) {
+  .bl--videos .bl-banner__heading {
+    max-width: 240px;
+  }
+}

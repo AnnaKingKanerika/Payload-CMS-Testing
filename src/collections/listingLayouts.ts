@@ -7,12 +7,14 @@ import type { Field, Tab } from 'payload'
  *             In Person) with webinar cards grouped by Webinar Status.
  * - glossary: Glossary: banner, A–Z letter bar and one collapsible list of terms per letter.
  * - sidebar:  Knowledge Hub (and other archives): two-column cards with a Tags / Categories sidebar.
+ * - videos:   Videos ("Video Hub"): banner, then one tab per YouTube feed (Plugins → YouTube Feeds).
  */
 export const LISTING_LAYOUTS = [
   { label: 'Card grid (filters, numbered pages)', value: 'grid' },
   { label: 'Events & Webinars (carousel and tabs)', value: 'events' },
   { label: 'Glossary (A–Z list)', value: 'glossary' },
   { label: 'Cards with sidebar (tags and categories)', value: 'sidebar' },
+  { label: 'Video tabs (YouTube feeds)', value: 'videos' },
 ] as const
 
 const rowLabel = { RowLabel: '/components/admin/RowLabel#RowLabel' }
@@ -144,13 +146,38 @@ const sidebarFields: Field[] = [
   { name: 'readMoreLabel', label: 'Card link text', type: 'text', defaultValue: 'Read More' },
 ]
 
+const videoTabsFields: Field[] = [
+  {
+    name: 'tabs',
+    label: 'Tabs',
+    type: 'array',
+    dbName: 'rt_vid_tabs',
+    labels: { singular: 'Tab', plural: 'Tabs' },
+    admin: {
+      initCollapsed: true,
+      components: rowLabel,
+      description: 'One YouTube feed per tab, in this order; the first is open when the page loads. Feeds are set up in Plugins → YouTube Feeds.',
+    },
+    fields: [
+      {
+        type: 'row',
+        fields: [
+          { name: 'label', label: 'Tab name', type: 'text', required: true, admin: { width: '40%' } },
+          { name: 'feed', label: 'YouTube feed', type: 'relationship', relationTo: 'youtube-feeds', required: true, admin: { width: '60%' } },
+        ],
+      },
+    ],
+  },
+]
+
 /** "Layout options" tab of a Listing page: the settings of the chosen non-grid layout. */
 export const listingLayoutTab: Tab = {
   label: 'Layout options',
-  description: 'Settings for the Events & Webinars, Glossary and Cards with sidebar layouts.',
+  description: 'Settings for the Events & Webinars, Glossary, Cards with sidebar and Video tabs layouts.',
   fields: [
     { name: 'events', label: 'Events & Webinars', type: 'group', admin: { condition: isLayout('events') }, fields: eventsFields },
     { name: 'glossary', label: 'Glossary', type: 'group', admin: { condition: isLayout('glossary') }, fields: glossaryFields },
     { name: 'sidebar', label: 'Cards with sidebar', type: 'group', admin: { condition: isLayout('sidebar') }, fields: sidebarFields },
+    { name: 'videoTabs', label: 'Video tabs', type: 'group', admin: { condition: isLayout('videos') }, fields: videoTabsFields },
   ],
 }

@@ -861,21 +861,28 @@ const listingFields: Field[] = [
             name: 'videos',
             label: 'Video library',
             type: 'group',
-            admin: { description: 'Empty list hides the section.' },
+            admin: { description: 'A YouTube feed, or videos listed by hand. Neither: no section.' },
             fields: [
               {
                 type: 'row',
                 fields: [
                   { name: 'heading', label: 'Heading', type: 'text', defaultValue: 'Our Informative Video Library', admin: { width: '50%' } },
-                  { name: 'channel', label: 'Channel name', type: 'text', defaultValue: 'Kanerika Inc.', admin: { width: '50%' } },
+                  { name: 'channel', label: 'Channel name', type: 'text', defaultValue: 'Kanerika Inc.', admin: { width: '50%', condition: (_, s) => !s?.feed } },
                 ],
+              },
+              {
+                name: 'feed',
+                label: 'YouTube feed',
+                type: 'relationship',
+                relationTo: 'youtube-feeds',
+                admin: { description: 'Its videos, layout and "View More" come from Plugins → YouTube Feeds. Chosen: the videos below are not shown.' },
               },
               {
                 name: 'items',
                 label: 'Videos',
                 type: 'array',
                 labels: { singular: 'Video', plural: 'Videos' },
-                admin: { initCollapsed: true, components: rowLabel },
+                admin: { initCollapsed: true, components: rowLabel, condition: (_, s) => !s?.feed },
                 fields: [
                   {
                     type: 'row',
