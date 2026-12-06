@@ -1,12 +1,15 @@
 /**
- * Imports kanerika.com's published Elementor popups into Manage → Popups, keeping their layout and
- * styling (their own Elementor CSS, reduced to what they use), and sets when / where each opens as
- * on WordPress. Drafts are not imported. Re-running updates the same popups (matched by Elementor id).
+ * Imports kanerika.com's Elementor popups into Manage → Popups, keeping their layout and styling
+ * (their own Elementor CSS, reduced to what they use), and sets when / where each opens as on
+ * WordPress. Re-running updates the same popups (matched by Elementor id).
  *
  *   npx tsx scripts/popups/import-elementor-popups.ts [--only=91956,163363] [--dry]
  *
- * WordPress is only read (GET, 3 s apart, cached). The Webinar Registration and Booking popup is
- * imported switched off (Active unticked) for the team to turn on.
+ * Drafts (never published on WordPress, so no page shows their markup and they have no Elementor
+ * CSS file) are drawn from their saved Elementor data by draft-render.ts, borrowing the real CSS of
+ * published popup elements styled the same way. Drafts, the Webinar Registration and Booking popup
+ * and the Contact Us message (its page no longer exists) are imported switched off (Active
+ * unticked) for the team to check and turn on. WordPress is only read (GET, 3 s apart, cached).
  */
 import 'dotenv/config'
 
@@ -20,6 +23,7 @@ import { cssClassSet, mediaResolver, saveFont } from '../pages/elementor/assets'
 import { convertTree, elementorTemplate, type ConvertContext } from '../pages/elementor/convert'
 import { localizeAssets, pageSheets, purgeSheets, segmentSheets } from '../pages/elementor/css'
 import { originalHtml } from '../pages/elementor/live'
+import { type Donor, type ElNode, renderDraft } from './draft-render'
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true])) as Record<string, string | true>
 const DRY = Boolean(args.dry)
@@ -30,8 +34,10 @@ type Ref = { collection: 'pages' | 'webinars'; wpId: number }
 /** What each popup was on WordPress (display conditions and triggers, read from kanerika.com). */
 type Plan = {
   wpId: number
-  /** A live page whose HTML holds the popup's markup. */
-  page: string
+  /** A live page whose HTML holds the popup's markup (none for drafts). */
+  page?: string
+  /** Not on any WordPress page: drawn from its Elementor data (draft-render.ts). */
+  draft?: boolean
   slug: string
   active: boolean
   triggers?: { onDelay?: boolean; delay?: number; onScroll?: boolean; scroll?: number; onInactivity?: boolean; inactivity?: number; afterForms?: string[]; openSelector?: string }
@@ -43,12 +49,16 @@ type Plan = {
     excludePaths?: { path: string; children?: boolean }[]
     excludeTypes?: string[]
     excludeCategoryWpIds?: number[]
+    includeCategoryWpIds?: number[]
     frequency: 'always' | 'session' | 'days' | 'once'
     days?: number
     hideAfterForm?: boolean
   }
   video?: boolean
 }
+
+const WEBINAR_TRIGGERS: Plan['triggers'] = { onDelay: true, delay: 12, onScroll: true, scroll: 50, onInactivity: true, inactivity: 8 }
+const WEBINAR_DISPLAY: Plan['display'] = { showOn: 'everywhere', excludeTypes: ['webinars'], excludeCategoryWpIds: [882], frequency: 'days', days: 1, hideAfterForm: true }
 
 const PLANS: Plan[] = [
   // Opened by "Watch video" links on the service pages (and their location pages).
@@ -66,7 +76,7 @@ const PLANS: Plan[] = [
     triggers: { onDelay: true, delay: 12, onScroll: true, scroll: 50, onInactivity: true, inactivity: 8, openSelector: '#open_contact_popuo' },
     display: {
       showOn: 'everywhere',
-      excludeDocs: [10582, 102038, 112832, 185883, 185955, 185989, 200357, 200777].map((wpId) => ({ collection: 'pages', wpId })),
+      excludeDocs: [10582, 102038, 112832, 185883, 185955, 185989, 200357, 200777].map((wpId) => ({ collection: 'pages' as const, wpId })),
       excludePaths: [{ path: '/events-and-webinars/' }],
       excludeTypes: ['webinars'],
       excludeCategoryWpIds: [882],
@@ -93,6 +103,72 @@ const PLANS: Plan[] = [
     triggers: { afterForms: ['Exclusive Business Dinner at FABCON 2025'] },
     display: { showOn: 'selected', includePaths: [{ path: '/events-and-webinars/fabcon-happy-hours/' }], frequency: 'always', hideAfterForm: false },
   },
+  // Shown on page 79022, which no longer exists on WordPress: never shown there today.
+  { wpId: 79033, draft: true, slug: 'contact-us-page-message', active: false, display: { showOn: 'selected', frequency: 'always' } },
+
+  // ---- Drafts (all imported OFF). Where / when they open follows their WordPress display
+  // conditions as far as Popups can express them (post tags and services tags cannot be chosen).
+  // Copies of the Webinar Registration and Booking popup: its triggers and timing.
+  {
+    wpId: 193156,
+    draft: true,
+    slug: 'webinar-registration-and-booking-popup-duplicate',
+    active: false,
+    triggers: WEBINAR_TRIGGERS,
+    display: { ...WEBINAR_DISPLAY, excludeDocs: [10582, 102038, 112832, 185883, 185955, 185989].map((wpId) => ({ collection: 'pages', wpId })) },
+  },
+  // Blog posts (category Blogs; on WordPress also posts tagged 95, 207, 1025).
+  {
+    wpId: 167793,
+    draft: true,
+    slug: 'ai-powered-asset-intelligence-webinar-popup',
+    active: false,
+    triggers: WEBINAR_TRIGGERS,
+    display: { showOn: 'selected', includeCategoryWpIds: [16], frequency: 'days', days: 1, hideAfterForm: true },
+  },
+  {
+    wpId: 136072,
+    draft: true,
+    slug: 'multipopup-carousel',
+    active: false,
+    triggers: WEBINAR_TRIGGERS,
+    display: { ...WEBINAR_DISPLAY, excludeDocs: [10582, 102038, 112832].map((wpId) => ({ collection: 'pages', wpId })) },
+  },
+  {
+    wpId: 134162,
+    draft: true,
+    slug: 'ms-booking-popup',
+    active: false,
+    triggers: WEBINAR_TRIGGERS,
+    display: { ...WEBINAR_DISPLAY, excludeDocs: [10582, 102038, 112832, 185883, 185955, 185989, 200357].map((wpId) => ({ collection: 'pages', wpId })) },
+  },
+  // Whole site except two pages (WordPress also listed webinars and the Events and Webinars posts).
+  {
+    wpId: 92775,
+    draft: true,
+    slug: 'webinar-popup-ai-powered-digital-twins',
+    active: false,
+    triggers: WEBINAR_TRIGGERS,
+    display: { showOn: 'everywhere', excludeDocs: [10582, 144438].map((wpId) => ({ collection: 'pages', wpId })), frequency: 'days', days: 1, hideAfterForm: true },
+  },
+  // eBook / datasheet download forms on chosen service pages (WordPress also used services tags).
+  { wpId: 91378, draft: true, slug: 'data-analytics-service-popup', active: false, display: { showOn: 'selected', includeDocs: [89113, 39911].map((wpId) => ({ collection: 'pages' as const, wpId })), frequency: 'always', hideAfterForm: true } },
+  { wpId: 89875, draft: true, slug: 'data-governance-popup', active: false, display: { showOn: 'selected', includeDocs: [87040, 87493].map((wpId) => ({ collection: 'pages' as const, wpId })), frequency: 'always', hideAfterForm: true } },
+  { wpId: 88088, draft: true, slug: 'datasheet-form-popup', active: false, display: { showOn: 'selected', frequency: 'always' } },
+  {
+    wpId: 54080,
+    draft: true,
+    slug: 'drive-business-transformation-with-ai-agents',
+    active: false,
+    display: { showOn: 'selected', includeDocs: [91886, 85728].map((wpId) => ({ collection: 'pages' as const, wpId })), frequency: 'always', hideAfterForm: true },
+  },
+]
+
+/** Published popups whose real CSS and shortcode markup the drafts borrow. */
+const DONORS = [
+  { wpId: 167797, page: '/' },
+  { wpId: 156823, page: '/product/flip/support/' },
+  { wpId: 86037, page: '/events-and-webinars/fabcon-happy-hours/' },
 ]
 
 const ANIMATIONS: Record<string, string> = { slideInUp: 'slideUp', fadeIn: 'fade', zoomIn: 'zoom', none: 'none' }
@@ -113,6 +189,46 @@ async function categoryIds(payload: Payload, wpIds: number[] | undefined) {
   return (docs as { id: number }[]).map((d) => d.id)
 }
 
+let donorCache: (Donor & { markup: string })[] | null = null
+/** The published donor popups: their Elementor data, own CSS and rendered markup. */
+async function donors() {
+  if (donorCache) return donorCache
+  donorCache = []
+  for (const d of DONORS) {
+    const tpl = await elementorTemplate(d.wpId)
+    const html = await originalHtml(d.page)
+    const el = new JSDOM(html).window.document.querySelector(`[data-elementor-type="popup"][data-elementor-id="${d.wpId}"]`)
+    if (!tpl || !el) throw new Error(`donor popup #${d.wpId} not found on ${d.page}`)
+    const css = segmentSheets(await pageSheets(html), [d.wpId]).page.map((x) => x.css).join('\n')
+    donorCache.push({ postId: d.wpId, tree: tpl.data as ElNode[], css, markup: el.outerHTML })
+  }
+  return donorCache
+}
+
+/** A shortcode's output as a published popup shows it (the booking calendar), with the draft's height. */
+function donorShortcode(code: string): string | null {
+  const tag = code.match(/^\[(\w+)/)?.[1]
+  const height = code.match(/height="(\d+)"/)?.[1]
+  for (const d of donorCache ?? []) {
+    const find = (ns: ElNode[]): ElNode | undefined => {
+      for (const n of ns) {
+        if (n.widgetType === 'shortcode' && String(n.settings?.shortcode ?? '').startsWith(`[${tag}`)) return n
+        const f = find(n.elements ?? [])
+        if (f) return f
+      }
+    }
+    const n = find(d.tree)
+    if (!n) continue
+    const el = new JSDOM(d.markup).window.document.querySelector(`[data-id="${n.id}"] .elementor-shortcode`)
+    if (!el) continue
+    const was = String(n.settings?.shortcode).match(/height="(\d+)"/)?.[1]
+    let out = el.innerHTML
+    if (was && height && was !== height) out = out.replace(new RegExp(`data-height="${was}"`, 'g'), `data-height="${height}"`).replace(new RegExp(`height:\s*${was}px`, 'g'), `height:${height}px`)
+    return out
+  }
+  return null
+}
+
 async function main() {
   const payload = await getPayload({ config })
   const only = typeof args.only === 'string' ? new Set(args.only.split(',').map(Number)) : null
@@ -121,7 +237,7 @@ async function main() {
   const save = () => (fs.mkdirSync(path.dirname(LOG), { recursive: true }), fs.writeFileSync(LOG, JSON.stringify(log, null, 1)))
 
   for (const plan of PLANS.filter((p) => !only || only.has(p.wpId))) {
-    console.log(`\n== Popup #${plan.wpId} (from ${plan.page})`)
+    console.log(`\n== Popup #${plan.wpId} (${plan.draft ? 'draft' : `from ${plan.page}`})`)
     try {
       const tpl = await elementorTemplate(plan.wpId)
       if (!tpl?.data.length) throw new Error('no Elementor data')
@@ -129,22 +245,32 @@ async function main() {
         status?: string
         meta?: { _elementor_page_settings?: Record<string, unknown> | string }
       }
-      if (tplFile.status && tplFile.status !== 'publish') throw new Error(`not published (${tplFile.status})`)
+      if (!plan.draft && tplFile.status && tplFile.status !== 'publish') throw new Error(`not published (${tplFile.status})`)
       const rawSettings = tplFile.meta?._elementor_page_settings
       const settings = (typeof rawSettings === 'string' ? {} : (rawSettings ?? {})) as Record<string, any>
-
-      const html = await originalHtml(plan.page)
-      const doc = new JSDOM(html).window.document
-      const el = doc.querySelector(`[data-elementor-type="popup"][data-elementor-id="${plan.wpId}"]`)
-      if (!el) throw new Error(`popup markup not found on ${plan.page}`)
-      const live = JSON.parse(el.getAttribute('data-elementor-settings') || '{}') as Record<string, any>
-      const markup = el.outerHTML
       // The kit's global colours and fonts apply through these wrapper classes.
       const wrapperClasses = ['elementor-default', 'elementor-kit-6']
-      // Only the popup's own CSS (its post-<id>.css): the shared Elementor files (public/elementor/
-      // base-pre.css, base-post.css), loaded with every popup, hold the rest, as for the pages.
-      const own = segmentSheets(await pageSheets(html), [plan.wpId]).page
-      const rawCss = purgeSheets(own, markup, wrapperClasses, false)
+
+      let live: Record<string, any> = {}
+      let markup: string
+      let rawCss: string
+      if (plan.draft) {
+        const drawn = renderDraft(tpl.data as ElNode[], { postId: plan.wpId, donors: await donors(), shortcode: donorShortcode })
+        markup = drawn.html
+        rawCss = drawn.css
+        console.log(`   drawn from its Elementor data: CSS of ${drawn.lent} elements from published popups, ${drawn.written} written from settings`)
+      } else {
+        const html = await originalHtml(plan.page!)
+        const doc = new JSDOM(html).window.document
+        const el = doc.querySelector(`[data-elementor-type="popup"][data-elementor-id="${plan.wpId}"]`)
+        if (!el) throw new Error(`popup markup not found on ${plan.page}`)
+        live = JSON.parse(el.getAttribute('data-elementor-settings') || '{}') as Record<string, any>
+        markup = el.outerHTML
+        // Only the popup's own CSS (its post-<id>.css): the shared Elementor files (public/elementor/
+        // base-pre.css, base-post.css), loaded with every popup, hold the rest, as for the pages.
+        const own = segmentSheets(await pageSheets(html), [plan.wpId]).page
+        rawCss = purgeSheets(own, markup, wrapperClasses, false)
+      }
 
       const warnings: string[] = []
       const stats: Record<string, number> = {}
@@ -181,7 +307,7 @@ async function main() {
           includeDocs: await idsOf(payload, d.includeDocs),
           includePaths: d.includePaths ?? [],
           includeTypes: [],
-          includeCategories: [],
+          includeCategories: await categoryIds(payload, d.includeCategoryWpIds),
           excludeDocs: await idsOf(payload, d.excludeDocs),
           excludePaths: d.excludePaths ?? [],
           excludeTypes: d.excludeTypes ?? [],

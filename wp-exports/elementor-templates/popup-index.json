@@ -1,0 +1,210 @@
+[
+ {
+  "id": 193156,
+  "status": "draft",
+  "modified": "2026-11-14T01:20:33",
+  "title": "Webinar Registration and Booking Popup Duplicate",
+  "conditions": [
+   "include/general",
+   "exclude/singular/page/10582",
+   "exclude/singular/page/102038",
+   "exclude/singular/page/112832",
+   "exclude/singular/webinars",
+   "exclude/archive/webinars_archive",
+   "exclude/singular/in_category/882",
+   "include/singular/any_child_of/2529",
+   "include/singular/any_child_of/114766",
+   "exclude/singular/page/185883",
+   "exclude/singular/page/185955",
+   "exclude/singular/page/185989"
+  ]
+ },
+ {
+  "id": 167797,
+  "status": "publish",
+  "modified": "2026-12-04T10:22:01",
+  "title": "Webinar Registration and Booking Popup",
+  "conditions": [
+   "include/general",
+   "exclude/singular/page/10582",
+   "exclude/singular/page/102038",
+   "exclude/singular/page/112832",
+   "exclude/singular/webinars",
+   "exclude/archive/webinars_archive",
+   "exclude/singular/in_category/882",
+   "include/singular/any_child_of/2529",
+   "include/singular/any_child_of/114766",
+   "exclude/singular/page/185883",
+   "exclude/singular/page/185955",
+   "exclude/singular/page/185989",
+   "exclude/singular/page/200357",
+   "exclude/singular/page/200777"
+  ]
+ },
+ {
+  "id": 167793,
+  "status": "draft",
+  "modified": "2026-11-14T01:06:53",
+  "title": "AI-Powered Asset Intelligence Webinar Popup",
+  "conditions": [
+   "include/singular/in_post_tag/95",
+   "include/singular/in_post_tag/1025",
+   "include/singular/in_category/16",
+   "include/singular/in_post_tag/207"
+  ]
+ },
+ {
+  "id": 163363,
+  "status": "publish",
+  "modified": "2026-08-27T11:34:10",
+  "title": "Service Video Popup",
+  "conditions": []
+ },
+ {
+  "id": 156823,
+  "status": "publish",
+  "modified": "2026-09-25T07:10:30",
+  "title": "FLIP Support Page Confirmation Popup",
+  "conditions": [
+   "include/singular/page/156333"
+  ]
+ },
+ {
+  "id": 136072,
+  "status": "draft",
+  "modified": "2026-11-14T01:06:54",
+  "title": "MultiPopup Carousel",
+  "conditions": [
+   "include/general",
+   "exclude/singular/page/10582",
+   "exclude/singular/page/102038",
+   "exclude/singular/page/112832",
+   "exclude/singular/webinars",
+   "exclude/archive/webinars_archive",
+   "exclude/singular/in_category/882"
+  ]
+ },
+ {
+  "id": 134162,
+  "status": "draft",
+  "modified": "2026-11-20T05:55:56",
+  "title": "MS Booking Popup",
+  "conditions": [
+   "include/general",
+   "exclude/singular/page/10582",
+   "exclude/singular/page/102038",
+   "exclude/singular/page/112832",
+   "exclude/singular/webinars",
+   "exclude/archive/webinars_archive",
+   "exclude/singular/in_category/882",
+   "exclude/singular/page/185883",
+   "exclude/singular/page/185955",
+   "exclude/singular/page/185989",
+   "exclude/singular/page/200357"
+  ]
+ },
+ {
+  "id": 92775,
+  "status": "draft",
+  "modified": "2026-11-14T01:20:33",
+  "title": "Webinar Popup [AI-Powered Digital Twins] - Popup",
+  "conditions": [
+   "include/general",
+   "exclude/singular/page/10582",
+   "exclude/singular/page/144438",
+   "include/singular/page/112832",
+   "include/singular/webinars",
+   "include/archive/webinars_archive",
+   "include/singular/in_category/882"
+  ]
+ },
+ {
+  "id": 91956,
+  "status": "publish",
+  "modified": "2025-07-31T07:29:08",
+  "title": "Casestudies Video Popup",
+  "conditions": []
+ },
+ {
+  "id": 91378,
+  "status": "draft",
+  "modified": "2026-11-14T01:07:03",
+  "title": "Data Analytics Service Popup",
+  "conditions": [
+   "include/singular/in_services_tag/75",
+   "include/singular/page/89113",
+   "include/singular/page/39911",
+   "exclude/general"
+  ]
+ },
+ {
+  "id": 89875,
+  "status": "draft",
+  "modified": "2026-11-14T01:16:05",
+  "title": "Data Governance Popup",
+  "conditions": [
+   "include/singular/page/87040",
+   "include/singular/page/87493",
+   "include/singular/in_services_tag/77",
+   "exclude/general"
+  ]
+ },
+ {
+  "id": 88088,
+  "status": "draft",
+  "modified": "2025-05-08T12:56:17",
+  "title": "Datasheet Form Popup",
+  "conditions": []
+ },
+ {
+  "id": 86037,
+  "status": "publish",
+  "modified": "2025-03-26T14:00:11",
+  "title": "Dinner at FABCON 2025 - Confirmation",
+  "conditions": [
+   "include/singular/webinars/86008"
+  ]
+ },
+ {
+  "id": 83083,
+  "status": "publish",
+  "modified": "2025-02-05T14:30:07",
+  "title": "Flip Youtube",
+  "conditions": [
+   "include/singular/page/43250"
+  ]
+ },
+ {
+  "id": 79033,
+  "status": "publish",
+  "modified": "2024-12-02T10:43:20",
+  "title": "Contact Us Page Message",
+  "conditions": [
+   "include/singular/page/79022"
+  ]
+ },
+ {
+  "id": 77880,
+  "status": "publish",
+  "modified": "2026-12-01T12:32:08",
+  "title": "Infographics Download",
+  "conditions": []
+ },
+ {
+  "id": 54080,
+  "status": "draft",
+  "modified": "2026-05-20T07:37:37",
+  "title": "Drive Business Transformation with AI Agents",
+  "conditions": [
+   "include/singular/page/91886",
+   "include/singular/in_post_tag/165",
+   "include/singular/in_post_tag/822",
+   "include/singular/in_post_tag/421",
+   "include/singular/in_services_tag",
+   "include/singular/in_post_tag/197",
+   "exclude/general",
+   "include/singular/page/85728",
+   "include/singular/in_services_tag/74"
+  ]
+ }
+]
