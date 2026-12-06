@@ -171,9 +171,9 @@ export const createContentType = ({
       admin: { ...titleField.admin, components: { Field: '/components/admin/CanvasTitle#CanvasTitle' } },
     } as Field,
     ...topBoxes.map(toBox),
-    // Pages also offer the Elementor layout blocks (migrated pages); other types do not need them.
+    // Pages and Webinars also offer the Elementor layout blocks (migrated Elementor landing pages).
     (() => {
-      const field = collectionSlug === 'pages' ? pageContentField : contentField
+      const field = collectionSlug === 'pages' || collectionSlug === 'webinars' ? pageContentField : contentField
       return { ...field, admin: { ...field.admin, className: 'kc-canvas-content' } } as Field
     })(),
     ...mainFields,

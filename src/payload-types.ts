@@ -2645,6 +2645,14 @@ export interface Webinar {
   services?: (number | Service)[] | null;
   tags?: (number | Tag)[] | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Styling copied from kanerika.com for the layout blocks of this page. Leave it unless you know the page CSS.
+   */
+  elementor?: {
+    wpId?: number | null;
+    bodyClasses?: string | null;
+    css?: string | null;
+  };
   wpId?: number | null;
   editedBy?: string | null;
   editedById?: number | null;
@@ -4610,6 +4618,13 @@ export interface WebinarsSelect<T extends boolean = true> {
   services?: T;
   tags?: T;
   categories?: T;
+  elementor?:
+    | T
+    | {
+        wpId?: T;
+        bodyClasses?: T;
+        css?: T;
+      };
   wpId?: T;
   editedBy?: T;
   editedById?: T;

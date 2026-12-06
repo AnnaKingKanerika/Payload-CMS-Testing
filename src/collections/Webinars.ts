@@ -1,3 +1,4 @@
+import { elementorLayoutField } from '../elementor/blocks'
 import { createContentType } from './createContentType'
 import { image } from '../fields/shared'
 import { urlField } from '../fields/url'
@@ -13,6 +14,10 @@ const microsoftURL = urlField('microsoft_webinar_url', 'Microsoft Webinar Url')
  * Edit screen, top to bottom: title, Webinar Details (date, time, links), the Content (the whole
  * text of the page, ACF Intro Text and Learn Pointers included), the listing carousel images, and
  * Speakers last. The page banner is the Featured Image.
+ *
+ * Webinars built in Elementor as landing pages of their own (the "in a Day" workshops, FabCon...)
+ * keep that layout: their Content holds the Elementor layout blocks and the sidebar's "Elementor
+ * layout" its CSS, as on migrated Pages; the page then shows that layout instead of the webinar one.
  */
 export const Webinars = createContentType({
   slug: 'webinars',
@@ -21,6 +26,7 @@ export const Webinars = createContentType({
   wpType: 'webinars',
   urlPrefix: '/events-and-webinars',
   taxonomies: ['webinar-statuses', 'domains', 'industries', 'services', 'tags', 'categories'],
+  sidebarFields: [elementorLayoutField],
   topBoxes: [
     {
       label: 'Webinar Details',

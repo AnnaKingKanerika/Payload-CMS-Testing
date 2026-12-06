@@ -20,6 +20,7 @@ import * as migration_20261206_083542_form_entries_form_name from './20261206_08
 import * as migration_20261206_084310_youtube_feeds from './20261206_084310_youtube_feeds';
 import * as migration_20261206_093422_smtp_settings from './20261206_093422_smtp_settings';
 import * as migration_20261206_104309_listing_video_feeds from './20261206_104309_listing_video_feeds';
+import * as migration_20261206_213502_webinar_elementor_layout from './20261206_213502_webinar_elementor_layout';
 
 export const migrations = [
   {
@@ -130,6 +131,11 @@ export const migrations = [
   {
     up: migration_20261206_104309_listing_video_feeds.up,
     down: migration_20261206_104309_listing_video_feeds.down,
-    name: '20261206_104309_listing_video_feeds'
+    name: '20261206_104309_listing_video_feeds',
+  },
+  {
+    up: migration_20261206_213502_webinar_elementor_layout.up,
+    down: migration_20261206_213502_webinar_elementor_layout.down,
+    name: '20261206_213502_webinar_elementor_layout'
   },
 ];
