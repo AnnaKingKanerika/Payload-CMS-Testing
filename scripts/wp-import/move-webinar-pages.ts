@@ -34,7 +34,7 @@ import { SITE } from '../pages/lib'
 import { importKit } from './import-kit'
 import { politeGet } from './live'
 import { postTags, postTerms } from './post-terms'
-import { wpGet } from './wp'
+import { wpGet, wpGetAll } from './wp'
 
 const WRITE = process.argv.includes('--write')
 const STATUSES = process.argv.includes('--statuses')
@@ -238,10 +238,15 @@ async function main() {
       webinarStatus?: number[]
     }[]
     const key = (ids: number[]) => [...ids].sort((a, b) => a - b).join()
+    // WordPress's statuses now, every webinar in one listing request.
+    const current = new Map(
+      (await wpGetAll<WP>('webinars', { status: 'publish,draft,pending,private,future', context: 'edit', _fields: 'id,webinar-status' })).map((p) => [p.id, p['webinar-status'] ?? []]),
+    )
     for (const w of webinars) {
       const old = snapshot.get(Number(w.wpId))
       if (!old || key(statusIds(old).map((s) => s.id)) !== key(w.webinarStatus ?? [])) continue // changed in the CMS: left alone
-      const now = (await wpGet<WP>(`/wp-json/wp/v2/webinars/${w.wpId}?context=edit&_fields=webinar-status`)).body['webinar-status'] ?? []
+      const now = current.get(Number(w.wpId))
+      if (!now) continue
       const to = statusIds(now)
       if (key(to.map((s) => s.id)) === key(w.webinarStatus ?? [])) continue
       const name = (ids: number[]) => ids.map((i) => statuses.find((s) => s.id === i)?.name ?? `#${i}`)
