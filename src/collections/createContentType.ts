@@ -171,9 +171,12 @@ export const createContentType = ({
       admin: { ...titleField.admin, components: { Field: '/components/admin/CanvasTitle#CanvasTitle' } },
     } as Field,
     ...topBoxes.map(toBox),
-    // Pages and Webinars also offer the Elementor layout blocks (migrated Elementor landing pages).
+    // Only Pages offer the Elementor layout blocks: that editor is too heavy to open on Vercel (the
+    // admin maps every nesting level; webinar edit screens ran out of memory with it, 7 Dec 2026).
+    // The Elementor webinars keep those blocks in their stored content and the site draws them,
+    // but the admin cannot save those webinars until the layout editor is made lighter.
     (() => {
-      const field = collectionSlug === 'pages' || collectionSlug === 'webinars' ? pageContentField : contentField
+      const field = collectionSlug === 'pages' ? pageContentField : contentField
       return { ...field, admin: { ...field.admin, className: 'kc-canvas-content' } } as Field
     })(),
     ...mainFields,
