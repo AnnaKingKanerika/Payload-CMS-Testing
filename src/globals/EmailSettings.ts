@@ -126,7 +126,8 @@ export const EmailSettings: GlobalConfig = {
       label: 'Subject starts with',
       type: 'text',
       defaultValue: '[Kanerika website]',
-      admin: { condition: (data) => data?.notifyOnSubmission !== false },
+      // Not used: the subject is always "Contact Request from website {page title} page" (src/lib/email/notify.ts).
+      admin: { hidden: true },
     },
   ],
 }

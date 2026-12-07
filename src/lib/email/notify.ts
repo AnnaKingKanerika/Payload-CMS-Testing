@@ -16,6 +16,68 @@ const LABELS: Record<string, string> = {
   gclid: 'GCLID',
 }
 
+/** Answers the site adds itself: shown once, at the bottom (Date, Time, Page URL), not as answers. */
+const SKIP = new Set(['page_title', 'page_url', 'submitted_at', 'form_topic', 'g-recaptcha-response'])
+
+/**
+ * The email the sales team gets, written like kanerika.com's WordPress one:
+ *   Subject: Contact Request from website {page title} page
+ *   Name: … / Email: … / the other answers
+ *   ---
+ *   Date / Time / Page URL (with its ?utm_… / gclid, as the visitor opened it)
+ * Nothing about the CMS or who set it up; empty answers, honeypots and unnamed consent boxes are left out.
+ */
+export function buildNotification(input: {
+  formTitle: string
+  fields: { name?: string; label?: string; blockType?: string }[]
+  answers: { field: string; value: string }[]
+  page?: string | null
+  pageUrl?: string | null
+  tracking?: Record<string, string | null>
+  at: Date
+  timeZone: string
+}) {
+  const byName = new Map(input.fields.map((f) => [f.name, f]))
+  const answer = (name: string) => input.answers.find((a) => a.field === name)?.value
+  const page = (input.page || answer('page_title') || '').trim()
+  const pageUrl = (input.pageUrl || answer('page_url') || '').trim()
+
+  const rows: [string, string][] = []
+  for (const a of input.answers) {
+    const f = byName.get(a.field)
+    const value = String(a.value ?? '').trim()
+    if (!value || SKIP.has(a.field) || f?.blockType === 'honeypot') continue
+    // An unnamed box (e.g. "field_4bb6279: on") is a consent tick, not something to read.
+    if (!f?.label && /^field_[0-9a-f]+$/i.test(a.field)) continue
+    const label = f?.label || a.field.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
+    rows.push([label, value === 'on' || value === 'true' ? 'Yes' : value])
+  }
+  // Campaign details the page address does not already carry.
+  for (const [k, v] of Object.entries(input.tracking ?? {})) {
+    if (v && !pageUrl.includes(`${k}=`)) rows.push([LABELS[k] ?? k, v])
+  }
+
+  let tz = input.timeZone
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz })
+  } catch {
+    tz = 'UTC'
+  }
+  const date = input.at.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: tz })
+  const time = input.at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).toLowerCase()
+
+  const subject = page ? `Contact Request from website ${page} page` : `Contact Request from website (${input.formTitle})`
+  const footer: [string, string][] = [['Date', date], ['Time', time], ...(pageUrl ? ([['Page URL', pageUrl]] as [string, string][]) : [])]
+
+  const text = [...rows.map(([k, v]) => `${k}: ${v}`), '', '---', '', ...footer.map(([k, v]) => `${k}: ${v}`)].join('\n')
+  const line = (k: string, v: string) => {
+    const value = k === 'Page URL' ? `<a href="${esc(v)}">${esc(v)}</a>` : /mail/i.test(k) && /^\S+@\S+$/.test(v) ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v).replace(/\n/g, '<br>')
+    return `${esc(k)}: ${value}<br>`
+  }
+  const html = `<div style="font:14px/1.6 Arial,sans-serif;color:#222">${rows.map(([k, v]) => line(k, v)).join('')}<br>---<br><br>${footer.map(([k, v]) => line(k, v)).join('')}</div>`
+  return { subject, text, html }
+}
+
 /** One line of a submission's "Actions Log" (shown under the answers, like Elementor's). */
 export type ActionLogEntry = { action: string; status: 'success' | 'failed' | 'skipped'; at: string; message?: string }
 
@@ -54,7 +116,6 @@ export const notifyOnSubmission: CollectionAfterChangeHook = async ({ doc, opera
     const settings = (await payload.findGlobal({ slug: EMAIL_SETTINGS_SLUG, depth: 0, req, overrideAccess: true })) as {
       notifyOnSubmission?: boolean | null
       recipients?: string | null
-      subjectPrefix?: string | null
     }
     const to = (settings.recipients ?? '')
       .split(',')
@@ -76,30 +137,25 @@ export const notifyOnSubmission: CollectionAfterChangeHook = async ({ doc, opera
       return doc
     }
     const formTitle = (form as { title?: string } | null)?.title ?? 'Website form'
-
-    const labels = new Map(((form as { fields?: { name?: string; label?: string }[] } | null)?.fields ?? []).map((f) => [f.name, f.label]))
-    const answers = ((doc.submissionData ?? []) as { field: string; value: string }[]).map((a) => [labels.get(a.field) || a.field, a.value] as const)
-    const tracking = Object.entries((doc.tracking ?? {}) as Record<string, string | null>).filter(([, v]) => v)
-    const rows = [
-      ...answers,
-      ...(doc.page ? [['Page', doc.page] as const] : []),
-      ...(doc.pageUrl ? [['Page URL', doc.pageUrl] as const] : []),
-      ...tracking.map(([k, v]) => [LABELS[k] ?? k, v] as const),
-    ]
-    const site = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || ''
-    const adminUrl = site ? `${site.replace(/\/$/, '')}/admin/collections/form-entries/${doc.id}` : ''
-    const subject = `${settings.subjectPrefix?.trim() ? settings.subjectPrefix.trim() + ' ' : ''}New ${formTitle} submission${doc.name ? ` from ${doc.name}` : ''}`
+    const general = (await payload.findGlobal({ slug: 'general-settings', depth: 0, req, overrideAccess: true }).catch(() => null)) as { timezone?: string | null } | null
+    const { subject, text, html } = buildNotification({
+      formTitle,
+      fields: (form as { fields?: { name?: string; label?: string; blockType?: string }[] } | null)?.fields ?? [],
+      answers: (doc.submissionData ?? []) as { field: string; value: string }[],
+      page: doc.page,
+      pageUrl: doc.pageUrl,
+      tracking: (doc.tracking ?? {}) as Record<string, string | null>,
+      at: new Date(doc.createdAt || Date.now()),
+      timeZone: general?.timezone || 'UTC',
+    })
 
     await payload.sendEmail({
       to,
       subject,
       // Reply goes straight to the person who filled in the form.
       replyTo: typeof doc.email === 'string' && doc.email ? doc.email : undefined,
-      text: [`New submission: ${formTitle}`, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', adminUrl ? `Open in the CMS: ${adminUrl}` : ''].join('\n'),
-      html: `<p style="font:15px/1.5 Arial,sans-serif">New submission: <strong>${esc(formTitle)}</strong></p>
-<table cellpadding="6" style="border-collapse:collapse;font:14px/1.4 Arial,sans-serif">${rows
-        .map(([k, v]) => `<tr><td style="border:1px solid #ddd;background:#f6f7f7;font-weight:bold;vertical-align:top">${esc(k)}</td><td style="border:1px solid #ddd;white-space:pre-wrap">${esc(v)}</td></tr>`)
-        .join('')}</table>${adminUrl ? `<p style="font:14px Arial,sans-serif"><a href="${esc(adminUrl)}">Open in the CMS</a></p>` : ''}`,
+      text,
+      html,
     })
     await log('success', `Sent to ${to.length} recipient${to.length > 1 ? 's' : ''}.`)
   } catch (e) {
