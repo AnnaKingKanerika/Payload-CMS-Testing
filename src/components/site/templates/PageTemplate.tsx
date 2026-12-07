@@ -6,10 +6,21 @@ import { ElementorContent } from '@/elementor/ElementorContent'
 import { RenderSections } from '@/sections/RenderSections'
 
 import { Breadcrumbs, FAQ, VideoEmbed } from '../blocks'
+import { FormTopic } from '../FormTopic'
 import { Media } from '../Media'
 import { RichText } from '../RichText'
 
 export function PageTemplate({ page }: { page: Page }) {
+  const topic = page.formTopic?.trim() || null
+  return (
+    <>
+      {topic ? <FormTopic topic={topic} /> : null}
+      <PageBody page={page} topic={topic} />
+    </>
+  )
+}
+
+function PageBody({ page, topic }: { page: Page; topic: string | null }) {
   const parent = typeof page.parent === 'object' && page.parent ? page.parent : null
   const video = page.youtube_video_url || page.business_function_youtube_video_url || page.case_studies_video_url
   const hasAcfFaq = Boolean(page.faq_for_local_page && page.faq_field?.some((f) => f.faq_question))
@@ -19,7 +30,7 @@ export function PageTemplate({ page }: { page: Page }) {
   if (el?.wpId) {
     return (
       <article className="kc-el-page">
-        <ElementorContent bodyClasses={el.bodyClasses} content={page.content as never} css={el.css} pageTitle={page.title} wpId={el.wpId} />
+        <ElementorContent bodyClasses={el.bodyClasses} content={page.content as never} css={el.css} formTopic={topic} pageTitle={page.title} wpId={el.wpId} />
       </article>
     )
   }

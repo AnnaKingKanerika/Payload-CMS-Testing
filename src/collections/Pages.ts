@@ -6,6 +6,7 @@ import { wysiwyg } from '../fields/shared'
 import { urlField } from '../fields/url'
 import { elementorLayoutField } from '../elementor/blocks'
 import { childOf, forgetPage, rememberPage, whenChecked } from '../lib/admin/locationRules'
+import { defaultFormTopic } from '../lib/forms/formTopic'
 
 /**
  * Builds the full URL path from the parent chain, like WordPress page permalinks.
@@ -28,6 +29,15 @@ const setPath: FieldHook = async ({ siblingData, originalDoc, req }) => {
     prefix = (parent?.path as string | undefined)?.replace(/\/$/, '') ?? ''
   }
   return `${prefix}/${slug}/`
+}
+
+/**
+ * A new money page (services, product, industries…) gets its form topic from its title. Runs after
+ * the URL Path field's hook, so the path is known. Later saves keep what the editor left, even empty.
+ */
+const setFormTopic: FieldHook = ({ value, siblingData, operation }) => {
+  if (operation !== 'create' || (typeof value === 'string' && value.trim())) return value
+  return defaultFormTopic(siblingData.title as string | undefined, siblingData.path as string | undefined) ?? value
 }
 
 /** WordPress page IDs 2529, 2842 and 2719, by URL path (ACF "page_parent" rules). */
@@ -86,6 +96,16 @@ export const Pages = createContentType({
       label: 'Template',
       type: 'text',
       admin: { description: 'Page template name (kept from the old site).' },
+    },
+    {
+      name: 'formTopic',
+      label: 'Form topic',
+      type: 'text',
+      admin: {
+        description:
+          'Forms on this page open with "I need help with <topic> solutions." in the message box (e.g. Agentic AI). Empty: the message box stays empty. New service, product and industry pages get one from the title.',
+      },
+      hooks: { beforeChange: [setFormTopic] },
     },
   ],
   metaBoxes: [

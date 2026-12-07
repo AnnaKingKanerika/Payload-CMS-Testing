@@ -4,7 +4,10 @@ import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
 import { BUSINESS_EMAIL_MESSAGE, isFreeMail, PHONE_PATTERN } from '@/lib/forms/businessEmail'
+import { FORM_TOPIC_TOKEN, hasFormTopicToken } from '@/lib/forms/formTopic'
 import { loadRecaptcha, recaptchaToken } from '@/lib/forms/recaptchaClient'
+
+import { pageFormTopic } from './FormTopic'
 
 /** A Form Builder field, as stored in the form's "fields" blocks. */
 export type BuilderField = {
@@ -42,11 +45,20 @@ function pageTitle(): string {
   return document.title.replace(/\s*[|–—-]\s*Kanerika.*$/i, '').trim()
 }
 
-type PageInfo = { title: string; url: string }
+type PageInfo = { title: string; url: string; topic: string | null }
 
-/** {{page_title}} / {{page_url}} in a default value, filled in on the visitor's page. */
-const fillTokens = (v: string, page: PageInfo) =>
-  v.replace(/\{\{\s*page_title\s*\}\}/g, page.title).replace(/\{\{\s*page_url\s*\}\}/g, page.url)
+/**
+ * {{page_title}} / {{page_url}} / {{form_topic}} in a default value, filled in on the visitor's page.
+ * {{form_topic}} is the page's Form topic (Pages → Form topic); on a page without one the whole
+ * default value is left out ("I need help with {{form_topic}} solutions." → empty box).
+ */
+const fillTokens = (v: string, page: PageInfo) => {
+  if (hasFormTopicToken(v) && !page.topic) return ''
+  return v
+    .replace(FORM_TOPIC_TOKEN, page.topic ?? '')
+    .replace(/\{\{\s*page_title\s*\}\}/g, page.title)
+    .replace(/\{\{\s*page_url\s*\}\}/g, page.url)
+}
 
 /**
  * A Form Builder form on the website. Submits to /api/form-entries (Payload Form → Submissions), which
@@ -60,7 +72,7 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
   const withRecaptcha = recaptcha && !preview
 
   useEffect(() => {
-    setPage({ title: pageTitle(), url: window.location.href.split('#')[0] })
+    setPage({ title: pageTitle(), url: window.location.href.split('#')[0], topic: pageFormTopic() })
     if (withRecaptcha) void loadRecaptcha()
   }, [withRecaptcha])
 
@@ -94,7 +106,7 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
         const token = await recaptchaToken()
         if (token) headers['x-recaptcha-token'] = token
       }
-      const here = page ?? { title: pageTitle(), url: window.location.href.split('#')[0] }
+      const here = page ?? { title: pageTitle(), url: window.location.href.split('#')[0], topic: pageFormTopic() }
       const res = await fetch('/api/form-entries', {
         method: 'POST',
         headers,
@@ -152,7 +164,7 @@ function Field({ field: f, page }: { field: BuilderField; page: PageInfo | null 
   const common = { id, name: f.name, required: Boolean(f.required) }
   const raw = f.defaultValue == null ? undefined : String(f.defaultValue)
   // {{page_title}} is filled in once the page is known (after the first render in the browser).
-  const def = raw && /\{\{\s*page_(title|url)\s*\}\}/.test(raw) ? (page ? fillTokens(raw, page) : '') : raw
+  const def = raw && /\{\{\s*(page_title|page_url|form_topic)\s*\}\}/.test(raw) ? (page ? fillTokens(raw, page) : '') : raw
 
   let input: React.ReactNode
   switch (f.blockType) {

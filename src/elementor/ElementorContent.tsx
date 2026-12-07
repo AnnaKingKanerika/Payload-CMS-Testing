@@ -6,6 +6,8 @@ import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import '@/blocks/blocks.css'
 import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSections'
 
+import { formTopicMessage } from '@/lib/forms/formTopic'
+
 import { ELEMENTOR_ASSETS_VERSION } from './assetsVersion'
 import { ElementorInteractions } from './ElementorInteractions'
 import { idOf, loadElementorLookups } from './lookups'
@@ -13,6 +15,8 @@ import { renderElementor } from './render'
 import './roi-calculators.css'
 
 type Content = Parameters<typeof renderElementor>[0]
+
+const escHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /**
  * Elementor templates drawn with the site's own Reusable Container instead (one component used
@@ -34,8 +38,11 @@ export async function ElementorContent({
   bodyClasses,
   css,
   pageTitle,
+  formTopic,
 }: {
   pageTitle?: string | null
+  /** Pages → Form topic: the forms' "I need help with … solutions." uses it. */
+  formTopic?: string | null
   content: Content
   wpId: number
   bodyClasses?: string | null
@@ -78,7 +85,9 @@ export async function ElementorContent({
   let run: Node[] = []
   const flush = () => {
     if (!run.length) return
-    parts.push({ kind: 'html', html: renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups) })
+    const html = renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups)
+    // The message text WordPress put in the forms (the page's or the Get Started template's) → this page's topic.
+    parts.push({ kind: 'html', html: formTopic ? html.replace(/I need help with [^<]{1,120}? (solutions|Migration)\./g, (_m, ending: 'solutions' | 'Migration') => escHtml(formTopicMessage(formTopic, ending))) : html })
     run = []
   }
   for (const node of ((content?.root?.children ?? []) as Node[])) {
