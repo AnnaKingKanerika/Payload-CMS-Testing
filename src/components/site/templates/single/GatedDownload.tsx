@@ -38,7 +38,7 @@ export function GatedDownload(props: Props) {
     const e: { name?: string; email?: string } = {}
     if (!name.trim()) e.name = 'Name cannot be empty'
     if (!isEmail(email)) e.email = 'Please enter a valid email address'
-    else if (props.businessEmailOnly && isFreeMail(email)) e.email = 'Please use your organization email'
+    else if (isFreeMail(email)) e.email = 'Please use your organization email'
     return e
   }
 

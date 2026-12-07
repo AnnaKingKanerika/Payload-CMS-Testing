@@ -3,6 +3,9 @@
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
+import { BUSINESS_EMAIL_MESSAGE, isFreeMail, PHONE_PATTERN } from '@/lib/forms/businessEmail'
+import { loadRecaptcha, recaptchaToken } from '@/lib/forms/recaptchaClient'
+
 /** A Form Builder field, as stored in the form's "fields" blocks. */
 export type BuilderField = {
   blockType: string
@@ -32,25 +35,6 @@ type Props = {
   preview?: boolean
 }
 
-const SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
-
-type Grecaptcha = { ready: (cb: () => void) => void; execute: (key: string, opts: { action: string }) => Promise<string> }
-
-/** Loads Google's reCAPTCHA v3 script once per page. */
-function loadRecaptcha(): Promise<Grecaptcha | null> {
-  if (!SITE_KEY || typeof window === 'undefined') return Promise.resolve(null)
-  const w = window as unknown as { grecaptcha?: Grecaptcha; __kcRecaptcha?: Promise<Grecaptcha | null> }
-  w.__kcRecaptcha ??= new Promise((resolve) => {
-    const s = document.createElement('script')
-    s.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(SITE_KEY)}`
-    s.async = true
-    s.onload = () => (w.grecaptcha ? w.grecaptcha.ready(() => resolve(w.grecaptcha!)) : resolve(null))
-    s.onerror = () => resolve(null)
-    document.head.appendChild(s)
-  })
-  return w.__kcRecaptcha
-}
-
 /** Title of the page the form is on: its heading, else the browser title without " | Kanerika". */
 function pageTitle(): string {
   const h1 = document.querySelector('h1')?.textContent?.trim()
@@ -58,8 +42,10 @@ function pageTitle(): string {
   return document.title.replace(/\s*[|–—-]\s*Kanerika.*$/i, '').trim()
 }
 
+type PageInfo = { title: string; url: string }
+
 /** {{page_title}} / {{page_url}} in a default value, filled in on the visitor's page. */
-const fillTokens = (v: string, page: { title: string; url: string }) =>
+const fillTokens = (v: string, page: PageInfo) =>
   v.replace(/\{\{\s*page_title\s*\}\}/g, page.title).replace(/\{\{\s*page_url\s*\}\}/g, page.url)
 
 /**
@@ -70,8 +56,8 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
   const router = useRouter()
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
-  const [page, setPage] = useState<{ title: string; url: string } | null>(null)
-  const withRecaptcha = recaptcha && !preview && Boolean(SITE_KEY)
+  const [page, setPage] = useState<PageInfo | null>(null)
+  const withRecaptcha = recaptcha && !preview
 
   useEffect(() => {
     setPage({ title: pageTitle(), url: window.location.href.split('#')[0] })
@@ -80,6 +66,13 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    // Work emails only, as on every form (the server checks too: src/lib/forms/businessEmail.ts).
+    const filled = new FormData(e.currentTarget)
+    if (fields.some((f) => f.name && (f.blockType === 'email' || /mail/i.test(f.name)) && isFreeMail(String(filled.get(f.name) ?? '')))) {
+      setError(BUSINESS_EMAIL_MESSAGE)
+      setState('error')
+      return
+    }
     if (preview) {
       setError('Preview: the fields are filled in correctly. Nothing was sent.')
       setState('error')
@@ -98,8 +91,7 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
       if (withRecaptcha) {
-        const g = await loadRecaptcha()
-        const token = g ? await g.execute(SITE_KEY!, { action: 'form_submit' }).catch(() => '') : ''
+        const token = await recaptchaToken()
         if (token) headers['x-recaptcha-token'] = token
       }
       const here = page ?? { title: pageTitle(), url: window.location.href.split('#')[0] }
@@ -143,9 +135,18 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
   )
 }
 
-function Field({ field: f, page }: { field: BuilderField; page: { title: string; url: string } | null }) {
+function Field({ field: f, page }: { field: BuilderField; page: PageInfo | null }) {
   const style = { '--fb-w': `${f.width || 100}%` } as React.CSSProperties
   if (f.blockType === 'message') return <div className="fb-form__message">{f.html}</div>
+  // Honeypot (spam trap): off screen and skipped by keyboard and screen readers, so people leave it
+  // empty; bots that fill every box are refused by the server (src/lib/forms/submissionChecks.ts).
+  if (f.blockType === 'honeypot')
+    return (
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+        <label htmlFor={`fb-${f.name}`}>Leave this empty</label>
+        <input autoComplete="off" defaultValue="" id={`fb-${f.name}`} name={f.name} tabIndex={-1} type="text" />
+      </div>
+    )
   const id = `fb-${f.name}`
   const label = f.label || f.name
   const common = { id, name: f.name, required: Boolean(f.required) }
@@ -196,6 +197,21 @@ function Field({ field: f, page }: { field: BuilderField; page: { title: string;
           </label>
         </div>
       )
+    case 'phone':
+      // Phone keypad on mobile; digits, +, spaces, dashes, dots and brackets (as the server checks).
+      input = (
+        <input
+          {...common}
+          autoComplete="tel"
+          defaultValue={def}
+          inputMode="tel"
+          pattern={PHONE_PATTERN}
+          placeholder={f.placeholder ?? undefined}
+          title="A phone number, e.g. +1 555 123 4567"
+          type="tel"
+        />
+      )
+      break
     default: {
       const type = f.blockType === 'email' ? 'email' : f.blockType === 'number' ? 'number' : f.blockType === 'date' ? 'date' : 'text'
       input = <input {...common} defaultValue={def} placeholder={f.placeholder ?? undefined} type={type} />

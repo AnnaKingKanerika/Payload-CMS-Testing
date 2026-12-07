@@ -34,4 +34,4 @@ export function placeholderFor(field: { name?: string | null; label?: string | n
 }
 
 /** Field types that show a placeholder (as WITH_PLACEHOLDER in src/plugins/index.ts). */
-export const PLACEHOLDER_TYPES = ['text', 'textarea', 'email', 'number', 'date', 'country', 'state']
+export const PLACEHOLDER_TYPES = ['text', 'textarea', 'email', 'number', 'date', 'country', 'state', 'phone', 'select']

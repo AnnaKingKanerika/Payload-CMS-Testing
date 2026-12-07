@@ -21,6 +21,7 @@ import * as migration_20261206_084310_youtube_feeds from './20261206_084310_yout
 import * as migration_20261206_093422_smtp_settings from './20261206_093422_smtp_settings';
 import * as migration_20261206_104309_listing_video_feeds from './20261206_104309_listing_video_feeds';
 import * as migration_20261206_213502_webinar_elementor_layout from './20261206_213502_webinar_elementor_layout';
+import * as migration_20261207_080438_forms_integrations from './20261207_080438_forms_integrations';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20261206_213502_webinar_elementor_layout.up,
     down: migration_20261206_213502_webinar_elementor_layout.down,
-    name: '20261206_213502_webinar_elementor_layout'
+    name: '20261206_213502_webinar_elementor_layout',
+  },
+  {
+    up: migration_20261207_080438_forms_integrations.up,
+    down: migration_20261207_080438_forms_integrations.down,
+    name: '20261207_080438_forms_integrations'
   },
 ];

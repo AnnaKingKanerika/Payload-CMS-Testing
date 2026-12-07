@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import { FORM_ENTRIES_SLUG } from '@/plugins'
 
+import { BUSINESS_EMAIL_MESSAGE, FormInputError, hasFreeMail } from './businessEmail'
 import { placeholderFor } from './placeholders'
 
 /**
@@ -11,18 +12,20 @@ import { placeholderFor } from './placeholders'
  * on its first entry, with the fields it sends, so editors can add notification emails to it.
  */
 
-type Kind = 'text' | 'email' | 'textarea' | 'checkbox'
+type Kind = 'text' | 'email' | 'textarea' | 'checkbox' | 'phone' | 'select' | 'number'
 
 /** Field names the site's forms send, with their label and Form Builder field type. */
 const FIELDS: Record<string, { label: string; type: Kind }> = {
   name: { label: 'Full Name', type: 'text' },
   email: { label: 'Email', type: 'email' },
-  phone: { label: 'Phone', type: 'text' },
+  phone: { label: 'Phone', type: 'phone' },
   organization: { label: 'Organization', type: 'text' },
   designation: { label: 'Designation', type: 'text' },
   requirement: { label: 'Requirement', type: 'text' },
-  date: { label: 'Date', type: 'text' },
-  time: { label: 'Time', type: 'text' },
+  // The webinar form's dropdowns (the choices come from each webinar).
+  date: { label: 'Date', type: 'select' },
+  time: { label: 'Time', type: 'select' },
+  postal_code: { label: 'Postal Code', type: 'number' },
   message: { label: 'Message', type: 'textarea' },
   consent: { label: 'Agreed to marketing messages', type: 'checkbox' },
 }
@@ -92,8 +95,11 @@ export async function saveFormEntry(
   payload: Payload,
   formTitle: string,
   values: Record<string, string | boolean | undefined | null>,
-  meta: { page?: string; pageUrl?: string; tracking?: Tracking; formDefaults?: Record<string, unknown> } = {},
+  /** anyEmail: skip the work-email rule (moving old entries, not website submits). */
+  meta: { page?: string; pageUrl?: string; tracking?: Tracking; formDefaults?: Record<string, unknown>; anyEmail?: boolean } = {},
 ): Promise<number> {
+  // Work emails only, on every form (src/lib/forms/businessEmail.ts).
+  if (!meta.anyEmail && hasFreeMail(Object.entries(values))) throw new FormInputError(BUSINESS_EMAIL_MESSAGE)
   const answers = Object.entries(values)
     .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
     .map(([field, v]) => ({ field, value: v === true ? 'Yes' : String(v) }))

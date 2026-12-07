@@ -3,7 +3,7 @@ import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import type { Block, CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Config, Field } from 'payload'
 
 import { FormCategories } from '../collections/FormCategories'
-import { addSubmissionDetails, checkRecaptcha, fillFormName, syncEntryFormNames } from '../lib/forms/submissionChecks'
+import { addSubmissionDetails, checkHoneypotAndEmail, checkRecaptcha, fillFormName, syncEntryFormNames } from '../lib/forms/submissionChecks'
 
 import { editorsOnly, editorsOrSEO, loggedIn } from '../access'
 import { notifyOnSubmission } from '../lib/email/notify'
@@ -97,12 +97,15 @@ const FIELD_TYPE_LABELS: Record<string, string> = {
   country: 'Country',
   state: 'State',
   message: 'Message (text block)',
+  honeypot: 'Honeypot (spam trap)',
+  phone: 'Phone',
 }
 
 /** Field types that get a Placeholder box (Select already has one; checkbox / radio / message have no box). */
 const WITH_PLACEHOLDER = ['text', 'textarea', 'email', 'number', 'date', 'country', 'state']
 
-const DEFAULT_VALUE_HELP = 'Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.'
+const DEFAULT_VALUE_HELP =
+  'Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.'
 
 /** Clearer words on a field row's own settings: Field ID instead of "Name", help on default values. */
 function relabelFieldSettings(fields: Field[]): Field[] {
@@ -212,7 +215,16 @@ const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
     label: 'Protect with reCAPTCHA',
     type: 'checkbox',
     defaultValue: true,
-    admin: { position: 'sidebar', description: 'Invisible spam check on every submit (Google reCAPTCHA v3). Untick only for forms that must work without it.' },
+    admin: {
+      position: 'sidebar',
+      description: 'Invisible spam check on every submit (Google reCAPTCHA v3; keys in Settings → Integrations). Untick only for forms that must work without it.',
+    },
+  },
+  {
+    // Sidebar list of the pages the form is on and its submissions came from (src/components/admin/FormPages).
+    name: 'pagesWithForm',
+    type: 'ui',
+    admin: { position: 'sidebar', components: { Field: '/components/admin/FormPages#FormPages' } },
   },
 ]
 
@@ -257,6 +269,54 @@ const formBuilderBase = formBuilderPlugin({
     payment: false,
     // File uploads need a storage collection of their own: off for now.
     upload: false,
+    // Phone number: a phone keypad on mobile; +, spaces, dashes and brackets allowed, checked to
+    // look like a phone number (src/components/site/FormBuilderForm.tsx, submissionChecks.ts).
+    phone: {
+      slug: 'phone',
+      labels: { singular: 'Phone', plural: 'Phones' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'name', label: 'Field ID', type: 'text', required: true, defaultValue: 'phone', admin: { width: '50%' } },
+            { name: 'label', label: 'Label', type: 'text', localized: false, admin: { width: '50%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'width', label: 'Field Width (percentage)', type: 'number', admin: { width: '50%' } },
+            { name: 'required', label: 'Required', type: 'checkbox', admin: { width: '50%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'defaultValue', label: 'Default Value', type: 'text', admin: { width: '50%' } },
+            { name: 'placeholder', label: 'Placeholder', type: 'text', defaultValue: 'Enter your phone number', admin: { width: '50%' } },
+          ],
+        },
+      ],
+    } as Block,
+    // Spam trap: a box people never see; a submit with it filled in is refused
+    // (src/components/site/FormBuilderForm.tsx, src/lib/forms/submissionChecks.ts).
+    honeypot: {
+      slug: 'honeypot',
+      labels: { singular: 'Honeypot (spam trap)', plural: 'Honeypots' },
+      fields: [
+        {
+          name: 'name',
+          label: 'Field ID',
+          type: 'text',
+          required: true,
+          defaultValue: 'website_url',
+          admin: {
+            description:
+              'A hidden box that visitors never see; spam bots fill it in, and their submits are refused. Nothing to set up: keep the ID (any name not used by another field). Not saved with the answers.',
+          },
+        },
+      ],
+    } as Block,
   },
   // A form can send visitors to one of these after submitting (or to a custom URL).
   redirectRelationships: ['pages', 'posts'],
@@ -316,7 +376,7 @@ const formBuilderBase = formBuilderPlugin({
     // Settings → Email: notification of every new submission (forms without their own emails).
     // Website submits: reCAPTCHA check (forms with it on), then page, page URL and date / time added
     // to the answers (src/lib/forms/submissionChecks.ts).
-    hooks: { beforeValidate: [checkRecaptcha], beforeChange: [addSubmissionDetails, fillFormName, fillNameAndEmail], afterChange: [notifyOnSubmission] },
+    hooks: { beforeValidate: [checkRecaptcha, checkHoneypotAndEmail], beforeChange: [addSubmissionDetails, fillFormName, fillNameAndEmail], afterChange: [notifyOnSubmission] },
     // Create: visitors submit forms. Entries are read in the admin and never edited.
     access: { read: loggedIn, create: () => true, update: () => false, delete: editorsOnly },
   },

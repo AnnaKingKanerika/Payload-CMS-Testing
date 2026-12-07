@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { withFormErrors } from '@/lib/forms/businessEmail'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 
 /**
@@ -14,7 +15,7 @@ const LIMIT = 5
 const WINDOW_MS = 60_000
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
-export async function POST(request: Request): Promise<Response> {
+async function handlePost(request: Request): Promise<Response> {
   let body: { form?: unknown; fields?: unknown; page?: unknown; pageUrl?: unknown }
   try {
     body = await request.json()
@@ -47,3 +48,6 @@ export async function POST(request: Request): Promise<Response> {
   await saveFormEntry(payload, form, values, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
   return Response.json({ ok: true })
 }
+
+/** A personal email address (or other refused input) is answered with { ok: false, error }. */
+export const POST = withFormErrors(handlePost)

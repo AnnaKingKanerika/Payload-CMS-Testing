@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { MIGRATION_ROI_EMAILS } from '@/lib/forms/roiEmails'
+import { FormInputError } from '@/lib/forms/businessEmail'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 
 /**
@@ -87,6 +88,8 @@ export async function POST(request: Request): Promise<Response> {
       { page: formTitle.replace('ROI Calculator – ', '') + ' ROI Calculator', pageUrl, formDefaults: FORM_DEFAULTS[action] },
     )
   } catch (err) {
+    // A personal email address: the calculator shows the message (src/lib/forms/businessEmail.ts).
+    if (err instanceof FormInputError) return fail(err.message, 400)
     console.error('ROI calculator entry not saved:', err)
     return fail('Your request could not be sent. Please try again.', 500)
   }

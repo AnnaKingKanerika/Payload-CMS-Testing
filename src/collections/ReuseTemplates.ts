@@ -453,7 +453,9 @@ const singleFields: Field[] = [
         label: 'Business emails only',
         type: 'checkbox',
         defaultValue: true,
-        admin: { description: 'Refuses Gmail, Yahoo, Outlook, Hotmail, AOL and iCloud addresses, as on kanerika.com.' },
+        // No longer a choice: every form takes work emails only (src/lib/forms/businessEmail.ts).
+        // Kept (hidden) so the stored column and older saved templates stay as they are.
+        admin: { hidden: true },
       },
       { name: 'formName', label: 'Form name in Form Submissions', type: 'text', defaultValue: 'Infographics Download Form' },
     ],

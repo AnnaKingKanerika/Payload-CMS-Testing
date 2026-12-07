@@ -1,18 +1,25 @@
 'use client'
 
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientProps } from 'payload'
 import { FieldLabel, useField, useFormFields } from '@payloadcms/ui'
 import React from 'react'
 
+type Props = TextFieldClientProps & {
+  /** Sibling checkbox that is ticked once a value is saved (default hasPassword). */
+  savedFlag?: string
+  emptyHint?: string
+  savedHint?: string
+}
+
 /**
- * Settings → Email → Mail server: the SMTP password. A password box that is always empty: what is
- * typed is saved encrypted (EmailSettings newPassword hook) and never sent back to the browser.
- * Left empty, the saved password is kept.
+ * A secret box that is always empty: what is typed is saved encrypted (the field's beforeChange
+ * hook) and never sent back to the browser. Left empty, the saved value is kept.
+ * Used for Settings → Email → SMTP password and Payload Form → reCAPTCHA → Secret key.
  */
-export const SmtpPasswordField: TextFieldClientComponent = ({ field, path }) => {
+export const SmtpPasswordField = ({ field, path, savedFlag = 'hasPassword', emptyHint, savedHint }: Props) => {
   const { value, setValue } = useField<string>({ path })
-  const hasPasswordPath = path.replace(/newPassword$/, 'hasPassword')
-  const hasPassword = useFormFields(([fields]) => Boolean(fields[hasPasswordPath]?.value))
+  const flagPath = path.includes('.') ? path.replace(/[^.]+$/, savedFlag) : savedFlag
+  const saved = useFormFields(([fields]) => Boolean(fields[flagPath]?.value))
   const [show, setShow] = React.useState(false)
   const id = `field-${path.replace(/\./g, '__')}`
 
@@ -27,7 +34,7 @@ export const SmtpPasswordField: TextFieldClientComponent = ({ field, path }) => 
           autoComplete="new-password"
           value={value ?? ''}
           onChange={(e) => setValue(e.target.value)}
-          placeholder={hasPassword ? '•••••••• (saved, type to change)' : 'Mailbox password or app password'}
+          placeholder={saved ? '•••••••• (saved, type to change)' : (emptyHint ?? 'Mailbox password or app password')}
           style={{ paddingRight: 64 }}
         />
         <button
@@ -49,9 +56,7 @@ export const SmtpPasswordField: TextFieldClientComponent = ({ field, path }) => 
         </button>
       </div>
       <div className="field-description" style={{ marginTop: 6, color: 'var(--theme-elevation-500)', fontSize: 13 }}>
-        {hasPassword
-          ? '✓ A password is saved (encrypted). Leave empty to keep it.'
-          : 'No password saved yet.'}
+        {saved ? (savedHint ?? '✓ A password is saved (encrypted). Leave empty to keep it.') : 'Nothing saved yet.'}
       </div>
     </div>
   )

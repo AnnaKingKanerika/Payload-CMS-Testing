@@ -25,6 +25,7 @@ import { GeneralSettings } from './globals/GeneralSettings'
 import { MediaSettings } from './globals/MediaSettings'
 import { Permalinks } from './globals/Permalinks'
 import { EmailSettings } from './globals/EmailSettings'
+import { Integrations } from './globals/Integrations'
 import { AdditionalCss } from './globals/AdditionalCss'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
@@ -135,7 +136,7 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings, AdditionalCss],
+  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings, AdditionalCss, Integrations],
   // Elementor layout blocks of the migrated pages (src/elementor/blocks.ts), referenced by slug so
   // a layout container can hold containers at any depth.
   blocks: [ElContainerBlock, ElWidgetBlock],

@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { withFormErrors } from '@/lib/forms/businessEmail'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 import { getSingleTemplate } from '@/lib/site/data'
 
@@ -17,7 +18,7 @@ const WINDOW_MS = 60_000
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
-export async function POST(request: Request): Promise<Response> {
+async function handlePost(request: Request): Promise<Response> {
   let body: Record<string, unknown>
   try {
     body = (await request.json()) as Record<string, unknown>
@@ -100,9 +101,6 @@ export async function POST(request: Request): Promise<Response> {
   return Response.json({ ok: true })
 }
 
-/** Addresses the download forms refuse, as on kanerika.com. */
-const FREE_MAIL = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com']
-
 /** Files given out by the download forms, first match wins: a chosen PDF, then the infographic link field. */
 const DOWNLOAD_FILES = ['infographic_pdf', 'whitepaper_pdf', 'checklist_pdf', 'datasheet_pdf'] as const
 const DOWNLOAD_FIELDS = ['infographics_download_link'] as const
@@ -151,9 +149,6 @@ async function download(body: Record<string, unknown>, ip: string, times: number
     if (DOWNLOAD_COLLECTIONS[collection].needsPhoneAndCompany && (!entry.phone || !entry.organization)) {
       return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
     }
-    if (FREE_MAIL.includes(entry.email.split('@')[1].toLowerCase())) {
-      return Response.json({ ok: false, error: 'Please use your organization email.' }, { status: 400 })
-    }
     recent.set(ip, [...times, now])
     await saveDownload(payload, entry)
     return Response.json({ ok: true, url })
@@ -165,9 +160,7 @@ async function download(body: Record<string, unknown>, ip: string, times: number
   if (template?.layout === 'whitepaper' && (!entry.phone || !entry.organization)) {
     return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
   }
-  if (template?.gate?.businessEmailOnly !== false && FREE_MAIL.includes(entry.email.split('@')[1].toLowerCase())) {
-    return Response.json({ ok: false, error: 'Please use your organization email.' }, { status: 400 })
-  }
+  // Personal email addresses: refused by saveFormEntry, as on every form (src/lib/forms/businessEmail.ts).
 
   recent.set(ip, [...times, now])
   await saveDownload(payload, entry)
@@ -178,3 +171,6 @@ type DownloadEntry = { name: string; email: string; phone?: string; organization
 
 const saveDownload = (payload: Awaited<ReturnType<typeof getPayload>>, { form, page, pageUrl, ...values }: DownloadEntry) =>
   saveFormEntry(payload, form, values, { page, pageUrl })
+
+/** A personal email address (or other refused input) is answered with { ok: false, error }. */
+export const POST = withFormErrors(handlePost)

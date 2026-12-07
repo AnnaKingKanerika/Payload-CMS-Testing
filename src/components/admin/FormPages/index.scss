@@ -1,0 +1,63 @@
+// A form's edit screen, sidebar: "Pages with this form".
+.kc-form-pages {
+  margin: 0 0 24px;
+  font-size: 13px;
+
+  &__title {
+    margin: 0 0 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  &__head {
+    margin: 14px 0 6px;
+    font-weight: 600;
+    color: var(--theme-elevation-700);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--theme-elevation-100);
+    word-break: break-word;
+  }
+
+  a {
+    color: var(--theme-success-750, #2271b1);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__meta {
+    color: var(--theme-elevation-500);
+    font-size: 12px;
+  }
+
+  &__muted {
+    margin: 0;
+    color: var(--theme-elevation-500);
+  }
+
+  &__more {
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2271b1;
+    cursor: pointer;
+    font-size: 12px;
+  }
+}

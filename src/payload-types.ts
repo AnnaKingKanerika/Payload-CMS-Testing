@@ -147,6 +147,7 @@ export interface Config {
     'seo-settings': SeoSetting;
     'email-settings': EmailSetting;
     'additional-css': AdditionalCss;
+    integrations: Integration;
   };
   globalsSelect: {
     'general-settings': GeneralSettingsSelect<false> | GeneralSettingsSelect<true>;
@@ -155,6 +156,7 @@ export interface Config {
     'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
     'additional-css': AdditionalCssSelect<false> | AdditionalCssSelect<true>;
+    integrations: IntegrationsSelect<false> | IntegrationsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -811,9 +813,6 @@ export interface ReuseTemplate {
       heading?: string | null;
       submitLabel?: string | null;
       consent?: string | null;
-      /**
-       * Refuses Gmail, Yahoo, Outlook, Hotmail, AOL and iCloud addresses, as on kanerika.com.
-       */
       businessEmailOnly?: boolean | null;
       formName?: string | null;
     };
@@ -1345,6 +1344,10 @@ export interface Page {
    * Page template name (kept from the old site).
    */
   template?: string | null;
+  /**
+   * Forms on this page open with "I need help with <topic> solutions." in the message box (e.g. Agentic AI). Empty: the message box stays empty. New service, product and industry pages get one from the title.
+   */
+  formTopic?: string | null;
   featuredImage?: (number | null) | Media;
   /**
    * Shown in listings and search results.
@@ -2881,7 +2884,7 @@ export interface Form {
             width?: number | null;
             required?: boolean | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: boolean | null;
             id?: string | null;
@@ -2957,7 +2960,7 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: number | null;
             /**
@@ -2980,7 +2983,7 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: string | null;
             /**
@@ -3029,7 +3032,7 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: string | null;
             /**
@@ -3052,7 +3055,7 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: string | null;
             /**
@@ -3075,7 +3078,7 @@ export interface Form {
             label?: string | null;
             width?: number | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: string | null;
             options?:
@@ -3102,7 +3105,7 @@ export interface Form {
             width?: number | null;
             required?: boolean | null;
             /**
-             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on.
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
              */
             defaultValue?: string | null;
             /**
@@ -3112,6 +3115,38 @@ export interface Form {
             id?: string | null;
             blockName?: string | null;
             blockType: 'date';
+          }
+        | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
+            name: string;
+            /**
+             * Shown to visitors above the field.
+             */
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            /**
+             * Optional: already filled in when the form opens. {{page_title}} is replaced with the title of the page the form is on; {{form_topic}} with its Form topic (Pages → Form topic). On a page without a Form topic, a default value with {{form_topic}} is left out.
+             */
+            defaultValue?: string | null;
+            /**
+             * Grey hint shown inside the empty field.
+             */
+            placeholder?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'phone';
+          }
+        | {
+            /**
+             * Short ID of this answer, e.g. email, first_name. Lowercase, no spaces. Used in emails as {{field_id}}.
+             */
+            name: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'honeypot';
           }
       )[]
     | null;
@@ -3194,7 +3229,7 @@ export interface Form {
    */
   category?: (number | null) | FormCategory;
   /**
-   * Invisible spam check on every submit (Google reCAPTCHA v3). Untick only for forms that must work without it.
+   * Invisible spam check on every submit (Google reCAPTCHA v3; keys in Settings → Integrations). Untick only for forms that must work without it.
    */
   recaptcha?: boolean | null;
   updatedAt: string;
@@ -3801,6 +3836,7 @@ export interface PagesSelect<T extends boolean = true> {
   path?: T;
   menu_order?: T;
   template?: T;
+  formTopic?: T;
   featuredImage?: T;
   excerpt?: T;
   elementor?:
@@ -5584,6 +5620,25 @@ export interface FormsSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        phone?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              defaultValue?: T;
+              placeholder?: T;
+              id?: T;
+              blockName?: T;
+            };
+        honeypot?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   submitButtonLabel?: T;
   confirmationType?: T;
@@ -6418,6 +6473,37 @@ export interface AdditionalCss {
   createdAt?: string | null;
 }
 /**
+ * Keys for the outside services the website uses. Administrators only; secret keys are saved encrypted and never shown again.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "integrations".
+ */
+export interface Integration {
+  id: number;
+  /**
+   * Invisible spam check on form submits. Create the keys at google.com/recaptcha/admin (type "Score based (v3)", domain kanerika.com). Each form is protected when "Protect with reCAPTCHA" is ticked on it in Payload Form → All Forms.
+   */
+  recaptcha?: {
+    /**
+     * Untick to switch the check off on every form without removing the keys.
+     */
+    enabled?: boolean | null;
+    /**
+     * The public key: it goes in the website pages.
+     */
+    siteKey?: string | null;
+    newSecretKey?: string | null;
+    secretKeyEncrypted?: string | null;
+    hasSecretKey?: boolean | null;
+    /**
+     * Google scores each submit from 0.0 (a bot) to 1.0 (a person); below this it is refused. 0.5 is Google's suggestion; lower it (e.g. 0.3) if real people are being refused.
+     */
+    minScore?: number | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "general-settings_select".
  */
@@ -6543,6 +6629,25 @@ export interface EmailSettingsSelect<T extends boolean = true> {
  */
 export interface AdditionalCssSelect<T extends boolean = true> {
   css?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "integrations_select".
+ */
+export interface IntegrationsSelect<T extends boolean = true> {
+  recaptcha?:
+    | T
+    | {
+        enabled?: T;
+        siteKey?: T;
+        newSecretKey?: T;
+        secretKeyEncrypted?: T;
+        hasSecretKey?: T;
+        minScore?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

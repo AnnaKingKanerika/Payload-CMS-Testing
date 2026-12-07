@@ -68,7 +68,8 @@ async function main() {
         message: old.message,
         consent: Boolean(old.consent),
       },
-      { page: old.page ?? undefined, pageUrl: old.pageUrl ?? undefined, tracking: old.tracking ?? undefined },
+      // Old entries keep any address (the work-email rule is for new website entries).
+      { page: old.page ?? undefined, pageUrl: old.pageUrl ?? undefined, tracking: old.tracking ?? undefined, anyEmail: true },
     )
     // Keep the date it was really sent.
     await pool.query('update form_entries set created_at = $1, updated_at = $1 where id = $2', [old.createdAt, id])

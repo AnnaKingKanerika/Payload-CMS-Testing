@@ -1,8 +1,7 @@
-/** Addresses kanerika.com's download forms refuse ("Enter Your Organization Email"). */
-export const FREE_MAIL = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com']
+/** Personal mailboxes every form refuses (one list for the whole site: src/lib/forms/businessEmail.ts). */
+export { FREE_MAIL_DOMAINS as FREE_MAIL, isFreeMail } from '@/lib/forms/businessEmail'
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
-export const isFreeMail = (v: string) => FREE_MAIL.includes((v.trim().split('@')[1] ?? '').toLowerCase())
 
 /**
  * Sends a download form (Post page templates) and opens the file in a new tab.

@@ -41,7 +41,7 @@ export function WhitepaperForm(props: Props) {
     const e: Errors = {}
     if (!v('name')) e.name = 'This field is required.'
     if (!isEmail(v('email'))) e.email = 'Please enter a valid email address.'
-    else if (props.businessEmailOnly && isFreeMail(v('email'))) e.email = 'Please use your work email.'
+    else if (isFreeMail(v('email'))) e.email = 'Please use your work email.'
     if (!/^[+\d][\d\s()-]{5,}$/.test(v('phone'))) e.phone = 'Please enter a valid phone number.'
     if (!v('organization')) e.organization = 'This field is required.'
     if (props.consent && f.get('consent') !== 'on') e.consent = 'This field is required.'

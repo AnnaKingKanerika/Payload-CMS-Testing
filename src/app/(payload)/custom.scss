@@ -271,3 +271,62 @@ html.kc-loading * {
   width: 100%;
   table-layout: auto;
 }
+
+// Payload Form → a form's "Add Field" picker: a narrow panel on the right with a short one-line
+// list of field types, instead of a full-screen drawer of big cards.
+body:has(.collection-edit--forms) .drawer:has(.blocks-drawer__blocks-wrapper) {
+  .drawer__close {
+    flex: 1 1 auto;
+    width: auto !important;
+  }
+
+  .drawer__content {
+    flex: 0 0 auto;
+    width: min(380px, 100vw) !important;
+    box-shadow: -8px 0 24px rgb(0 0 0 / 12%);
+  }
+
+  .drawer__header {
+    padding-top: 16px;
+  }
+
+  .drawer__header__title {
+    font-size: 20px;
+  }
+
+  .blocks-drawer__blocks-wrapper {
+    padding-top: 12px;
+  }
+
+  .blocks-drawer__blocks {
+    grid-template-columns: 1fr !important;
+    gap: 4px;
+  }
+
+  .blocks-drawer__default-image,
+  .thumbnail-card__thumbnail {
+    display: none;
+  }
+
+  .thumbnail-card {
+    display: block;
+    min-height: 0;
+    padding: 9px 12px;
+    border-radius: 4px;
+    box-shadow: none;
+    border: 1px solid var(--theme-elevation-100);
+  }
+
+  .thumbnail-card:hover {
+    border-color: var(--theme-elevation-400);
+    background: var(--theme-elevation-50);
+  }
+
+  .thumbnail-card__label {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+  }
+}

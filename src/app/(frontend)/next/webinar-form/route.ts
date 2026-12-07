@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { withFormErrors } from '@/lib/forms/businessEmail'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 
 /**
@@ -18,7 +19,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 const fail = (error: string, status = 400) => Response.json({ ok: false, error }, { status })
 
-export async function POST(request: Request): Promise<Response> {
+async function handlePost(request: Request): Promise<Response> {
   let body: Record<string, unknown>
   try {
     body = (await request.json()) as Record<string, unknown>
@@ -80,3 +81,6 @@ export async function POST(request: Request): Promise<Response> {
   )
   return Response.json({ ok: true, url: kind === 'watch' ? webinar.webinar_video || undefined : undefined })
 }
+
+/** A personal email address (or other refused input) is answered with { ok: false, error }. */
+export const POST = withFormErrors(handlePost)
