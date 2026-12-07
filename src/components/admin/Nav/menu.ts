@@ -155,6 +155,8 @@ export const navMenu: MenuGroupConfig[] = [
           { global: 'general-settings', label: 'General' },
           { global: 'permalinks', label: 'Permalinks' },
           { global: 'email-settings', label: 'Email' },
+          // Keys for outside services, e.g. Google reCAPTCHA v3 (administrators only).
+          { global: 'integrations', label: 'Integrations' },
         ],
       },
       {
