@@ -18,8 +18,6 @@ const microsoftURL = urlField('microsoft_webinar_url', 'Microsoft Webinar Url')
  * Webinars built in Elementor as landing pages of their own (the "in a Day" workshops, FabCon...)
  * keep that layout: their Content holds the Elementor layout blocks and the sidebar's "Elementor
  * layout" its CSS, as on migrated Pages; the page then shows that layout instead of the webinar one.
- * Webinars' editor does not offer those blocks (too heavy to open: see createContentType.ts), so
- * those webinars show on the site but cannot be saved from the admin for now.
  */
 export const Webinars = createContentType({
   slug: 'webinars',

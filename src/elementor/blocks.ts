@@ -1,6 +1,7 @@
 import { BlocksFeature, EXPERIMENTAL_TableFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { Block, Condition, Field } from 'payload'
 
+import { lightEditor } from '../lexical/lightEditor'
 import { withSafeLinks } from '../lexical/linkUrl'
 
 /**
@@ -20,9 +21,11 @@ export const EL_BLOCKS = ['elContainer', 'elWidget'] as const
  * TypeScript type is a plain object: its blocks contain this same editor again, and spelling that
  * out would never end (payload generate:types would overflow the stack).
  */
-const elementorLexical = lexicalEditor({
-  features: ({ defaultFeatures }) => [...withSafeLinks(defaultFeatures), EXPERIMENTAL_TableFeature(), BlocksFeature({ blocks: [...EL_BLOCKS] })],
-})
+const elementorLexical = lightEditor(
+  lexicalEditor({
+    features: ({ defaultFeatures }) => [...withSafeLinks(defaultFeatures), EXPERIMENTAL_TableFeature(), BlocksFeature({ blocks: [...EL_BLOCKS] })],
+  }),
+)
 /**
  * How deep containers can sit inside containers in the admin editor. The admin maps every field of
  * every block for each nesting level, and containers can hold containers without end, so Payload
