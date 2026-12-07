@@ -1,6 +1,6 @@
 'use client'
 
-import { Link, useAuth, useConfig } from '@payloadcms/ui'
+import { useAuth, useConfig } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { formatAdminURL } from 'payload/shared'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -26,19 +26,13 @@ const SEARCH_SOURCES: { slug: string; fields: string[]; title: (doc: Record<stri
   { slug: 'users', fields: ['name', 'email'], title: (d) => String(d.name || d.email || '') },
 ]
 
-const SETTINGS_LINKS: { label: string; global?: string; collection?: string }[] = [
-  { label: 'General', global: 'general-settings' },
-  { label: 'Permalinks', global: 'permalinks' },
-  { label: 'Redirects', collection: 'redirects' },
-]
-
 const PER_SOURCE = 5
 
 type Result = { id: string; label: string; type: string; status?: string; href: string }
 
 /**
- * WordPress-style admin bar above the whole admin: View Frontend, a search across all
- * content (Ctrl+K / ⌘K), and Settings.
+ * WordPress-style admin bar above the whole admin: "Kanerika" (the website, in a new tab) and a
+ * search across all content (Ctrl+K / ⌘K). Settings are in the side menu.
  */
 export function AdminBar() {
   // Media picker: opened by an image's "Replace", it shows the image being replaced.
@@ -66,20 +60,6 @@ export function AdminBar() {
           Boolean(permissions?.collections?.[s.slug]?.read),
       ),
     [config.collections, permissions],
-  )
-
-  const settings = useMemo(
-    () =>
-      SETTINGS_LINKS.filter((l) =>
-        l.global
-          ? config.globals.some((g) => g.slug === l.global) && permissions?.globals?.[l.global]?.read
-          : config.collections.some((c) => c.slug === l.collection) &&
-            permissions?.collections?.[l.collection!]?.read,
-      ).map((l) => ({
-        label: l.label,
-        href: formatAdminURL({ adminRoute, path: l.global ? `/globals/${l.global}` : `/collections/${l.collection}` }),
-      })),
-    [adminRoute, config.collections, config.globals, permissions],
   )
 
   // --- Search ---
@@ -193,10 +173,9 @@ export function AdminBar() {
   return (
     <div className={baseClass} role="navigation" aria-label="Toolbar">
       <a className={`${baseClass}__item`} href="/" target="_blank" rel="noopener noreferrer">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-          <path d="M10 2 1.5 9.5h2.5V18h4.5v-5h3v5H16V9.5h2.5z" />
-        </svg>
-        <span>View Frontend</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img alt="" height={16} src="/brand/favicon-32.png" width={16} />
+        <span>Kanerika</span>
       </a>
 
       <div className={`${baseClass}__search`} ref={wrapRef}>
@@ -252,26 +231,6 @@ export function AdminBar() {
           </ul>
         ) : null}
       </div>
-
-      {settings.length ? (
-        <div className={`${baseClass}__menu`}>
-          <button aria-haspopup="true" className={`${baseClass}__item`} type="button">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M17.4 11.2a7.6 7.6 0 0 0 0-2.4l1.9-1.5-1.8-3.1-2.3.9a7 7 0 0 0-2-1.2L12.8 1.5H9.2l-.4 2.4a7 7 0 0 0-2 1.2l-2.3-.9-1.8 3.1 1.9 1.5a7.6 7.6 0 0 0 0 2.4l-1.9 1.5 1.8 3.1 2.3-.9a7 7 0 0 0 2 1.2l.4 2.4h3.6l.4-2.4a7 7 0 0 0 2-1.2l2.3.9 1.8-3.1zM11 13.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z" />
-            </svg>
-            <span>Settings</span>
-          </button>
-          <ul className={`${baseClass}__dropdown`}>
-            {settings.map((s) => (
-              <li key={s.href}>
-                <Link href={s.href} prefetch={false}>
-                  {s.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
 
       {/* Right side, as in WordPress: "Howdy, Name" with the profile menu (Edit Profile, Color Scheme, Log out). */}
       <div className={`${baseClass}__account`}>

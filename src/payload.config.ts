@@ -100,7 +100,7 @@ export default buildConfig({
       ],
     },
     components: {
-      // WordPress-style admin bar on top of every admin page: View Frontend, Search, Settings.
+      // WordPress-style admin bar on top of every admin page: Kanerika (the website) and Search.
       // ColorScheme first: it sets the user's colour scheme (Account menu > Color Scheme) before paint.
       // LockedByName: the "already working on it" dialog names the person instead of their e-mail.
       header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar', '/components/admin/LockedByName#LockedByName', '/components/admin/NavigationProgress#AdminNavigationProgress'],

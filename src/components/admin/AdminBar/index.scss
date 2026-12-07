@@ -161,49 +161,6 @@ body:has(.kc-adminbar) {
   color: var(--theme-elevation-500, #646970);
 }
 
-// Settings dropdown (hover or keyboard focus)
-.kc-adminbar__menu {
-  position: relative;
-
-  &:hover .kc-adminbar__dropdown,
-  &:focus-within .kc-adminbar__dropdown {
-    display: block;
-  }
-
-  &:hover > .kc-adminbar__item,
-  &:focus-within > .kc-adminbar__item {
-    background: var(--kc-scheme-submenu, #2c3338);
-    color: var(--kc-scheme-accent, #72aee6);
-  }
-}
-
-.kc-adminbar__dropdown {
-  display: none;
-  position: absolute;
-  top: $bar-h;
-  left: 0;
-  min-width: 180px;
-  margin: 0;
-  padding: 6px 0;
-  list-style: none;
-  background: var(--kc-scheme-submenu, #2c3338);
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
-
-  a {
-    display: block;
-    padding: 0 14px;
-    color: var(--kc-scheme-text, #f0f0f1);
-    line-height: 30px;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      color: var(--kc-scheme-accent, #72aee6);
-      outline: none;
-    }
-  }
-}
-
 // Push Payload's sticky parts down so they sit below the bar. Unlayered, so these win over Payload's layer.
 body:has(.kc-adminbar) {
   .nav {

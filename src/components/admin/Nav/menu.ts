@@ -125,6 +125,7 @@ export const navMenu: MenuGroupConfig[] = [
         children: [
           { collection: 'forms', label: 'All Forms' },
           { collection: 'forms', view: 'create', label: 'Create a Form' },
+          { collection: 'form-categories', label: 'Form Categories' },
           { collection: 'form-entries', label: 'Submissions' },
         ],
       },
