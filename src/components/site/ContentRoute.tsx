@@ -9,7 +9,7 @@ import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
 import { ArticleSchema } from '@/components/site/ArticleSchema'
-import { PageSchema } from '@/components/site/SchemaCode'
+import { BreadcrumbSchema, PageSchema } from '@/components/site/SchemaCode'
 import { modifiedDate } from '@/lib/site/postDates'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
@@ -52,12 +52,18 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
       <>
         {preview ? <PreviewBar path={resolved.basePath} /> : null}
         <ArchiveTemplate archive={resolved} query={query} />
+        <BreadcrumbSchema name={resolved.term.name} path={resolved.basePath} />
       </>
     )
   }
 
   if (resolved.kind === 'author') {
-    return <AuthorTemplate archive={resolved} query={query} />
+    return (
+      <>
+        <AuthorTemplate archive={resolved} query={query} />
+        <BreadcrumbSchema name={resolved.user.name} path={resolved.basePath} />
+      </>
+    )
   }
 
   const linker = await getLinker()
@@ -75,6 +81,11 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
           siteName={(await getSeoSettings()).siteName}
         />
       ) : null}
+      <BreadcrumbSchema
+        doc={resolved.doc}
+        name={(resolved.doc as { title?: string | null }).title}
+        path={docPath(linker, resolved.collection, resolved.doc as never)}
+      />
       <PageSchema doc={resolved.doc} />
     </>
   )
