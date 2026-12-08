@@ -9,7 +9,7 @@ import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
 import { ArticleSchema } from '@/components/site/ArticleSchema'
-import { BreadcrumbSchema, PageSchema } from '@/components/site/SchemaCode'
+import { BreadcrumbSchema, PageSchema, RuleSchemas } from '@/components/site/SchemaCode'
 import { modifiedDate } from '@/lib/site/postDates'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
@@ -53,6 +53,7 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
         {preview ? <PreviewBar path={resolved.basePath} /> : null}
         <ArchiveTemplate archive={resolved} query={query} />
         <BreadcrumbSchema name={resolved.term.name} path={resolved.basePath} />
+        <RuleSchemas kind="archive" path={resolved.basePath} title={resolved.term.name} />
       </>
     )
   }
@@ -62,6 +63,7 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
       <>
         <AuthorTemplate archive={resolved} query={query} />
         <BreadcrumbSchema name={resolved.user.name} path={resolved.basePath} />
+        <RuleSchemas kind="author" path={resolved.basePath} title={resolved.user.name} />
       </>
     )
   }
@@ -86,7 +88,8 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
         name={(resolved.doc as { title?: string | null }).title}
         path={docPath(linker, resolved.collection, resolved.doc as never)}
       />
-      <PageSchema doc={resolved.doc} />
+      <PageSchema doc={resolved.doc} path={docPath(linker, resolved.collection, resolved.doc as never)} />
+      <RuleSchemas doc={resolved.doc} kind={resolved.collection} path={docPath(linker, resolved.collection, resolved.doc as never)} />
     </>
   )
 }

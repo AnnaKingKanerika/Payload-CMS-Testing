@@ -6533,9 +6533,45 @@ export interface SeoSetting {
    */
   autoSchema?: boolean | null;
   /**
-   * Added to every page of the website, e.g. your Organization schema with address, contact points and founders.
+   * Added to every page of the website, e.g. your Organization schema with address, contact points and founders. Placeholders are not filled in here: use "More schemas" below for page-specific values.
    */
   siteSchema?: string | null;
+  /**
+   * Schemas for some pages only, e.g. a Service schema on every service page and a different one on blog posts. Choose content types, page addresses, or both. Placeholders fill in each page’s own values: {{title}}, {{url}}, {{description}}, {{image}}, {{site_name}}, {{site_url}}, {{date_published}}, {{date_modified}}, {{author}} (write them inside quotes).
+   */
+  schemaRules?:
+    | {
+        name: string;
+        active?: boolean | null;
+        /**
+         * Empty: any type (then use the page addresses below).
+         */
+        contentTypes?:
+          | (
+              | 'pages'
+              | 'posts'
+              | 'case-studies'
+              | 'webinars'
+              | 'checklists'
+              | 'data-sheets'
+              | 'pillar-pages'
+              | 'archive'
+              | 'author'
+              | 'home'
+            )[]
+          | null;
+        /**
+         * One per line; * = anything, e.g. /services/* for every service page. Empty: no address limit.
+         */
+        includePaths?: string | null;
+        /**
+         * One per line. These pages never get this schema.
+         */
+        excludePaths?: string | null;
+        code: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Open /robots.txt on the website to see the result after saving.
    */
@@ -6755,6 +6791,17 @@ export interface SeoSettingsSelect<T extends boolean = true> {
   otherProfiles?: T;
   autoSchema?: T;
   siteSchema?: T;
+  schemaRules?:
+    | T
+    | {
+        name?: T;
+        active?: T;
+        contentTypes?: T;
+        includePaths?: T;
+        excludePaths?: T;
+        code?: T;
+        id?: T;
+      };
   robotsTxt?: T;
   llmsTxt?: T;
   googleVerification?: T;

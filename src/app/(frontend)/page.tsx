@@ -4,7 +4,7 @@ import React from 'react'
 
 import { Card } from '@/components/site/blocks'
 import { PreviewBar } from '@/components/site/PreviewBar'
-import { PageSchema } from '@/components/site/SchemaCode'
+import { PageSchema, RuleSchemas } from '@/components/site/SchemaCode'
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { getHomePage, getLinker, getSeoSettings, isPreview, latest } from '@/lib/site/data'
 import { seoMetadata } from '@/lib/site/metadata'
@@ -35,7 +35,8 @@ export default async function HomePage() {
       <>
         {preview ? <PreviewBar path="/" status={home._status} /> : null}
         <PageTemplate page={home} />
-        <PageSchema doc={home} />
+        <PageSchema doc={home} path="/" />
+        <RuleSchemas doc={home} kind="home" path="/" />
       </>
     )
   }

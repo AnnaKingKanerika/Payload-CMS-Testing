@@ -25,6 +25,20 @@ export const SOCIAL_DEFAULTS = {
 /** kanerika.com's Pinterest site verification tag (p:domain_verify), kept so the site stays verified. */
 export const PINTEREST_VERIFY_DEFAULT = 'c11680bb67b8a3474493156f0499e730'
 
+/** Content types a schema can be assigned to (More schemas). */
+export const SCHEMA_CONTENT_TYPES = [
+  { label: 'Pages', value: 'pages' },
+  { label: 'Posts (blogs, glossary, whitepapers…)', value: 'posts' },
+  { label: 'Case Studies', value: 'case-studies' },
+  { label: 'Webinars', value: 'webinars' },
+  { label: 'Checklists', value: 'checklists' },
+  { label: 'Data Sheets', value: 'data-sheets' },
+  { label: 'Pillar Pages', value: 'pillar-pages' },
+  { label: 'Category and tag pages', value: 'archive' },
+  { label: 'Author pages', value: 'author' },
+  { label: 'Home page', value: 'home' },
+]
+
 const url = (value: unknown) => !value || (typeof value === 'string' && /^https?:\/\/\S+$/i.test(value.trim())) || 'Enter the full address, starting with https://'
 
 const social = (name: keyof typeof SOCIAL_DEFAULTS, label: string, example: string) => ({
@@ -157,8 +171,62 @@ export const SeoSettings: GlobalConfig = {
               validate: validateSchemaCode,
               admin: {
                 language: 'json',
-                description: 'Added to every page of the website, e.g. your Organization schema with address, contact points and founders.',
+                description: 'Added to every page of the website, e.g. your Organization schema with address, contact points and founders. Placeholders are not filled in here: use "More schemas" below for page-specific values.',
               },
+            },
+            {
+              name: 'schemaRules',
+              label: 'More schemas',
+              labels: { singular: 'Schema', plural: 'Schemas' },
+              type: 'array',
+              admin: {
+                initCollapsed: true,
+                components: { RowLabel: '/components/admin/SchemaRuleLabel#SchemaRuleLabel' },
+                description:
+                  'Schemas for some pages only, e.g. a Service schema on every service page and a different one on blog posts. Choose content types, page addresses, or both. Placeholders fill in each page’s own values: {{title}}, {{url}}, {{description}}, {{image}}, {{site_name}}, {{site_url}}, {{date_published}}, {{date_modified}}, {{author}} (write them inside quotes).',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'name', label: 'Name', type: 'text', required: true, admin: { width: '60%', placeholder: 'e.g. Service pages – Service schema' } },
+                    { name: 'active', label: 'Switched on', type: 'checkbox', defaultValue: true, admin: { width: '40%', style: { alignSelf: 'flex-end' } } },
+                  ],
+                },
+                {
+                  name: 'contentTypes',
+                  label: 'Content types',
+                  type: 'select',
+                  hasMany: true,
+                  options: SCHEMA_CONTENT_TYPES,
+                  admin: { description: 'Empty: any type (then use the page addresses below).' },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'includePaths',
+                      label: 'Only these addresses',
+                      type: 'textarea',
+                      admin: { width: '50%', placeholder: '/services/*\n/product/flip/', description: 'One per line; * = anything, e.g. /services/* for every service page. Empty: no address limit.' },
+                    },
+                    {
+                      name: 'excludePaths',
+                      label: 'Except these addresses',
+                      type: 'textarea',
+                      admin: { width: '50%', placeholder: '/services/', description: 'One per line. These pages never get this schema.' },
+                    },
+                  ],
+                },
+                {
+                  name: 'code',
+                  label: 'Schema code',
+                  type: 'code',
+                  required: true,
+                  validate: validateSchemaCode,
+                  admin: { language: 'json' },
+                },
+              ],
             },
           ],
         },

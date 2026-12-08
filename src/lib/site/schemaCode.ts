@@ -63,10 +63,26 @@ export function parseSchemaCode(code: string | null | undefined): SchemaCodeResu
   return { blocks }
 }
 
+/**
+ * Placeholders a schema can use, filled in with each page's own values, e.g.
+ *   "name": "{{title}}", "url": "{{url}}"
+ * Write them inside quotes; the values are made safe for JSON.
+ */
+export const SCHEMA_TOKENS = ['title', 'url', 'description', 'image', 'site_name', 'site_url', 'date_published', 'date_modified', 'author'] as const
+export type SchemaTokens = Partial<Record<(typeof SCHEMA_TOKENS)[number], string | null | undefined>>
+
+const TOKEN = /\{\{\s*([a-z_]+)\s*\}\}/g
+
+/** The code with {{placeholders}} replaced (unknown or empty ones become ""). */
+export const fillSchemaTokens = (code: string, values: SchemaTokens): string =>
+  code.replace(TOKEN, (_, name: string) => JSON.stringify(String((values as Record<string, unknown>)[name] ?? '')).slice(1, -1))
+
 /** Payload validate function for a schema code field. */
 export const validateSchemaCode = (value: unknown): string | true => {
   if (typeof value !== 'string' || !value.trim()) return true
-  const { error } = parseSchemaCode(value)
+  const unknown = [...value.matchAll(TOKEN)].map((m) => m[1]).find((n) => !(SCHEMA_TOKENS as readonly string[]).includes(n))
+  if (unknown) return `Unknown placeholder {{${unknown}}}. Use: ${SCHEMA_TOKENS.map((t) => `{{${t}}}`).join(', ')}.`
+  const { error } = parseSchemaCode(fillSchemaTokens(value, {}))
   return error ?? true
 }
 

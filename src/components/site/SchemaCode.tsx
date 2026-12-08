@@ -2,7 +2,8 @@ import React from 'react'
 
 import { jsonLd } from '@/blocks/faq/schema'
 import { getSeoSettings, resolvePath } from '@/lib/site/data'
-import { hasSchemaType, parseSchemaCode } from '@/lib/site/schemaCode'
+import { pathLines, pathMatches } from '@/lib/site/pathMatch'
+import { fillSchemaTokens, hasSchemaType, parseSchemaCode, type SchemaTokens } from '@/lib/site/schemaCode'
 import { absoluteUrl } from '@/lib/site/siteUrl'
 
 /** One <script type="application/ld+json"> per block. */
@@ -60,10 +61,67 @@ export async function SiteSchema() {
   return <Scripts blocks={[...auto, ...own]} />
 }
 
-/** A page's own schema code (its SEO box → Schema code). */
-export function PageSchema({ doc }: { doc: unknown }) {
-  const code = (doc as { meta?: { customSchema?: string | null } | null } | null)?.meta?.customSchema
-  const { blocks } = parseSchemaCode(code)
+type DocLike = {
+  title?: string | null
+  excerpt?: unknown
+  publishedAt?: string | null
+  createdAt?: string | null
+  updatedAt?: string | null
+  featuredImage?: unknown
+  author?: unknown
+  meta?: { title?: string | null; description?: string | null; image?: unknown; customSchema?: string | null } | null
+}
+
+const imageUrl = (m: unknown) => {
+  if (!m || typeof m !== 'object') return null
+  const o = m as { url?: string | null; sizes?: { large?: { url?: string | null } } }
+  const u = o.sizes?.large?.url ?? o.url
+  return u ? absoluteUrl(u) : null
+}
+
+/** A page's values for the schema placeholders ({{title}}, {{url}}…). */
+export async function pageTokens(path: string, doc?: unknown, title?: string | null): Promise<SchemaTokens> {
+  const d = (doc ?? {}) as DocLike
+  const { siteName, defaultDescription } = await getSeoSettings()
+  const author = d.author && typeof d.author === 'object' ? (d.author as { name?: string | null }).name : null
+  return {
+    title: d.title || title || siteName,
+    url: absoluteUrl(path),
+    description: d.meta?.description || (typeof d.excerpt === 'string' ? d.excerpt : null) || defaultDescription,
+    image: imageUrl(d.meta?.image) ?? imageUrl(d.featuredImage),
+    site_name: siteName,
+    site_url: absoluteUrl('/'),
+    date_published: d.publishedAt || d.createdAt,
+    date_modified: d.updatedAt,
+    author: author || siteName,
+  }
+}
+
+/** A page's own schema code (its SEO box → Schema code), placeholders filled in. */
+export async function PageSchema({ doc, path }: { doc: unknown; path?: string }) {
+  const code = (doc as DocLike | null)?.meta?.customSchema
+  if (!code?.trim()) return null
+  const filled = path ? fillSchemaTokens(code, await pageTokens(path, doc)) : code
+  const { blocks } = parseSchemaCode(filled)
+  return blocks.length ? <Scripts blocks={blocks} /> : null
+}
+
+/**
+ * Plugins → SEO Settings → Schema → More schemas: each switched-on schema whose content types and
+ * addresses match this page, with the page's values in its placeholders.
+ * kind: a content type (pages, posts…), "archive", "author" or "home".
+ */
+export async function RuleSchemas({ kind, path, doc, title }: { kind: string; path: string; doc?: unknown; title?: string | null }) {
+  const { schemaRules } = await getSeoSettings()
+  const matching = schemaRules.filter((r) => {
+    if (r.contentTypes.length && !r.contentTypes.includes(kind)) return false
+    const include = pathLines(r.includePaths)
+    if (include.length && !include.some((p) => pathMatches(path, p))) return false
+    return !pathLines(r.excludePaths).some((p) => pathMatches(path, p))
+  })
+  if (!matching.length) return null
+  const tokens = await pageTokens(path, doc, title)
+  const blocks = matching.flatMap((r) => parseSchemaCode(fillSchemaTokens(r.code, tokens)).blocks)
   return blocks.length ? <Scripts blocks={blocks} /> : null
 }
 

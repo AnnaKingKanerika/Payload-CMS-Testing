@@ -83,6 +83,7 @@ import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 }
 import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { PermalinkTags as PermalinkTags_78a3105ce1e9641cf9d8676497d7351b } from '../../../components/admin/PermalinkTags'
+import { SchemaRuleLabel as SchemaRuleLabel_16663b1998b51d449dd436cdc9800712 } from '../../../components/admin/SchemaRuleLabel'
 import { EmailStatus as EmailStatus_47be40a91f121d50de31bcbd5d92966a } from '../../../components/admin/EmailStatus'
 import { SmtpPasswordField as SmtpPasswordField_b02a72706294e8eb512a56ce84dba43b } from '../../../components/admin/SmtpPasswordField'
 import { RecaptchaStatus as RecaptchaStatus_e3b5e8acdbcb7a9d791c4b996d8aa90c } from '../../../components/admin/RecaptchaStatus'
@@ -186,6 +187,7 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ImportPreview": ImportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
   "/components/admin/PermalinkTags#PermalinkTags": PermalinkTags_78a3105ce1e9641cf9d8676497d7351b,
+  "/components/admin/SchemaRuleLabel#SchemaRuleLabel": SchemaRuleLabel_16663b1998b51d449dd436cdc9800712,
   "/components/admin/EmailStatus#EmailStatus": EmailStatus_47be40a91f121d50de31bcbd5d92966a,
   "/components/admin/SmtpPasswordField#SmtpPasswordField": SmtpPasswordField_b02a72706294e8eb512a56ce84dba43b,
   "/components/admin/RecaptchaStatus#RecaptchaStatus": RecaptchaStatus_e3b5e8acdbcb7a9d791c4b996d8aa90c,

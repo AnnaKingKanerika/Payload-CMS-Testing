@@ -3,23 +3,14 @@
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
+import { pathMatches } from '@/lib/site/pathMatch'
+
 export type SiteSnippet = {
   id: string
   code: string
   location: 'head' | 'body_start' | 'body_end'
   showOn: 'all' | 'include' | 'exclude'
   paths: string[]
-}
-
-const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`)
-
-/** "/services/*" → any address under /services/; otherwise the exact address (trailing slash optional). */
-const pathMatches = (path: string, rule: string) => {
-  if (rule.includes('*')) {
-    const re = new RegExp(`^${rule.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`)
-    return re.test(path) || re.test(withSlash(path))
-  }
-  return withSlash(path) === withSlash(rule)
 }
 
 const showsOn = (s: SiteSnippet, path: string) =>

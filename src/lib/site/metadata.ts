@@ -34,6 +34,8 @@ export type SiteSeo = {
   autoSchema: boolean
   /** Site-wide schema code (Schema tab), as typed. */
   siteSchema: string | null
+  /** More schemas (Schema tab): switched on, with their conditions. */
+  schemaRules: { name: string; code: string; contentTypes: string[]; includePaths: string | null; excludePaths: string | null }[]
   /** robots.txt rules (Robots.txt tab); empty: the default rules. */
   robotsTxt: string | null
   /** llms.txt text (llms.txt tab); empty: the default text. */
