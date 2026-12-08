@@ -14,7 +14,7 @@ type Props = TextFieldClientProps & {
 /**
  * A secret box that is always empty: what is typed is saved encrypted (the field's beforeChange
  * hook) and never sent back to the browser. Left empty, the saved value is kept.
- * Used for Settings → Email → SMTP password and Payload Form → reCAPTCHA → Secret key.
+ * Used for Settings → Email SMTP → SMTP password and Payload Form → reCAPTCHA → Secret key.
  */
 export const SmtpPasswordField = ({ field, path, savedFlag = 'hasPassword', emptyHint, savedHint }: Props) => {
   const { value, setValue } = useField<string>({ path })

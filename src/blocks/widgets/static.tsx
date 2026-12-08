@@ -109,7 +109,7 @@ export function ShortcodePreview({ code }: { code?: string | null }) {
   if (!c) return <p className="kb-widget-empty">Type a shortcode with “Edit”, e.g. [webinar_speakers].</p>
   const known =
     KNOWN_SHORTCODES[c.toLowerCase()] ??
-    (/^\[youtube-feed\s+(id|feed)\s*=\s*["']?\d+["']?\s*\]$/i.test(c) ? 'A YouTube feed (Plugins → YouTube Feeds) shows here.' : undefined)
+    (/^\[youtube-feed\s+(id|feed)\s*=\s*["']?\d+["']?\s*\]$/i.test(c) ? 'A YouTube feed (Tools → YouTube Playlists) shows here.' : undefined)
   return (
     <div className={`kb-w-shortcode${known ? '' : ' kb-w-shortcode--unknown'}`}>
       <code>{c}</code>

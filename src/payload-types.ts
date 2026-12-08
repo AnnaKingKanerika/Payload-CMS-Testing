@@ -707,7 +707,7 @@ export interface ReuseTemplate {
       heading?: string | null;
       channel?: string | null;
       /**
-       * Its videos, layout and "View More" come from Plugins → YouTube Feeds. Chosen: the videos below are not shown.
+       * Its videos, layout and "View More" come from Tools → YouTube Playlists. Chosen: the videos below are not shown.
        */
       feed?: (number | null) | YoutubeFeed;
       items?:
@@ -794,7 +794,7 @@ export interface ReuseTemplate {
     };
     videoTabs?: {
       /**
-       * One YouTube feed per tab, in this order; the first is open when the page loads. Feeds are set up in Plugins → YouTube Feeds.
+       * One YouTube feed per tab, in this order; the first is open when the page loads. Feeds are set up in Tools → YouTube Playlists.
        */
       tabs?:
         | {
@@ -1186,7 +1186,7 @@ export interface Post {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -1407,7 +1407,7 @@ export interface Page {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -2358,7 +2358,7 @@ export interface CaseStudy {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -2443,7 +2443,7 @@ export interface Checklist {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -2523,7 +2523,7 @@ export interface DataSheet {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -2599,7 +2599,7 @@ export interface PillarPage {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -2722,7 +2722,7 @@ export interface Webinar {
      */
     schemaType?: string | null;
     /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
      */
     customSchema?: string | null;
   };
@@ -3219,7 +3219,7 @@ export interface Form {
     url?: string | null;
   };
   /**
-   * Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email.
+   * Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email SMTP.
    */
   emails?:
     | {

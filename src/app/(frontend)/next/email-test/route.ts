@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import { getSmtpConfig, smtpStatus, verifySmtp } from '@/lib/email/adapter'
 
 /**
- * Settings → Email (src/components/admin/EmailStatus):
+ * Settings → Email SMTP (src/components/admin/EmailStatus):
  *   GET                      → is the mail server set up (host, masked login, From; never the password)
  *   POST                     → sends a test email to the logged-in user
  *   POST {"action":"verify"} → connects and logs in to the mail server, sends nothing

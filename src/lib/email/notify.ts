@@ -99,7 +99,7 @@ export async function logAction(req: PayloadRequest, id: number | string, curren
 }
 
 /**
- * After a new form submission (Payload Form → Submissions): emails the people in Settings → Email,
+ * After a new form submission (Payload Form → Submissions): emails the people in Settings → Email SMTP,
  * unless the form has its own emails (Form Builder sends those itself) or notifications are off.
  * A failed email never fails the submission: it is logged instead.
  */
@@ -122,11 +122,11 @@ export const notifyOnSubmission: CollectionAfterChangeHook = async ({ doc, opera
       .map((s) => s.trim())
       .filter(Boolean)
     if (settings.notifyOnSubmission === false) {
-      await log('skipped', 'Not sent: notifications are off in Settings → Email.')
+      await log('skipped', 'Not sent: notifications are off in Settings → Email SMTP.')
       return doc
     }
     if (!to.length) {
-      await log('skipped', 'Not sent: no recipients in Settings → Email.')
+      await log('skipped', 'Not sent: no recipients in Settings → Email SMTP.')
       return doc
     }
 

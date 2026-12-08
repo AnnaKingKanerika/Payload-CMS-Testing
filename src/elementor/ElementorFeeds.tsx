@@ -15,7 +15,7 @@ export type ElementorFeedData = {
 
 /**
  * YouTube feeds in a page migrated from Elementor: Smash Balloon's [youtube-feed feed=N] is drawn
- * by Plugins → YouTube Feeds (videos read on the server, src/elementor/ElementorContent.tsx) into
+ * by Tools → YouTube Playlists (videos read on the server, src/elementor/ElementorContent.tsx) into
  * the place the shortcode had (<div data-kc-ytfeed="N">, see youtubeFeedPlaceholders).
  */
 export function ElementorFeeds({ feeds }: { feeds: ElementorFeedData[] }) {

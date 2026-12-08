@@ -7,7 +7,7 @@ import type { Field, Tab } from 'payload'
  *             In Person) with webinar cards grouped by Webinar Status.
  * - glossary: Glossary: banner, A–Z letter bar and one collapsible list of terms per letter.
  * - sidebar:  Knowledge Hub (and other archives): two-column cards with a Tags / Categories sidebar.
- * - videos:   Videos ("Video Hub"): banner, then one tab per YouTube feed (Plugins → YouTube Feeds).
+ * - videos:   Videos ("Video Hub"): banner, then one tab per YouTube feed (Tools → YouTube Playlists).
  */
 export const LISTING_LAYOUTS = [
   { label: 'Card grid (filters, numbered pages)', value: 'grid' },
@@ -156,7 +156,7 @@ const videoTabsFields: Field[] = [
     admin: {
       initCollapsed: true,
       components: rowLabel,
-      description: 'One YouTube feed per tab, in this order; the first is open when the page loads. Feeds are set up in Plugins → YouTube Feeds.',
+      description: 'One YouTube feed per tab, in this order; the first is open when the page loads. Feeds are set up in Tools → YouTube Playlists.',
     },
     fields: [
       {

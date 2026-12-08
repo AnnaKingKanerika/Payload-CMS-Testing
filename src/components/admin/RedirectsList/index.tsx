@@ -8,7 +8,7 @@ const PER_PAGE = 25
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
 /**
- * Plugins → Redirects, laid out like WordPress's Redirection plugin: search, bulk delete, filters
+ * Tools → Redirects, laid out like WordPress's Redirection plugin: search, bulk delete, filters
  * (match type, code), and per row the Old URL with the New URL below it, Match Type, Action Type and
  * Code. Queries run with the logged-in user's access.
  */

@@ -31,7 +31,7 @@ const unblockEmbeds = (html: string) =>
 
 /**
  * Smash Balloon feeds kept as WordPress rendered them ([youtube-feed feed=N]): hidden, with a
- * <div data-kc-ytfeed="N"> before each, where ElementorFeeds draws the feed from Plugins → YouTube Feeds.
+ * <div data-kc-ytfeed="N"> before each, where ElementorFeeds draws the feed from Tools → YouTube Playlists.
  */
 const youtubeFeedPlaceholders = (html: string) =>
   html.includes('sb_youtube')

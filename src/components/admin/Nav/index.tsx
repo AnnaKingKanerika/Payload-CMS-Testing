@@ -101,8 +101,9 @@ export async function Nav(props: NavProps) {
     user
       ? {
           kind: 'link',
-          id: `nav-view${cfg.viewPath.replace(/W+/g, '-')}`,
+          id: `nav-view${cfg.viewPath.replace(/\W+/g, '-')}`,
           label: cfg.label,
+          icon: cfg.icon,
           href: formatAdminURL({ adminRoute, path: cfg.viewPath as `/${string}` }),
           match: 'exact',
         }
@@ -123,7 +124,7 @@ export async function Nav(props: NavProps) {
         if ('parent' in item) {
           const children = item.children.map(resolveLink).filter((c): c is NavLink => Boolean(c))
           if (!children.length) return null
-          return { kind: 'parent', id: item.parent, label: item.label, children }
+          return { kind: 'parent', id: item.parent, label: item.label, icon: item.icon, children }
         }
         return resolveLink(item)
       })

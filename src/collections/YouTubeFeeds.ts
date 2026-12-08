@@ -8,7 +8,7 @@ import { colorField } from '../blocks/fields'
 import { parseSource, resolveHandle } from '../lib/youtube/feed'
 
 /**
- * Plugins → YouTube Feeds, like Smash Balloon's "Feeds for YouTube" (and the WordPress plugin
+ * Tools → YouTube Playlists, like Smash Balloon's "Feeds for YouTube" (and the WordPress plugin
  * yt-playlist-manager): a playlist or channel shown as a grid, carousel or list of videos that play
  * in a popup. One feed is set up here and shown anywhere with the "YouTube Feed" block or the
  * shortcode [youtube-feed id=…] (WordPress's [youtube-feed feed=…] works too, via "WordPress feed
@@ -69,9 +69,9 @@ const num = (name: string, label: string, defaultValue: number, min: number, max
 
 export const YouTubeFeeds: CollectionConfig = {
   slug: 'youtube-feeds',
-  labels: { singular: 'YouTube Feed', plural: 'YouTube Feeds' },
+  labels: { singular: 'YouTube Playlist', plural: 'YouTube Playlists' },
   admin: {
-    group: 'Plugins',
+    group: 'Tools',
     useAsTitle: 'name',
     defaultColumns: ['name', 'source', 'layout', 'wpFeedId', 'updatedAt'],
     description:

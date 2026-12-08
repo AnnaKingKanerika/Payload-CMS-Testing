@@ -27,8 +27,21 @@ $kc-nav-line-height: 30px;
   line-height: $kc-nav-line-height;
 }
 
-.kc-nav__dashboard {
+.kc-nav__dashboard,
+.kc-nav__with-icon {
   gap: 8px;
+}
+
+// Icon + label of a submenu toggle (Posts, Settings, Tools…).
+.kc-nav__parent-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Submenu links line up under the label, not under the icon.
+.nav .kc-nav__parent .kc-nav__submenu-inner {
+  margin-inline-start: 9px;
 }
 
 .kc-nav__icon {

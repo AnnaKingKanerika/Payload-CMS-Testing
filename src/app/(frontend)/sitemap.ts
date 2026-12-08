@@ -10,7 +10,7 @@ export const revalidate = 3600
 /**
  * /sitemap.xml: the home page, every published post, page, case study, resource and webinar (not
  * those set to noindex in their SEO box), and the category listing pages. Empty while
- * "Discourage search engines" is on in Plugins → SEO Settings.
+ * "Discourage search engines" is on in Settings → General.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if ((await getSeoSettings()).noindexSite) return []

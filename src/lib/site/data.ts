@@ -252,7 +252,7 @@ export const resolvePath = cache(async (segments: string[]): Promise<Resolved> =
     }
   }
 
-  // 6. Redirect rules (Plugins → Redirects). Normally the proxy already served them (and counted the
+  // 6. Redirect rules (Tools → Redirects). Normally the proxy already served them (and counted the
   // hit); this is the fallback when its rule set could not be loaded, and for file-like addresses.
   const redirect = await findRedirect(path, linker)
   if (redirect) return redirect
@@ -580,7 +580,7 @@ export const getUpcomingWebinar = cache(async (): Promise<Webinar | null> => {
   return (found.docs as Webinar[]).find((w) => ids.every((id) => has(w, id))) ?? null
 })
 
-/** SEO plugin settings (Plugins → SEO Settings), with defaults for empty values. */
+/** SEO plugin settings (Tools → Payload SEO), with defaults for empty values. */
 export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
   const payload = await getPayloadClient()
   const [s, general] = await Promise.all([

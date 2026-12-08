@@ -13,7 +13,7 @@ export const AdditionalCss: GlobalConfig = {
   slug: ADDITIONAL_CSS_SLUG,
   label: 'Additional CSS',
   admin: {
-    group: 'Appearance',
+    group: 'Tools',
     description:
       'CSS added to every page of the site, after all other styles (like WordPress → Customize → Additional CSS). Changes show on the next page load. Earlier versions are in the Versions tab.',
   },

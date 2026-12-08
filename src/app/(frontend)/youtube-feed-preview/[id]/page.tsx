@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'YouTube feed preview', robots: { index: false, follow: false } }
 
 /**
- * A YouTube feed as visitors see it, for the admin (Plugins → YouTube Feeds → a feed → Live Preview).
+ * A YouTube feed as visitors see it, for the admin (Tools → YouTube Playlists → a feed → Live Preview).
  * Layout and text settings follow the editor as they type; a new playlist or channel shows after Save.
  */
 export default async function YouTubeFeedPreviewPage({ params }: { params: Promise<{ id: string }> }) {

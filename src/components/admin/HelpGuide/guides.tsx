@@ -38,7 +38,7 @@ export const GUIDES: Record<string, { title: string; body: React.ReactNode }> = 
             <li>
               <strong>Emails</strong> (optional): emails for this form only, e.g. to a team or a confirmation to the visitor. Use answers with{' '}
               <code>{'{{fieldName}}'}</code>; <code>{'{{*:table}}'}</code> puts all answers in a table. Left empty: the standard notification of{' '}
-              <a href="/admin/globals/email-settings">Settings → Email</a> is sent.
+              <a href="/admin/globals/email-settings">Settings → Email SMTP</a> is sent.
             </li>
             <li>
               <strong>Save</strong>.
@@ -70,7 +70,7 @@ export const GUIDES: Record<string, { title: string; body: React.ReactNode }> = 
               one for all fields and the campaign tracking (UTM / GCLID). Filter by form.
             </li>
             <li>
-              Email notifications: recipients in <a href="/admin/globals/email-settings">Settings → Email</a> (once the mail server is
+              Email notifications: recipients in <a href="/admin/globals/email-settings">Settings → Email SMTP</a> (once the mail server is
               connected).
             </li>
             <li>
@@ -112,7 +112,7 @@ export const GUIDES: Record<string, { title: string; body: React.ReactNode }> = 
             <span>2</span> Add a redirect
           </h3>
           <p>
-            <a href="/admin/collections/redirects/create">Plugins → Redirects → Create New</a>
+            <a href="/admin/collections/redirects/create">Tools → Redirects → Create New</a>
           </p>
           <ol>
             <li>

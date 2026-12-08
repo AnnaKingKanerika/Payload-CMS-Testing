@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * A YouTube feed on the website (Plugins → YouTube Feeds), like Smash Balloon's: grid, carousel,
+ * A YouTube feed on the website (Tools → YouTube Playlists), like Smash Balloon's: grid, carousel,
  * list or gallery of videos, played in a popup, in place or on YouTube. The videos come from the
  * server (src/lib/youtube/feed.ts), so titles are in the page's HTML for search engines; the player
  * (youtube-nocookie.com) only loads when a video is clicked.

@@ -5,13 +5,13 @@ import { editorsOnly, isAdminField, loggedIn } from '../access'
 export const EMAIL_SETTINGS_SLUG = 'email-settings'
 
 /**
- * Settings → Email: the mail server the site sends with (administrators only; the password is
+ * Settings → Email SMTP: the mail server the site sends with (administrators only; the password is
  * stored encrypted and never shown again), who is told about new form submissions, and a status
  * box that checks the connection and sends a test email. See src/lib/email/adapter.ts.
  */
 export const EmailSettings: GlobalConfig = {
   slug: EMAIL_SETTINGS_SLUG,
-  label: 'Email',
+  label: 'Email SMTP',
   admin: {
     group: 'Settings',
     description: 'The mail server the website sends from, and who gets form notification emails.',

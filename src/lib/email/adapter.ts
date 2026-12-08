@@ -7,7 +7,7 @@ import { EMAIL_SETTINGS_SLUG } from '../../globals/EmailSettings'
 /**
  * Outgoing email over SMTP (password resets, form notifications, Form Builder emails).
  *
- * The mail server is set in Settings → Email → Mail server (SMTP) (administrators only; the
+ * The mail server is set in Settings → Email SMTP → Mail server (SMTP) (administrators only; the
  * password is stored encrypted with PAYLOAD_SECRET and never shown again). It is read each time an
  * email is sent, so a change works straight away, without a new deploy. When no server is filled
  * in there, the environment variables are used instead:
@@ -18,7 +18,7 @@ import { EMAIL_SETTINGS_SLUG } from '../../globals/EmailSettings'
 
 export type SmtpSecurity = 'starttls' | 'ssl' | 'none'
 
-/** Settings → Email → Mail server (SMTP), as stored. */
+/** Settings → Email SMTP → Mail server (SMTP), as stored. */
 export type StoredSmtp = {
   host?: string | null
   port?: number | null
@@ -58,7 +58,7 @@ function fromEnv(): SmtpConfig | null {
   }
 }
 
-/** The mail server to use now: Settings → Email when a server is filled in there, else the environment. */
+/** The mail server to use now: Settings → Email SMTP when a server is filled in there, else the environment. */
 export async function getSmtpConfig(payload: Payload): Promise<SmtpConfig | null> {
   const settings = (await payload
     .findGlobal({ slug: EMAIL_SETTINGS_SLUG as never, depth: 0, overrideAccess: true, showHiddenFields: true })
@@ -71,7 +71,7 @@ export async function getSmtpConfig(payload: Payload): Promise<SmtpConfig | null
         pass = payload.decrypt(s.passwordEncrypted)
       } catch {
         // Saved with another PAYLOAD_SECRET: treated as no password (the admin re-enters it).
-        payload.logger.error('Settings → Email: the saved SMTP password could not be read; enter it again.')
+        payload.logger.error('Settings → Email SMTP: the saved SMTP password could not be read; enter it again.')
       }
     }
     const fromAddress = s.fromAddress?.trim() || process.env.EMAIL_FROM_ADDRESS || s.username?.trim() || ''
@@ -119,7 +119,7 @@ function transport(c: SmtpConfig) {
   })
 }
 
-/** Connects and logs in without sending anything (Settings → Email "Check connection"). */
+/** Connects and logs in without sending anything (Settings → Email SMTP "Check connection"). */
 export async function verifySmtp(payload: Payload): Promise<{ ok: true } | { ok: false; error: string }> {
   const c = await getSmtpConfig(payload)
   if (!c) return { ok: false, error: 'The mail server is not set up.' }
@@ -145,7 +145,7 @@ export const emailAdapter = (): EmailAdapter => ({ payload }) => ({
   sendEmail: async (message: SendEmailOptions) => {
     const c = await getSmtpConfig(payload)
     if (!c) {
-      payload.logger.info({ msg: 'Email not sent: no mail server set up (Settings → Email)', to: message.to, subject: message.subject })
+      payload.logger.info({ msg: 'Email not sent: no mail server set up (Settings → Email SMTP)', to: message.to, subject: message.subject })
       return { skipped: true }
     }
     const from = message.from && !String(message.from).includes(PLACEHOLDER_FROM) ? message.from : `"${c.fromName.replace(/"/g, '')}" <${c.fromAddress}>`

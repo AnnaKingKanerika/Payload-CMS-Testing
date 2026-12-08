@@ -319,7 +319,7 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
     ],
   },
   {
-    // Plugins → YouTube Feeds (like Smash Balloon): a playlist or channel as a grid, carousel, list
+    // Tools → YouTube Playlists (like Smash Balloon): a playlist or channel as a grid, carousel, list
     // or gallery. The feed's look is set on the feed, so every page using it stays the same.
     kind: 'block',
     slug: 'youtubeFeed',
@@ -335,7 +335,7 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
         type: 'relationship',
         relationTo: 'youtube-feeds',
         required: true,
-        admin: { description: 'Set feeds up (playlist, layout, colours) in Plugins → YouTube Feeds.' },
+        admin: { description: 'Set feeds up (playlist, layout, colours) in Tools → YouTube Playlists.' },
       },
     ],
   },

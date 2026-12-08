@@ -46,7 +46,7 @@ const baseMetadata: Metadata = {
   },
 }
 
-/** The site's metadata, with the search engines' verification tags (Plugins → SEO Settings → Webmaster Tools). */
+/** The site's metadata, with the search engines' verification tags (Tools → Payload SEO → Webmaster Tools). */
 export async function generateMetadata(): Promise<Metadata> {
   const { verification: v } = await getSeoSettings()
   const other: Record<string, string> = {}
@@ -76,11 +76,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <BackToTop />
-        {/* Plugins → SEO Settings → Schema: Organization / WebSite and the site-wide schema code. */}
+        {/* Tools → Payload SEO → Schema: Organization / WebSite and the site-wide schema code. */}
         <SiteSchema />
         {/* Manage → Popups: opened by links or by themselves; content loaded when one opens. */}
         <PopupHost />
-        {/* Manage → Custom Code: snippets for the page shown (Elementor → Custom Code). */}
+        {/* Tools → Custom Codes: snippets for the page shown (Elementor → Custom Code). */}
         <CustomCodeHost />
         {/* Appearance > Additional CSS: last, so it overrides every other style. */}
         <AdditionalCss />

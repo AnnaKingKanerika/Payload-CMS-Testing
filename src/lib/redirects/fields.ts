@@ -24,7 +24,7 @@ export const revalidateAfterDelete: CollectionAfterDeleteHook = ({ doc }) => {
 }
 
 /**
- * Redirects (Plugins → Redirects): "Old URL" / "New URL" wording, the computed "New URL" column, the
+ * Redirects (Tools → Redirects): "Old URL" / "New URL" wording, the computed "New URL" column, the
  * URL summary box and the help popup. Used by the Redirects plugin config in payload.config.ts.
  */
 

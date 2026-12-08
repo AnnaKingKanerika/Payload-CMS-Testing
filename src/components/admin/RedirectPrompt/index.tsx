@@ -129,7 +129,7 @@ export function RedirectPrompt() {
             No, thanks
           </button>
         </div>
-        <p className="kc-redirect-prompt__hint">You can edit or remove it later in Plugins → Redirects.</p>
+        <p className="kc-redirect-prompt__hint">You can edit or remove it later in Tools → Redirects.</p>
       </div>
     </div>,
     document.body,

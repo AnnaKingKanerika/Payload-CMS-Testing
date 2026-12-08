@@ -6,7 +6,7 @@ import { getPayloadClient } from '@/lib/site/data'
 import { CustomCodeRunner, type SiteSnippet } from './CustomCodeRunner'
 
 /**
- * Manage → Custom Code: the switched-on snippets, handed to the browser, which adds each one to the
+ * Tools → Custom Codes: the switched-on snippets, handed to the browser, which adds each one to the
  * pages it is set to show on (src/components/site/customCode/CustomCodeRunner.tsx).
  */
 export async function CustomCodeHost() {

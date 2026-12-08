@@ -67,7 +67,7 @@ function inject(s: SiteSnippet): Node[] {
   return added
 }
 
-/** Manage → Custom Code in the browser: adds the snippets for the page shown, again after each page change. */
+/** Tools → Custom Codes in the browser: adds the snippets for the page shown, again after each page change. */
 export function CustomCodeRunner({ snippets }: { snippets: SiteSnippet[] }) {
   const pathname = usePathname()
   useEffect(() => {

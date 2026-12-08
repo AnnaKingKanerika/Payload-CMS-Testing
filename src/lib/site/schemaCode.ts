@@ -1,5 +1,5 @@
 /**
- * Schema code typed in the CMS (Plugins → SEO Settings → Schema, and each page's SEO box): JSON-LD
+ * Schema code typed in the CMS (Tools → Payload SEO → Schema, and each page's SEO box): JSON-LD
  * pasted as it comes from a schema generator. Accepted forms:
  *   - one or more <script type="application/ld+json">…</script> blocks
  *   - plain JSON: one object, an array, or several objects one after another

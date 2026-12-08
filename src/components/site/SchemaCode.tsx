@@ -16,7 +16,7 @@ const Scripts = ({ blocks }: { blocks: unknown[] }) => (
 )
 
 /**
- * Every page's structured data from Plugins → SEO Settings → Schema: the site-wide schema code, and
+ * Every page's structured data from Tools → Payload SEO → Schema: the site-wide schema code, and
  * (switch on) Yoast-style Organization + WebSite markup. The Organization is left out when the
  * site-wide code has its own, so the company is never described twice.
  */
@@ -107,7 +107,7 @@ export async function PageSchema({ doc, path }: { doc: unknown; path?: string })
 }
 
 /**
- * Plugins → SEO Settings → Schema → More schemas: each switched-on schema whose content types and
+ * Tools → Payload SEO → Schema → More schemas: each switched-on schema whose content types and
  * addresses match this page, with the page's values in its placeholders.
  * kind: a content type (pages, posts…), "archive", "author" or "home".
  */

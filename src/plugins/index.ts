@@ -10,13 +10,13 @@ import { notifyOnSubmission } from '../lib/email/notify'
 import { trackingField } from '../fields/tracking'
 
 /**
- * Payload's official plugins, set up for the Kanerika CMS. They all appear in the admin under
- * Plugins (src/components/admin/Nav/menu.ts); Plugins → Installed Plugins lists them.
+ * Payload's official plugins, set up for the Kanerika CMS. Their screens sit in the sidebar under
+ * Settings (Import, Export) and Tools (src/components/admin/Nav/menu.ts); Payload Plugins lists them.
  * SEO and Redirects are configured in payload.config.ts (they existed before this file).
  */
 
-/** Admin group of every plugin screen. */
-export const PLUGINS_GROUP = 'Plugins'
+/** Admin group of the Import and Export screens (sidebar: Settings → Import, Export). */
+export const PLUGINS_GROUP = 'Settings'
 
 /** Admin group of the forms (sidebar: Payload Form → All Forms, Create a Form, Submissions). */
 export const FORMS_GROUP = 'Payload Form'
@@ -191,7 +191,7 @@ const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
         admin: {
           ...f.admin,
           description:
-            'Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email.',
+            'Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email SMTP.',
           components: { ...f.admin?.components, RowLabel: '/components/admin/FormFieldLabel#EmailRowLabel' },
         },
         fields: relabelEmailFields(f.fields),
@@ -373,7 +373,7 @@ const formBuilderBase = formBuilderPlugin({
       { name: 'kcSubmission', type: 'ui', admin: { components: { Field: '/components/admin/SubmissionView#SubmissionView' } } },
       ...[...defaultFields.map(optionalForm), ...entryFields, actionsLogField].map(notInEditView),
     ],
-    // Settings → Email: notification of every new submission (forms without their own emails).
+    // Settings → Email SMTP: notification of every new submission (forms without their own emails).
     // Website submits: reCAPTCHA check (forms with it on), then page, page URL and date / time added
     // to the answers (src/lib/forms/submissionChecks.ts).
     hooks: { beforeValidate: [checkRecaptcha, checkHoneypotAndEmail], beforeChange: [addSubmissionDetails, fillFormName, fillNameAndEmail], afterChange: [notifyOnSubmission] },

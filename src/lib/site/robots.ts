@@ -1,5 +1,5 @@
 /**
- * robots.txt as edited in Plugins → SEO Settings → Robots.txt. Until it is edited there, the site
+ * robots.txt as edited in Tools → Payload SEO → Robots.txt. Until it is edited there, the site
  * serves DEFAULT_ROBOTS_TXT: kanerika.com's own file (WordPress, Dec 2026) with the new site's
  * system folders (/admin/, /api/, /next/) added. {{sitemap}} becomes the sitemap's full address.
  */

@@ -23,10 +23,10 @@ const validatePaths = (value: unknown, { siblingData }: { siblingData?: { showOn
  */
 export const CustomCode: CollectionConfig = {
   slug: CUSTOM_CODE_SLUG,
-  labels: { singular: 'Custom Code', plural: 'Custom Code' },
+  labels: { singular: 'Custom Code', plural: 'Custom Codes' },
   admin: {
     useAsTitle: 'title',
-    group: 'Manage',
+    group: 'Tools',
     defaultColumns: ['title', 'active', 'location', 'showOn', 'priority', 'updatedAt'],
     description:
       'Code added to the website (like Elementor → Custom Code): tracking tags, chat widgets, small scripts and styles. Only switched-on snippets run. Changes show on the next page load.',

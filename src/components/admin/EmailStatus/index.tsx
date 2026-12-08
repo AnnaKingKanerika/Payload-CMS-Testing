@@ -19,7 +19,7 @@ type Status = {
 const SECURITY: Record<string, string> = { starttls: 'STARTTLS', ssl: 'SSL / TLS', none: 'None' }
 
 /**
- * Settings → Email: which mail server is in use (Mail server fields below, or Vercel's environment
+ * Settings → Email SMTP: which mail server is in use (Mail server fields below, or Vercel's environment
  * variables), a "Check connection" button (logs in, sends nothing) and a "Send test email" button
  * that sends a message to the logged-in user (src/app/(frontend)/next/email-test).
  */

@@ -61,16 +61,16 @@ const verification = (name: string, label: string, description: string, defaultV
 })
 
 /**
- * SEO plugin settings (Plugins → SEO Settings), like Yoast's "Search Appearance": the site name and
+ * SEO plugin settings (Tools → Payload SEO), like Yoast's "Search Appearance": the site name and
  * separator in every page title, the fallback description and share image, the X (Twitter) handle,
  * and a switch that hides the whole site from search engines (for a test site).
  * Per-page values are in each page's SEO box; these are only the defaults.
  */
 export const SeoSettings: GlobalConfig = {
   slug: SEO_SETTINGS_SLUG,
-  label: 'SEO Settings',
+  label: 'Payload SEO',
   admin: {
-    group: 'Plugins',
+    group: 'Tools',
     description: 'Site-wide SEO defaults. Each post or page can override them in its own SEO box.',
   },
   access: { read: () => true, update: editorsOrSEO },
@@ -272,6 +272,9 @@ export const SeoSettings: GlobalConfig = {
         {
           label: 'Webmaster Tools',
           description: 'Verification codes from search engines and other services. Paste the code, or the whole <meta> tag (only the code is kept).',
+          // Hidden for now (not needed before go-live, 9 Dec 2026). The values are kept and still
+          // added to the website (Pinterest's default keeps kanerika.com verified); delete this line to show the tab again.
+          admin: { condition: () => false },
           fields: [
             {
               type: 'row',

@@ -4,6 +4,23 @@
  * here still shows up, in its admin.group, so new collections never disappear from the nav.
  */
 
+/** Icons of the top-level sidebar entries (drawn in NavIcons.tsx). */
+export type NavIconName =
+  | 'posts'
+  | 'pages'
+  | 'caseStudies'
+  | 'checklists'
+  | 'dataSheets'
+  | 'pillarPages'
+  | 'webinars'
+  | 'templates'
+  | 'forms'
+  | 'media'
+  | 'users'
+  | 'settings'
+  | 'plugins'
+  | 'tools'
+
 export type MenuLinkConfig = {
   collection: string
   /** 'list' opens the collection list (default), 'create' opens a new document. */
@@ -30,12 +47,16 @@ export type MenuGlobalConfig = {
 export type MenuViewConfig = {
   viewPath: string
   label: string
+  /** Icon when the link stands on its own in the sidebar (NavIcons.tsx). */
+  icon?: NavIconName
 }
 
 export type MenuParentConfig = {
   /** Stable key, used to remember whether the submenu is open. */
   parent: string
   label: string
+  /** Icon before the label (NavIcons.tsx). */
+  icon?: NavIconName
   children: Array<MenuLinkConfig | MenuUserLinkConfig | MenuGlobalConfig | MenuViewConfig>
 }
 
@@ -49,9 +70,10 @@ export type MenuGroupConfig = {
 }
 
 /** A custom post type's submenu: "All {plural}" and "Create {singular}". */
-const postType = (collection: string, plural: string, singular: string): MenuParentConfig => ({
+const postType = (collection: string, plural: string, singular: string, icon: NavIconName): MenuParentConfig => ({
   parent: collection,
   label: plural,
+  icon,
   children: [
     { collection, label: `All ${plural}` },
     { collection, view: 'create', label: `Create ${singular}` },
@@ -67,6 +89,7 @@ export const navMenu: MenuGroupConfig[] = [
       {
         parent: 'posts',
         label: 'Posts',
+        icon: 'posts',
         children: [
           { collection: 'posts', label: 'All Posts' },
           { collection: 'posts', view: 'create', label: 'Create Post' },
@@ -80,18 +103,20 @@ export const navMenu: MenuGroupConfig[] = [
       {
         parent: 'pages',
         label: 'Pages',
+        icon: 'pages',
         children: [
           { collection: 'pages', label: 'All Pages' },
           { collection: 'pages', view: 'create', label: 'Add Page' },
         ],
       },
-      postType('case-studies', 'Case Studies', 'Case Study'),
-      postType('checklists', 'Checklists', 'Checklist'),
-      postType('data-sheets', 'Data Sheets', 'Data Sheet'),
-      postType('pillar-pages', 'Pillar Pages', 'Pillar Page'),
+      postType('case-studies', 'Case Studies', 'Case Study', 'caseStudies'),
+      postType('checklists', 'Checklists', 'Checklist', 'checklists'),
+      postType('data-sheets', 'Data Sheets', 'Data Sheet', 'dataSheets'),
+      postType('pillar-pages', 'Pillar Pages', 'Pillar Page', 'pillarPages'),
       {
         parent: 'webinars',
         label: 'Webinars',
+        icon: 'webinars',
         children: [
           { collection: 'webinars', label: 'All Webinars' },
           { collection: 'webinars', view: 'create', label: 'Add Webinar' },
@@ -109,6 +134,7 @@ export const navMenu: MenuGroupConfig[] = [
         // @reuseTemplates: header, footer and other parts shared by every page.
         parent: 'reuse-templates',
         label: 'Reuse Templates',
+        icon: 'templates',
         children: [
           { collection: 'reuse-templates', label: 'All Templates' },
           { collection: 'reuse-templates', view: 'create', label: 'Add New' },
@@ -116,14 +142,13 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'containers', label: 'Reusable Containers' },
           // Windows over the website (like Elementor popups): opened by links or by themselves.
           { collection: 'popups', label: 'Popups' },
-          // Elementor → Custom Code: tracking tags, chat widgets, small scripts and styles.
-          { collection: 'custom-code', label: 'Custom Code' },
         ],
       },
       {
         // Forms (Form Builder plugin) and the answers of every form on the website.
         parent: 'payload-form',
         label: 'Payload Form',
+        icon: 'forms',
         children: [
           { collection: 'forms', label: 'All Forms' },
           { collection: 'forms', view: 'create', label: 'Create a Form' },
@@ -135,6 +160,7 @@ export const navMenu: MenuGroupConfig[] = [
         // A toggle, not a link, like Posts and Pages.
         parent: 'media',
         label: 'Media',
+        icon: 'media',
         children: [
           { collection: 'media', label: 'All' },
           { collection: 'media', view: 'create', label: 'Add New' },
@@ -144,6 +170,7 @@ export const navMenu: MenuGroupConfig[] = [
       {
         parent: 'users',
         label: 'Users',
+        icon: 'users',
         children: [
           { collection: 'users', label: 'All Users' },
           { collection: 'users', view: 'create', label: 'Add New User' },
@@ -153,26 +180,32 @@ export const navMenu: MenuGroupConfig[] = [
       {
         parent: 'settings',
         label: 'Settings',
+        icon: 'settings',
         children: [
           { global: 'general-settings', label: 'General' },
+          { global: 'email-settings', label: 'Email SMTP' },
           { global: 'permalinks', label: 'Permalinks' },
-          { global: 'email-settings', label: 'Email' },
           // Keys for outside services, e.g. Google reCAPTCHA v3 (administrators only).
           { global: 'integrations', label: 'Integrations' },
+          // Import/Export plugin (src/plugins).
+          { collection: 'imports', label: 'Import' },
+          { collection: 'exports', label: 'Export' },
         ],
       },
+      // Payload's official plugins (src/plugins, payload.config.ts): one page, where each is set up.
+      { viewPath: '/plugins', label: 'Payload Plugins', icon: 'plugins' },
       {
-        // Payload's official plugins (src/plugins, payload.config.ts) and their settings.
-        parent: 'plugins',
-        label: 'Plugins',
+        parent: 'tools',
+        label: 'Tools',
+        icon: 'tools',
         children: [
-          { viewPath: '/plugins', label: 'Installed Plugins' },
           { collection: 'redirects', label: 'Redirects' },
-          { global: 'seo-settings', label: 'SEO Settings' },
+          { global: 'seo-settings', label: 'Payload SEO' },
           // Like Smash Balloon: playlists and channels shown as video grids (src/collections/YouTubeFeeds.ts).
-          { collection: 'youtube-feeds', label: 'YouTube Feeds' },
-          { collection: 'exports', label: 'Export' },
-          { collection: 'imports', label: 'Import' },
+          { collection: 'youtube-feeds', label: 'YouTube Playlists' },
+          { global: 'additional-css', label: 'Additional CSS' },
+          // Elementor → Custom Code: tracking tags, chat widgets, small scripts and styles (administrators only).
+          { collection: 'custom-code', label: 'Custom Codes' },
         ],
       },
     ],
@@ -184,6 +217,7 @@ export type NavLink = {
   kind: 'link'
   id: string
   label: string
+  icon?: NavIconName
   href: string
   /** 'list' matches the list and edit routes, 'create' only the create route. */
   match: 'create' | 'exact' | 'list'
@@ -193,6 +227,7 @@ export type NavParent = {
   kind: 'parent'
   id: string
   label: string
+  icon?: NavIconName
   children: NavLink[]
 }
 

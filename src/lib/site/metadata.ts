@@ -20,7 +20,7 @@ type SEODoc = {
   } | null
 }
 
-/** Site-wide SEO defaults (Plugins → SEO Settings), loaded by getSeoSettings. */
+/** Site-wide SEO defaults (Tools → Payload SEO), loaded by getSeoSettings. */
 export type SiteSeo = {
   siteName: string
   separator: string

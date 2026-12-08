@@ -4,6 +4,7 @@ import { ChevronIcon, Link, NavGroup, usePreferences } from '@payloadcms/ui'
 import { usePathname } from 'next/navigation'
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
 
+import { NavIcon } from './NavIcons'
 import { getActiveLinkIds, SUBMENU_PREF_KEY, type NavGroupData, type NavLink, type NavParent } from './menu'
 import './index.scss'
 
@@ -54,7 +55,7 @@ export function NavClient({ dashboardHref, groupPrefs, groups, submenuPrefs }: P
         <NavItemLink
           activeIds={activeIds}
           className="kc-nav__dashboard"
-          icon={<DashboardIcon />}
+          icon={<NavIcon name="dashboard" />}
           link={dashboardLink}
           pathname={pathname}
         />
@@ -71,7 +72,14 @@ export function NavClient({ dashboardHref, groupPrefs, groups, submenuPrefs }: P
               savedOpen={submenuPrefs?.[item.id]}
             />
           ) : (
-            <NavItemLink activeIds={activeIds} key={item.id} link={item} pathname={pathname} />
+            <NavItemLink
+              activeIds={activeIds}
+              className={item.icon ? 'kc-nav__with-icon' : undefined}
+              icon={item.icon ? <NavIcon name={item.icon} /> : undefined}
+              key={item.id}
+              link={item}
+              pathname={pathname}
+            />
           ),
         )
         return group.ungrouped ? (
@@ -166,7 +174,10 @@ function NavSubmenu({
         onClick={toggle}
         type="button"
       >
-        <span className={`${baseClass}__link-label`}>{item.label}</span>
+        <span className="kc-nav__parent-label">
+          {item.icon && <NavIcon name={item.icon} />}
+          <span className={`${baseClass}__link-label`}>{item.label}</span>
+        </span>
         <ChevronIcon className="kc-nav__chevron" direction={open ? 'up' : 'down'} />
       </button>
       <div className="kc-nav__submenu" id={contentId}>
@@ -185,15 +196,3 @@ function NavSubmenu({
     </div>
   )
 }
-
-function DashboardIcon() {
-  return (
-    <svg aria-hidden="true" className="kc-nav__icon" fill="none" height="16" viewBox="0 0 16 16" width="16">
-      <rect height="6" rx="1" stroke="currentColor" strokeWidth="1.4" width="6" x="1.5" y="1.5" />
-      <rect height="6" rx="1" stroke="currentColor" strokeWidth="1.4" width="6" x="8.5" y="1.5" />
-      <rect height="6" rx="1" stroke="currentColor" strokeWidth="1.4" width="6" x="1.5" y="8.5" />
-      <rect height="6" rx="1" stroke="currentColor" strokeWidth="1.4" width="6" x="8.5" y="8.5" />
-    </svg>
-  )
-}
-

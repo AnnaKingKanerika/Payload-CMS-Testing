@@ -1,5 +1,5 @@
 /**
- * YouTube Feeds (Plugins → YouTube Feeds), like Smash Balloon's Feeds for YouTube: the videos of a
+ * YouTube Feeds (Tools → YouTube Playlists), like Smash Balloon's Feeds for YouTube: the videos of a
  * playlist or a channel, read on the server and cached.
  *
  * Two ways to read them, the same as the WordPress plugin yt-playlist-manager:

@@ -1,5 +1,5 @@
 /**
- * llms.txt (a guide to the site for AI assistants: llmstxt.org) as edited in Plugins → SEO Settings
+ * llms.txt (a guide to the site for AI assistants: llmstxt.org) as edited in Tools → Payload SEO
  * → llms.txt. Until it is edited there, the site serves this: kanerika.com's own file (Dec 2026).
  */
 

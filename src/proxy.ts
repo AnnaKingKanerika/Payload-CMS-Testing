@@ -87,7 +87,7 @@ function needsLivePage(req: NextRequest): boolean {
 }
 
 /**
- * Redirects (Plugins → Redirects), served here so every hit is counted. The rule set comes from
+ * Redirects (Tools → Redirects), served here so every hit is counted. The rule set comes from
  * /next/redirect-rules (built from the database only when a redirect or page changed) and is kept
  * in memory for RULES_TTL_MS, so the database is not queried on every request. If it cannot be
  * loaded, the page renderer still applies the redirects (without counting hits).

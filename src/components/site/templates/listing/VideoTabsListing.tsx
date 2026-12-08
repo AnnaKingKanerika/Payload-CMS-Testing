@@ -10,7 +10,7 @@ import './video-tabs.css'
 
 /**
  * "Video tabs" listing layout (Elementor archive template 74799, Videos on kanerika.com): the banner
- * ("Video Hub"), then one tab per YouTube feed (Plugins → YouTube Feeds). Every feed is drawn on
+ * ("Video Hub"), then one tab per YouTube feed (Tools → YouTube Playlists). Every feed is drawn on
  * the server; the tabs only show one at a time.
  */
 export function VideoTabsListing({ archive, template }: { archive: Archive; template: ListingTemplate }) {

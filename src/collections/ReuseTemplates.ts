@@ -877,7 +877,7 @@ const listingFields: Field[] = [
                 label: 'YouTube feed',
                 type: 'relationship',
                 relationTo: 'youtube-feeds',
-                admin: { description: 'Its videos, layout and "View More" come from Plugins → YouTube Feeds. Chosen: the videos below are not shown.' },
+                admin: { description: 'Its videos, layout and "View More" come from Tools → YouTube Playlists. Chosen: the videos below are not shown.' },
               },
               {
                 name: 'items',

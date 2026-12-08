@@ -3,7 +3,7 @@ import { llmsBody } from '@/lib/site/llms'
 
 /**
  * /llms.txt: a plain-text guide to the site for AI assistants (llmstxt.org), edited in
- * Plugins → SEO Settings → llms.txt. Served even when search engines are discouraged: robots.txt
+ * Tools → Payload SEO → llms.txt. Served even when search engines are discouraged: robots.txt
  * and the pages' noindex decide what is crawled.
  */
 export const dynamic = 'force-dynamic'

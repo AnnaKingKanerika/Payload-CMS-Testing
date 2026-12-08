@@ -5,7 +5,7 @@ import { absoluteUrl } from '@/lib/site/siteUrl'
 /**
  * /robots.txt. Settings > General "Discourage search engines" ticked: the whole site is blocked
  * (the pages' noindex meta tag and X-Robots-Tag header are what keep them out of results). Otherwise:
- * the rules of Plugins → SEO Settings → Robots.txt (src/lib/site/robots.ts).
+ * the rules of Tools → Payload SEO → Robots.txt (src/lib/site/robots.ts).
  */
 export const dynamic = 'force-dynamic'
 

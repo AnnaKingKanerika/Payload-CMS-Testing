@@ -31,7 +31,7 @@ export function YouTubeFeedBlockPreview({ feed }: { feed?: unknown }) {
     }
   }, [id])
 
-  if (!id) return <p className="kb-widget-empty">Choose a feed with “Edit” (feeds are set up in Plugins → YouTube Feeds).</p>
+  if (!id) return <p className="kb-widget-empty">Choose a feed with “Edit” (feeds are set up in Tools → YouTube Playlists).</p>
   if (failed) return <div className="kb-ytf__error">YouTube feed: {failed}</div>
   if (!data) return <p className="kb-widget-empty">Loading the YouTube feed…</p>
   return <YouTubeFeed channel={data.channel} error={data.error} settings={data.settings} videos={data.videos} />

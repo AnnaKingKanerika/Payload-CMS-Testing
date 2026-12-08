@@ -20,7 +20,7 @@ type PluginInfo = {
 }
 
 /**
- * Plugins → Installed Plugins (/admin/plugins): like WordPress's Plugins screen. Lists Payload's
+ * Payload Plugins (/admin/plugins): like WordPress's Plugins screen. Lists Payload's
  * plugins in this CMS, what each does, and links to every screen where it is set up or used.
  * Plugins are installed in code (src/plugins, payload.config.ts); their settings live in the CMS.
  */
@@ -57,8 +57,8 @@ export async function PluginsView(props: AdminViewServerProps) {
       description:
         'Yoast-style SEO box under every post, page, case study, resource and webinar: meta title, description, share image, focus keyphrase, canonical URL, noindex / nofollow and Open Graph.',
       active: true,
-      links: [{ label: 'SEO Settings (site-wide defaults)', href: '/admin/globals/seo-settings' }],
-      howTo: 'Open any post or page and fill in the SEO box below the editor. Site name, separator and default image are set in SEO Settings.',
+      links: [{ label: 'Payload SEO (site-wide defaults)', href: '/admin/globals/seo-settings' }],
+      howTo: 'Open any post or page and fill in the SEO box below the editor. Site name, separator and default image are set in Tools → Payload SEO.',
     },
     {
       name: 'Redirects',

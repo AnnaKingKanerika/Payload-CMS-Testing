@@ -33,7 +33,7 @@ import { emailAdapter } from './lib/email/adapter'
 import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
 import { validateSchemaCode } from './lib/site/schemaCode'
 import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
-import { formBuilder, importExport, PLUGINS_GROUP } from './plugins'
+import { formBuilder, importExport } from './plugins'
 import { siteCachePlugin } from './lib/site/siteCache'
 import { ElContainerBlock, ElWidgetBlock } from './elementor/blocks'
 import { primeLocationRules } from './lib/admin/locationRules'
@@ -116,7 +116,7 @@ export default buildConfig({
       views: {
         // Box dashboard with drag and drop and per-user Screen Options.
         dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
-        // Plugins → Installed Plugins: the plugins of this CMS and where each is set up.
+        // Payload Plugins: the plugins of this CMS and where each is set up.
         plugins: { Component: '/components/admin/Plugins#PluginsView', path: '/plugins' },
       },
     },
@@ -196,7 +196,7 @@ export default buildConfig({
       // Off: the SEO fields are a box below the editor (Gutenberg + Yoast style), not a tab.
       // The stored data (`meta`) is the same either way.
       tabbedUI: false,
-      // "Generate" buttons: the site name, separator and default description of Plugins → SEO Settings.
+      // "Generate" buttons: the site name, separator and default description of Tools → Payload SEO.
       generateTitle: async ({ doc, req }) => {
         const s = await req.payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 0, req }).catch(() => null)
         const site = s?.siteName?.trim() || SEO_DEFAULTS.siteName
@@ -296,7 +296,7 @@ export default buildConfig({
           admin: {
             language: 'json',
             description:
-              'Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.',
+              'Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.',
           },
         },
       ],
@@ -307,7 +307,7 @@ export default buildConfig({
       redirectTypes: ['301', '302'],
       overrides: {
         admin: {
-          group: PLUGINS_GROUP,
+          group: 'Tools',
           useAsTitle: 'from',
           // "Old URL" and "New URL" (the custom URL, or the URL of the chosen page / post).
           defaultColumns: ['from', 'newUrl', 'type', 'isPattern', 'note'],
