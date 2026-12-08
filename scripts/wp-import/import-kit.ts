@@ -4,6 +4,7 @@
  * kanerika.com uploads swapped for their Media copies and site links made relative.
  */
 import { convertHTMLToLexical } from '@payloadcms/richtext-lexical'
+import { applyLinkRel, seoRelByHref } from './link-rel'
 import { JSDOM } from 'jsdom'
 import fs from 'node:fs'
 import type { Payload } from 'payload'
@@ -117,11 +118,15 @@ export async function importKit(payload: Payload, opts: Opts) {
     return {
       // A link without an address (e.g. WordPress's <a role="button"> of a button left unlinked) is
       // kept as its text: the editor refuses links with an empty URL.
-      lexical: (html) =>
-        linkUploads(
+      lexical: (html) => {
+        const nodes = linkUploads(
           (convertHTMLToLexical({ editorConfig, html: html.replace(/<a\b(?![^>]*\bhref="[^"\s]+")[^>]*>([\s\S]*?)<\/a>/gi, '$1'), JSDOM }).root
             .children ?? []) as unknown as LNode[],
-        ),
+        )
+        // Keep WordPress's nofollow / sponsored / ugc (the converter drops rel="").
+        applyLinkRel(nodes as never, seoRelByHref(html))
+        return nodes
+      },
       swap,
       mediaId: (u) => urlMap.get(u)?.id,
       reusable: (ref) => opts.reusable?.(ref),

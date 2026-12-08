@@ -9,6 +9,7 @@ import React from 'react'
 import type { Media as MediaType } from '@/payload-types'
 import { getForm, getLinker, getReusableBlock } from '@/lib/site/data'
 import { docPath, type Linker } from '@/lib/site/routes'
+import { linkRel } from '@/lexical/linkRel'
 
 import { BLOCK_REGISTRY, isBlockEntry } from '@/blocks/registry'
 import { faqBlockItems, faqPageSchema, jsonLd } from '@/blocks/faq/schema'
@@ -124,15 +125,27 @@ export const headingsOf = (content: Content): { id: string; text: string }[] => 
     .map((text) => ({ id: anchorId(text), text }))
 }
 
-const makeConverters = (linker: Linker): JSXConvertersFunction => ({ defaultConverters }) => ({
-  ...defaultConverters,
-  ...LinkJSXConverter({
+/** Payload's link converters, with rel="" carrying the link's nofollow / sponsored / ugc setting. */
+const linkConverters = (linker: Linker) => {
+  const base = LinkJSXConverter({
     internalDocToHref: ({ linkNode }) => {
       const { relationTo, value } = linkNode.fields.doc ?? {}
       if (!relationTo || typeof value !== 'object' || !value) return '#'
       return docPath(linker, relationTo, value as never)
     },
-  }),
+  })
+  const withRel =
+    <A extends { node: { fields: { newTab?: boolean | null; rel?: unknown } } }>(convert: (args: A) => React.ReactNode) =>
+    (args: A) => {
+      const el = convert(args)
+      return React.isValidElement(el) ? React.cloneElement(el as React.ReactElement<{ rel?: string }>, { rel: linkRel(args.node.fields) }) : el
+    }
+  return { link: withRel(base.link as never), autolink: withRel(base.autolink as never) }
+}
+
+const makeConverters = (linker: Linker): JSXConvertersFunction => ({ defaultConverters }) => ({
+  ...defaultConverters,
+  ...linkConverters(linker),
   heading: ({ node, nodesToJSX }) => {
     const Tag = node.tag as 'h2'
     const children = nodesToJSX({ nodes: node.children })

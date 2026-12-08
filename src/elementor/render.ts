@@ -1,5 +1,6 @@
 import { convertLexicalToHTML, defaultHTMLConverters, type HTMLConverters } from '@payloadcms/richtext-lexical/html'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import { linkRel } from '../lexical/linkRel'
 
 /**
  * Draws the Elementor layout blocks (src/elementor/blocks.ts) as the same HTML Elementor writes on
@@ -224,6 +225,18 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       if (!children.replace(/[ \t\r\n]/g, '')) return ''
       return (defaultHTMLConverters.paragraph as (a: typeof args) => string)(args)
     },
+    // rel="" with the link's nofollow / sponsored / ugc setting (Payload's converter writes only noopener).
+    ...Object.fromEntries(
+      (['link', 'autolink'] as const).map((k) => [
+        k,
+        (args: { node: { fields: { newTab?: boolean | null; rel?: unknown } } }) => {
+          const html = (defaultHTMLConverters[k] as unknown as (a: typeof args) => string)(args)
+          const rel = linkRel(args.node.fields)
+          if (!rel) return html
+          return /^<a\b[^>]*\srel="/.test(html) ? html.replace(/^(<a\b[^>]*\s)rel="[^"]*"/, `$1rel="${rel}"`) : html.replace(/^<a\b/, `<a rel="${rel}"`)
+        },
+      ]),
+    ),
     blocks: {
       elContainer: ({ node }) => container(node.fields as unknown as Container, media),
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),

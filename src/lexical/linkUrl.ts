@@ -1,5 +1,6 @@
 import { LinkFeature } from '@payloadcms/richtext-lexical'
 import type { FieldHook } from 'payload'
+import { LINK_REL_OPTIONS } from './linkRel'
 
 /*
  * Payload's link "url" field encodes the whole address (encodeURIComponent) whenever its strict
@@ -31,13 +32,25 @@ export function cleanLinkUrl(value: unknown): unknown {
 
 const urlHook: FieldHook = ({ value }) => cleanLinkUrl(value)
 
-/** LinkFeature with Payload's default fields, minus the encoding hook on "url". */
+/**
+ * LinkFeature with Payload's default fields, minus the encoding hook on "url", plus "Link relationship"
+ * (nofollow / sponsored / ugc, as WordPress offered) so SEO link attributes survive in the CMS.
+ */
 export const SafeLinkFeature = () =>
   LinkFeature({
-    fields: ({ defaultFields }) =>
-      defaultFields.map((f) =>
+    fields: ({ defaultFields }) => [
+      ...defaultFields.map((f) =>
         f.type === 'text' && f.name === 'url' ? { ...f, hooks: { ...f.hooks, beforeChange: [urlHook] } } : f,
       ),
+      {
+        name: 'rel',
+        type: 'select',
+        label: 'Link relationship (SEO)',
+        hasMany: true,
+        options: LINK_REL_OPTIONS.map((o) => ({ ...o })),
+        admin: { description: 'Leave empty for a normal (followed) link.' },
+      },
+    ],
   })
 
 /** Swaps Payload's default link feature for SafeLinkFeature in a feature list. */

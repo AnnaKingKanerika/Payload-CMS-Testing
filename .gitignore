@@ -77,3 +77,4 @@ desktop.ini
 
 # ─── Deployment ──────────────────────────────────────────────
 .vercel
+wp-exports/watch/

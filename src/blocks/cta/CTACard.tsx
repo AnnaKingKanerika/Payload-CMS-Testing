@@ -116,6 +116,37 @@ export type CTACardProps = {
  * CTA card: a white card with a coloured border, an icon, a small label, a title, a line of text
  * and a button (the "Kanerika Service" / "Checklist" / "Case Study" boxes of kanerika.com's posts).
  */
+const SAFE_HREF = /^(https?:\/\/|\/|#|mailto:|tel:)/i
+const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i'))?.[1]
+const unescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+
+/**
+ * The box text with its links: plain text, plus <a href="…">text</a> (as WordPress's boxes had).
+ * Only links are turned into HTML (safe addresses, rel/target kept); any other markup shows as text.
+ */
+function withLinks(description: string): React.ReactNode {
+  if (!/<a\b/i.test(description)) return description
+  const out: React.ReactNode[] = []
+  let last = 0
+  for (const m of description.matchAll(/(<a\b[^>]*>)([\s\S]*?)<\/a>/gi)) {
+    const href = attr(m[1], 'href')
+    out.push(unescape(description.slice(last, m.index)))
+    const label = unescape(m[2].replace(/<[^>]+>/g, ''))
+    if (href && SAFE_HREF.test(href.trim())) {
+      const target = attr(m[1], 'target') === '_blank' ? '_blank' : undefined
+      const rel = [target ? 'noopener' : '', ...(attr(m[1], 'rel') ?? '').split(/\s+/).filter((r) => ['nofollow', 'sponsored', 'ugc'].includes(r))].filter(Boolean).join(' ')
+      out.push(
+        <a href={unescape(href.trim())} key={m.index} rel={rel || undefined} target={target}>
+          {label}
+        </a>,
+      )
+    } else out.push(label)
+    last = m.index + m[0].length
+  }
+  out.push(unescape(description.slice(last)))
+  return out
+}
+
 export function CTACard({ style, color, icon, eyebrow, title, description, buttonLabel, buttonUrl, newTab }: CTACardProps) {
   const preset = style && style !== 'custom' ? STYLE.get(style) : undefined
   const tone = preset?.color || color || 'purple'
@@ -133,7 +164,7 @@ export function CTACard({ style, color, icon, eyebrow, title, description, butto
       ) : null}
       {label ? <p className="kb-cta__eyebrow">{label}</p> : null}
       {title ? <p className="kb-cta__title">{title}</p> : <p className="kb-cta__title kb-cta__title--empty">Add a title with “Edit”.</p>}
-      {description ? <p className="kb-cta__text">{description}</p> : null}
+      {description ? <p className="kb-cta__text">{withLinks(description)}</p> : null}
       {buttonLabel && buttonUrl ? (
         <a className="kb-cta__button" href={buttonUrl} {...(newTab !== false ? { rel: 'noopener', target: '_blank' } : {})}>
           {buttonLabel} <span aria-hidden="true">→</span>

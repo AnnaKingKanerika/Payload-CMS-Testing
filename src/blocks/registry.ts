@@ -172,7 +172,7 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
       },
       { name: 'eyebrow', label: 'Small label', type: 'text', admin: { description: 'Empty: the style’s label (e.g. “Case Study”).' } },
       { name: 'title', label: 'Title', type: 'text', required: true },
-      { name: 'description', label: 'Text', type: 'textarea' },
+      { name: 'description', label: 'Text', type: 'textarea', admin: { description: 'Links: <a href="/blogs/example/">link text</a> (add rel="nofollow" if needed).' } },
       {
         type: 'row',
         fields: [

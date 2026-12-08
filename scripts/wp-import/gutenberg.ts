@@ -132,15 +132,35 @@ function ctaBox(html: string, cv: Converter): LNode | null {
   }
   const preset = CTA_PRESETS[kind]
   if (!preset) return null
-  const link = html.match(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i)
-  const texts = paras.filter((p) => !/<a\b/i.test(p)).map(text)
-  if (texts.length < 2 || !link) return null
+  return ctaCardFields(html, paras, cv, preset)
+}
+
+/**
+ * The CTA card of a WordPress box. The button is the box's own link (the last one outside its
+ * paragraphs); links inside the text stay in the text as <a href> (the card renders them).
+ * A paragraph that holds nothing but a link is that button, not text.
+ */
+export function ctaCardFields(html: string, paras: string[], cv: Pick<Converter, 'swap'>, preset: [string, string]): LNode | null {
+  const outside = [...html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, '').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+  const onlyLink = (p: string) => /^\s*<a\b[^>]*>[\s\S]*?<\/a>\s*$/i.test(p)
+  const link = outside.at(-1) ?? [...paras.filter(onlyLink).join('').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)].at(-1)
+  const body = paras.filter((p) => !onlyLink(p))
+  if (body.length < 2 || !link) return null
+  const linkText = (p: string) =>
+    text(p.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (_m, attrs: string, inner: string) => `\u0001${attrs}\u0002${inner}\u0003`))
+      .replace(/\u0001([^\u0002]*)\u0002([^\u0003]*)\u0003/g, (_m, attrs: string, inner: string) => {
+        const href = attrs.match(/href="([^"]+)"/i)?.[1]
+        if (!href) return inner
+        const target = /target="_blank"/i.test(attrs) ? ' target="_blank"' : ''
+        const seo = (attrs.match(/rel="([^"]*)"/i)?.[1] ?? '').split(/\s+/).filter((r) => ['nofollow', 'sponsored', 'ugc'].includes(r))
+        return `<a href="${cv.swap(decode(href))}"${target}${seo.length ? ` rel="${seo.join(' ')}"` : ''}>${inner}</a>`
+      })
   return blockNode('cta', {
     color: preset[0],
     icon: preset[1],
-    eyebrow: texts[0],
-    title: texts[1],
-    description: texts.slice(2).join(' ') || undefined,
+    eyebrow: text(body[0]),
+    title: text(body[1]),
+    description: body.slice(2).map(linkText).join(' ') || undefined,
     buttonLabel: text(link[2]).replace(/\s*(→|&#x2192;)\s*$/, ''),
     buttonUrl: cv.swap(decode(link[1])),
     newTab: /target="_blank"/i.test(link[0]),
