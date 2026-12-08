@@ -82,10 +82,21 @@ const postType = (collection: string, plural: string, singular: string, icon: Na
 
 export const navMenu: MenuGroupConfig[] = [
   {
-    // Content: Posts to Webinars. Sections have no headings, only a line between them.
+    // Content: Media, then Posts to Webinars. Sections have no headings, only a line between them.
     label: 'Content',
     ungrouped: true,
     items: [
+      {
+        // First, before Posts and Pages. A toggle, not a link, like Posts and Pages.
+        parent: 'media',
+        label: 'Media',
+        icon: 'media',
+        children: [
+          { collection: 'media', label: 'All' },
+          { collection: 'media', view: 'create', label: 'Add New' },
+          { global: 'media-settings', label: 'Media Settings' },
+        ],
+      },
       {
         parent: 'posts',
         label: 'Posts',
@@ -154,17 +165,6 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'forms', view: 'create', label: 'Create a Form' },
           { collection: 'form-categories', label: 'Form Categories' },
           { collection: 'form-entries', label: 'Submissions' },
-        ],
-      },
-      {
-        // A toggle, not a link, like Posts and Pages.
-        parent: 'media',
-        label: 'Media',
-        icon: 'media',
-        children: [
-          { collection: 'media', label: 'All' },
-          { collection: 'media', view: 'create', label: 'Add New' },
-          { global: 'media-settings', label: 'Media Settings' },
         ],
       },
       {
