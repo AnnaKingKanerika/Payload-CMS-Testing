@@ -34,6 +34,8 @@ export type SiteSeo = {
   autoSchema: boolean
   /** Site-wide schema code (Schema tab), as typed. */
   siteSchema: string | null
+  /** robots.txt rules (Robots.txt tab); empty: the default rules. */
+  robotsTxt: string | null
   /** Webmaster Tools verification codes. */
   verification: Record<'google' | 'bing' | 'pinterest' | 'yandex' | 'baidu' | 'facebook', string | null>
 }

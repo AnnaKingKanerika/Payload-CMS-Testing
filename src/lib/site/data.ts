@@ -602,6 +602,7 @@ export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
     ].filter((u): u is string => Boolean(u && /^https?:\/\//i.test(u))),
     autoSchema: s?.autoSchema !== false,
     siteSchema: s?.siteSchema ?? null,
+    robotsTxt: s?.robotsTxt ?? null,
     verification: {
       google: s?.googleVerification?.trim() || null,
       bing: s?.bingVerification?.trim() || null,

@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { editorsOrSEO } from '../access'
+import { DEFAULT_ROBOTS_TXT, validateRobotsTxt } from '../lib/site/robots'
 import { validateSchemaCode } from '../lib/site/schemaCode'
 
 export const SEO_SETTINGS_SLUG = 'seo-settings'
@@ -156,6 +157,26 @@ export const SeoSettings: GlobalConfig = {
               admin: {
                 language: 'json',
                 description: 'Added to every page of the website, e.g. your Organization schema with address, contact points and founders.',
+              },
+            },
+          ],
+        },
+        {
+          label: 'Robots.txt',
+          description:
+            'The rules served at /robots.txt: which crawlers may visit which addresses. {{sitemap}} becomes the sitemap address. Empty the box and save to go back to the default rules. When Settings → General → "Discourage search engines" is ticked, the whole site is blocked instead.',
+          fields: [
+            {
+              name: 'robotsTxt',
+              label: 'robots.txt',
+              type: 'code',
+              validate: validateRobotsTxt,
+              // Not edited yet (or emptied): the editor shows the rules the site serves.
+              hooks: { afterRead: [({ value }: { value?: unknown }) => (typeof value === 'string' && value.trim() ? value : DEFAULT_ROBOTS_TXT)] },
+              admin: {
+                language: 'plaintext',
+                editorOptions: { lineNumbers: 'on', wordWrap: 'on' },
+                description: 'Open /robots.txt on the website to see the result after saving.',
               },
             },
           ],

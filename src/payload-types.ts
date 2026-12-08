@@ -6468,6 +6468,10 @@ export interface SeoSetting {
    */
   siteSchema?: string | null;
   /**
+   * Open /robots.txt on the website to see the result after saving.
+   */
+  robotsTxt?: string | null;
+  /**
    * google-site-verification
    */
   googleVerification?: string | null;
@@ -6678,6 +6682,7 @@ export interface SeoSettingsSelect<T extends boolean = true> {
   otherProfiles?: T;
   autoSchema?: T;
   siteSchema?: T;
+  robotsTxt?: T;
   googleVerification?: T;
   bingVerification?: T;
   pinterestVerification?: T;
