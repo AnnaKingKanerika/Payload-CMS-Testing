@@ -603,6 +603,7 @@ export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
     autoSchema: s?.autoSchema !== false,
     siteSchema: s?.siteSchema ?? null,
     robotsTxt: s?.robotsTxt ?? null,
+    llmsTxt: s?.llmsTxt ?? null,
     verification: {
       google: s?.googleVerification?.trim() || null,
       bing: s?.bingVerification?.trim() || null,

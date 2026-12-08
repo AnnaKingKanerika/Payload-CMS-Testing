@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { editorsOrSEO } from '../access'
+import { DEFAULT_LLMS_TXT } from '../lib/site/llms'
 import { DEFAULT_ROBOTS_TXT, validateRobotsTxt } from '../lib/site/robots'
 import { validateSchemaCode } from '../lib/site/schemaCode'
 
@@ -177,6 +178,25 @@ export const SeoSettings: GlobalConfig = {
                 language: 'plaintext',
                 editorOptions: { lineNumbers: 'on', wordWrap: 'on' },
                 description: 'Open /robots.txt on the website to see the result after saving.',
+              },
+            },
+          ],
+        },
+        {
+          label: 'llms.txt',
+          description:
+            'A plain-text guide to the website for AI assistants (ChatGPT, Claude, Perplexity…), served at /llms.txt: what the company does and links to the key pages, in Markdown. Empty the box and save to go back to the starting text.',
+          fields: [
+            {
+              name: 'llmsTxt',
+              label: 'llms.txt',
+              type: 'code',
+              // Not edited yet (or emptied): the editor shows the text the site serves.
+              hooks: { afterRead: [({ value }: { value?: unknown }) => (typeof value === 'string' && value.trim() ? value : DEFAULT_LLMS_TXT)] },
+              admin: {
+                language: 'markdown',
+                editorOptions: { lineNumbers: 'on', wordWrap: 'on' },
+                description: 'Open /llms.txt on the website to see the result after saving.',
               },
             },
           ],

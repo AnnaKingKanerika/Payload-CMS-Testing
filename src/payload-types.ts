@@ -6472,6 +6472,10 @@ export interface SeoSetting {
    */
   robotsTxt?: string | null;
   /**
+   * Open /llms.txt on the website to see the result after saving.
+   */
+  llmsTxt?: string | null;
+  /**
    * google-site-verification
    */
   googleVerification?: string | null;
@@ -6683,6 +6687,7 @@ export interface SeoSettingsSelect<T extends boolean = true> {
   autoSchema?: T;
   siteSchema?: T;
   robotsTxt?: T;
+  llmsTxt?: T;
   googleVerification?: T;
   bingVerification?: T;
   pinterestVerification?: T;

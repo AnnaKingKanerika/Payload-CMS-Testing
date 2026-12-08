@@ -25,6 +25,7 @@ import * as migration_20261207_080438_forms_integrations from './20261207_080438
 import * as migration_20261207_085340_form_topic from './20261207_085340_form_topic';
 import * as migration_20261208_101037_seo_social_schema from './20261208_101037_seo_social_schema';
 import * as migration_20261208_105711_seo_robots_txt from './20261208_105711_seo_robots_txt';
+import * as migration_20261208_123048_seo_llms_txt from './20261208_123048_seo_llms_txt';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261208_105711_seo_robots_txt.up,
     down: migration_20261208_105711_seo_robots_txt.down,
-    name: '20261208_105711_seo_robots_txt'
+    name: '20261208_105711_seo_robots_txt',
+  },
+  {
+    up: migration_20261208_123048_seo_llms_txt.up,
+    down: migration_20261208_123048_seo_llms_txt.down,
+    name: '20261208_123048_seo_llms_txt'
   },
 ];
