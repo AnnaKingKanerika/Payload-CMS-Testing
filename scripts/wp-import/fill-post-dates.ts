@@ -54,6 +54,7 @@ async function main() {
   const report = { mode: WRITE ? 'write' : 'dry', updated: [] as unknown[], skipped: [] as string[], notInCms: [] as string[], errors: [] as string[] }
   const docs = (await payload.find({ collection: 'posts', pagination: false, depth: 0, draft: true, overrideAccess: true, select: { slug: true, wpId: true, _status: true, updatedAt: true, substantive_update_date: true, post_date_standard: true } as never }))
     .docs as unknown as { id: number; wpId?: number | string | null; slug: string; _status?: string; updatedAt: string; substantive_update_date?: string | null; post_date_standard?: string | null }[]
+  let failedInARow = 0
   const byWp = new Map(docs.filter((d) => d.wpId).map((d) => [Number(d.wpId), d]))
 
   for (const [wpId, w] of wp) {
@@ -81,9 +82,17 @@ async function main() {
     try {
       await payload.update({ collection: 'posts', id: doc.id, data: data as never, draft: !published, overrideAccess: true })
       console.log(`#${doc.id} ${doc.slug}: ${Object.keys(data).join(', ')}`)
+      failedInARow = 0
     } catch (e) {
-      report.errors.push(`#${doc.id} ${doc.slug}: ${(e as Error).message}`)
-      console.log(`  ERROR #${doc.id} ${(e as Error).message}`)
+      // Drizzle's "Failed query: <sql>" hides the database's own message in `cause`.
+      const err = e as Error & { cause?: { message?: string; code?: string } }
+      const why = err.cause?.message ? `${err.cause.message}${err.cause.code ? ` (${err.cause.code})` : ''}` : err.message.slice(0, 300)
+      report.errors.push(`#${doc.id} ${doc.slug}: ${why}`)
+      console.log(`  ERROR #${doc.id} ${why}`)
+      if (++failedInARow >= 5) {
+        console.log('  5 failures in a row: stopping (run again to continue; filled posts are skipped)')
+        break
+      }
     }
   }
 
