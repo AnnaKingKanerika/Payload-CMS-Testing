@@ -56,7 +56,12 @@ export const CustomCode: CollectionConfig = {
       label: 'Switched on',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar', description: 'Off: kept here, not added to the website.' },
+      admin: {
+        position: 'sidebar',
+        description: 'Off: kept here, not added to the website.',
+        // A switch in the list, to turn snippets on or off without opening them.
+        components: { Cell: '/components/admin/CustomCodeToggle#CustomCodeToggle' },
+      },
     },
     {
       name: 'location',

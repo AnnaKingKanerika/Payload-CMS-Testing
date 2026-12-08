@@ -1,0 +1,64 @@
+// Tools → Custom Codes list: the on / off switch (CustomCodeToggle).
+.kc-code-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--theme-elevation-500);
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-success-500, #2271b1);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+}
+
+.kc-code-toggle__track {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--theme-elevation-250);
+  transition: background 0.15s ease;
+}
+
+.kc-code-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  transition: transform 0.15s ease;
+}
+
+.kc-code-toggle--on {
+  color: #00a32a;
+  font-weight: 600;
+
+  .kc-code-toggle__track {
+    background: #00a32a;
+  }
+
+  .kc-code-toggle__thumb {
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-code-toggle__track,
+  .kc-code-toggle__thumb {
+    transition: none;
+  }
+}
