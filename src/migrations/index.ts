@@ -23,6 +23,7 @@ import * as migration_20261206_104309_listing_video_feeds from './20261206_10430
 import * as migration_20261206_213502_webinar_elementor_layout from './20261206_213502_webinar_elementor_layout';
 import * as migration_20261207_080438_forms_integrations from './20261207_080438_forms_integrations';
 import * as migration_20261207_085340_form_topic from './20261207_085340_form_topic';
+import * as migration_20261208_101037_seo_social_schema from './20261208_101037_seo_social_schema';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261207_085340_form_topic.up,
     down: migration_20261207_085340_form_topic.down,
-    name: '20261207_085340_form_topic'
+    name: '20261207_085340_form_topic',
+  },
+  {
+    up: migration_20261208_101037_seo_social_schema.up,
+    down: migration_20261208_101037_seo_social_schema.down,
+    name: '20261208_101037_seo_social_schema'
   },
 ];

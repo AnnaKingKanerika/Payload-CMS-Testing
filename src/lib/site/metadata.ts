@@ -28,6 +28,14 @@ export type SiteSeo = {
   defaultDescription: string | null
   defaultImage: string | null
   noindexSite: boolean
+  /** Company profile addresses (Social Profiles tab). */
+  profiles: string[]
+  /** Organization + WebSite JSON-LD on every page (Schema tab). */
+  autoSchema: boolean
+  /** Site-wide schema code (Schema tab), as typed. */
+  siteSchema: string | null
+  /** Webmaster Tools verification codes. */
+  verification: Record<'google' | 'bing' | 'pinterest' | 'yandex' | 'baidu' | 'facebook', string | null>
 }
 
 /** "Title | Kanerika", with the site name and separator from the SEO Settings. */

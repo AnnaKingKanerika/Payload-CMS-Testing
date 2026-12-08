@@ -1,0 +1,84 @@
+/**
+ * Schema code typed in the CMS (Plugins → SEO Settings → Schema, and each page's SEO box): JSON-LD
+ * pasted as it comes from a schema generator. Accepted forms:
+ *   - one or more <script type="application/ld+json">…</script> blocks
+ *   - plain JSON: one object, an array, or several objects one after another
+ * Each block is checked as JSON when saved, and written out on the page as its own JSON-LD script.
+ */
+
+/** The JSON texts inside the code: the script blocks' contents, or the whole code. */
+const sources = (code: string): string[] => {
+  const scripts = [...code.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1].trim())
+  return scripts.length ? scripts : [code.replace(/<\/?script\b[^>]*>/gi, '').trim()]
+}
+
+/** Splits "{…} {…}" into the separate top-level JSON values (strings and escapes respected). */
+const splitTopLevel = (text: string): string[] => {
+  const out: string[] = []
+  let depth = 0
+  let start = -1
+  let inString = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (inString) {
+      if (c === '\\') i++
+      else if (c === '"') inString = false
+      continue
+    }
+    if (c === '"') inString = true
+    else if (c === '{' || c === '[') {
+      if (depth === 0) start = i
+      depth++
+    } else if (c === '}' || c === ']') {
+      depth--
+      if (depth === 0 && start >= 0) {
+        out.push(text.slice(start, i + 1))
+        start = -1
+      }
+    }
+  }
+  return out
+}
+
+export type SchemaCodeResult = { blocks: unknown[]; error?: string }
+
+/** The JSON-LD blocks of the code, or the first problem found. */
+export function parseSchemaCode(code: string | null | undefined): SchemaCodeResult {
+  const blocks: unknown[] = []
+  if (!code?.trim()) return { blocks }
+  for (const [n, src] of sources(code).entries()) {
+    if (!src) continue
+    const parts = splitTopLevel(src)
+    if (!parts.length) return { blocks, error: `Block ${n + 1} is not JSON: it should start with { or [.` }
+    for (const part of parts) {
+      try {
+        const value = JSON.parse(part)
+        if (Array.isArray(value)) blocks.push(...value)
+        else blocks.push(value)
+      } catch (e) {
+        return { blocks, error: `Block ${n + 1} is not valid JSON: ${e instanceof Error ? e.message : String(e)}` }
+      }
+    }
+  }
+  return { blocks }
+}
+
+/** Payload validate function for a schema code field. */
+export const validateSchemaCode = (value: unknown): string | true => {
+  if (typeof value !== 'string' || !value.trim()) return true
+  const { error } = parseSchemaCode(value)
+  return error ?? true
+}
+
+/** True when any block (or graph item) has the given @type, e.g. "Organization". */
+export const hasSchemaType = (blocks: unknown[], type: string): boolean => {
+  const walk = (v: unknown): boolean => {
+    if (Array.isArray(v)) return v.some(walk)
+    if (!v || typeof v !== 'object') return false
+    const o = v as Record<string, unknown>
+    const t = o['@type']
+    if (t === type || (Array.isArray(t) && t.includes(type))) return true
+    return Array.isArray(o['@graph']) ? walk(o['@graph']) : false
+  }
+  return walk(blocks)
+}

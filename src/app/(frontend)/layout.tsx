@@ -8,7 +8,9 @@ import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { NavigationProgress } from '@/components/site/NavigationProgress'
 import { PopupHost } from '@/components/site/popups/PopupHost'
+import { SiteSchema } from '@/components/site/SchemaCode'
 import { SiteAdminBar } from '@/components/site/SiteAdminBar'
+import { getSeoSettings } from '@/lib/site/data'
 
 import './styles.css'
 
@@ -31,7 +33,7 @@ const spaceGrotesk = Space_Grotesk({
 })
 
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kanerika.com'),
   title: { default: 'Kanerika', template: '%s | Kanerika' },
   icons: {
@@ -41,6 +43,20 @@ export const metadata: Metadata = {
     ],
     apple: '/brand/apple-touch-icon.png',
   },
+}
+
+/** The site's metadata, with the search engines' verification tags (Plugins → SEO Settings → Webmaster Tools). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { verification: v } = await getSeoSettings()
+  const other: Record<string, string> = {}
+  if (v.bing) other['msvalidate.01'] = v.bing
+  if (v.pinterest) other['p:domain_verify'] = v.pinterest
+  if (v.baidu) other['baidu-site-verification'] = v.baidu
+  if (v.facebook) other['facebook-domain-verification'] = v.facebook
+  return {
+    ...baseMetadata,
+    verification: { google: v.google || undefined, yandex: v.yandex || undefined, other },
+  }
 }
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -59,6 +75,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <BackToTop />
+        {/* Plugins → SEO Settings → Schema: Organization / WebSite and the site-wide schema code. */}
+        <SiteSchema />
         {/* Manage → Popups: opened by links or by themselves; content loaded when one opens. */}
         <PopupHost />
         {/* Appearance > Additional CSS: last, so it overrides every other style. */}

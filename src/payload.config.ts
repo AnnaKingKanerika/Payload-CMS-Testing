@@ -30,6 +30,7 @@ import { AdditionalCss } from './globals/AdditionalCss'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
 import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
+import { validateSchemaCode } from './lib/site/schemaCode'
 import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
 import { formBuilder, importExport, PLUGINS_GROUP } from './plugins'
 import { siteCachePlugin } from './lib/site/siteCache'
@@ -282,6 +283,18 @@ export default buildConfig({
             description: 'Structured data for search engines. Empty: Blog Posting for posts, none for other pages.',
             components: { Field: '/components/admin/SelectText#SelectText' },
             custom: { options: SCHEMA_TYPES },
+          },
+        },
+        {
+          // This page's own JSON-LD (FAQ, Service, Product, Event, HowTo…), next to the automatic ones.
+          name: 'customSchema',
+          label: 'Schema code',
+          type: 'code',
+          validate: validateSchemaCode,
+          admin: {
+            language: 'json',
+            description:
+              'Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.',
           },
         },
       ],

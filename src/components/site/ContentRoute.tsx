@@ -9,6 +9,7 @@ import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
 import { ArticleSchema } from '@/components/site/ArticleSchema'
+import { PageSchema } from '@/components/site/SchemaCode'
 import { modifiedDate } from '@/lib/site/postDates'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
@@ -74,6 +75,7 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
           siteName={(await getSeoSettings()).siteName}
         />
       ) : null}
+      <PageSchema doc={resolved.doc} />
     </>
   )
 }

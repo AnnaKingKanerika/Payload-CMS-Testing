@@ -19,7 +19,7 @@ import type {
   User,
   Webinar,
 } from '@/payload-types'
-import { SEO_DEFAULTS, SEO_SETTINGS_SLUG } from '@/globals/SeoSettings'
+import { PINTEREST_VERIFY_DEFAULT, SEO_DEFAULTS, SEO_SETTINGS_SLUG, SOCIAL_DEFAULTS } from '@/globals/SeoSettings'
 
 import { GENERAL_SETTINGS_SLUG } from '../loginGate'
 import type { SiteSeo } from './metadata'
@@ -595,6 +595,21 @@ export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
     defaultImage: s?.defaultImage && typeof s.defaultImage === 'object' ? (s.defaultImage.sizes?.large?.url ?? s.defaultImage.url ?? null) : null,
     // Settings > General "Discourage search engines" (the old SEO Settings box still counts).
     noindexSite: Boolean(general?.discourageSearchEngines || s?.noindexSite),
+    // Social Profiles tab: the company pages (Organization "sameAs"). Unsaved: kanerika.com's.
+    profiles: [
+      ...(['linkedin', 'instagram', 'youtube', 'facebook'] as const).map((k) => (s?.[k] === undefined || s?.[k] === null ? SOCIAL_DEFAULTS[k] : s[k]?.trim())),
+      ...(s?.otherProfiles ?? '').split(/\s+/),
+    ].filter((u): u is string => Boolean(u && /^https?:\/\//i.test(u))),
+    autoSchema: s?.autoSchema !== false,
+    siteSchema: s?.siteSchema ?? null,
+    verification: {
+      google: s?.googleVerification?.trim() || null,
+      bing: s?.bingVerification?.trim() || null,
+      pinterest: s?.pinterestVerification === undefined || s?.pinterestVerification === null ? PINTEREST_VERIFY_DEFAULT : s.pinterestVerification.trim() || null,
+      yandex: s?.yandexVerification?.trim() || null,
+      baidu: s?.baiduVerification?.trim() || null,
+      facebook: s?.facebookVerification?.trim() || null,
+    },
   }
 })
 

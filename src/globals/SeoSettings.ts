@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { editorsOrSEO } from '../access'
+import { validateSchemaCode } from '../lib/site/schemaCode'
 
 export const SEO_SETTINGS_SLUG = 'seo-settings'
 
@@ -10,6 +11,38 @@ export const SEO_DEFAULTS = {
   separator: '|',
   twitterHandle: '@kanerikaSoft',
 } as const
+
+/** Kanerika's profiles (kanerika.com's Organization schema "sameAs"), used until the settings are saved. */
+export const SOCIAL_DEFAULTS = {
+  linkedin: 'https://www.linkedin.com/company/kanerika/',
+  instagram: 'https://www.instagram.com/kanerika_inc/',
+  youtube: 'https://www.youtube.com/@kanerikainc/',
+  facebook: 'https://www.facebook.com/people/Kanerika/100065296068420/',
+} as const
+
+/** kanerika.com's Pinterest site verification tag (p:domain_verify), kept so the site stays verified. */
+export const PINTEREST_VERIFY_DEFAULT = 'c11680bb67b8a3474493156f0499e730'
+
+const url = (value: unknown) => !value || (typeof value === 'string' && /^https?:\/\/\S+$/i.test(value.trim())) || 'Enter the full address, starting with https://'
+
+const social = (name: keyof typeof SOCIAL_DEFAULTS, label: string, example: string) => ({
+  name,
+  label,
+  type: 'text' as const,
+  defaultValue: SOCIAL_DEFAULTS[name],
+  validate: url,
+  admin: { width: '50%', placeholder: example },
+})
+
+const verification = (name: string, label: string, description: string, defaultValue?: string) => ({
+  name,
+  label,
+  type: 'text' as const,
+  ...(defaultValue ? { defaultValue } : {}),
+  // A pasted whole tag (<meta … content="abc">) keeps only the code.
+  hooks: { beforeChange: [({ value }: { value?: unknown }) => (typeof value === 'string' ? (value.match(/content=["']([^"']+)["']/i)?.[1] ?? value).trim() : value)] },
+  admin: { width: '50%', description },
+})
 
 /**
  * SEO plugin settings (Plugins → SEO Settings), like Yoast's "Search Appearance": the site name and
@@ -27,44 +60,131 @@ export const SeoSettings: GlobalConfig = {
   access: { read: () => true, update: editorsOrSEO },
   fields: [
     {
-      type: 'row',
-      fields: [
+      type: 'tabs',
+      // Tabs without names: the values stay where they were (no change to saved data).
+      tabs: [
         {
-          name: 'siteName',
-          label: 'Site name',
-          type: 'text',
-          defaultValue: SEO_DEFAULTS.siteName,
-          admin: { width: '50%', description: 'Added after every page title, e.g. "About us | Kanerika".' },
+          label: 'General',
+          fields: [
+          {
+            type: 'row',
+            fields: [
+              {
+                name: 'siteName',
+                label: 'Site name',
+                type: 'text',
+                defaultValue: SEO_DEFAULTS.siteName,
+                admin: { width: '50%', description: 'Added after every page title, e.g. "About us | Kanerika".' },
+              },
+              {
+                name: 'separator',
+                label: 'Title separator',
+                type: 'select',
+                defaultValue: SEO_DEFAULTS.separator,
+                options: ['|', '-', '–', '—', '·', '•', '»', '/'].map((s) => ({ label: s, value: s })),
+                admin: { width: '50%' },
+              },
+            ],
+          },
+          {
+            name: 'defaultDescription',
+            label: 'Default meta description',
+            type: 'textarea',
+            admin: { description: 'Used when a page has no meta description and no excerpt.' },
+          },
+          {
+            name: 'defaultImage',
+            label: 'Default share image',
+            type: 'upload',
+            relationTo: 'media',
+            admin: { description: 'Shown when a link is shared and the page has no SEO image or featured image (1200×630 works best).' },
+          },
+          ],
         },
         {
-          name: 'separator',
-          label: 'Title separator',
-          type: 'select',
-          defaultValue: SEO_DEFAULTS.separator,
-          options: ['|', '-', '–', '—', '·', '•', '»', '/'].map((s) => ({ label: s, value: s })),
-          admin: { width: '25%' },
+          label: 'Social Profiles',
+          description: 'Your company pages. Listed in the Organization schema ("sameAs") so search engines link them to the site.',
+          fields: [
+            {
+              name: 'twitterHandle',
+              label: 'X (Twitter) handle',
+              type: 'text',
+              defaultValue: SEO_DEFAULTS.twitterHandle,
+              admin: { width: '50%', description: 'With the @, e.g. @kanerikaSoft. Shown as the site on X link previews.' },
+            },
+            {
+              type: 'row',
+              fields: [
+                social('linkedin', 'LinkedIn', 'https://www.linkedin.com/company/…'),
+                social('instagram', 'Instagram', 'https://www.instagram.com/…'),
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                social('youtube', 'YouTube', 'https://www.youtube.com/@…'),
+                social('facebook', 'Facebook', 'https://www.facebook.com/…'),
+              ],
+            },
+            {
+              name: 'otherProfiles',
+              label: 'Other profiles',
+              type: 'textarea',
+              admin: { description: 'Any other company profiles (Crunchbase, Clutch, G2, Wikipedia…), one address per line.' },
+            },
+          ],
         },
         {
-          name: 'twitterHandle',
-          label: 'X (Twitter) handle',
-          type: 'text',
-          defaultValue: SEO_DEFAULTS.twitterHandle,
-          admin: { width: '25%' },
+          label: 'Schema',
+          description: 'Structured data (JSON-LD) for search engines. Paste the code as it comes, with or without the <script> tags; several blocks are fine. Each page also has its own Schema box in its SEO settings.',
+          fields: [
+            {
+              name: 'autoSchema',
+              label: 'Add Organization and WebSite schema automatically',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: {
+                description:
+                  'Like Yoast: the company (site name, logo, social profiles) and the website with its search box, on every page. The Organization part is left out when your own code below has an Organization.',
+              },
+            },
+            {
+              name: 'siteSchema',
+              label: 'Site-wide schema code',
+              type: 'code',
+              validate: validateSchemaCode,
+              admin: {
+                language: 'json',
+                description: 'Added to every page of the website, e.g. your Organization schema with address, contact points and founders.',
+              },
+            },
+          ],
+        },
+        {
+          label: 'Webmaster Tools',
+          description: 'Verification codes from search engines and other services. Paste the code, or the whole <meta> tag (only the code is kept).',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                verification('googleVerification', 'Google Search Console', 'google-site-verification'),
+                verification('bingVerification', 'Bing Webmaster Tools', 'msvalidate.01'),
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                verification('pinterestVerification', 'Pinterest', 'p:domain_verify (kanerika.com uses this one)', PINTEREST_VERIFY_DEFAULT),
+                verification('yandexVerification', 'Yandex', 'yandex-verification'),
+              ],
+            },
+            {
+              type: 'row',
+              fields: [verification('baiduVerification', 'Baidu', 'baidu-site-verification'), verification('facebookVerification', 'Facebook domain', 'facebook-domain-verification')],
+            },
+          ],
         },
       ],
-    },
-    {
-      name: 'defaultDescription',
-      label: 'Default meta description',
-      type: 'textarea',
-      admin: { description: 'Used when a page has no meta description and no excerpt.' },
-    },
-    {
-      name: 'defaultImage',
-      label: 'Default share image',
-      type: 'upload',
-      relationTo: 'media',
-      admin: { description: 'Shown when a link is shared and the page has no SEO image or featured image (1200×630 works best).' },
     },
     {
       name: 'noindexSite',

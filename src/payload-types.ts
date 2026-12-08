@@ -1175,6 +1175,10 @@ export interface Post {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -1392,6 +1396,10 @@ export interface Page {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -2339,6 +2347,10 @@ export interface CaseStudy {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -2420,6 +2432,10 @@ export interface Checklist {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -2496,6 +2512,10 @@ export interface DataSheet {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -2568,6 +2588,10 @@ export interface PillarPage {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -2687,6 +2711,10 @@ export interface Webinar {
      * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
      */
     schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Plugins → SEO Settings → Schema.
+     */
+    customSchema?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -3779,6 +3807,7 @@ export interface PostsSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -3871,6 +3900,7 @@ export interface PagesSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4476,6 +4506,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4525,6 +4556,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4569,6 +4601,7 @@ export interface DataSheetsSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4612,6 +4645,7 @@ export interface PillarPagesSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -4686,6 +4720,7 @@ export interface WebinarsSelect<T extends boolean = true> {
               description?: T;
             };
         schemaType?: T;
+        customSchema?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -6404,7 +6439,6 @@ export interface SeoSetting {
    */
   siteName?: string | null;
   separator?: ('|' | '-' | '–' | '—' | '·' | '•' | '»' | '/') | null;
-  twitterHandle?: string | null;
   /**
    * Used when a page has no meta description and no excerpt.
    */
@@ -6413,6 +6447,50 @@ export interface SeoSetting {
    * Shown when a link is shared and the page has no SEO image or featured image (1200×630 works best).
    */
   defaultImage?: (number | null) | Media;
+  /**
+   * With the @, e.g. @kanerikaSoft. Shown as the site on X link previews.
+   */
+  twitterHandle?: string | null;
+  linkedin?: string | null;
+  instagram?: string | null;
+  youtube?: string | null;
+  facebook?: string | null;
+  /**
+   * Any other company profiles (Crunchbase, Clutch, G2, Wikipedia…), one address per line.
+   */
+  otherProfiles?: string | null;
+  /**
+   * Like Yoast: the company (site name, logo, social profiles) and the website with its search box, on every page. The Organization part is left out when your own code below has an Organization.
+   */
+  autoSchema?: boolean | null;
+  /**
+   * Added to every page of the website, e.g. your Organization schema with address, contact points and founders.
+   */
+  siteSchema?: string | null;
+  /**
+   * google-site-verification
+   */
+  googleVerification?: string | null;
+  /**
+   * msvalidate.01
+   */
+  bingVerification?: string | null;
+  /**
+   * p:domain_verify (kanerika.com uses this one)
+   */
+  pinterestVerification?: string | null;
+  /**
+   * yandex-verification
+   */
+  yandexVerification?: string | null;
+  /**
+   * baidu-site-verification
+   */
+  baiduVerification?: string | null;
+  /**
+   * facebook-domain-verification
+   */
+  facebookVerification?: string | null;
   /**
    * Like WordPress’s "Search engine visibility": every page gets noindex, nofollow. Use on a test or staging site only.
    */
@@ -6590,9 +6668,22 @@ export interface MediaSettingsSelect<T extends boolean = true> {
 export interface SeoSettingsSelect<T extends boolean = true> {
   siteName?: T;
   separator?: T;
-  twitterHandle?: T;
   defaultDescription?: T;
   defaultImage?: T;
+  twitterHandle?: T;
+  linkedin?: T;
+  instagram?: T;
+  youtube?: T;
+  facebook?: T;
+  otherProfiles?: T;
+  autoSchema?: T;
+  siteSchema?: T;
+  googleVerification?: T;
+  bingVerification?: T;
+  pinterestVerification?: T;
+  yandexVerification?: T;
+  baiduVerification?: T;
+  facebookVerification?: T;
   noindexSite?: T;
   updatedAt?: T;
   createdAt?: T;
