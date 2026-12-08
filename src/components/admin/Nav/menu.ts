@@ -116,6 +116,8 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'containers', label: 'Reusable Containers' },
           // Windows over the website (like Elementor popups): opened by links or by themselves.
           { collection: 'popups', label: 'Popups' },
+          // Elementor → Custom Code: tracking tags, chat widgets, small scripts and styles.
+          { collection: 'custom-code', label: 'Custom Code' },
         ],
       },
       {

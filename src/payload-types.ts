@@ -80,6 +80,7 @@ export interface Config {
     'reuse-templates': ReuseTemplate;
     containers: Container;
     popups: Popup;
+    'custom-code': CustomCode;
     'youtube-feeds': YoutubeFeed;
     'form-submissions': FormSubmission;
     categories: Category;
@@ -114,6 +115,7 @@ export interface Config {
     'reuse-templates': ReuseTemplatesSelect<false> | ReuseTemplatesSelect<true>;
     containers: ContainersSelect<false> | ContainersSelect<true>;
     popups: PopupsSelect<false> | PopupsSelect<true>;
+    'custom-code': CustomCodeSelect<false> | CustomCodeSelect<true>;
     'youtube-feeds': YoutubeFeedsSelect<false> | YoutubeFeedsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -3280,6 +3282,44 @@ export interface FormCategory {
   createdAt: string;
 }
 /**
+ * Code added to the website (like Elementor → Custom Code): tracking tags, chat widgets, small scripts and styles. Only switched-on snippets run. Changes show on the next page load.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-code".
+ */
+export interface CustomCode {
+  id: number;
+  title: string;
+  /**
+   * HTML as Elementor took it: <script>, <style>, <noscript> or other tags.
+   */
+  code: string;
+  /**
+   * Why this code is here, or why it is off.
+   */
+  notes?: string | null;
+  /**
+   * Off: kept here, not added to the website.
+   */
+  active?: boolean | null;
+  location: 'head' | 'body_start' | 'body_end';
+  /**
+   * 1 runs first.
+   */
+  priority?: number | null;
+  showOn: 'all' | 'include' | 'exclude';
+  /**
+   * One address per line, e.g. /product/susan/ or /services/* (all pages under /services/).
+   */
+  paths?: string | null;
+  /**
+   * Imported from Elementor → Custom Code.
+   */
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Entries sent from the website’s forms. They are saved by the website, not typed in here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3645,6 +3685,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'popups';
         value: number | Popup;
+      } | null)
+    | ({
+        relationTo: 'custom-code';
+        value: number | CustomCode;
       } | null)
     | ({
         relationTo: 'youtube-feeds';
@@ -5239,6 +5283,23 @@ export interface PopupsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "custom-code_select".
+ */
+export interface CustomCodeSelect<T extends boolean = true> {
+  title?: T;
+  code?: T;
+  notes?: T;
+  active?: T;
+  location?: T;
+  priority?: T;
+  showOn?: T;
+  paths?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "youtube-feeds_select".
  */
 export interface YoutubeFeedsSelect<T extends boolean = true> {
@@ -6783,6 +6844,7 @@ export interface TaskCreateCollectionExport {
       | 'reuse-templates'
       | 'containers'
       | 'popups'
+      | 'custom-code'
       | 'youtube-feeds'
       | 'form-submissions'
       | 'categories'

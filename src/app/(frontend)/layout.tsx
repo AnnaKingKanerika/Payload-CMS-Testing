@@ -4,6 +4,7 @@ import React from 'react'
 
 import { AdditionalCss } from '@/components/site/AdditionalCss'
 import { BackToTop } from '@/components/site/BackToTop'
+import { CustomCodeHost } from '@/components/site/customCode/CustomCodeHost'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { NavigationProgress } from '@/components/site/NavigationProgress'
@@ -79,6 +80,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <SiteSchema />
         {/* Manage → Popups: opened by links or by themselves; content loaded when one opens. */}
         <PopupHost />
+        {/* Manage → Custom Code: snippets for the page shown (Elementor → Custom Code). */}
+        <CustomCodeHost />
         {/* Appearance > Additional CSS: last, so it overrides every other style. */}
         <AdditionalCss />
       </body>

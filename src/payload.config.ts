@@ -15,6 +15,7 @@ import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Containers } from './collections/Containers'
 import { Popups } from './collections/Popups'
+import { CustomCode } from './collections/CustomCode'
 import { YouTubeFeeds } from './collections/YouTubeFeeds'
 import { ReuseTemplates } from './collections/ReuseTemplates'
 import { Checklists, DataSheets, PillarPages } from './collections/Resources'
@@ -131,6 +132,7 @@ export default buildConfig({
     ReuseTemplates,
     Containers,
     Popups,
+    CustomCode,
     YouTubeFeeds,
     FormSubmissions,
     ...taxonomyCollections,
