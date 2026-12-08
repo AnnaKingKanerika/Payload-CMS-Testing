@@ -7,8 +7,10 @@ import '@/blocks/blocks.css'
 import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSections'
 
 import { formTopicMessage } from '@/lib/forms/formTopic'
+import { feedSettings, feedVideos, findFeed } from '@/lib/youtube/server'
 
 import { ELEMENTOR_ASSETS_VERSION } from './assetsVersion'
+import { type ElementorFeedData, ElementorFeeds } from './ElementorFeeds'
 import { ElementorInteractions } from './ElementorInteractions'
 import { idOf, loadElementorLookups } from './lookups'
 import { renderElementor } from './render'
@@ -17,6 +19,41 @@ import './roi-calculators.css'
 type Content = Parameters<typeof renderElementor>[0]
 
 const escHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/**
+ * Embeds WordPress's cookie plugin (Complianz) had blocked until consent (src="about:blank", the
+ * real address in data-src-cmplz): the site has no cookie banner, so they load as normal embeds.
+ */
+const unblockEmbeds = (html: string) =>
+  html.includes('data-src-cmplz')
+    ? html.replace(/<iframe\b[^>]*\bdata-src-cmplz="[^"]*"[^>]*>/g, (tag) => tag.replace(/\ssrc="about:blank"/, '').replace(/\bdata-src-cmplz=/, 'src='))
+    : html
+
+/**
+ * Smash Balloon feeds kept as WordPress rendered them ([youtube-feed feed=N]): hidden, with a
+ * <div data-kc-ytfeed="N"> before each, where ElementorFeeds draws the feed from Plugins → YouTube Feeds.
+ */
+const youtubeFeedPlaceholders = (html: string) =>
+  html.includes('sb_youtube')
+    ? html.replace(/<div\b([^>]*\bclass="[^"]*\bsb_youtube\b[^"]*"[^>]*)>/g, (tag, attrs: string) => {
+        const wp = attrs.match(/data-shortcode-atts="\{&quot;feed&quot;:&quot;(\d+)&quot;/)?.[1]
+        return wp ? `<div data-kc-ytfeed="${wp}"></div><div${attrs} hidden data-kc-sb-hidden>` : tag
+      })
+    : html
+
+/** The WordPress feed numbers of the feeds in a page's HTML. */
+const feedNumbers = (html: string) => [...new Set([...html.matchAll(/data-kc-ytfeed="(\d+)"/g)].map((m) => Number(m[1])))]
+
+async function loadFeeds(numbers: number[]): Promise<ElementorFeedData[]> {
+  const out: ElementorFeedData[] = []
+  for (const wp of numbers) {
+    const doc = await findFeed({ by: 'wp', value: wp }).catch(() => null)
+    if (!doc) continue
+    const { videos, channel } = await feedVideos(doc)
+    if (videos.length) out.push({ wp, settings: feedSettings(doc), videos, channel: channel ?? null })
+  }
+  return out
+}
 
 /**
  * Elementor templates drawn with the site's own Reusable Container instead (one component used
@@ -85,7 +122,7 @@ export async function ElementorContent({
   let run: Node[] = []
   const flush = () => {
     if (!run.length) return
-    const html = renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups)
+    const html = youtubeFeedPlaceholders(unblockEmbeds(renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups)))
     // The message text WordPress put in the forms (the page's or the Get Started template's) → this page's topic.
     parts.push({ kind: 'html', html: formTopic ? html.replace(/I need help with [^<]{1,120}? (solutions|Migration)\./g, (_m, ending: 'solutions' | 'Migration') => escHtml(formTopicMessage(formTopic, ending))) : html })
     run = []
@@ -103,6 +140,7 @@ export async function ElementorContent({
     } else run.push(node)
   }
   flush()
+  const feeds = await loadFeeds(feedNumbers(parts.map((p) => (p.kind === 'html' ? p.html : '')).join('')))
 
   const allCss = [css ?? '', ...[...templates.values()].map((t) => t.css ?? '')].join('\n')
 
@@ -138,6 +176,12 @@ export async function ElementorContent({
           </div>
         ),
       )}
+      {feeds.length ? (
+        <>
+          <style dangerouslySetInnerHTML={{ __html: '.kc-el [data-kc-sb-hidden]{display:none!important}' }} />
+          <ElementorFeeds feeds={feeds} />
+        </>
+      ) : null}
       <ElementorInteractions />
     </>
   )

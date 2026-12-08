@@ -209,6 +209,10 @@ export interface ElContainerBlock {
    * Space-separated, as on kanerika.com.
    */
   classes?: string | null;
+  /**
+   * For links to #this-id. Optional.
+   */
+  htmlId?: string | null;
   tag?: ('div' | 'section' | 'header' | 'footer' | 'article' | 'aside' | 'nav' | 'a') | null;
   /**
    * Elementor "Boxed": content kept to the page width inside a full-width background.
@@ -262,6 +266,10 @@ export interface ElWidgetBlock {
    * Space-separated, as on kanerika.com.
    */
   classes?: string | null;
+  /**
+   * For links to #this-id. Optional.
+   */
+  htmlId?: string | null;
   title?: string | null;
   titleTag?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div' | 'span') | null;
   body?: {

@@ -65,6 +65,7 @@ type Item = {
 type Widget = {
   widgetType: string
   elementId?: string | null
+  htmlId?: string | null
   classes?: string | null
   title?: string | null
   titleTag?: string | null
@@ -85,12 +86,18 @@ type Widget = {
 }
 type Container = {
   elementId?: string | null
+  htmlId?: string | null
   classes?: string | null
   tag?: string | null
   boxed?: boolean | null
   link?: string | null
   dataSettings?: string | null
   content?: Content
+}
+
+/** Elementor's "CSS ID" (blocks.ts htmlId): the target of #links and of the page's scripts. */
+function htmlIdAttr(v?: string | null) {
+  return v?.trim() ? ` id="${esc(v.trim())}"` : ''
 }
 
 export const esc = (s: unknown) =>
@@ -255,14 +262,14 @@ export function renderElementor(content: Content, lookups: Lookups): string {
     const href = tag === 'a' && f.link ? ` href="${esc(f.link)}"` : ''
     const settings = f.dataSettings ? ` data-settings="${esc(f.dataSettings)}"` : ''
     const inner = nested(f.content)
-    return `<${tag}${href} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, f.classes))}" data-id="${esc(id)}" data-element_type="container" data-e-type="container"${settings}>${f.boxed ? `<div class="e-con-inner">${inner}</div>` : inner}</${tag}>`
+    return `<${tag}${htmlIdAttr(f.htmlId)}${href} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, f.classes))}" data-id="${esc(id)}" data-element_type="container" data-e-type="container"${settings}>${f.boxed ? `<div class="e-con-inner">${inner}</div>` : inner}</${tag}>`
   }
 
   function widget(w: Widget, m: MediaLookup): string {
     const id = w.elementId ?? ''
     const type = w.widgetType === 'static' ? String(w.markup?.type ?? 'html') : w.widgetType
     const settings = w.dataSettings ? ` data-settings="${esc(w.dataSettings)}"` : ''
-    const open = `<div class="${esc(cls('elementor-element', id && `elementor-element-${id}`, w.classes))}" data-id="${esc(id)}" data-element_type="widget" data-e-type="widget"${settings} data-widget_type="${esc(type)}.default">`
+    const open = `<div${htmlIdAttr(w.htmlId)} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, w.classes))}" data-id="${esc(id)}" data-element_type="widget" data-e-type="widget"${settings} data-widget_type="${esc(type)}.default">`
     return `${open}${inner(w, m)}</div>`
   }
 

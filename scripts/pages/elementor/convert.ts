@@ -172,6 +172,7 @@ async function convertContainer(node: ElNode, el: Element, ctx: ConvertContext):
   }
   return block('elContainer', {
     elementId: node.id,
+    htmlId: el.getAttribute('id') || undefined,
     classes: classesOf(el, node.id),
     tag: ['div', 'section', 'header', 'footer', 'article', 'aside', 'nav', 'a'].includes(tag) ? tag : 'div',
     boxed: Boolean(inner),
@@ -191,7 +192,7 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
   const type = node.widgetType ?? 'unknown'
   ctx.stats[type] = (ctx.stats[type] ?? 0) + 1
   const { body, widgetContainer } = innerOf(el)
-  const base: Json = { elementId: node.id, classes: classesOf(el, node.id) }
+  const base: Json = { elementId: node.id, classes: classesOf(el, node.id), htmlId: el.getAttribute('id') || undefined }
   const ds = el.getAttribute('data-settings') || el.getAttribute('data-cmplz-elementor-settings')
   if (ds) {
     try {

@@ -12,6 +12,10 @@
  *     (Events & Webinars built as landing pages of their own in Elementor: imported as pages under a
  *     draft parent page at /events-and-webinars/, so they keep their URL; that address itself is a
  *     redirect, which wins over the page)
+ *   npx tsx scripts/pages/import-elementor-pages.ts --archive=/resources/podcasts/
+ *     (a category page that kanerika.com draws with an Elementor archive template of its own, not a
+ *     card grid, e.g. Podcasts: imported as a page at the same URL, which wins over the category
+ *     listing; its parent, here /resources/, is made as a draft page, so that address stays as it is)
  *   add --dry to only report.
  *
  * WordPress is only read (GET, 3 s apart, cached). Pages already built by hand from sections (Home,
@@ -60,6 +64,43 @@ const DRY = Boolean(args.dry)
 /** --webinars=<WordPress IDs>: Events & Webinars landing pages, imported as pages. */
 const WEBINARS = typeof args.webinars === 'string' ? new Set(args.webinars.split(',').map(Number)) : null
 const WEBINAR_PARENT_PATH = '/events-and-webinars/'
+/** --archive=<category path>: a category page drawn by its own Elementor archive template. */
+const ARCHIVE = typeof args.archive === 'string' ? `/${args.archive.replace(/^\/+|\/+$/g, '')}/` : null
+const ARCHIVE_PARENT_PATH = ARCHIVE ? ARCHIVE.replace(/[^/]+\/$/, '') : null
+
+/**
+ * The archive page as if it were a WordPress page: its id is the archive template's (the page has
+ * none of its own, and WordPress ids are unique across types), its title and SEO from its HTML.
+ */
+async function archiveSnapshot(livePath: string): Promise<WPPage> {
+  const html = await originalHtml(livePath)
+  const doc = new JSDOM(html).window.document
+  const tid = Number(doc.querySelector('[data-elementor-type="archive"]')?.getAttribute('data-elementor-id'))
+  if (!tid) throw new Error(`--archive: ${livePath} is not drawn by an Elementor archive template`)
+  const meta = (sel: string) => doc.querySelector(sel)?.getAttribute('content') ?? undefined
+  const robots = meta('meta[name="robots"]') ?? ''
+  const heading = doc.querySelector('[data-elementor-type="archive"] h1')?.textContent?.trim()
+  return {
+    id: tid,
+    date_gmt: '',
+    slug: livePath.split('/').filter(Boolean).pop()!,
+    status: 'publish',
+    link: `https://kanerika.com${livePath}`,
+    parent: 0,
+    menu_order: 0,
+    title: { raw: (doc.querySelector('title')?.textContent ?? heading ?? '').replace(/\s*[|–-]\s*Kanerika\s*$/i, '').trim() || heading },
+    content: { raw: '', rendered: '' },
+    meta: { _elementor_data: '' },
+    yoast_head_json: {
+      title: doc.querySelector('title')?.textContent ?? undefined,
+      description: meta('meta[name="description"]'),
+      canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? undefined,
+      robots: { index: /noindex/.test(robots) ? 'noindex' : 'index', follow: /nofollow/.test(robots) ? 'nofollow' : 'follow' },
+      og_title: meta('meta[property="og:title"]'),
+      og_description: meta('meta[property="og:description"]'),
+    },
+  }
+}
 
 async function refreshPage(id: number): Promise<WPPage | null> {
   const wait = lastGet + PAUSE_MS - Date.now()
@@ -78,7 +119,9 @@ async function main() {
   const runStart = new Date().toISOString()
   // Re-read the live page HTML (otherwise cached) when importing pages that changed.
   let refreshHtml = false
-  if (WEBINARS) {
+  if (ARCHIVE) {
+    pages = [await archiveSnapshot(ARCHIVE)]
+  } else if (WEBINARS) {
     pages = (JSON.parse(fs.readFileSync('wp-exports/cache/content-webinars.json', 'utf8')) as WPPage[]).filter((p) => WEBINARS.has(p.id) && p.status !== 'trash')
     const missing = [...WEBINARS].filter((id) => !pages.some((p) => p.id === id))
     if (missing.length) throw new Error(`--webinars: not in the snapshot: ${missing.join(', ')}`)
@@ -110,8 +153,8 @@ async function main() {
   } else if (!args.all) throw new Error('Choose --only=…, --prefix=…, --since=… or --all')
   if (args.fresh) refreshHtml = true
   fs.mkdirSync(path.dirname(LAST_RUN), { recursive: true })
-  // A webinar run is not a pages run: --since=last keeps counting from the last pages run.
-  if (!WEBINARS) fs.writeFileSync(LAST_RUN, runStart)
+  // A webinar or archive run is not a pages run: --since=last keeps counting from the last pages run.
+  if (!WEBINARS && !ARCHIVE) fs.writeFileSync(LAST_RUN, runStart)
   // Parents before children.
   pages.sort((a, b) => pathOf(a).split('/').length - pathOf(b).split('/').length || pathOf(a).localeCompare(pathOf(b)))
 
@@ -124,10 +167,10 @@ async function main() {
     const livePath = pathOf(snap)
     console.log(`\n== ${livePath} (#${snap.id})`)
     try {
-      const wp = (await refreshPage(snap.id)) ?? snap
+      const wp = ARCHIVE ? snap : ((await refreshPage(snap.id)) ?? snap)
       // Keep the snapshot current (scripts/pages/build-shared-css.ts reads it). Webinars are not pages.
       const at = all.findIndex((p) => p.id === wp.id)
-      if (!WEBINARS) {
+      if (!WEBINARS && !ARCHIVE) {
         if (at >= 0) all[at] = { ...all[at], ...wp }
         else all.push(wp)
       }
@@ -211,15 +254,19 @@ async function main() {
       const css = await localizeAssets(rawCss, saveFont, async (url) => (await media(url))?.url ?? null)
 
       // Parent page and the URL check. Webinar landing pages: the draft parent at /events-and-webinars/.
-      const parent = WEBINARS
-        ? await webinarParent(payload)
+      const parent = ARCHIVE
+        ? ARCHIVE_PARENT_PATH === '/'
+          ? undefined
+          : await draftParent(payload, ARCHIVE_PARENT_PATH!)
+        : WEBINARS
+        ? await draftParent(payload, WEBINAR_PARENT_PATH, 'Events & Webinars')
         : wp.parent
         ? ((await payload.find({ collection: 'pages', where: { wpId: { equals: wp.parent } }, depth: 0, limit: 1, draft: true })).docs[0] as { id: number; slug?: string; parent?: unknown } | undefined)
         : undefined
       if (!WEBINARS && wp.parent && !parent) throw new Error(`parent page #${wp.parent} is not imported yet`)
       const slug = wp.slug || `page-${wp.id}`
       // The URL: parent's path + slug, as the Pages "path" field builds it; must equal kanerika.com's.
-      const parentPath = parent ? String((parent as { path?: string }).path ?? '') : WEBINARS ? WEBINAR_PARENT_PATH : '/'
+      const parentPath = parent ? String((parent as { path?: string }).path ?? '') : WEBINARS ? WEBINAR_PARENT_PATH : (ARCHIVE_PARENT_PATH ?? '/')
       const cmsPath = `${parentPath.replace(/\/?$/, '/')}${slug}/`
       if (published && cmsPath !== livePath) throw new Error(`URL would differ: CMS ${cmsPath} vs live ${livePath}`)
 
@@ -265,32 +312,40 @@ async function main() {
     }
     save()
   }
-  if (!WEBINARS) fs.writeFileSync('wp-exports/cache/content-pages.json', JSON.stringify(all))
+  if (!WEBINARS && !ARCHIVE) fs.writeFileSync('wp-exports/cache/content-pages.json', JSON.stringify(all))
   process.exit(0)
 }
 
 /**
- * The parent of the webinar landing pages: a page at /events-and-webinars/, made as a draft when
- * missing (never shown: that address is a redirect to the webinar list). A dry run only reports it.
+ * The parent of pages imported under an address that has no page of its own: /events-and-webinars/
+ * for the webinar landing pages (a redirect to the webinar list wins over it), /resources/ for
+ * archive pages such as Podcasts. Made as a draft when missing, so it is never shown and that
+ * address stays as it is. A dry run only reports it.
  */
-let webinarParentDoc: { id: number; path?: string } | undefined
-async function webinarParent(payload: Awaited<ReturnType<typeof getPayload>>) {
-  if (webinarParentDoc) return webinarParentDoc
-  const found = (await payload.find({ collection: 'pages', where: { path: { equals: WEBINAR_PARENT_PATH } }, depth: 0, limit: 1, draft: true })).docs[0] as { id: number; path?: string } | undefined
-  if (found) return (webinarParentDoc = found)
+const draftParents = new Map<string, { id: number; path?: string }>()
+async function draftParent(payload: Awaited<ReturnType<typeof getPayload>>, parentPath: string, title?: string) {
+  const known = draftParents.get(parentPath)
+  if (known) return known
+  const found = (await payload.find({ collection: 'pages', where: { path: { equals: parentPath } }, depth: 0, limit: 1, draft: true })).docs[0] as { id: number; path?: string } | undefined
+  if (found) return draftParents.set(parentPath, found), found
   if (DRY) {
-    console.log(`   (dry) would create the draft parent page ${WEBINAR_PARENT_PATH}`)
+    console.log(`   (dry) would create the draft parent page ${parentPath}`)
     return undefined
   }
+  const parts = parentPath.split('/').filter(Boolean)
+  if (parts.length !== 1) throw new Error(`draft parent ${parentPath}: only top-level parents are made`)
+  const slug = parts[0]
+  const name = title ?? slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
   const doc = (await payload.create({
     collection: 'pages',
-    data: { title: 'Events & Webinars', slug: 'events-and-webinars', _status: 'draft', content: [], sections: [] } as never,
+    data: { title: name, slug, _status: 'draft', content: [], sections: [] } as never,
     draft: true,
     overrideAccess: true,
   })) as unknown as { id: number; path?: string }
-  if (doc.path !== WEBINAR_PARENT_PATH) throw new Error(`parent page saved at ${doc.path}, expected ${WEBINAR_PARENT_PATH}`)
-  console.log(`   + draft parent page "Events & Webinars" (${WEBINAR_PARENT_PATH}) #${doc.id}`)
-  return (webinarParentDoc = doc)
+  if (doc.path !== parentPath) throw new Error(`parent page saved at ${doc.path}, expected ${parentPath}`)
+  console.log(`   + draft parent page "${name}" (${parentPath}) #${doc.id}`)
+  draftParents.set(parentPath, doc)
+  return doc
 }
 
 main().catch((e) => {

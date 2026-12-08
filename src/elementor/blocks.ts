@@ -84,7 +84,14 @@ const identity: Field[] = [
         type: 'text',
         admin: { width: '30%', description: 'Elementor element id: the page CSS styles this element by it. Keep it unless you restyle the element.' },
       },
-      { name: 'classes', label: 'CSS classes', type: 'text', admin: { width: '70%', description: 'Space-separated, as on kanerika.com.' } },
+      { name: 'classes', label: 'CSS classes', type: 'text', admin: { width: '50%', description: 'Space-separated, as on kanerika.com.' } },
+      {
+        // Elementor's "CSS ID": the target of #links on the page (e.g. a "Start Listening" button) and of its scripts.
+        name: 'htmlId',
+        label: 'HTML id (anchor)',
+        type: 'text',
+        admin: { width: '20%', description: 'For links to #this-id. Optional.' },
+      },
     ],
   },
 ]
