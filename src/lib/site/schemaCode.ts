@@ -98,3 +98,31 @@ export const hasSchemaType = (blocks: unknown[], type: string): boolean => {
   }
   return walk(blocks)
 }
+
+/** Keys whose values are addresses in schema.org markup. */
+const URL_KEYS = new Set(['@id', 'url', 'item', 'logo', 'image', 'contentUrl', 'thumbnailUrl', 'embedUrl', 'sameAs', 'hasMap', 'mainEntityOfPage', 'urlTemplate', 'target', 'downloadUrl', 'installUrl', 'screenshot'])
+
+/**
+ * Site addresses written as "/path" (page content has its links made relative so it works on any
+ * domain: scripts/golive/relative-links.ts) become full URLs on the site's own domain, as search
+ * engines expect in structured data. Other values are left as they are.
+ */
+export function absoluteSchemaUrls<T>(value: T, toAbsolute: (path: string) => string, key = ''): T {
+  if (typeof value === 'string') return (URL_KEYS.has(key) && value.startsWith('/') && !value.startsWith('//') ? toAbsolute(value) : value) as T
+  if (Array.isArray(value)) return value.map((v) => absoluteSchemaUrls(v, toAbsolute, key)) as T
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, absoluteSchemaUrls(v, toAbsolute, k)])) as T
+  return value
+}
+
+/** The same for JSON-LD script tags inside HTML (Elementor HTML blocks). Unreadable JSON is left as it is. */
+export const absoluteSchemaUrlsInHtml = (html: string, toAbsolute: (path: string) => string): string =>
+  html.includes('application/ld+json')
+    ? html.replace(/(<script\b[^>]*application\/ld\+json[^>]*>)([\s\S]*?)(<\/script>)/gi, (whole, open: string, body: string, close: string) => {
+        try {
+          return `${open}${JSON.stringify(absoluteSchemaUrls(JSON.parse(body), toAbsolute)).replace(/</g, '\u003c')}${close}`
+        } catch {
+          return whole
+        }
+      })
+    : html

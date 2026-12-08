@@ -3,14 +3,14 @@ import React from 'react'
 import { jsonLd } from '@/blocks/faq/schema'
 import { getSeoSettings, resolvePath } from '@/lib/site/data'
 import { pathLines, pathMatches } from '@/lib/site/pathMatch'
-import { fillSchemaTokens, hasSchemaType, parseSchemaCode, type SchemaTokens } from '@/lib/site/schemaCode'
+import { absoluteSchemaUrls, fillSchemaTokens, hasSchemaType, parseSchemaCode, type SchemaTokens } from '@/lib/site/schemaCode'
 import { absoluteUrl } from '@/lib/site/siteUrl'
 
 /** One <script type="application/ld+json"> per block. */
 const Scripts = ({ blocks }: { blocks: unknown[] }) => (
   <>
     {blocks.map((b, i) => (
-      <script dangerouslySetInnerHTML={{ __html: jsonLd(b) }} key={i} type="application/ld+json" />
+      <script dangerouslySetInnerHTML={{ __html: jsonLd(absoluteSchemaUrls(b, absoluteUrl)) }} key={i} type="application/ld+json" />
     ))}
   </>
 )

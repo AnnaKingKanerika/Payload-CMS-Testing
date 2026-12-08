@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { absoluteSchemaUrlsInHtml } from '@/lib/site/schemaCode'
+import { absoluteUrl } from '@/lib/site/siteUrl'
 import { isPreview } from '@/lib/site/data'
 
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
@@ -122,7 +124,8 @@ export async function ElementorContent({
   let run: Node[] = []
   const flush = () => {
     if (!run.length) return
-    const html = youtubeFeedPlaceholders(unblockEmbeds(renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups)))
+    // Schema written in HTML blocks gets full addresses (its links were made relative).
+    const html = absoluteSchemaUrlsInHtml(youtubeFeedPlaceholders(unblockEmbeds(renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups))), absoluteUrl)
     // The message text WordPress put in the forms (the page's or the Get Started template's) → this page's topic.
     parts.push({ kind: 'html', html: formTopic ? html.replace(/I need help with [^<]{1,120}? (solutions|Migration)\./g, (_m, ending: 'solutions' | 'Migration') => escHtml(formTopicMessage(formTopic, ending))) : html })
     run = []

@@ -8,9 +8,14 @@
  * Yoast's graph (WebPage, BreadcrumbList, WebSite), Organization (SEO Settings → Schema),
  * FAQPage (from the page's FAQ section) and ItemList (in the page content).
  *
+ * Schemas already written inside the page content (Elementor HTML blocks, e.g. the location pages)
+ * are not copied: the page shows those itself.
+ *
  * Only empty Schema code boxes are filled. A published page with newer unpublished edits is skipped.
  *   npx tsx scripts/wp-import/import-service-schemas.ts            dry run
  *   npx tsx scripts/wp-import/import-service-schemas.ts --write    write
+ *   --dedupe   instead: remove from the Schema code boxes the types the page content already has
+ *              (clean-up of the first run, 9 Dec 2026, which copied them on 61 location pages)
  * Report: wp-exports/import-log/service-schemas-<dry|write>.json
  */
 import 'dotenv/config'
@@ -21,6 +26,7 @@ import path from 'node:path'
 import { getPayload } from 'payload'
 
 const WRITE = process.argv.includes('--write')
+const DEDUPE = process.argv.includes('--dedupe')
 const WP = 'https://kanerika.com'
 const COPY = new Set(['Service', 'ProfessionalService'])
 
@@ -51,6 +57,32 @@ async function wpSchemas(p: string): Promise<unknown[] | null> {
   return out
 }
 
+/** Every string inside a document (block fields, rich text…). */
+function* strings(v: unknown): Generator<string> {
+  if (typeof v === 'string') yield v
+  else if (Array.isArray(v)) for (const x of v) yield* strings(x)
+  else if (v && typeof v === 'object') for (const x of Object.values(v)) yield* strings(x)
+}
+
+/** Schema types written inside the page content (not its Schema code box). */
+const contentTypes = (doc: Doc): Set<string> => {
+  const box = doc.meta?.customSchema
+  const out = new Set<string>()
+  for (const s of strings({ ...doc, meta: undefined })) {
+    if (s === box || !s.includes('application/ld+json')) continue
+    for (const m of s.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try {
+        typesOf(JSON.parse(m[1])).forEach((t) => out.add(t))
+      } catch {
+        // not JSON
+      }
+    }
+  }
+  return out
+}
+
+const toCode = (blocks: unknown[]) => blocks.map((b) => `<script type="application/ld+json">\n${JSON.stringify(b, null, 2)}\n</script>`).join('\n')
+
 const payload = await getPayload({ config })
 console.log(`Database: ${(process.env.DATABASE_URL || process.env.DATABASE_URI || '').replace(/^.*@/, '').replace(/[/:].*/, '')}`)
 console.log(WRITE ? 'WRITE: saving' : 'DRY RUN: nothing is saved (add --write to save)')
@@ -62,11 +94,27 @@ const report = { mode: WRITE ? 'write' : 'dry', filled: [] as string[], hasOwn: 
 
 for (const doc of docs.filter((d) => d.path?.startsWith('/services/')).sort((a, b) => String(a.path).localeCompare(String(b.path)))) {
   const p = doc.path as string
+  if (DEDUPE) {
+    const box = String(doc.meta?.customSchema ?? '')
+    if (!box.trim()) continue
+    const inContent = contentTypes(doc)
+    const blocks = [...box.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => JSON.parse(m[1]) as unknown)
+    const keep = blocks.filter((b) => !typesOf(b).some((t) => inContent.has(t)))
+    if (keep.length === blocks.length) continue
+    const published = doc._status === 'published'
+    report.filled.push(`${p}: removed ${blocks.length - keep.length} (in the content), kept ${keep.length}`)
+    if (WRITE)
+      await payload
+        .update({ collection: 'pages', id: doc.id, data: { meta: { ...(doc.meta ?? {}), customSchema: keep.length ? toCode(keep) : null } } as never, draft: !published, overrideAccess: true, context: { skipNotify: true } })
+        .catch((e) => report.errors.push(`${p}: ${e instanceof Error ? e.message : String(e)}`))
+    continue
+  }
   if (String(doc.meta?.customSchema ?? '').trim()) {
     report.hasOwn.push(p)
     continue
   }
-  const blocks = await wpSchemas(p)
+  const inContent = contentTypes(doc)
+  const blocks = (await wpSchemas(p))?.filter((b) => !typesOf(b).some((t) => inContent.has(t)))
   if (!blocks?.length) {
     report.none.push(p)
     continue
@@ -79,7 +127,7 @@ for (const doc of docs.filter((d) => d.path?.startsWith('/services/')).sort((a, 
       continue
     }
   }
-  const code = blocks.map((b) => `<script type="application/ld+json">\n${JSON.stringify(b, null, 2)}\n</script>`).join('\n')
+  const code = toCode(blocks)
   report.filled.push(`${p} (${blocks.flatMap(typesOf).filter((t) => COPY.has(t)).join(', ')})`)
   if (!WRITE) continue
   try {
@@ -91,8 +139,9 @@ for (const doc of docs.filter((d) => d.path?.startsWith('/services/')).sort((a, 
 
 const dir = path.resolve('wp-exports/import-log')
 fs.mkdirSync(dir, { recursive: true })
-fs.writeFileSync(path.join(dir, `service-schemas-${report.mode}.json`), JSON.stringify(report, null, 2))
-console.log(`\nService pages: ${report.filled.length} ${WRITE ? 'filled' : 'to fill'}, ${report.hasOwn.length} already have their own schema code, ${report.none.length} with nothing to copy, ${report.skipped.length} skipped, ${report.errors.length} errors.`)
+fs.writeFileSync(path.join(dir, `service-schemas-${DEDUPE ? 'dedupe-' : ''}${report.mode}.json`), JSON.stringify(report, null, 2))
+if (DEDUPE) console.log(`\nClean-up: ${report.filled.length} pages ${WRITE ? 'cleaned' : 'to clean'}, ${report.errors.length} errors.`)
+else console.log(`\nService pages: ${report.filled.length} ${WRITE ? 'filled' : 'to fill'}, ${report.hasOwn.length} already have their own schema code, ${report.none.length} with nothing to copy, ${report.skipped.length} skipped, ${report.errors.length} errors.`)
 for (const s of [...report.skipped, ...report.errors]) console.log('  ', s)
 if (report.none.length) console.log('  nothing to copy:', report.none.join(' '))
 process.exit(0)
