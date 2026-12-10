@@ -9,6 +9,6 @@ export const dynamic = 'force-dynamic'
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const doc = await findPodcastFeed(Number((await params).id))
   if (!doc) return Response.json({ error: 'This podcast feed no longer exists.' }, { status: 404 })
-  const { episodes, error } = await podcastEpisodes(doc)
-  return Response.json({ name: doc.name, settings: podcastSettings(doc), episodes, error: error ?? null }, { headers: { 'Cache-Control': 'no-store' } })
+  const { episodes, error, show } = await podcastEpisodes(doc)
+  return Response.json({ name: doc.name, settings: podcastSettings(doc), episodes, showTitle: show?.title ?? null, error: error ?? null }, { headers: { 'Cache-Control': 'no-store' } })
 }

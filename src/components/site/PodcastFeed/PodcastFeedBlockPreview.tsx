@@ -34,5 +34,5 @@ export function PodcastFeedBlockPreview({ feed }: { feed?: unknown }) {
   if (!id) return <p className="kb-widget-empty">Choose a podcast with “Edit” (podcasts are set up in Tools → Podcast Episodes).</p>
   if (failed) return <div className="kb-pcf__error">Podcast: {failed}</div>
   if (!data) return <p className="kb-widget-empty">Loading the podcast episodes…</p>
-  return <PodcastFeed episodes={data.episodes} error={data.error} settings={data.settings} />
+  return <PodcastFeed episodes={data.episodes} error={data.error} settings={data.settings} showTitle={data.showTitle} />
 }

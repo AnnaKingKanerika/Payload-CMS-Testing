@@ -94,8 +94,8 @@ export const PodcastFeeds: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                num('columns', 'Columns (desktop)', 3, 1, 6),
-                num('columnsTablet', 'Columns (tablet)', 2, 1, 4),
+                num('columns', 'Columns (desktop)', 2, 1, 4),
+                num('columnsTablet', 'Columns (tablet)', 1, 1, 3),
                 num('columnsMobile', 'Columns (phone)', 1, 1, 2),
                 num('gap', 'Space between cards (px)', 24, 0, 60),
               ],
@@ -107,7 +107,7 @@ export const PodcastFeeds: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                num('perPage', 'Episodes shown first', 9, 1, 200, { width: '33%' }),
+                num('perPage', 'Episodes shown first', 10, 1, 200, { width: '33%' }),
                 { name: 'loadMore', label: 'Show a “Load more” button', type: 'checkbox', defaultValue: true, admin: { width: '33%' } },
                 { name: 'loadMoreText', label: 'Button text', type: 'text', defaultValue: 'Load More', admin: { width: '34%', condition: (_, s) => Boolean(s?.loadMore) } },
               ],
@@ -122,8 +122,6 @@ export const PodcastFeeds: CollectionConfig = {
               fields: [
                 { name: 'showDate', label: 'Date', type: 'checkbox', defaultValue: true, admin: { width: '25%' } },
                 { name: 'showDuration', label: 'Length', type: 'checkbox', defaultValue: true, admin: { width: '25%' } },
-                { name: 'showDescription', label: 'Description', type: 'checkbox', defaultValue: true, admin: { width: '25%' } },
-                num('descriptionLength', 'Description length (characters)', 140, 40, 400, { condition: (_: unknown, s: { showDescription?: boolean }) => Boolean(s?.showDescription) }),
               ],
             },
           ],

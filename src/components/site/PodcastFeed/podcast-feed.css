@@ -1,8 +1,10 @@
-/* Podcast Episodes (Tools → Podcast Episodes): src/components/site/PodcastFeed/PodcastFeed.tsx */
+/* Podcast Episodes (Tools → Podcast Episodes): src/components/site/PodcastFeed/PodcastFeed.tsx.
+ * Compact player cards like Spotify's episode player. Buttons use two classes + the element, so a
+ * page's own button styles (Elementor kit: ".elementor-kit-6 button") do not win. */
 .kb-pcf {
   --pcf-accent: #1db954;
-  --pcf-cols: 3;
-  --pcf-cols-t: 2;
+  --pcf-cols: 2;
+  --pcf-cols-t: 1;
   --pcf-cols-m: 1;
   --pcf-gap: 24px;
   --pcf-radius: 12px;
@@ -30,8 +32,8 @@
   border-radius: 999px;
   background: var(--pcf-accent);
   color: #fff;
-  font-weight: 600;
   font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
 }
 .kb-pcf a.kb-pcf__listen svg {
@@ -40,8 +42,8 @@
 }
 .kb-pcf a.kb-pcf__listen:hover,
 .kb-pcf a.kb-pcf__listen:focus-visible {
-  filter: brightness(1.08);
   color: #fff;
+  filter: brightness(1.08);
 }
 
 .kb-pcf__items {
@@ -53,130 +55,229 @@
   list-style: none;
 }
 
+/* The card: cover on the left, title / date · show / controls on the right. */
 .kb-pcf__item {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  margin: 0;
-  border-radius: var(--pcf-radius);
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.kb-pcf__item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-}
-
-.kb-pcf__media {
   position: relative;
-  aspect-ratio: 16 / 9;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 152px;
+  margin: 0;
+  padding: 16px 16px 16px 16px;
   overflow: hidden;
-  background: #0f172a;
+  border-radius: var(--pcf-radius);
+  background: #1e3a8a;
+  color: #fff;
 }
-.kb-pcf__media img {
-  display: block;
+/* The cover, blurred and darkened, as the card's colour. */
+.kb-pcf img.kb-pcf__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: blur(36px) saturate(1.6);
+  transform: scale(1.6);
+}
+.kb-pcf__item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(10, 20, 45, 0.38);
+}
+.kb-pcf img.kb-pcf__cover {
+  flex: 0 0 auto;
+  width: 120px;
+  max-width: none;
+  height: 120px;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.kb-pcf__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+  padding-right: 28px;
+}
+.kb-pcf .kb-pcf__item .kb-pcf__title {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  letter-spacing: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kb-pcf .kb-pcf__item .kb-pcf__meta {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-pcf__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.kb-pcf button.kb-pcf__skip {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.9;
+}
+.kb-pcf button.kb-pcf__skip svg {
+  width: 22px;
+  height: 22px;
+}
+.kb-pcf button.kb-pcf__skip:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.kb-pcf button.kb-pcf__skip:hover:not(:disabled),
+.kb-pcf button.kb-pcf__skip:focus {
+  background: none;
+  color: #fff;
+  opacity: 1;
+}
+
+/* The progress bar: a thin line, filled up to the position. */
+.kb-pcf__bar {
+  flex: 1;
+  min-width: 40px;
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.kb-pcf__bar::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--pcf-pos, 0%), rgba(255, 255, 255, 0.3) var(--pcf-pos, 0%));
+}
+.kb-pcf__bar::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--pcf-pos, 0%), rgba(255, 255, 255, 0.3) var(--pcf-pos, 0%));
+}
+.kb-pcf__bar::-webkit-slider-thumb {
+  width: 11px;
+  height: 11px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  appearance: none;
+}
+.kb-pcf__bar::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+.kb-pcf__item.is-current .kb-pcf__bar::-webkit-slider-thumb,
+.kb-pcf__bar:hover::-webkit-slider-thumb,
+.kb-pcf__bar:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+.kb-pcf__item.is-current .kb-pcf__bar::-moz-range-thumb,
+.kb-pcf__bar:hover::-moz-range-thumb,
+.kb-pcf__bar:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
+.kb-pcf__time {
+  flex: 0 0 auto;
+  min-width: 40px;
+  color: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 .kb-pcf button.kb-pcf__play {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--pcf-accent);
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  background: #fff;
+  color: #111;
   cursor: pointer;
   line-height: 1;
   transition: transform 0.15s ease;
 }
 .kb-pcf button.kb-pcf__play svg {
-  width: 24px;
-  height: 24px;
-  margin-left: 2px;
-}
-.kb-pcf button.kb-pcf__play:hover,
-.kb-pcf button.kb-pcf__play:focus-visible {
-  background: var(--pcf-accent);
-  color: #fff;
-  transform: scale(1.08);
-}
-.kb-pcf button.kb-pcf__play:focus-visible,
-.kb-pcf button.kb-pcf__listen-btn:focus-visible,
-.kb-pcf button.kb-pcf__more:focus-visible,
-.kb-pcf a.kb-pcf__listen:focus-visible {
-  outline: 3px solid #0f172a;
-  outline-offset: 2px;
-}
-
-.kb-pcf__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 18px 18px;
-}
-.kb-pcf__meta {
-  margin: 0;
-  color: #6b7280;
-  font-size: 13px;
-}
-.kb-pcf__title {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  color: #0f172a;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.35;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-.kb-pcf__desc {
-  margin: 0;
-  color: #4b5563;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.kb-pcf button.kb-pcf__listen-btn {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 6px;
-  margin-top: auto;
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  color: #0f172a;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.kb-pcf button.kb-pcf__listen-btn svg {
   width: 18px;
   height: 18px;
-  color: var(--pcf-accent);
 }
-.kb-pcf button.kb-pcf__listen-btn:hover,
-.kb-pcf button.kb-pcf__listen-btn:focus {
-  background: none;
-  color: #0f172a;
-  text-decoration: underline;
+.kb-pcf button.kb-pcf__play:hover,
+.kb-pcf button.kb-pcf__play:focus {
+  background: #fff;
+  color: #111;
+  transform: scale(1.06);
 }
-.kb-pcf__audio {
-  width: 100%;
-  margin-top: auto;
+
+.kb-pcf a.kb-pcf__spotify {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #fff;
+}
+.kb-pcf a.kb-pcf__spotify svg {
+  width: 24px;
+  height: 24px;
+}
+.kb-pcf a.kb-pcf__spotify:hover {
+  color: #fff;
+  opacity: 0.85;
+}
+
+.kb-pcf button.kb-pcf__play:focus-visible,
+.kb-pcf button.kb-pcf__skip:focus-visible,
+.kb-pcf button.kb-pcf__more:focus-visible,
+.kb-pcf a.kb-pcf__listen:focus-visible,
+.kb-pcf a.kb-pcf__spotify:focus-visible,
+.kb-pcf__bar:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.kb-pcf button.kb-pcf__more:focus-visible,
+.kb-pcf a.kb-pcf__listen:focus-visible {
+  outline-color: #0f172a;
 }
 
 .kb-pcf__footer {
@@ -217,14 +318,23 @@
   .kb-pcf__items {
     grid-template-columns: repeat(var(--pcf-cols-m), minmax(0, 1fr));
   }
+  .kb-pcf__item {
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+  }
+  .kb-pcf img.kb-pcf__cover {
+    width: 84px;
+    height: 84px;
+  }
+  .kb-pcf__controls {
+    gap: 6px;
+    margin-top: 10px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kb-pcf__item,
   .kb-pcf button.kb-pcf__play {
     transition: none;
-  }
-  .kb-pcf__item:hover {
-    transform: none;
   }
 }
 

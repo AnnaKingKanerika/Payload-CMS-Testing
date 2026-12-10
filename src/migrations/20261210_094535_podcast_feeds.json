@@ -33861,14 +33861,14 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 3
+          "default": 2
         },
         "columns_tablet": {
           "name": "columns_tablet",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 2
+          "default": 1
         },
         "columns_mobile": {
           "name": "columns_mobile",
@@ -33902,7 +33902,7 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 9
+          "default": 10
         },
         "load_more": {
           "name": "load_more",
@@ -33931,20 +33931,6 @@
           "primaryKey": false,
           "notNull": false,
           "default": true
-        },
-        "show_description": {
-          "name": "show_description",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": true
-        },
-        "description_length": {
-          "name": "description_length",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 140
         },
         "heading": {
           "name": "heading",

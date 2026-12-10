@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 
 import { type PodcastEpisodeData, type PodcastFeedSettings, PodcastFeed } from '@/components/site/PodcastFeed/PodcastFeed'
 
-export type ElementorPodcastData = { id: number; settings: PodcastFeedSettings; episodes: PodcastEpisodeData[] }
+export type ElementorPodcastData = { id: number; settings: PodcastFeedSettings; episodes: PodcastEpisodeData[]; showTitle?: string | null }
 
 /**
  * Podcasts in a page migrated from Elementor: [podcast-feed id=N] in an "HTML" widget is drawn by
@@ -22,5 +22,5 @@ export function ElementorPodcasts({ podcasts }: { podcasts: ElementorPodcastData
     })
     setTargets(found)
   }, [podcasts])
-  return <>{targets.map(({ el, podcast }, i) => createPortal(<PodcastFeed episodes={podcast.episodes} settings={podcast.settings} />, el, `podcast-${podcast.id}-${i}`))}</>
+  return <>{targets.map(({ el, podcast }, i) => createPortal(<PodcastFeed episodes={podcast.episodes} settings={podcast.settings} showTitle={podcast.showTitle} />, el, `podcast-${podcast.id}-${i}`))}</>
 }

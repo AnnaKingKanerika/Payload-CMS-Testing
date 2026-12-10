@@ -62,8 +62,8 @@ async function loadPodcasts(html: string): Promise<ElementorPodcastData[]> {
   for (const id of ids) {
     const doc = await findPodcastFeed(id).catch(() => null)
     if (!doc) continue
-    const { episodes } = await podcastEpisodes(doc)
-    if (episodes.length) out.push({ id, settings: podcastSettings(doc), episodes })
+    const { episodes, show } = await podcastEpisodes(doc)
+    if (episodes.length) out.push({ id, settings: podcastSettings(doc), episodes, showTitle: show?.title ?? null })
   }
   return out
 }

@@ -14,7 +14,7 @@ export async function PodcastFeedServer({ feed, shortcode }: { feed?: unknown; s
   if (!id) return null
   const doc = await findPodcastFeed(id)
   if (!doc) return null
-  const { episodes } = await podcastEpisodes(doc)
+  const { episodes, show } = await podcastEpisodes(doc)
   if (!episodes.length) return null
-  return <PodcastFeed episodes={episodes} settings={podcastSettings(doc)} />
+  return <PodcastFeed episodes={episodes} settings={podcastSettings(doc)} showTitle={show?.title} />
 }

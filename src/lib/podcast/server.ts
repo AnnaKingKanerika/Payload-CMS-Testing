@@ -40,10 +40,10 @@ export async function podcastEpisodes(doc: PodcastFeedDoc): Promise<PodcastResul
 export function podcastSettings(doc: PodcastFeedDoc): PodcastFeedSettings {
   const {
     id, columns, columnsTablet, columnsMobile, gap, radius, accentColor, perPage, loadMore, loadMoreText,
-    showDate, showDuration, showDescription, descriptionLength, heading, listenUrl, listenText,
+    showDate, showDuration, heading, listenUrl, listenText,
   } = doc
   return {
     id, columns, columnsTablet, columnsMobile, gap, radius, accentColor, perPage, loadMore, loadMoreText,
-    showDate, showDuration, showDescription, descriptionLength, heading, listenUrl, listenText,
+    showDate, showDuration, heading, listenUrl, listenText,
   }
 }

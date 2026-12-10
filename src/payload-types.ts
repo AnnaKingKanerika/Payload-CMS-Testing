@@ -3356,8 +3356,6 @@ export interface PodcastFeed {
   loadMoreText?: string | null;
   showDate?: boolean | null;
   showDuration?: boolean | null;
-  showDescription?: boolean | null;
-  descriptionLength?: number | null;
   /**
    * Optional, e.g. “Latest episodes”.
    */
@@ -5416,8 +5414,6 @@ export interface PodcastFeedsSelect<T extends boolean = true> {
   loadMoreText?: T;
   showDate?: T;
   showDuration?: T;
-  showDescription?: T;
-  descriptionLength?: T;
   heading?: T;
   listenUrl?: T;
   listenText?: T;
