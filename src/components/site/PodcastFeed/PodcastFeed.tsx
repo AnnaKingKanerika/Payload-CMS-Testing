@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
+import { LoadMoreLink } from '../LoadMoreLink/LoadMoreLink'
+
 /**
  * A podcast on the website (Tools → Podcast Episodes): every episode as a compact player card, like
  * Spotify's episode player (cover, title, date · show, back 15 s / progress / forward 15 s, time
@@ -227,9 +229,7 @@ export function PodcastFeed({ settings: s, episodes, showTitle, error }: Podcast
       </ul>
       {canLoadMore && shown < episodes.length ? (
         <div className="kb-pcf__footer">
-          <button className="kb-pcf__more" onClick={() => setShown((n) => n + perPage)} type="button">
-            {s.loadMoreText?.trim() || 'Load More'}
-          </button>
+          <LoadMoreLink label={s.loadMoreText?.trim() || 'Load More'} onMore={() => setShown((n) => n + perPage)} />
         </div>
       ) : null}
     </div>

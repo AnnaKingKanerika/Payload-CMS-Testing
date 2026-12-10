@@ -268,14 +268,12 @@
 
 .kb-pcf button.kb-pcf__play:focus-visible,
 .kb-pcf button.kb-pcf__skip:focus-visible,
-.kb-pcf button.kb-pcf__more:focus-visible,
 .kb-pcf a.kb-pcf__listen:focus-visible,
 .kb-pcf a.kb-pcf__spotify:focus-visible,
 .kb-pcf__bar:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
-.kb-pcf button.kb-pcf__more:focus-visible,
 .kb-pcf a.kb-pcf__listen:focus-visible {
   outline-color: #0f172a;
 }
@@ -283,22 +281,7 @@
 .kb-pcf__footer {
   display: flex;
   justify-content: center;
-  margin-top: 28px;
-}
-.kb-pcf button.kb-pcf__more {
-  padding: 12px 28px;
-  border: 0;
-  border-radius: 8px;
-  background: #1d4ed8;
-  color: #fff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.kb-pcf button.kb-pcf__more:hover,
-.kb-pcf button.kb-pcf__more:focus {
-  background: #1e40af;
-  color: #fff;
+  margin-top: 20px;
 }
 
 .kb-pcf__error {

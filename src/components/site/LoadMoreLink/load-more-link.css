@@ -1,0 +1,66 @@
+/* LoadMoreLink.tsx. Two classes + the element, so page button styles (Elementor kit) do not win. */
+button.kb-more-link.kb-more-link {
+  --kb-more-color: #1d4ed8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 120px;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--kb-more-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: none;
+}
+button.kb-more-link.kb-more-link:hover,
+button.kb-more-link.kb-more-link:focus {
+  border: 0;
+  background: none;
+  color: var(--kb-more-color);
+}
+button.kb-more-link.kb-more-link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+button.kb-more-link.kb-more-link:focus-visible {
+  outline: 2px solid var(--kb-more-color);
+  outline-offset: 2px;
+}
+.kb-more-link__arrow {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+button.kb-more-link:hover .kb-more-link__arrow {
+  transform: translateX(4px);
+}
+.kb-more-link__spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid color-mix(in srgb, var(--kb-more-color) 22%, transparent);
+  border-top-color: var(--kb-more-color);
+  border-radius: 50%;
+  animation: kb-more-spin 0.7s linear infinite;
+}
+@keyframes kb-more-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-more-link__spinner {
+    animation-duration: 1.6s;
+  }
+  .kb-more-link__arrow {
+    transition: none;
+  }
+}

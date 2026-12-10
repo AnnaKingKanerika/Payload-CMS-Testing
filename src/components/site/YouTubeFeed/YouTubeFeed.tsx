@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
+import { LoadMoreLink } from '../LoadMoreLink/LoadMoreLink'
+
 /**
  * A YouTube feed on the website (Tools → YouTube Playlists), like Smash Balloon's: grid, carousel,
  * list or gallery of videos, played in a popup, in place or on YouTube. The videos come from the
@@ -243,9 +245,7 @@ export function YouTubeFeed({ settings: s, videos, channel, error }: YouTubeFeed
       {(paged && s.loadMore !== false && shown < videos.length) || (s.subscribeButton !== false && subscribeHref) ? (
         <div className="kb-ytf__footer">
           {paged && s.loadMore !== false && shown < videos.length ? (
-            <button className="kb-ytf__more" onClick={() => setShown((n) => n + perPage)} type="button">
-              {s.loadMoreText || 'Load More'}
-            </button>
+            <LoadMoreLink label={s.loadMoreText || 'Load More'} onMore={() => setShown((n) => n + perPage)} />
           ) : null}
           {s.subscribeButton !== false && subscribeHref ? (
             <a className="kb-ytf__subscribe" href={subscribeHref} rel="noopener" target="_blank">

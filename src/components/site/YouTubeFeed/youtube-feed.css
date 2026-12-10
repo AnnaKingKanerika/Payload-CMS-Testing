@@ -71,11 +71,14 @@ a.kb-ytf__item:focus-visible {
   overflow: hidden;
   background: #0f0f0f;
 }
-.kb-ytf__media img,
-.kb-ytf__media iframe {
+.kb-ytf .kb-ytf__media img,
+.kb-ytf .kb-ytf__media iframe {
   display: block;
   width: 100%;
+  max-width: none;
   height: 100%;
+  margin: 0;
+  border-radius: 0;
   border: 0;
   object-fit: cover;
   transition: transform 0.3s ease;
@@ -229,45 +232,29 @@ a.kb-ytf__item:hover .kb-ytf__play-bg,
   box-shadow: 0 0 0 3px var(--ytf-accent);
 }
 
-/* Load more + Subscribe */
+/* Load more (src/components/site/LoadMoreLink) + Subscribe */
 .kb-ytf__footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin-top: 28px;
+  margin-top: 20px;
 }
-.kb-ytf__more,
-.kb-ytf__subscribe {
+.kb-ytf a.kb-ytf__subscribe {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 11px 26px;
-  border: 2px solid var(--ytf-accent);
   border-radius: 999px;
-  cursor: pointer;
-  font: inherit;
+  background: var(--ytf-accent);
+  color: #fff;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  transition:
-    background 0.18s,
-    color 0.18s;
 }
-.kb-ytf__more {
-  background: transparent;
-  color: var(--ytf-accent);
-}
-.kb-ytf__more:hover {
-  background: var(--ytf-accent);
+.kb-ytf a.kb-ytf__subscribe:hover {
   color: #fff;
-}
-.kb-ytf__subscribe {
-  background: var(--ytf-accent);
-  color: #fff;
-}
-.kb-ytf__subscribe:hover {
   filter: brightness(0.92);
 }
 .kb-ytf__subscribe svg {
@@ -314,23 +301,35 @@ a.kb-ytf__item:hover .kb-ytf__play-bg,
   color: #f1f1f1;
   font-size: 0.95rem;
 }
-.kb-ytf__modal-close {
+.kb-ytf__modal button.kb-ytf__modal-close {
   position: absolute;
-  top: -44px;
+  z-index: 1;
+  top: -46px;
   right: 0;
-  width: 36px;
-  height: 36px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
   color: #fff;
   cursor: pointer;
-  font-size: 24px;
+  font-size: 26px;
+  font-weight: 400;
   line-height: 1;
 }
-.kb-ytf__modal-close:hover,
-.kb-ytf__modal-close:focus-visible {
-  background: rgba(255, 255, 255, 0.32);
+.kb-ytf__modal button.kb-ytf__modal-close:hover,
+.kb-ytf__modal button.kb-ytf__modal-close:focus {
+  border: 0;
+  background: #222;
+  color: #fff;
+}
+.kb-ytf__modal button.kb-ytf__modal-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 @keyframes kb-ytf-fade {
   from {
