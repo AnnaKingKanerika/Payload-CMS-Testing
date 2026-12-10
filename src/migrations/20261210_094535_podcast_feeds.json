@@ -33944,6 +33944,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "listen_button": {
+          "name": "listen_button",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "listen_text": {
           "name": "listen_text",
           "type": "varchar",

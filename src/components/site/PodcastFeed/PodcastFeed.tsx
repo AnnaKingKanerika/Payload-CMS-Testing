@@ -39,6 +39,8 @@ export type PodcastFeedSettings = {
   showDuration?: boolean | null
   heading?: string | null
   listenUrl?: string | null
+  /** A “Listen on Spotify” button above the episodes (off unless switched on). */
+  listenButton?: boolean | null
   listenText?: string | null
 }
 
@@ -156,13 +158,14 @@ export function PodcastFeed({ settings: s, episodes, showTitle, error }: Podcast
   const list = canLoadMore ? episodes.slice(0, shown) : episodes.slice(0, perPage)
   const listenUrl = s.listenUrl?.trim()
   const listenText = s.listenText?.trim() || 'Listen on Spotify'
+  const showListen = Boolean(listenUrl && s.listenButton)
 
   return (
     <div className="kb-pcf" style={style}>
-      {s.heading?.trim() || listenUrl ? (
+      {s.heading?.trim() || showListen ? (
         <div className="kb-pcf__header">
           {s.heading?.trim() ? <h3 className="kb-pcf__heading">{s.heading}</h3> : <span />}
-          {listenUrl ? (
+          {showListen ? (
             <a className="kb-pcf__listen" href={listenUrl} rel="noopener" target="_blank">
               <SpotifyIcon />
               {listenText}

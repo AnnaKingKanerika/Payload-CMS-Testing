@@ -137,9 +137,15 @@ export const PodcastFeeds: CollectionConfig = {
                   name: 'listenUrl',
                   label: 'Listen link',
                   type: 'text',
-                  admin: { width: '60%', placeholder: 'https://open.spotify.com/show/…', description: 'Optional: a “Listen on Spotify” button above the episodes.' },
+                  admin: { width: '60%', placeholder: 'https://open.spotify.com/show/…', description: 'The podcast on Spotify: the Spotify icon on each episode links here.' },
                 },
-                { name: 'listenText', label: 'Button text', type: 'text', defaultValue: 'Listen on Spotify', admin: { width: '40%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'listenButton', label: 'Show a “Listen on Spotify” button above the episodes', type: 'checkbox', defaultValue: false, admin: { width: '60%' } },
+                { name: 'listenText', label: 'Button text', type: 'text', defaultValue: 'Listen on Spotify', admin: { width: '40%', condition: (_, s) => Boolean(s?.listenButton) } },
               ],
             },
           ],

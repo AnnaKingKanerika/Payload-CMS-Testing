@@ -19,6 +19,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"show_duration" boolean DEFAULT true,
   	"heading" varchar,
   	"listen_url" varchar,
+  	"listen_button" boolean DEFAULT false,
   	"listen_text" varchar DEFAULT 'Listen on Spotify',
   	"max_episodes" numeric DEFAULT 500,
   	"cache_hours" numeric DEFAULT 6,

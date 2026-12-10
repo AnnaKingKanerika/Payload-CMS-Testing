@@ -2,8 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
-import './load-more-link.css'
-
 /**
  * "Load More" / "View More" under a feed (YouTube Playlists, Podcast Episodes): coloured text with
  * an arrow. Clicked, it turns into a spinner for a moment, then the next items show.

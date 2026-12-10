@@ -3361,9 +3361,10 @@ export interface PodcastFeed {
    */
   heading?: string | null;
   /**
-   * Optional: a “Listen on Spotify” button above the episodes.
+   * The podcast on Spotify: the Spotify icon on each episode links here.
    */
   listenUrl?: string | null;
+  listenButton?: boolean | null;
   listenText?: string | null;
   /**
    * All episodes up to this number (newest first).
@@ -5416,6 +5417,7 @@ export interface PodcastFeedsSelect<T extends boolean = true> {
   showDuration?: T;
   heading?: T;
   listenUrl?: T;
+  listenButton?: T;
   listenText?: T;
   maxEpisodes?: T;
   cacheHours?: T;

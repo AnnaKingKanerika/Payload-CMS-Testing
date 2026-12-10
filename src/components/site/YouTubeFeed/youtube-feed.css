@@ -1,3 +1,4 @@
+@import '../LoadMoreLink/load-more-link.css';
 /* YouTube Feed (Tools → YouTube Playlists): src/components/site/YouTubeFeed/YouTubeFeed.tsx */
 .kb-ytf {
   --ytf-accent: #ff0000;
