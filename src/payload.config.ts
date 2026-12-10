@@ -17,6 +17,7 @@ import { Containers } from './collections/Containers'
 import { Popups } from './collections/Popups'
 import { CustomCode } from './collections/CustomCode'
 import { YouTubeFeeds } from './collections/YouTubeFeeds'
+import { PodcastFeeds } from './collections/PodcastFeeds'
 import { ReuseTemplates } from './collections/ReuseTemplates'
 import { Checklists, DataSheets, PillarPages } from './collections/Resources'
 import { taxonomyCollections } from './collections/taxonomies'
@@ -134,6 +135,7 @@ export default buildConfig({
     Popups,
     CustomCode,
     YouTubeFeeds,
+    PodcastFeeds,
     FormSubmissions,
     ...taxonomyCollections,
     Media,

@@ -82,6 +82,7 @@ export interface Config {
     popups: Popup;
     'custom-code': CustomCode;
     'youtube-feeds': YoutubeFeed;
+    'podcast-feeds': PodcastFeed;
     'form-submissions': FormSubmission;
     categories: Category;
     tags: Tag;
@@ -117,6 +118,7 @@ export interface Config {
     popups: PopupsSelect<false> | PopupsSelect<true>;
     'custom-code': CustomCodeSelect<false> | CustomCodeSelect<true>;
     'youtube-feeds': YoutubeFeedsSelect<false> | YoutubeFeedsSelect<true>;
+    'podcast-feeds': PodcastFeedsSelect<false> | PodcastFeedsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -3328,6 +3330,55 @@ export interface CustomCode {
   createdAt: string;
 }
 /**
+ * Show every episode of a podcast as cards that play on the page. New episodes appear on their own. Add the podcast here, then put it on a page with the “Podcast Episodes” block or its shortcode.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "podcast-feeds".
+ */
+export interface PodcastFeed {
+  id: number;
+  /**
+   * For you only, e.g. “The Digital Shift by Kanerika”.
+   */
+  name: string;
+  /**
+   * The podcast’s RSS feed link (from the podcast host; Apple Podcasts also lists it). Episodes, covers and audio are read from it, newest first.
+   */
+  feedUrl: string;
+  columns?: number | null;
+  columnsTablet?: number | null;
+  columnsMobile?: number | null;
+  gap?: number | null;
+  radius?: number | null;
+  accentColor?: string | null;
+  perPage?: number | null;
+  loadMore?: boolean | null;
+  loadMoreText?: string | null;
+  showDate?: boolean | null;
+  showDuration?: boolean | null;
+  showDescription?: boolean | null;
+  descriptionLength?: number | null;
+  /**
+   * Optional, e.g. “Latest episodes”.
+   */
+  heading?: string | null;
+  /**
+   * Optional: a “Listen on Spotify” button above the episodes.
+   */
+  listenUrl?: string | null;
+  listenText?: string | null;
+  /**
+   * All episodes up to this number (newest first).
+   */
+  maxEpisodes?: number | null;
+  /**
+   * How often the feed is read again for new episodes. Saving this podcast reads it at once.
+   */
+  cacheHours?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Entries sent from the website’s forms. They are saved by the website, not typed in here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3701,6 +3752,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'youtube-feeds';
         value: number | YoutubeFeed;
+      } | null)
+    | ({
+        relationTo: 'podcast-feeds';
+        value: number | PodcastFeed;
       } | null)
     | ({
         relationTo: 'form-submissions';
@@ -5345,6 +5400,34 @@ export interface YoutubeFeedsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "podcast-feeds_select".
+ */
+export interface PodcastFeedsSelect<T extends boolean = true> {
+  name?: T;
+  feedUrl?: T;
+  columns?: T;
+  columnsTablet?: T;
+  columnsMobile?: T;
+  gap?: T;
+  radius?: T;
+  accentColor?: T;
+  perPage?: T;
+  loadMore?: T;
+  loadMoreText?: T;
+  showDate?: T;
+  showDuration?: T;
+  showDescription?: T;
+  descriptionLength?: T;
+  heading?: T;
+  listenUrl?: T;
+  listenText?: T;
+  maxEpisodes?: T;
+  cacheHours?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions_select".
  */
 export interface FormSubmissionsSelect<T extends boolean = true> {
@@ -6901,6 +6984,7 @@ export interface TaskCreateCollectionExport {
       | 'popups'
       | 'custom-code'
       | 'youtube-feeds'
+      | 'podcast-feeds'
       | 'form-submissions'
       | 'categories'
       | 'tags'

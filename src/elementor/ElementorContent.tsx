@@ -10,9 +10,11 @@ import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSection
 
 import { formTopicMessage } from '@/lib/forms/formTopic'
 import { feedSettings, feedVideos, findFeed } from '@/lib/youtube/server'
+import { findPodcastFeed, PODCAST_SHORTCODE_IN_HTML, podcastEpisodes, podcastSettings } from '@/lib/podcast/server'
 
 import { ELEMENTOR_ASSETS_VERSION } from './assetsVersion'
 import { type ElementorFeedData, ElementorFeeds } from './ElementorFeeds'
+import { type ElementorPodcastData, ElementorPodcasts } from './ElementorPodcasts'
 import { ElementorInteractions } from './ElementorInteractions'
 import { idOf, loadElementorLookups } from './lookups'
 import { renderElementor } from './render'
@@ -37,7 +39,11 @@ const unblockEmbeds = (html: string) =>
  */
 const youtubeFeedPlaceholders = (html: string) =>
   html.includes('sb_youtube')
-    ? html.replace(/<div\b([^>]*\bclass="[^"]*\bsb_youtube\b[^"]*"[^>]*)>/g, (tag, attrs: string) => {
+    ? html
+        // Smash Balloon's own scripts (loaded from kanerika.com): not needed, the feed is drawn here.
+        .replace(/<script\b[^>]*\bsrc="[^"]*\/plugins\/(?:youtube-feed-pro|feeds-for-youtube)\/[^"]*"[^>]*><\/script>/g, '')
+        .replace(/<script\b[^>]*>[^<]*\bsbyOptions\b[^<]*<\/script>/g, '')
+        .replace(/<div\b([^>]*\bclass="[^"]*\bsb_youtube\b[^"]*"[^>]*)>/g, (tag, attrs: string) => {
         const wp = attrs.match(/data-shortcode-atts="\{&quot;feed&quot;:&quot;(\d+)&quot;/)?.[1]
         return wp ? `<div data-kc-ytfeed="${wp}"></div><div${attrs} hidden data-kc-sb-hidden>` : tag
       })
@@ -45,6 +51,22 @@ const youtubeFeedPlaceholders = (html: string) =>
 
 /** The WordPress feed numbers of the feeds in a page's HTML. */
 const feedNumbers = (html: string) => [...new Set([...html.matchAll(/data-kc-ytfeed="(\d+)"/g)].map((m) => Number(m[1])))]
+
+/** [podcast-feed id=N] in an "HTML" widget: <div data-kc-podcast="N">, where ElementorPodcasts draws the episodes. */
+const podcastPlaceholders = (html: string) =>
+  html.includes('[podcast-feed') ? html.replace(PODCAST_SHORTCODE_IN_HTML, (_m, id: string) => `<div data-kc-podcast="${id}"></div>`) : html
+
+async function loadPodcasts(html: string): Promise<ElementorPodcastData[]> {
+  const ids = [...new Set([...html.matchAll(/data-kc-podcast="(\d+)"/g)].map((m) => Number(m[1])))]
+  const out: ElementorPodcastData[] = []
+  for (const id of ids) {
+    const doc = await findPodcastFeed(id).catch(() => null)
+    if (!doc) continue
+    const { episodes } = await podcastEpisodes(doc)
+    if (episodes.length) out.push({ id, settings: podcastSettings(doc), episodes })
+  }
+  return out
+}
 
 async function loadFeeds(numbers: number[]): Promise<ElementorFeedData[]> {
   const out: ElementorFeedData[] = []
@@ -125,7 +147,7 @@ export async function ElementorContent({
   const flush = () => {
     if (!run.length) return
     // Schema written in HTML blocks gets full addresses (its links were made relative).
-    const html = absoluteSchemaUrlsInHtml(youtubeFeedPlaceholders(unblockEmbeds(renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups))), absoluteUrl)
+    const html = absoluteSchemaUrlsInHtml(podcastPlaceholders(youtubeFeedPlaceholders(unblockEmbeds(renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups)))), absoluteUrl)
     // The message text WordPress put in the forms (the page's or the Get Started template's) → this page's topic.
     parts.push({ kind: 'html', html: formTopic ? html.replace(/I need help with [^<]{1,120}? (solutions|Migration)\./g, (_m, ending: 'solutions' | 'Migration') => escHtml(formTopicMessage(formTopic, ending))) : html })
     run = []
@@ -143,7 +165,9 @@ export async function ElementorContent({
     } else run.push(node)
   }
   flush()
-  const feeds = await loadFeeds(feedNumbers(parts.map((p) => (p.kind === 'html' ? p.html : '')).join('')))
+  const allHtml = parts.map((p) => (p.kind === 'html' ? p.html : '')).join('')
+  const feeds = await loadFeeds(feedNumbers(allHtml))
+  const podcasts = await loadPodcasts(allHtml)
 
   const allCss = [css ?? '', ...[...templates.values()].map((t) => t.css ?? '')].join('\n')
 
@@ -179,6 +203,7 @@ export async function ElementorContent({
           </div>
         ),
       )}
+      {podcasts.length ? <ElementorPodcasts podcasts={podcasts} /> : null}
       {feeds.length ? (
         <>
           <style dangerouslySetInnerHTML={{ __html: '.kc-el [data-kc-sb-hidden]{display:none!important}' }} />

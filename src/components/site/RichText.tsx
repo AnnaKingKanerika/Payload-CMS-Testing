@@ -19,6 +19,8 @@ import { mediaURL } from './Media'
 import { WIDGET_RENDERERS } from './widgets'
 import { YouTubeFeedServer } from './YouTubeFeed/YouTubeFeedServer'
 import { parseFeedShortcode } from '@/lib/youtube/server'
+import { PodcastFeedServer } from './PodcastFeed/PodcastFeedServer'
+import { parsePodcastShortcode } from '@/lib/podcast/server'
 import '@/blocks/blocks.css'
 
 /**
@@ -34,6 +36,9 @@ const blockConverters = Object.fromEntries(
       if (e.slug === 'reusable') return <ReusableBlock template={node.fields.template} />
       if (e.slug === 'form') return <FormBlock form={node.fields.form} heading={node.fields.heading as string | undefined} />
       if (e.slug === 'youtubeFeed') return <YouTubeFeedServer feed={node.fields.feed} />
+      if (e.slug === 'podcastFeed') return <PodcastFeedServer feed={node.fields.feed} />
+      // [podcast-feed id=…] in a Shortcode block.
+      if (e.slug === 'shortcode' && parsePodcastShortcode(node.fields.code as string)) return <PodcastFeedServer shortcode={node.fields.code as string} />
       // [youtube-feed id=…] / WordPress's [youtube-feed feed=…] in a Shortcode block.
       if (e.slug === 'shortcode' && parseFeedShortcode(node.fields.code as string)) return <YouTubeFeedServer shortcode={node.fields.code as string} />
       const Widget = WIDGET_RENDERERS[e.slug]
@@ -178,6 +183,7 @@ const makeConverters = (linker: Linker): JSXConvertersFunction => ({ defaultConv
   paragraph: (args) => {
     const text = (args.node.children ?? []).map((c) => (c as { text?: string }).text ?? '').join('')
     if (text.includes('[youtube-feed') && parseFeedShortcode(text)) return <YouTubeFeedServer shortcode={text} />
+    if (text.includes('[podcast-feed') && parsePodcastShortcode(text)) return <PodcastFeedServer shortcode={text} />
     const fallback = defaultConverters.paragraph
     return typeof fallback === 'function' ? fallback(args) : null
   },

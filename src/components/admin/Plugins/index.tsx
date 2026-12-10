@@ -38,13 +38,14 @@ export async function PluginsView(props: AdminViewServerProps) {
       return null
     }
   }
-  const [forms, entries, redirects, exportsN, importsN, ytFeeds] = await Promise.all([
+  const [forms, entries, redirects, exportsN, importsN, ytFeeds, podcasts] = await Promise.all([
     count('forms'),
     count('form-entries'),
     count('redirects'),
     count('exports'),
     count('imports'),
     count('youtube-feeds'),
+    count('podcast-feeds'),
   ])
   const col = (slug: string, label: string, n?: number | null): PluginLink | null =>
     canRead(slug) ? { label, href: `/admin/collections/${slug}`, count: n } : null
@@ -96,6 +97,15 @@ export async function PluginsView(props: AdminViewServerProps) {
       howTo: process.env.YOUTUBE_API_KEY
         ? 'Add a feed (paste the playlist or channel link), then put it on a page or post with the "YouTube Feed" block or its shortcode.'
         : 'Add a feed (paste the playlist or channel link), then put it on a page or post with the "YouTube Feed" block or its shortcode. Without a YouTube API key (YOUTUBE_API_KEY in Vercel) a feed shows the 15 newest videos.',
+    },
+    {
+      name: 'Podcast Episodes',
+      packageName: 'Kanerika (built in, replaces the Spotify players added by hand)',
+      description:
+        'Show every episode of a podcast (The Digital Shift) as a grid of cards that play on the page, newest first, with Load More. Read from the podcast’s RSS feed, so new episodes appear on their own. No account or key needed.',
+      active: true,
+      links: keep([col('podcast-feeds', 'Podcast Episodes', podcasts)]),
+      howTo: 'Add a podcast (paste its RSS feed link), then put it on a page or post with the "Podcast Episodes" block or its shortcode [podcast-feed id=…].',
     },
     {
       name: 'Vercel Blob Storage',

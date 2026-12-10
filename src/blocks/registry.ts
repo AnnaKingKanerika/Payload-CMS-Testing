@@ -33,6 +33,7 @@ import {
 import { FAQ, type FAQProps } from './faq/FAQ'
 import { FormPreview } from './form/FormPreview'
 import { YouTubeFeedBlockPreview } from '../components/site/YouTubeFeed/YouTubeFeedBlockPreview'
+import { PodcastFeedBlockPreview } from '../components/site/PodcastFeed/PodcastFeedBlockPreview'
 import { ReusablePreview } from './reusable/ReusablePreview'
 import { DESIGN_BLOCKS } from './library/design'
 import { EMBEDS_BLOCKS } from './library/embeds'
@@ -336,6 +337,26 @@ export const BLOCK_REGISTRY: RegistryEntry[] = [
         relationTo: 'youtube-feeds',
         required: true,
         admin: { description: 'Set feeds up (playlist, layout, colours) in Tools → YouTube Playlists.' },
+      },
+    ],
+  },
+  {
+    // Tools → Podcast Episodes: every episode of a podcast (from its RSS feed) as cards that play in place.
+    kind: 'block',
+    slug: 'podcastFeed',
+    label: 'Podcast Episodes',
+    icon: 'audio',
+    category: 'embeds',
+    keywords: ['podcast', 'episodes', 'spotify', 'audio', 'digital shift', 'rss', 'listen'],
+    Component: PodcastFeedBlockPreview as React.ComponentType<{ feed?: unknown }>,
+    fields: [
+      {
+        name: 'feed',
+        label: 'Podcast',
+        type: 'relationship',
+        relationTo: 'podcast-feeds',
+        required: true,
+        admin: { description: 'Set podcasts up (RSS feed, layout, colours) in Tools → Podcast Episodes.' },
       },
     ],
   },

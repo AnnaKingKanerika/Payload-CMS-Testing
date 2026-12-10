@@ -203,6 +203,8 @@ export const navMenu: MenuGroupConfig[] = [
           { global: 'seo-settings', label: 'Payload SEO' },
           // Like Smash Balloon: playlists and channels shown as video grids (src/collections/YouTubeFeeds.ts).
           { collection: 'youtube-feeds', label: 'YouTube Playlists' },
+          // Every episode of a podcast (its RSS feed) as cards that play in place (src/collections/PodcastFeeds.ts).
+          { collection: 'podcast-feeds', label: 'Podcast Episodes' },
           { global: 'additional-css', label: 'Additional CSS' },
           // Elementor → Custom Code: tracking tags, chat widgets, small scripts and styles (administrators only).
           { collection: 'custom-code', label: 'Custom Codes' },
