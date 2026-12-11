@@ -111,7 +111,7 @@ export async function AuthorTemplate({ archive, query = {} }: { archive: AuthorA
               {(result.docs as Post[]).map((r) => (
                 <article className="bp-card" key={r.id}>
                   <div className="bp-card__image">
-                    <Media media={r.featuredImage as MediaType} size="medium" />
+                    <Media fallback media={r.featuredImage as MediaType} size="medium" />
                   </div>
                   <div className="bp-card__body">
                     {r.publishedAt ? <time className="bp-card__date">{formatDate(r.publishedAt)}</time> : null}

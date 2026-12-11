@@ -7,7 +7,7 @@ import { docPath } from '@/lib/site/routes'
 import { Carousel } from '@/sections/Carousel'
 import '@/sections/sections.css'
 
-import { mediaURL } from '../../Media'
+import { DEFAULT_LISTING_IMAGE, mediaURL } from '../../Media'
 import { Crumbs } from './Crumbs'
 import { EventsTabs, type EventCard, type EventGroup } from './EventsTabs'
 import './listing-layouts.css'
@@ -60,7 +60,7 @@ export async function EventsListing({ archive, template }: { archive: Archive; t
       id: w.id,
       href: docPath(linker, 'webinars', w),
       title: w.title,
-      image: mediaURL(w.featuredImage as MediaType, 'medium'),
+      image: mediaURL(w.featuredImage as MediaType, 'medium') ?? DEFAULT_LISTING_IMAGE,
       imageAlt: (w.featuredImage as MediaType | null)?.alt ?? '',
       badges: BADGES.filter((b) => slugs.has(b.slug)).map(({ label, icon, accent }) => ({ label, icon, accent })),
       date: date ?? 'To Be Announced',

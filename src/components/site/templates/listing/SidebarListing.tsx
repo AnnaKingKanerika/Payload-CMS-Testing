@@ -54,7 +54,7 @@ export async function SidebarListing({ archive, template }: { archive: Archive; 
                 {(grid.docs as unknown as Item[]).map((item, i) => (
                   <article className="blx-ac" key={item.id}>
                     <div className="blx-ac__image">
-                      <Media media={item.featuredImage as MediaType} priority={i < 2} size="medium" />
+                      <Media fallback media={item.featuredImage as MediaType} priority={i < 2} size="medium" />
                     </div>
                     <div className="blx-ac__text">
                       <h2 className="blx-ac__title">

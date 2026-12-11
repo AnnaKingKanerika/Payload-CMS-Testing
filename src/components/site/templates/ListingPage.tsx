@@ -96,7 +96,7 @@ function PostCard({ post, href, photo }: { post: Post; href: string; photo: stri
   return (
     <article className="bl-card">
       <div className="bl-card__image">
-        <Media media={post.featuredImage as MediaType} size="medium" />
+        <Media fallback media={post.featuredImage as MediaType} size="medium" />
       </div>
       <div className="bl-card__meta">
         {photo ? (
@@ -130,7 +130,7 @@ function CaseCard({ item, href, buttonLabel }: { item: CaseStudy; href: string; 
         {buttonLabel} <Arrow />
       </span>
       <div className="bl-case__image">
-        <Media media={item.featuredImage as MediaType} size="medium" />
+        <Media fallback media={item.featuredImage as MediaType} size="medium" />
       </div>
     </article>
   )
@@ -141,7 +141,7 @@ function ResourceCard({ item, href, buttonLabel }: { item: Item; href: string; b
   return (
     <article className="bl-res">
       <div className="bl-res__image">
-        <Media media={item.featuredImage as MediaType} size="medium" />
+        <Media fallback media={item.featuredImage as MediaType} size="medium" />
       </div>
       <div className="bl-res__body">
         <h3 className="bl-res__title">
@@ -164,7 +164,7 @@ export function InfoCard({ item, href, buttonLabel }: { item: Item; href: string
   return (
     <article className="bl-info">
       <div className="bl-info__image">
-        <Media media={item.featuredImage as MediaType} size="medium" />
+        <Media fallback media={item.featuredImage as MediaType} size="medium" />
       </div>
       <div className="bl-info__body">
         {item.publishedAt ? (
