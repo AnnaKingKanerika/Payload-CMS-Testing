@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { withFormErrors } from '@/lib/forms/businessEmail'
-import { saveFormEntry } from '@/lib/forms/saveEntry'
+import { ensureForm, saveFormEntry } from '@/lib/forms/saveEntry'
 
 /**
  * Forms inside the pages migrated from Elementor (src/elementor/ElementorInteractions.tsx): each
@@ -46,7 +46,23 @@ async function handlePost(request: Request): Promise<Response> {
   recent.set(ip, times)
   const payload = await getPayload({ config })
   await saveFormEntry(payload, form, values, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, redirect: await redirectOf(payload, form) })
+}
+
+/**
+ * Where the visitor goes after sending: the form's "Redirect" confirmation in All Forms (e.g. an
+ * e-book popup opening its PDF, as Elementor's "Redirect" action did). Undefined: the form's message.
+ */
+async function redirectOf(payload: Awaited<ReturnType<typeof getPayload>>, title: string): Promise<string | undefined> {
+  const id = await ensureForm(payload, title, [])
+  const f = (await payload.findByID({ collection: 'forms', id, depth: 1, overrideAccess: true }).catch(() => null)) as {
+    confirmationType?: string | null
+    redirect?: { type?: string | null; url?: string | null; reference?: { value?: unknown } | null } | null
+  } | null
+  if (f?.confirmationType !== 'redirect') return undefined
+  const ref = f.redirect?.type === 'reference' ? (f.redirect.reference?.value as { path?: string | null } | null) : null
+  const url = ref?.path || f.redirect?.url || ''
+  return /^(https?:\/\/|\/)/.test(url) ? url : undefined
 }
 
 /** A personal email address (or other refused input) is answered with { ok: false, error }. */

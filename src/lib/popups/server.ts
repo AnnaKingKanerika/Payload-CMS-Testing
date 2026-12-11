@@ -153,6 +153,14 @@ type FormDoc = {
   redirect?: { type?: string | null; url?: string | null; reference?: { relationTo: string; value: unknown } | null } | null
 }
 
+/**
+ * Scripts written for WordPress's jQuery (e.g. the e-book popups' name / work-email checks): this
+ * site has no jQuery, so they only throw errors. Left out; the work-email rule runs on the server for
+ * every form (src/lib/forms/businessEmail.ts).
+ */
+const withoutJQueryScripts = (html: string) =>
+  html.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/g, (whole, code: string) => (/\bjQuery\s*[(.]/.test(code) ? '' : whole))
+
 const lexicalHtml = (data: SerializedEditorState | null | undefined) => (data?.root ? convertLexicalToHTML({ data, disableContainer: true }) : '')
 
 /** A popup's content, by slug (or "wp-<Elementor id>"): its HTML, CSS, look and form. */
@@ -171,7 +179,7 @@ export async function popupContent(key: string): Promise<PopupContent | null> {
   if (!p) return null
 
   const { lookups, templates } = await loadElementorLookups(p.content as never, { draft: false })
-  const body = renderElementor(p.content as never, lookups)
+  const body = withoutJQueryScripts(renderElementor(p.content as never, lookups))
   const elId = p.elementor?.wpId
   const html = elId
     ? `<div class="kc-el ${p.elementor?.bodyClasses ?? ''}"><div class="elementor elementor-${elId}" data-elementor-id="${elId}" data-elementor-type="popup">${body}</div></div>`
