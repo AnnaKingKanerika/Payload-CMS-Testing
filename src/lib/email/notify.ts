@@ -132,7 +132,10 @@ export const notifyOnSubmission: CollectionAfterChangeHook = async ({ doc, opera
 
     const formId = typeof doc.form === 'object' ? doc.form?.id : doc.form
     const form = formId ? await payload.findByID({ collection: 'forms', id: formId, depth: 0, req, overrideAccess: true }).catch(() => null) : null
-    if ((form as { emails?: unknown[] } | null)?.emails?.length) {
+    // A form email to a fixed address (a team email) replaces this notification.
+    // Emails to the visitor ({{field}} address, e.g. an e-book autoresponder) don't.
+    const emails = (form as { emails?: { emailTo?: string | null }[] } | null)?.emails ?? []
+    if (emails.some((e) => (e.emailTo ?? '').trim() && !(e.emailTo ?? '').includes('{{'))) {
       await log('success', "Sent by the form's own email settings (All Forms → Emails).")
       return doc
     }
