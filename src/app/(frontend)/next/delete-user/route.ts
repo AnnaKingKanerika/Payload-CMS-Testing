@@ -121,17 +121,20 @@ export async function POST(request: Request): Promise<Response> {
   const id = Number(body.id)
   const problem = await checkTarget(payload, user, id)
   if (problem) return fail(problem)
-  const mode = body.mode === 'reassign' ? 'reassign' : body.mode === 'trash' ? 'trash' : null
-  if (!mode) return fail('Choose what to do with the content.')
+  const refs = await userRefs(pool)
+  const owned = await counts(pool, refs, id)
   const to = Number(body.reassignTo)
+  // Nothing to hand over (the dialog then sends no one): the user is just deleted. Links to them in
+  // old versions or "reviewed by" are cleared by the database, as with "Move to Trash".
+  const nothingOwned = !owned.length && !(body.mode === 'reassign' && Number.isInteger(to) && to !== id)
+  const mode = nothingOwned ? 'trash' : body.mode === 'reassign' ? 'reassign' : body.mode === 'trash' ? 'trash' : null
+  if (!mode) return fail('Choose what to do with the content.')
   if (mode === 'reassign') {
     if (!Number.isInteger(to) || to === id) return fail('Choose the user who gets the content.')
     const exists = await payload.findByID({ collection: 'users', id: to, depth: 0, overrideAccess: true }).catch(() => null)
     if (!exists) return fail('That user no longer exists.')
   }
 
-  const refs = await userRefs(pool)
-  const owned = await counts(pool, refs, id)
   let changed = 0
   // One connection for the whole change, so it is all-or-nothing.
   const db = await pool.connect()
