@@ -16,6 +16,9 @@
  *     (a category page that kanerika.com draws with an Elementor archive template of its own, not a
  *     card grid, e.g. Podcasts: imported as a page at the same URL, which wins over the category
  *     listing; its parent, here /resources/, is made as a draft page, so that address stays as it is)
+ *   npx tsx scripts/pages/import-elementor-pages.ts --only=about-us --fresh --refresh-templates=170191
+ *     (also re-read the shared Elementor templates listed and update their Reuse Templates; normally
+ *     a template already in the CMS is reused as it is)
  *   add --dry to only report.
  *
  * WordPress is only read (GET, 3 s apart, cached). Pages already built by hand from sections (Home,
@@ -61,6 +64,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true])) as Record<string, string | true>
 const DRY = Boolean(args.dry)
+/**
+ * --refresh-templates=<Elementor template IDs>: re-read these shared templates from WordPress and
+ * update the Reuse Templates already in the CMS (normally an existing one is reused as it is). The
+ * change shows on every page that uses the template.
+ */
+const REFRESH_TEMPLATES = new Set(typeof args['refresh-templates'] === 'string' ? args['refresh-templates'].split(',').map(Number) : [])
 /** --webinars=<WordPress IDs>: Events & Webinars landing pages, imported as pages. */
 const WEBINARS = typeof args.webinars === 'string' ? new Set(args.webinars.split(',').map(Number)) : null
 const WEBINAR_PARENT_PATH = '/events-and-webinars/'
@@ -162,6 +171,8 @@ async function main() {
   const save = () => (fs.mkdirSync(path.dirname(LOG), { recursive: true }), fs.writeFileSync(LOG, JSON.stringify(log, null, 1)))
   const media = mediaResolver(payload, DRY)
   const baseline = await originalHtml('/privacy-policy/')
+  /** Templates already refreshed in this run (once each). */
+  const refreshedTemplates = new Set<number>()
 
   for (const snap of pages) {
     const livePath = pathOf(snap)
@@ -235,10 +246,21 @@ async function main() {
         stats,
         template: async (tid, tplEl) => {
           const found = await payload.find({ collection: 'reuse-templates', where: { 'block.elementor.wpId': { equals: tid } }, depth: 0, limit: 1, draft: true })
-          if (found.docs[0]) return (found.docs[0] as { id: number }).id
+          const old = found.docs[0] as { id: number; title?: string } | undefined
+          if (old && (!REFRESH_TEMPLATES.has(tid) || refreshedTemplates.has(tid))) return old.id
+          if (REFRESH_TEMPLATES.has(tid)) fs.rmSync(path.resolve(`wp-exports/elementor-templates/tpl-${tid}.json`), { force: true })
           const t = await elementorTemplate(tid)
-          if (!t || !tplEl) return null
+          if (!t || !tplEl) return old?.id ?? null
           const content = await convertTree(t.data, tplEl, ctx)
+          refreshedTemplates.add(tid)
+          if (old) {
+            if (DRY) console.log(`    dry: would refresh Reuse Template "${old.title}" (Elementor #${tid})`)
+            else {
+              await payload.update({ collection: 'reuse-templates', id: old.id, data: { block: { content, elementor: { wpId: tid } } } as never, overrideAccess: true })
+              console.log(`    ~ Reuse Template "${old.title}" (Elementor #${tid}) refreshed from WordPress`)
+            }
+            return old.id
+          }
           if (DRY) return null
           const doc = await payload.create({
             collection: 'reuse-templates',

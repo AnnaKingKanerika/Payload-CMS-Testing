@@ -144,7 +144,9 @@
   max-height: 265px;
   overflow-x: hidden;
   overflow-y: auto;
-  font-size: 14px;
+  /* As on kanerika.com: Space Grotesk 14px / 1.6, rows 30.4px apart, so the 265px box ends
+     on a whole link instead of cutting one in half. */
+  font: 400 14px/1.6 var(--font-alt, var(--font));
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }

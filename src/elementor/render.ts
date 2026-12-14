@@ -32,6 +32,9 @@ function withPageTitle(html: string, title: string) {
   const t = escHtml(title)
   return html
     .replace(/(Get Started with )([^<]{1,120}?)( Solutions)(?=<|$)/g, `$1${t}$3`)
+    // Migration pages share one form template titled "Get Started with Alteryx to Databricks
+    // Migration"; kanerika.com shows each page's own title there.
+    .replace(/(Get Started with )([^<]{1,120}?)( Migration)(?=<|$)/g, `$1${t}$3`)
     .replace(/(I need help with )([^<]{1,120}?)( solutions\.)/g, `$1${t}$3`)
     .replace(/(<input[^>]*name="form_fields\[page_url\]"[^>]*value=")[^"]*(")/g, `$1${t}$2`)
 }
