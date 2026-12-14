@@ -48,6 +48,13 @@ function fix(v: unknown, tally: Record<string, number>): number {
   return n
 }
 
+// The database can drop a connection while it waits (Neon): the query using it fails and is retried,
+// instead of the whole run stopping.
+process.on('uncaughtException', (e) => {
+  if (/terminated|ECONNRESET/i.test(String(e?.message))) return void console.log('  (a database connection dropped; continuing)')
+  console.error(e)
+  process.exit(1)
+})
 const payload = await getPayload({ config })
 /** A dropped connection (flaky network, database waking up) is retried a few times. */
 async function retry<T>(f: () => Promise<T>, tries = 4): Promise<T> {
@@ -79,7 +86,7 @@ for (const collection of COLLECTIONS) {
       try {
         let draft = false
         if (versioned) {
-          const main = (await payload.findByID({ collection, id: doc.id as number, draft: false, depth: 0, overrideAccess: true })) as unknown as Record<string, unknown>
+          const main = (await retry(() => payload.findByID({ collection, id: doc.id as number, draft: false, depth: 0, overrideAccess: true }))) as unknown as Record<string, unknown>
           if (main._status === 'published' && doc._status !== 'published') {
             r.skipped.push({ id: doc.id as number, why: 'published, with a newer unpublished draft' })
             continue
@@ -88,11 +95,12 @@ for (const collection of COLLECTIONS) {
         }
         // Only the top-level fields that hold a changed card are sent.
         const data = Object.fromEntries(Object.keys(copy).filter((k) => JSON.stringify(copy[k]) !== JSON.stringify(doc[k])).map((k) => [k, copy[k]]))
-        await payload.update({ collection, id: doc.id as number, data: data as never, draft, overrideAccess: true, context: { disableRevalidate: true } })
+        await retry(() => payload.update({ collection, id: doc.id as number, data: data as never, draft, overrideAccess: true, context: { disableRevalidate: true } }))
       } catch (e) {
         r.skipped.push({ id: doc.id as number, why: `ERROR ${(e as Error).message.slice(0, 200)}` })
       }
     }
+    if (WRITE && r.changedDocs) console.log(`  ${collection}: ${r.docs}/${res.totalDocs} read, ${r.changedDocs} fixed so far`)
     if (page >= res.totalPages) break
   }
   console.log(`${collection}: ${r.docs} documents, ${r.changedDocs} with cards to fix (${r.cards} cards)${r.skipped.length ? `, ${r.skipped.length} skipped` : ''}`)
