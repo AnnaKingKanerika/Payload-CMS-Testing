@@ -79,6 +79,23 @@ const deviceOf = (width: number) => DEVICES.find(([, max]) => width <= max)?.[0]
 const CASCADE = ['desktop', 'laptop', 'tablet_extra', 'tablet', 'mobile']
 
 /**
+ * Elementor pins a sticky element with position: fixed / absolute. An element whose height is a
+ * percentage (About Us timeline "20": `.history-sliders{height:100%}`) then grows to its whole column
+ * and never visibly moves: it stays beside the years box, which scrolls on its own. CSS sticky keeps
+ * it at its text's height and lets it slide away, so such an element is left in place.
+ */
+function fillsParent(el: HTMLElement) {
+  const parent = el.parentElement
+  if (!parent) return false
+  const before = el.style.position
+  el.style.position = 'absolute'
+  const h = el.getBoundingClientRect().height
+  el.style.position = before
+  const ph = parent.getBoundingClientRect().height
+  return ph > 0 && h >= ph - 1
+}
+
+/**
  * Elementor Pro's "Sticky" (Motion Effects) on a container or widget: it stays pinned at its offset
  * while its parent scrolls past (e.g. a section's heading column beside a list of step cards, or the
  * step cards stacking on mobile). Done with CSS position: sticky, on the devices it is set for.
@@ -99,19 +116,12 @@ function sticky(el: HTMLElement) {
   }
   const apply = () => {
     const device = deviceOf(window.innerWidth)
-    if (on.includes(device)) {
+    if (on.includes(device) && !fillsParent(el)) {
       el.style.position = 'sticky'
       el.style[side] = `${offsetFor(device)}px`
-      // In a row, a flex item stretches to the row's full height and so has no room to stick (the
-      // About Us timeline's "20" was 2320px tall and scrolled away). Elementor pins it with
-      // position: fixed at its own height; keeping it to its own height here does the same.
-      const parent = el.parentElement ? getComputedStyle(el.parentElement) : null
-      const inRow = parent && ((parent.display.includes('flex') && parent.flexDirection.startsWith('row')) || parent.display.includes('grid'))
-      el.style.alignSelf = inRow ? (side === 'top' ? 'flex-start' : 'flex-end') : ''
     } else {
       el.style.position = ''
       el.style[side] = ''
-      el.style.alignSelf = ''
     }
   }
   apply()
@@ -120,7 +130,6 @@ function sticky(el: HTMLElement) {
     window.removeEventListener('resize', apply)
     el.style.position = ''
     el.style[side] = ''
-    el.style.alignSelf = ''
   }
 }
 
@@ -205,13 +214,14 @@ function tabs(w: HTMLElement) {
   }
   const start = Math.max(0, titles.findIndex((t) => t.getAttribute('aria-selected') === 'true'))
   show(start)
-  const onClick = (e: Event) => {
-    const t = (e.target as HTMLElement).closest('.e-n-tab-title') as HTMLElement | null
-    const i = t ? titles.indexOf(t) : -1
-    if (i >= 0) show(i)
-  }
-  w.addEventListener('click', onClick)
-  return () => w.removeEventListener('click', onClick)
+  // On each title, as Elementor binds them: a site script that switches tabs itself (About Us leader
+  // quotes, every 4 s) clicks the title with an event that does not bubble.
+  const handlers = titles.map((t, i) => {
+    const on = () => show(i)
+    t.addEventListener('click', on)
+    return on
+  })
+  return () => titles.forEach((t, i) => t.removeEventListener('click', handlers[i]))
 }
 
 function nestedAccordion(w: HTMLElement) {
