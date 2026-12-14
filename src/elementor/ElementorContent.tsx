@@ -186,8 +186,12 @@ export async function ElementorContent({
         page scrolls past the body. Here body rules style the content wrapper, and a fixed height
         would let the content spill over the sections after it (the shared Get Started form). The
         wrapper always takes its content's height.
+        It is also a layer of its own (isolation), as <body> is on WordPress: the body's background
+        is painted under everything there, so decorations with z-index: -1 (About Us's big quote
+        marks behind the leaders' quote) show above it. Here the body background is the wrapper's
+        own, and without the layer they were hidden behind it.
       */}
-      <style dangerouslySetInnerHTML={{ __html: '.kc-el{height:auto!important;min-height:0!important;max-height:none!important}' }} />
+      <style dangerouslySetInnerHTML={{ __html: '.kc-el{height:auto!important;min-height:0!important;max-height:none!important;isolation:isolate}' }} />
       {/* The site-wide voice-to-text button on form message fields (ElementorInteractions). */}
       <link href={`/elementor/voice-input.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
       {parts.map((part, i) =>

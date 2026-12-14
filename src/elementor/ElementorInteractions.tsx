@@ -8,7 +8,7 @@ import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 /**
  * What Elementor's JavaScript did on kanerika.com, for the migrated layouts, in a few KB instead of
  * jQuery + Elementor + Swiper: tabs, accordions, carousels (same slides per view, gap, autoplay,
- * arrows and dots as the widget's settings), click-to-load YouTube videos and form submits
+ * arrows and dots as the widget's settings), sticky containers, click-to-load YouTube videos and form submits
  * (saved in Payload Form → Submissions under the form's name).
  */
 export function ElementorInteractions() {
@@ -41,6 +41,7 @@ export function enhanceElementor(root: HTMLElement): () => void {
   root.querySelectorAll<HTMLElement>('.elementor-widget-lottie').forEach((w) => cleanups.push(lottie(w)))
   root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
   root.querySelectorAll<HTMLTextAreaElement>('form.elementor-form textarea').forEach((t) => cleanups.push(voiceInput(t)))
+  root.querySelectorAll<HTMLElement>('[data-settings*="sticky"]').forEach((el) => cleanups.push(sticky(el)))
   // The booking calendar shortcode (render.ts bookingMounts): the site's BookingCalendar, wherever it sits.
   root.querySelectorAll<HTMLElement>('.kb-booking-mount').forEach((m) => {
     const el = m as HTMLElement & { _kcRoot?: ReturnType<typeof createRoot> }
@@ -63,6 +64,63 @@ const settingsOf = (el: HTMLElement): Record<string, unknown> => {
     return JSON.parse(el.dataset.settings || el.getAttribute('data-cmplz-elementor-settings') || '{}')
   } catch {
     return {}
+  }
+}
+
+/** kanerika.com's Elementor breakpoints (max widths), smallest first; wider than all is "desktop". */
+const DEVICES: [string, number][] = [
+  ['mobile', 767],
+  ['tablet', 1024],
+  ['tablet_extra', 1200],
+  ['laptop', 1366],
+]
+const deviceOf = (width: number) => DEVICES.find(([, max]) => width <= max)?.[0] ?? 'desktop'
+/** A device's value inherits from the next wider device's, as in Elementor (mobile ← tablet ← … ← desktop). */
+const CASCADE = ['desktop', 'laptop', 'tablet_extra', 'tablet', 'mobile']
+
+/**
+ * Elementor Pro's "Sticky" (Motion Effects) on a container or widget: it stays pinned at its offset
+ * while its parent scrolls past (e.g. a section's heading column beside a list of step cards, or the
+ * step cards stacking on mobile). Done with CSS position: sticky, on the devices it is set for.
+ */
+function sticky(el: HTMLElement) {
+  const s = settingsOf(el)
+  const side = s.sticky
+  if (side !== 'top' && side !== 'bottom') return () => {}
+  const on = Array.isArray(s.sticky_on) ? (s.sticky_on as string[]) : ['desktop', 'laptop', 'tablet_extra', 'tablet', 'mobile']
+  const offsetFor = (device: string) => {
+    let value = 0
+    for (const d of CASCADE) {
+      const v = s[d === 'desktop' ? 'sticky_offset' : `sticky_offset_${d}`]
+      if (v !== undefined && v !== null && v !== '') value = num(v, value)
+      if (d === device) break
+    }
+    return value
+  }
+  const apply = () => {
+    const device = deviceOf(window.innerWidth)
+    if (on.includes(device)) {
+      el.style.position = 'sticky'
+      el.style[side] = `${offsetFor(device)}px`
+      // In a row, a flex item stretches to the row's full height and so has no room to stick (the
+      // About Us timeline's "20" was 2320px tall and scrolled away). Elementor pins it with
+      // position: fixed at its own height; keeping it to its own height here does the same.
+      const parent = el.parentElement ? getComputedStyle(el.parentElement) : null
+      const inRow = parent && ((parent.display.includes('flex') && parent.flexDirection.startsWith('row')) || parent.display.includes('grid'))
+      el.style.alignSelf = inRow ? (side === 'top' ? 'flex-start' : 'flex-end') : ''
+    } else {
+      el.style.position = ''
+      el.style[side] = ''
+      el.style.alignSelf = ''
+    }
+  }
+  apply()
+  window.addEventListener('resize', apply)
+  return () => {
+    window.removeEventListener('resize', apply)
+    el.style.position = ''
+    el.style[side] = ''
+    el.style.alignSelf = ''
   }
 }
 
