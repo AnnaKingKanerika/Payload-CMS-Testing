@@ -29,6 +29,7 @@ import * as migration_20261208_123048_seo_llms_txt from './20261208_123048_seo_l
 import * as migration_20261208_124625_custom_code from './20261208_124625_custom_code';
 import * as migration_20261208_184728_seo_schema_rules from './20261208_184728_seo_schema_rules';
 import * as migration_20261210_094535_podcast_feeds from './20261210_094535_podcast_feeds';
+import * as migration_20261214_123146_remove_popups from './20261214_123146_remove_popups';
 
 export const migrations = [
   {
@@ -184,6 +185,11 @@ export const migrations = [
   {
     up: migration_20261210_094535_podcast_feeds.up,
     down: migration_20261210_094535_podcast_feeds.down,
-    name: '20261210_094535_podcast_feeds'
+    name: '20261210_094535_podcast_feeds',
+  },
+  {
+    up: migration_20261214_123146_remove_popups.up,
+    down: migration_20261214_123146_remove_popups.down,
+    name: '20261214_123146_remove_popups'
   },
 ];

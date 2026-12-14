@@ -8,7 +8,6 @@ import { CustomCodeHost } from '@/components/site/customCode/CustomCodeHost'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { NavigationProgress } from '@/components/site/NavigationProgress'
-import { PopupHost } from '@/components/site/popups/PopupHost'
 import { SiteSchema } from '@/components/site/SchemaCode'
 import { SiteAdminBar } from '@/components/site/SiteAdminBar'
 import { getSeoSettings } from '@/lib/site/data'
@@ -78,8 +77,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <BackToTop />
         {/* Tools → Payload SEO → Schema: Organization / WebSite and the site-wide schema code. */}
         <SiteSchema />
-        {/* Manage → Popups: opened by links or by themselves; content loaded when one opens. */}
-        <PopupHost />
         {/* Tools → Custom Codes: snippets for the page shown (Elementor → Custom Code). */}
         <CustomCodeHost />
         {/* Appearance > Additional CSS: last, so it overrides every other style. */}

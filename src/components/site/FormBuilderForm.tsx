@@ -30,7 +30,7 @@ type Props = {
   /** Confirmation message (drawn on the server), shown after a successful submit. */
   confirmation: React.ReactNode
   redirectTo: string | null
-  /** The form's title: popups set to open after this form listen for it (src/components/site/popups). */
+  /** The form's title, sent with the "kc:form-sent" event. */
   formName?: string
   /** "Protect with reCAPTCHA" on the form (default on): an invisible reCAPTCHA v3 token goes with the submit. */
   recaptcha?: boolean

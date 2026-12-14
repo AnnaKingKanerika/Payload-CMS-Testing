@@ -8,7 +8,7 @@ import { previewURL } from '@/lib/site/routes'
  * A form's edit screen, sidebar "Pages with this form" (src/components/admin/FormPages):
  * GET ?id=<form id> → where the form is placed and which pages its submissions came from.
  *   placed:    content whose text holds the form: an Elementor form with the form's name (the
- *              imported pages, popups, reusable templates) or a Form block / popup form set to it.
+ *              imported pages, reusable templates) or a Form block set to it.
  *   submitted: the pages its submissions were sent from (also covers forms built into page
  *              layouts, e.g. the Get Started form on case studies), most submissions first.
  * Logged-in users only. Read-only.
@@ -23,7 +23,6 @@ const SOURCES = [
   ['data-sheets', 'data_sheets', 'content', 'Datasheet'],
   ['pillar-pages', 'pillar_pages', 'content', 'Pillar page'],
   ['webinars', 'webinars', 'content', 'Webinar'],
-  ['popups', 'popups', 'content', 'Popup'],
   ['reuse-templates', 'reuse_templates', 'block_content', 'Reusable template'],
 ] as const
 
@@ -54,16 +53,15 @@ export async function GET(request: Request): Promise<Response> {
   for (const [collection, table, column, type] of SOURCES) {
     const t = sql.raw(`"${table}"`)
     const c = sql.raw(`"${column}"`)
-    const status = table === 'popups' ? sql.raw('null') : sql.raw('"_status"')
+    const status = sql.raw('"_status"')
     const byName = sql.join(
       needles.map((n) => sql`position(${n} in ${c}::text) > 0`),
       sql` or `,
     )
     const byBlock = sql`(${c}::text like '%"blockType": "form"%' and jsonb_path_exists(${c}, ${blockPath}::jsonpath, jsonb_build_object('id', ${id}::int)))`
-    const byRelation = table === 'popups' ? sql` or "form_id" = ${id}` : sql``
     const { rows } = await db
       .execute(
-        sql`select id, title, ${status} as status, (${byName}) as by_name from ${t} where ${c} is not null and ((${byName}) or ${byBlock}${byRelation}) order by title limit 200`,
+        sql`select id, title, ${status} as status, (${byName}) as by_name from ${t} where ${c} is not null and ((${byName}) or ${byBlock}) order by title limit 200`,
       )
       .catch((e: unknown) => {
         payload.logger.warn({ msg: `form-usage: ${table} not searched`, err: e instanceof Error ? e.message : String(e) })
@@ -76,8 +74,8 @@ export async function GET(request: Request): Promise<Response> {
         id: Number(r.id),
         title: String(r.title ?? `#${r.id}`),
         status: (r.status as string | null) ?? null,
-        how: r.by_name ? 'Form in the page layout' : table === 'popups' ? 'Popup form' : 'Form block',
-        view: collection === 'reuse-templates' || collection === 'popups' ? null : previewURL(collection, Number(r.id)),
+        how: r.by_name ? 'Form in the page layout' : 'Form block',
+        view: collection === 'reuse-templates' ? null : previewURL(collection, Number(r.id)),
         edit: `/admin/collections/${collection}/${r.id}`,
       })
     }

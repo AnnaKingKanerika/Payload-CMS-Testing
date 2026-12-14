@@ -9,7 +9,7 @@ const MESSAGE_FIELD = /message|quer|comment|help|detail/i
 /**
  * The page's form topic (Pages → Form topic). Marks the page with it (Form Builder forms read it for
  * {{form_topic}}) and fills the empty message box of the page's other forms (Elementor forms, the
- * Get Started and request forms), also in popups opened later, with "I need help with … solutions.".
+ * Get Started and request forms), with "I need help with … solutions.".
  * A box that already has text, or that the visitor emptied, is left alone.
  */
 export function FormTopic({ topic }: { topic: string }) {

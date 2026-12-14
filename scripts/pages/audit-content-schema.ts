@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { getPayload } from 'payload'
 
-const COLLECTIONS = ['pages', 'posts', 'case-studies', 'webinars', 'checklists', 'data-sheets', 'pillar-pages', 'containers', 'popups', 'reuse-templates'] as const
+const COLLECTIONS = ['pages', 'posts', 'case-studies', 'webinars', 'checklists', 'data-sheets', 'pillar-pages', 'containers', 'reuse-templates'] as const
 const URL_KEYS = new Set(['@id', 'url', 'item', 'logo', 'image', 'contentUrl', 'thumbnailUrl', 'sameAs', 'hasMap', 'mainEntityOfPage', 'target', 'urlTemplate', 'embedUrl'])
 
 /** Every string inside the document (block fields, rich text…). */

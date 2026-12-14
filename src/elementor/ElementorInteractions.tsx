@@ -573,7 +573,7 @@ function form(f: HTMLFormElement) {
       f.appendChild(msg)
       if (out.ok) {
         f.reset()
-        // Popups set to open after this form (src/components/site/popups).
+        // "Form sent" event, for any script that wants to react to it.
         document.dispatchEvent(new CustomEvent('kc:form-sent', { detail: { form: name, element: f } }))
       }
     } finally {

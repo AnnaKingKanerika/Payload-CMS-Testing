@@ -1,5 +1,5 @@
 /**
- * Shared by the Elementor importers (pages, popups): media reused by file name or downloaded once,
+ * Shared by the Elementor importers (pages): media reused by file name or downloaded once,
  * font files saved under public/elementor/fonts, and the class names a CSS text uses.
  * kanerika.com is only read (GET, 3 s apart).
  */

@@ -79,7 +79,6 @@ export interface Config {
     webinars: Webinar;
     'reuse-templates': ReuseTemplate;
     containers: Container;
-    popups: Popup;
     'custom-code': CustomCode;
     'youtube-feeds': YoutubeFeed;
     'podcast-feeds': PodcastFeed;
@@ -115,7 +114,6 @@ export interface Config {
     webinars: WebinarsSelect<false> | WebinarsSelect<true>;
     'reuse-templates': ReuseTemplatesSelect<false> | ReuseTemplatesSelect<true>;
     containers: ContainersSelect<false> | ContainersSelect<true>;
-    popups: PopupsSelect<false> | PopupsSelect<true>;
     'custom-code': CustomCodeSelect<false> | CustomCodeSelect<true>;
     'youtube-feeds': YoutubeFeedsSelect<false> | YoutubeFeedsSelect<true>;
     'podcast-feeds': PodcastFeedsSelect<false> | PodcastFeedsSelect<true>;
@@ -2734,172 +2732,200 @@ export interface Webinar {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Windows shown over the website. Open one from any button or link with the link #popup-<slug>, or let it open by itself (Opens when / Shows on).
+ * Code added to the website (like Elementor → Custom Code): tracking tags, chat widgets, small scripts and styles. Only switched-on snippets run. Changes show on the next page load.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "popups".
+ * via the `definition` "custom-code".
  */
-export interface Popup {
+export interface CustomCode {
   id: number;
   title: string;
   /**
-   * Off: the popup never opens, not even from its links. Turn on when it is ready.
+   * HTML as Elementor took it: <script>, <style>, <noscript> or other tags.
+   */
+  code: string;
+  /**
+   * Why this code is here, or why it is off.
+   */
+  notes?: string | null;
+  /**
+   * Off: kept here, not added to the website.
    */
   active?: boolean | null;
+  location: 'head' | 'body_start' | 'body_end';
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * 1 runs first.
    */
-  generateSlug?: boolean | null;
-  slug: string;
+  priority?: number | null;
+  showOn: 'all' | 'include' | 'exclude';
   /**
-   * The old kanerika.com links to this popup open it.
+   * One address per line, e.g. /product/susan/ or /services/* (all pages under /services/).
+   */
+  paths?: string | null;
+  /**
+   * Imported from Elementor → Custom Code.
    */
   wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Show every episode of a podcast as cards that play on the page. New episodes appear on their own. Add the podcast here, then put it on a page with the “Podcast Episodes” block or its shortcode.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "podcast-feeds".
+ */
+export interface PodcastFeed {
+  id: number;
   /**
-   * Styling copied from kanerika.com for the layout blocks of this page. Leave it unless you know the page CSS.
+   * For you only, e.g. “The Digital Shift by Kanerika”.
    */
-  elementor?: {
-    wpId?: number | null;
-    bodyClasses?: string | null;
-    css?: string | null;
-  };
+  name: string;
   /**
-   * Text, images, buttons, videos, or layout blocks.
+   * The podcast’s RSS feed link (from the podcast host; Apple Podcasts also lists it). Episodes, covers and audio are read from it, newest first.
    */
-  content?: {
-    [k: string]: unknown;
-  };
+  feedUrl: string;
+  columns?: number | null;
+  columnsTablet?: number | null;
+  columnsMobile?: number | null;
+  gap?: number | null;
+  radius?: number | null;
+  accentColor?: string | null;
+  perPage?: number | null;
+  loadMore?: boolean | null;
+  loadMoreText?: string | null;
+  showDate?: boolean | null;
+  showDuration?: boolean | null;
   /**
-   * Optional: a form from Payload Form → All Forms, shown below the content.
+   * Optional, e.g. “Latest episodes”.
    */
-  form?: (number | null) | Form;
-  triggers?: {
-    onDelay?: boolean | null;
-    delay?: number | null;
-    onScroll?: boolean | null;
-    scroll?: number | null;
-    onInactivity?: boolean | null;
-    inactivity?: number | null;
-    onExit?: boolean | null;
-    /**
-     * Form names as in Payload Form → All Forms, e.g. "FLIP Support Page". Press Enter after each.
-     */
-    afterForms?: string[] | null;
-    /**
-     * Advanced. E.g. #open_contact_popup or .book-demo-btn
-     */
-    openSelector?: string | null;
+  heading?: string | null;
+  /**
+   * The podcast on Spotify: the Spotify icon on each episode links here.
+   */
+  listenUrl?: string | null;
+  listenButton?: boolean | null;
+  listenText?: string | null;
+  /**
+   * All episodes up to this number (newest first).
+   */
+  maxEpisodes?: number | null;
+  /**
+   * How often the feed is read again for new episodes. Saving this podcast reads it at once.
+   */
+  cacheHours?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Entries sent from the website’s forms. They are saved by the website, not typed in here.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: number;
+  name: string;
+  organization?: string | null;
+  email: string;
+  phone?: string | null;
+  requirement?: string | null;
+  message?: string | null;
+  form?: string | null;
+  page?: string | null;
+  pageUrl?: string | null;
+  consent?: boolean | null;
+  tracking?: {
+    utm_source?: string | null;
+    utm_medium?: string | null;
+    utm_campaign?: string | null;
+    utm_term?: string | null;
+    utm_content?: string | null;
+    gclid?: string | null;
   };
-  display?: {
-    showOn?: ('everywhere' | 'selected') | null;
-    includeDocs?:
-      | (
-          | {
-              relationTo: 'posts';
-              value: number | Post;
-            }
-          | {
-              relationTo: 'pages';
-              value: number | Page;
-            }
-          | {
-              relationTo: 'case-studies';
-              value: number | CaseStudy;
-            }
-          | {
-              relationTo: 'checklists';
-              value: number | Checklist;
-            }
-          | {
-              relationTo: 'data-sheets';
-              value: number | DataSheet;
-            }
-          | {
-              relationTo: 'pillar-pages';
-              value: number | PillarPage;
-            }
-          | {
-              relationTo: 'webinars';
-              value: number | Webinar;
-            }
-        )[]
-      | null;
-    /**
-     * E.g. /services/ with "Also the pages under it" for every service page.
-     */
-    includePaths?:
-      | {
-          path: string;
-          children?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
-    includeTypes?:
-      ('pages' | 'posts' | 'case-studies' | 'checklists' | 'data-sheets' | 'pillar-pages' | 'webinars')[] | null;
-    includeCategories?: (number | Category)[] | null;
-    excludeDocs?:
-      | (
-          | {
-              relationTo: 'posts';
-              value: number | Post;
-            }
-          | {
-              relationTo: 'pages';
-              value: number | Page;
-            }
-          | {
-              relationTo: 'case-studies';
-              value: number | CaseStudy;
-            }
-          | {
-              relationTo: 'checklists';
-              value: number | Checklist;
-            }
-          | {
-              relationTo: 'data-sheets';
-              value: number | DataSheet;
-            }
-          | {
-              relationTo: 'pillar-pages';
-              value: number | PillarPage;
-            }
-          | {
-              relationTo: 'webinars';
-              value: number | Webinar;
-            }
-        )[]
-      | null;
-    /**
-     * Never opens by itself on these.
-     */
-    excludePaths?:
-      | {
-          path: string;
-          children?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
-    excludeTypes?:
-      ('pages' | 'posts' | 'case-studies' | 'checklists' | 'data-sheets' | 'pillar-pages' | 'webinars')[] | null;
-    excludeCategories?: (number | Category)[] | null;
-    frequency?: ('always' | 'session' | 'days' | 'once') | null;
-    days?: number | null;
-    hideAfterForm?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Sends visitors from an Old URL (e.g. /old-page/) to a New URL. A redirect wins over a page at the same address, as in WordPress. Click "How to use redirects" for the full guide.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * The address people may still use, e.g. /old-page/ (capitals and the last "/" do not matter).
+   */
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'case-studies';
+          value: number | CaseStudy;
+        } | null)
+      | ({
+          relationTo: 'checklists';
+          value: number | Checklist;
+        } | null)
+      | ({
+          relationTo: 'data-sheets';
+          value: number | DataSheet;
+        } | null)
+      | ({
+          relationTo: 'pillar-pages';
+          value: number | PillarPage;
+        } | null)
+      | ({
+          relationTo: 'webinars';
+          value: number | Webinar;
+        } | null);
+    url?: string | null;
   };
-  look?: {
-    width?: number | null;
-    radius?: number | null;
-    padding?: number | null;
-    background?: string | null;
-    animation?: ('none' | 'fade' | 'slideUp' | 'zoom') | null;
-    position?: ('center' | 'bottom') | null;
-    closeOnBackdrop?: boolean | null;
-    video?: boolean | null;
-    /**
-     * Optional. Applies to this popup only when written under .kc-popup-<slug>.
-     */
-    css?: string | null;
-  };
+  type: '301' | '302';
+  /**
+   * Order when several rules match the same URL: lower is checked first, the first match wins. Same Pos: the older rule wins.
+   */
+  position?: number | null;
+  /**
+   * Times the website served this redirect (browsers that cached a 301 are not counted again).
+   */
+  hits?: number | null;
+  lastAccess?: string | null;
+  newUrl?: string | null;
+  /**
+   * The Old URL is a regular expression, e.g. ^/datasheet-page/(.+)$, and the New URL can use $1, $2 for the matched parts. Checked after exact addresses, case-insensitive.
+   */
+  isPattern?: boolean | null;
+  /**
+   * Why this redirect exists (not shown on the site).
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Groups for the forms, used to filter All Forms (e.g. Ongoing Webinars, ROI Calculators, Service Page Forms).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-categories".
+ */
+export interface FormCategory {
+  id: number;
+  name: string;
+  /**
+   * Optional: which forms belong here.
+   */
+  description?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3276,204 +3302,6 @@ export interface Form {
   createdAt: string;
 }
 /**
- * Groups for the forms, used to filter All Forms (e.g. Ongoing Webinars, ROI Calculators, Service Page Forms).
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-categories".
- */
-export interface FormCategory {
-  id: number;
-  name: string;
-  /**
-   * Optional: which forms belong here.
-   */
-  description?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Code added to the website (like Elementor → Custom Code): tracking tags, chat widgets, small scripts and styles. Only switched-on snippets run. Changes show on the next page load.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "custom-code".
- */
-export interface CustomCode {
-  id: number;
-  title: string;
-  /**
-   * HTML as Elementor took it: <script>, <style>, <noscript> or other tags.
-   */
-  code: string;
-  /**
-   * Why this code is here, or why it is off.
-   */
-  notes?: string | null;
-  /**
-   * Off: kept here, not added to the website.
-   */
-  active?: boolean | null;
-  location: 'head' | 'body_start' | 'body_end';
-  /**
-   * 1 runs first.
-   */
-  priority?: number | null;
-  showOn: 'all' | 'include' | 'exclude';
-  /**
-   * One address per line, e.g. /product/susan/ or /services/* (all pages under /services/).
-   */
-  paths?: string | null;
-  /**
-   * Imported from Elementor → Custom Code.
-   */
-  wpId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Show every episode of a podcast as cards that play on the page. New episodes appear on their own. Add the podcast here, then put it on a page with the “Podcast Episodes” block or its shortcode.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "podcast-feeds".
- */
-export interface PodcastFeed {
-  id: number;
-  /**
-   * For you only, e.g. “The Digital Shift by Kanerika”.
-   */
-  name: string;
-  /**
-   * The podcast’s RSS feed link (from the podcast host; Apple Podcasts also lists it). Episodes, covers and audio are read from it, newest first.
-   */
-  feedUrl: string;
-  columns?: number | null;
-  columnsTablet?: number | null;
-  columnsMobile?: number | null;
-  gap?: number | null;
-  radius?: number | null;
-  accentColor?: string | null;
-  perPage?: number | null;
-  loadMore?: boolean | null;
-  loadMoreText?: string | null;
-  showDate?: boolean | null;
-  showDuration?: boolean | null;
-  /**
-   * Optional, e.g. “Latest episodes”.
-   */
-  heading?: string | null;
-  /**
-   * The podcast on Spotify: the Spotify icon on each episode links here.
-   */
-  listenUrl?: string | null;
-  listenButton?: boolean | null;
-  listenText?: string | null;
-  /**
-   * All episodes up to this number (newest first).
-   */
-  maxEpisodes?: number | null;
-  /**
-   * How often the feed is read again for new episodes. Saving this podcast reads it at once.
-   */
-  cacheHours?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Entries sent from the website’s forms. They are saved by the website, not typed in here.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "form-submissions".
- */
-export interface FormSubmission {
-  id: number;
-  name: string;
-  organization?: string | null;
-  email: string;
-  phone?: string | null;
-  requirement?: string | null;
-  message?: string | null;
-  form?: string | null;
-  page?: string | null;
-  pageUrl?: string | null;
-  consent?: boolean | null;
-  tracking?: {
-    utm_source?: string | null;
-    utm_medium?: string | null;
-    utm_campaign?: string | null;
-    utm_term?: string | null;
-    utm_content?: string | null;
-    gclid?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Sends visitors from an Old URL (e.g. /old-page/) to a New URL. A redirect wins over a page at the same address, as in WordPress. Click "How to use redirects" for the full guide.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "redirects".
- */
-export interface Redirect {
-  id: number;
-  /**
-   * The address people may still use, e.g. /old-page/ (capitals and the last "/" do not matter).
-   */
-  from: string;
-  to?: {
-    type?: ('reference' | 'custom') | null;
-    reference?:
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null)
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'case-studies';
-          value: number | CaseStudy;
-        } | null)
-      | ({
-          relationTo: 'checklists';
-          value: number | Checklist;
-        } | null)
-      | ({
-          relationTo: 'data-sheets';
-          value: number | DataSheet;
-        } | null)
-      | ({
-          relationTo: 'pillar-pages';
-          value: number | PillarPage;
-        } | null)
-      | ({
-          relationTo: 'webinars';
-          value: number | Webinar;
-        } | null);
-    url?: string | null;
-  };
-  type: '301' | '302';
-  /**
-   * Order when several rules match the same URL: lower is checked first, the first match wins. Same Pos: the older rule wins.
-   */
-  position?: number | null;
-  /**
-   * Times the website served this redirect (browsers that cached a 301 are not counted again).
-   */
-  hits?: number | null;
-  lastAccess?: string | null;
-  newUrl?: string | null;
-  /**
-   * The Old URL is a regular expression, e.g. ^/datasheet-page/(.+)$, and the New URL can use $1, $2 for the matched parts. Checked after exact addresses, case-insensitive.
-   */
-  isPattern?: boolean | null;
-  /**
-   * Why this redirect exists (not shown on the site).
-   */
-  note?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Answers sent from every form on the website. They are saved by the website, not typed in here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3739,10 +3567,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'containers';
         value: number | Container;
-      } | null)
-    | ({
-        relationTo: 'popups';
-        value: number | Popup;
       } | null)
     | ({
         relationTo: 'custom-code';
@@ -5263,82 +5087,6 @@ export interface ContainersSelect<T extends boolean = true> {
         guidelinesTable?: T | GuidelinesTableSectionSelect<T>;
         requestForm?: T | RequestFormSectionSelect<T>;
         contactSection?: T | ContactSectionBlockSelect<T>;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "popups_select".
- */
-export interface PopupsSelect<T extends boolean = true> {
-  title?: T;
-  active?: T;
-  generateSlug?: T;
-  slug?: T;
-  wpId?: T;
-  elementor?:
-    | T
-    | {
-        wpId?: T;
-        bodyClasses?: T;
-        css?: T;
-      };
-  content?: T;
-  form?: T;
-  triggers?:
-    | T
-    | {
-        onDelay?: T;
-        delay?: T;
-        onScroll?: T;
-        scroll?: T;
-        onInactivity?: T;
-        inactivity?: T;
-        onExit?: T;
-        afterForms?: T;
-        openSelector?: T;
-      };
-  display?:
-    | T
-    | {
-        showOn?: T;
-        includeDocs?: T;
-        includePaths?:
-          | T
-          | {
-              path?: T;
-              children?: T;
-              id?: T;
-            };
-        includeTypes?: T;
-        includeCategories?: T;
-        excludeDocs?: T;
-        excludePaths?:
-          | T
-          | {
-              path?: T;
-              children?: T;
-              id?: T;
-            };
-        excludeTypes?: T;
-        excludeCategories?: T;
-        frequency?: T;
-        days?: T;
-        hideAfterForm?: T;
-      };
-  look?:
-    | T
-    | {
-        width?: T;
-        radius?: T;
-        padding?: T;
-        background?: T;
-        animation?: T;
-        position?: T;
-        closeOnBackdrop?: T;
-        video?: T;
-        css?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -6979,7 +6727,6 @@ export interface TaskCreateCollectionExport {
       | 'webinars'
       | 'reuse-templates'
       | 'containers'
-      | 'popups'
       | 'custom-code'
       | 'youtube-feeds'
       | 'podcast-feeds'

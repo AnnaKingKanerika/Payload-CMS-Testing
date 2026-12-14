@@ -21,7 +21,7 @@ import { getPayload, type CollectionSlug } from 'payload'
 import { CTA_STYLES } from '../../src/blocks/cta/CTACard'
 
 const WRITE = process.argv.includes('--write')
-const COLLECTIONS = ['posts', 'pages', 'case-studies', 'checklists', 'data-sheets', 'pillar-pages', 'webinars', 'reuse-templates', 'containers', 'popups'] as CollectionSlug[]
+const COLLECTIONS = ['posts', 'pages', 'case-studies', 'checklists', 'data-sheets', 'pillar-pages', 'webinars', 'reuse-templates', 'containers'] as CollectionSlug[]
 const BY_COLOR = new Map<string, string>(CTA_STYLES.filter((s) => s.color).map((s) => [s.color, s.value]))
 
 if (!(process.env.DATABASE_URL ?? '').includes('ep-lingering') && !(process.env.DATABASE_URL ?? '').includes('localhost')) {

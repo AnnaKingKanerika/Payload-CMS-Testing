@@ -12,7 +12,7 @@ type Usage = { placed: Placed[]; submitted: Submitted[] }
 const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /**
- * A form's edit screen, sidebar: the pages, posts, popups and templates the form is on, and the
+ * A form's edit screen, sidebar: the pages, posts and templates the form is on, and the
  * pages its submissions came from (src/app/(frontend)/next/form-usage).
  */
 export function FormPages() {

@@ -30,7 +30,7 @@ function collect(value: unknown, media: Set<number>, templates: Set<number>) {
 /**
  * What a layout needs to be drawn (src/elementor/render.ts): the Reuse Templates its "Template"
  * widgets use (and the templates / media those use in turn) and its media, each loaded in one query.
- * Used by migrated pages (ElementorContent) and by popups.
+ * Used by migrated pages (ElementorContent).
  */
 export async function loadElementorLookups(content: Content, opts: { draft: boolean; pageTitle?: string | null }) {
   const { draft, pageTitle } = opts
