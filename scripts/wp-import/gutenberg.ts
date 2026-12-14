@@ -132,7 +132,7 @@ function ctaBox(html: string, cv: Converter): LNode | null {
   }
   const preset = CTA_PRESETS[kind]
   if (!preset) return null
-  return ctaCardFields(html, paras, cv, preset)
+  return ctaCardFields(html, paras, cv, preset, kind.slice(4))
 }
 
 /**
@@ -140,7 +140,7 @@ function ctaBox(html: string, cv: Converter): LNode | null {
  * paragraphs); links inside the text stay in the text as <a href> (the card renders them).
  * A paragraph that holds nothing but a link is that button, not text.
  */
-export function ctaCardFields(html: string, paras: string[], cv: Pick<Converter, 'swap'>, preset: [string, string]): LNode | null {
+export function ctaCardFields(html: string, paras: string[], cv: Pick<Converter, 'swap'>, preset: [string, string], style?: string): LNode | null {
   const outside = [...html.replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, '').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
   const onlyLink = (p: string) => /^\s*<a\b[^>]*>[\s\S]*?<\/a>\s*$/i.test(p)
   const link = outside.at(-1) ?? [...paras.filter(onlyLink).join('').matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)].at(-1)
@@ -156,6 +156,8 @@ export function ctaCardFields(html: string, paras: string[], cv: Pick<Converter,
         return `<a href="${cv.swap(decode(href))}"${target}${seo.length ? ` rel="${seo.join(' ')}"` : ''}>${inner}</a>`
       })
   return blockNode('cta', {
+    // The card's style (casestudy, checklist, …): without it the field's default "service" would show every box as a service box.
+    ...(style ? { style } : {}),
     color: preset[0],
     icon: preset[1],
     eyebrow: text(body[0]),
