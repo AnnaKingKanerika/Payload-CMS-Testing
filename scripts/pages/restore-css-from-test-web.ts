@@ -14,6 +14,10 @@
  *   npx tsx scripts/pages/restore-css-from-test-web.ts --path=/about-us/ --cms=http://localhost:3000            # dry run
  *   npx tsx scripts/pages/restore-css-from-test-web.ts --path=/about-us/ --cms=http://localhost:3000 --write
  * --cms is the CMS website whose page is checked for what it shows (the live one for a live run).
+ *
+ * --template=<Elementor id>: the rules of that shared template's stylesheet only, stored in the Reuse
+ * Template instead of the page, so every page showing it gets them (e.g. --template=170191, the Review
+ * Section: four review cards kanerika.com dropped had no styles on any page using it).
  */
 import 'dotenv/config'
 
@@ -30,6 +34,8 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/
 const WRITE = 'write' in args
 const PATH = args.path
 const CMS = (args.cms || 'http://localhost:3000').replace(/\/$/, '')
+const TEMPLATE = args.template ? Number(args.template) : undefined
+const COLLECTION = TEMPLATE ? 'reuse-templates' : 'pages'
 if (!PATH?.startsWith('/')) throw new Error('give --path=/the-page/')
 
 const TEST_WEB = 'https://test-web.kanerika.com'
@@ -74,6 +80,18 @@ const page = (await payload.find({ collection: 'pages', where: { path: { equals:
   | { id: number; elementor?: { css?: string; bodyClasses?: string } }
   | undefined
 if (!page) throw new Error(`no CMS page at ${PATH}`)
+// What the rules are stored in: the page, or the shared template (--template).
+const target = TEMPLATE
+  ? ((await payload.find({ collection: 'reuse-templates', where: { 'block.elementor.wpId': { equals: TEMPLATE } }, depth: 0, limit: 1, draft: true, overrideAccess: true }))
+      .docs[0] as unknown as { id: number; block?: { elementor?: { css?: string } } } | undefined)
+  : page
+if (!target) throw new Error(`no Reuse Template with Elementor id ${TEMPLATE}`)
+// A template keeps its Elementor layout in its "Reusable block" group.
+const targetEl = (TEMPLATE ? (target as { block?: { elementor?: { css?: string } } }).block?.elementor : (target as typeof page).elementor) ?? {}
+const saveData = (css: string) =>
+  TEMPLATE
+    ? { block: { ...(target as { block?: object }).block, elementor: { ...targetEl, css } } }
+    : { elementor: { ...targetEl, css } }
 
 const twHtml = await get(TEST_WEB + PATH)
 const cmsHtml = await get(CMS + PATH)
@@ -81,15 +99,23 @@ if (!twHtml) throw new Error(`test-web has no page at ${PATH}`)
 if (!cmsHtml) throw new Error(`the CMS website ${CMS} has no page at ${PATH}`)
 
 const sheets = [...new Set([...twHtml.matchAll(/\/wp-content\/uploads\/elementor\/css\/(post-\d+\.css)/g)].map((m) => m[1]))].filter((s) => s !== 'post-6.css')
+  .filter((s) => !TEMPLATE || s === `post-${TEMPLATE}.css`)
 const shows = tokens(cmsHtml.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (_m, js: string) => js))
 for (const c of (page.elementor?.bodyClasses || '').split(/\s+/).filter(Boolean)) shows.classes.add(c)
 const wrapper = new Set((page.elementor?.bodyClasses || '').split(/\s+/).filter(Boolean))
-// The page CSS without an earlier run's rules (those are made again).
-const stored = page.elementor?.css || ''
+// The stored CSS without an earlier run's rules (those are made again).
+const stored = targetEl.css || ''
 const from = stored.indexOf(START)
 const to = from >= 0 ? stored.indexOf(END, from) : -1
 const css = from >= 0 && to > from ? stored.slice(0, from) + stored.slice(to + END.length) : stored
-const storedCss = css
+const strip = (x: string) => {
+  const a = x.indexOf(START)
+  const b = a >= 0 ? x.indexOf(END, a) : -1
+  return a >= 0 && b > a ? x.slice(0, a) + x.slice(b + END.length) : x
+}
+// For a template, what the page already styles counts too: pages carry their own copy of a template's
+// CSS from the import, so only what none of it has is added to the template.
+const storedCss = TEMPLATE ? `${css}\n${strip(page.elementor?.css || '')}` : css
 
 const out = postcss.root()
 const keyframesUsed = new Set<string>()
@@ -155,7 +181,7 @@ out.walkComments((c) => {
   c.remove()
 })
 const extra = out.toString()
-console.log(`\n${PATH} (#${page.id}): ${out.nodes.length} rule(s), ${(extra.length / 1024).toFixed(1)} KB\n${extra.slice(0, 1500)}${extra.length > 1500 ? ' …' : ''}`)
+console.log(`\n${TEMPLATE ? `template ${TEMPLATE} (#${target.id}, seen on ${PATH})` : `${PATH} (#${page.id})`}: ${out.nodes.length} rule(s), ${(extra.length / 1024).toFixed(1)} KB\n${extra.slice(0, 1500)}${extra.length > 1500 ? ' …' : ''}`)
 
 // --out=<file>: the rules also go to a file, e.g. to try them on the website in a browser first.
 if (args.out) writeFileSync(args.out, extra)
@@ -163,15 +189,15 @@ if (!WRITE) {
   console.log('\nDry run: nothing written. Run with --write to save.')
   process.exit(0)
 }
-const latest = await payload.findVersions({ collection: 'pages', where: { parent: { equals: page.id } }, sort: '-updatedAt', limit: 1, depth: 0, overrideAccess: true })
+const latest = await payload.findVersions({ collection: COLLECTION, where: { parent: { equals: target.id } }, sort: '-updatedAt', limit: 1, depth: 0, overrideAccess: true })
 if ((latest.docs[0] as { version?: { _status?: string } } | undefined)?.version?._status === 'draft') {
-  console.log('skipped: the page has unpublished draft changes')
+  console.log(`skipped: the ${TEMPLATE ? 'template' : 'page'} has unpublished draft changes`)
   process.exit(0)
 }
 await payload.update({
-  collection: 'pages',
-  id: page.id,
-  data: { elementor: { ...page.elementor, css: extra ? `${css}${START}${extra}${END}` : css } } as never,
+  collection: COLLECTION,
+  id: target.id,
+  data: saveData(extra ? `${css}${START}${extra}${END}` : css) as never,
   overrideAccess: true,
   context: { skipNotify: true },
 })
