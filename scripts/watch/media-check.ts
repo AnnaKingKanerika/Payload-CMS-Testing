@@ -25,7 +25,8 @@ import sharp from 'sharp'
 import { config as loadEnv } from 'dotenv'
 
 // The live Blob store's key for --upload (git-ignored; the nightly task uploads by itself).
-loadEnv({ path: '.env.watch.local', quiet: true })
+// (dotenv 16.4 prints nothing on load, and has no "quiet" option: passing one fails the Vercel build's type check.)
+loadEnv({ path: '.env.watch.local' })
 
 const SITE = process.env.SITE_URL || 'https://kanerika-test-web.vercel.app'
 const BLOB = process.env.BLOB_PUBLIC_URL || 'https://lrvjhcc511mkm0xn.public.blob.vercel-storage.com'
