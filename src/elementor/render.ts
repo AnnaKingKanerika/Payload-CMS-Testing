@@ -188,6 +188,32 @@ export function rocketLoaderHandlers(html: string): string {
 }
 
 /**
+ * kanerika.com's Cloudflare hid e-mail addresses (data-cfemail, /cdn-cgi/l/email-protection) and
+ * decoded them in the browser with its own script; the site has neither, so they are decoded here:
+ * a mailto: link, with the address as its text.
+ */
+export function cloudflareEmails(html: string): string {
+  if (!/data-cfemail|email-protection/.test(html)) return html
+  const decode = (hex: string) => {
+    const key = parseInt(hex.slice(0, 2), 16)
+    let out = ''
+    for (let i = 2; i < hex.length; i += 2) out += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key)
+    return escHtml(out)
+  }
+  const attrs = (s: string) => s.replace(/\sclass="__cf_email__"/, '').replace(/\sdata-cfemail="[0-9a-fA-F]+"/, '')
+  return html
+    .replace(/<a([^>]*?)\shref="\/cdn-cgi\/l\/email-protection(?:#([0-9a-fA-F]+))?"([^>]*)>([\s\S]*?)<\/a>/g, (m, pre: string, hash: string | undefined, post: string, inner: string) => {
+      const onLink = (pre + post).match(/data-cfemail="([0-9a-fA-F]+)"/)?.[1]
+      const hex = hash || onLink || inner.match(/data-cfemail="([0-9a-fA-F]+)"/)?.[1]
+      if (!hex) return m
+      const email = decode(hex)
+      const text = onLink ? inner.replace(/\[email(?:&nbsp;|\s|\u00a0)protected\]/, email) : inner
+      return `<a${attrs(pre)} href="mailto:${email}"${attrs(post)}>${text}</a>`
+    })
+    .replace(/<span class="__cf_email__" data-cfemail="([0-9a-fA-F]+)">[^<]*<\/span>/g, (_m, hex: string) => decode(hex))
+}
+
+/**
  * ROI calculators: after Calculate (and Edit inputs) the visitor is brought to the top of the
  * calculator, so the results are in view.
  * - AI Strategy / AP Automation scroll to `$("kroi").offsetTop`: that is measured from the nearest
@@ -252,7 +278,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
     },
   }
-  return inertScripts(roiCalculatorScroll(rocketLoaderHandlers(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false })))))))
+  return inertScripts(roiCalculatorScroll(cloudflareEmails(rocketLoaderHandlers(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))))))
 
   function nested(c: Content) {
     return renderElementor(c, lookups)
@@ -350,7 +376,9 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         const lis = (w.items ?? [])
           .map((it) => {
             const body = `${it.icon ? `<span class="elementor-icon-list-icon">${it.icon}</span>` : ''}<span class="elementor-icon-list-text">${textHtml(it.label)}</span>`
-            return `<li class="${cls('elementor-icon-list-item', mk.inline && 'elementor-inline-item')}">${it.url ? `<a href="${esc(it.url)}">${body}</a>` : body}</li>`
+            // A label with its own link keeps only that link (a link in a link breaks the item).
+            const url = it.url && !/<a[\s>]/i.test(String(it.label ?? '')) ? it.url : null
+            return `<li class="${cls('elementor-icon-list-item', mk.inline && 'elementor-inline-item')}">${url ? `<a href="${esc(url)}">${body}</a>` : body}</li>`
           })
           .join('')
         return `<ul class="${ulClass}">${lis}</ul>`

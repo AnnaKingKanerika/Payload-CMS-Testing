@@ -83,3 +83,9 @@ body:has(.wpbar) .kc-el #kdaRoiFormError.kda-roi-error-message {
   border-color: #1664df !important;
   color: #fff !important;
 }
+
+/* AP Automation: its PDF button is filled navy already; on hover it darkens, as on test-web */
+.kc-el #kaproi .k-pdf-btn:hover {
+  background: #073d73 !important;
+  border-color: #073d73 !important;
+}

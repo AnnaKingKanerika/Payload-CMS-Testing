@@ -19,6 +19,15 @@ export function originUrl(file: string): string | undefined {
 export function withMediaFallback<C>(handler: (req: Request, ctx: C) => Promise<Response>) {
   return async (req: Request, ctx: C): Promise<Response> => {
     const name = new URL(req.url).pathname.match(FILE)?.[1]
+    // Payload answers files to GET only: a HEAD (link checkers, crawlers, preview bots) is asked as a
+    // GET and answered without the body, instead of falling through to the kanerika.com redirect.
+    if (name && req.method === 'HEAD') {
+      const got = await handler(new Request(req.url, { method: 'GET', headers: req.headers }), ctx)
+      if (got.status !== 204 && got.status < 400) {
+        await got.body?.cancel()
+        return new Response(null, { status: got.status, headers: got.headers })
+      }
+    }
     const res = await handler(req, ctx)
     if (!name || (res.status !== 204 && res.status < 400)) return res
     let file = name

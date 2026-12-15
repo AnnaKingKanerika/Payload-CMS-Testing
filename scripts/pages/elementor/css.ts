@@ -23,6 +23,9 @@ const SAFELIST = [
   /^e-con/, /^e-flex/, /^e-grid/, /^animated/, /^elementor-animation/, /^fadeIn/, /^slideIn/, /^e-lottie/, /^kc-/,
   // Built by the FAQ pagination (ElementorInteractions faqPages).
   /^accordion-pag/,
+  // The Zoho Recruit job list (careers) is built by Zoho's embed_jobs.js after load, so its classes are never in
+  // the saved markup; without these the site's Additional CSS for it is purged.
+  /^rec[-_]/, /^embed_jobs/, /^zrsite_/,
 ]
 
 /** Stylesheets and inline styles in the order they appear in the page's <head>/<body>. */

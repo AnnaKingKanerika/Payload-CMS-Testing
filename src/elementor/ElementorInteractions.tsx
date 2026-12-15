@@ -239,7 +239,25 @@ function tabs(w: HTMLElement) {
     t.addEventListener('click', on)
     return on
   })
-  return () => titles.forEach((t, i) => t.removeEventListener('click', handlers[i]))
+  // Keyboard, as Elementor's own tabs script: only the selected title is in the Tab order (tabIndex 0,
+  // the others -1), so the arrow keys, Home and End move between titles; Enter and Space select one
+  // (the titles are buttons, so that is a click).
+  const onKey = (e: KeyboardEvent) => {
+    const i = titles.indexOf(e.currentTarget as HTMLElement)
+    const last = titles.length - 1
+    const next = i === last ? 0 : i + 1
+    const prev = i === 0 ? last : i - 1
+    const n = ({ ArrowRight: next, ArrowDown: next, ArrowLeft: prev, ArrowUp: prev, Home: 0, End: last } as Record<string, number>)[e.key]
+    if (n === undefined) return
+    e.preventDefault()
+    titles[n].focus()
+  }
+  titles.forEach((t) => t.addEventListener('keydown', onKey))
+  return () =>
+    titles.forEach((t, i) => {
+      t.removeEventListener('click', handlers[i])
+      t.removeEventListener('keydown', onKey)
+    })
 }
 
 function nestedAccordion(w: HTMLElement) {
