@@ -17,7 +17,10 @@ export function SmartLink({
   newTab?: boolean | null
 }) {
   const url = href?.trim() || '#'
-  if (url.startsWith('/') && !url.startsWith('//') && !newTab) {
+  // A file address (/sitemap_index.xml, /x.pdf) is not a page: a Next.js <Link> would prefetch it as
+  // one (?_rsc=…), which fails with a 404 in the console. Files get a plain <a>.
+  const isFile = /\.[a-z0-9]{2,5}$/i.test(url.split(/[?#]/)[0])
+  if (url.startsWith('/') && !url.startsWith('//') && !newTab && !isFile) {
     return (
       <Link aria-label={ariaLabel} className={className} href={url}>
         {children}

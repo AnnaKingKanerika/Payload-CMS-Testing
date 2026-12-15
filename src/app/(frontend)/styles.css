@@ -891,3 +891,88 @@ html.kc-loading,
 html.kc-loading * {
   cursor: progress !important;
 }
+
+/* ── Accessibility (site-wide UX audit) ─────────────────────────────────────────────────────────── */
+
+/* Visitors who ask their system for less motion: anchors and "back to top" jump instead of gliding. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+ * Anchors inside Elementor content land right under the sticky header, as on kanerika.com. The shared
+ * Elementor CSS gives every [id] its own header offset (scroll-margin-top 68px) on top of the html
+ * scroll-padding above, so a link to #glance landed 84px too low. The html padding stays (it also keeps
+ * keyboard focus clear of the header); here the two add up to the header's 68px.
+ */
+.kc-el [id] {
+  scroll-margin-top: -16px;
+}
+
+/*
+ * Visible keyboard focus (WCAG 2.4.7). The site's Additional CSS (base-post.css, and a copy in each
+ * page's CSS) removes every outline in page content: `:where(.kc-el) :focus-visible{outline:none!important}`.
+ * These selectors weigh more, so they win wherever that CSS sits. :focus-visible only: a mouse click on
+ * a link or button shows no ring (text fields show it on click too, as browsers do).
+ */
+.kc-el :is(a, button, input, select, textarea, summary, [tabindex], [role='button']):focus-visible,
+.kc-el .e-n-tabs-heading .e-n-tab-title:focus-visible,
+.kh :is(a, button, input, select, textarea, summary, [tabindex], [role='button']):focus-visible {
+  outline: 2px solid #1664df !important;
+  outline-offset: 2px !important;
+}
+/* The footer is navy: a light ring there (#1664df would be under 3:1 on #04264d). */
+.kf :is(a, button, input, select, textarea, summary, [tabindex], [role='button']):focus-visible {
+  outline: 2px solid #8cb8ff !important;
+  outline-offset: 2px !important;
+}
+
+/* Headings wrap into balanced lines instead of leaving one word alone on the last line. */
+.kc-el :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Logo marquees from the page's own CSS stand still for visitors who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .kc-el [class*='marquee' i],
+  .kc-el [class*='marquee' i] * {
+    animation-play-state: paused !important;
+  }
+}
+
+/* Carousel dots (6–8px): a 24px hit area around each one, the same look. */
+:where(.kc-el) .swiper-pagination-bullet {
+  position: relative;
+}
+.kc-el .swiper-pagination-bullet::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+
+/*
+ * Logo and badge carousels: a logo keeps its shape inside its fixed box instead of being stretched.
+ * :where() weighs nothing, so any image whose CSS already sets object-fit keeps it.
+ */
+:where(.kc-el .elementor-image-carousel, .kc-el .elementor-widget-n-carousel .elementor-widget-image) img {
+  object-fit: contain;
+}
+
+/*
+ * Form placeholders readable (4.5:1 or more on the field). The contact forms' Additional CSS sets #bbbbbb
+ * (1.9:1, then 60% opacity); Elementor's default is the field's text colour at 60% opacity (about 4.2:1 for navy).
+ */
+.kc-el .contact-section ::placeholder,
+.kc-el .contact-section .elem-form ::placeholder {
+  color: #6b7280;
+  opacity: 1 !important;
+}
+.kc-el .elementor-field-group .elementor-field-textual::placeholder {
+  opacity: 0.7;
+}

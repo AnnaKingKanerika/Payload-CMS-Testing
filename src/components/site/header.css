@@ -624,6 +624,11 @@
   .kh__burger {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    /* A 44px tap target (it was 44×36); the bars stay where they were. */
+    min-width: 44px;
+    min-height: 44px;
     gap: 5px;
     padding: 10px;
     border: 0;

@@ -37,12 +37,21 @@ export function enhanceElementor(root: HTMLElement): () => void {
   root.querySelectorAll<HTMLElement>('.elementor-widget-n-accordion').forEach((w) => cleanups.push(nestedAccordion(w)))
   root.querySelectorAll<HTMLElement>('.elementor-widget-accordion, .elementor-widget-toggle').forEach((w) => cleanups.push(classicAccordion(w)))
   root.querySelectorAll<HTMLElement>('.accordion-section.local_pages').forEach((s) => cleanups.push(faqPages(s)))
+  // Before the carousels, so their loop copies copy the names.
+  nameIconLinks(root)
   root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
   root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
   root.querySelectorAll<HTMLElement>('.elementor-widget-lottie').forEach((w) => cleanups.push(lottie(w)))
   root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
   root.querySelectorAll<HTMLTextAreaElement>('form.elementor-form textarea').forEach((t) => cleanups.push(voiceInput(t)))
   root.querySelectorAll<HTMLElement>('[data-settings*="sticky"]').forEach((el) => cleanups.push(sticky(el)))
+  // Marquees from the page's own CSS (an animation named "…marquee…", whatever the element's class)
+  // stand still for visitors who ask for less motion; styles.css covers those with a "marquee" class.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.getAnimations({ subtree: true }).forEach((a) => {
+      if (a instanceof CSSAnimation && /marquee/i.test(a.animationName)) a.pause()
+    })
+  }
   // The booking calendar shortcode (render.ts bookingMounts): the site's BookingCalendar, wherever it sits.
   root.querySelectorAll<HTMLElement>('.kb-booking-mount').forEach((m) => {
     const el = m as HTMLElement & { _kcRoot?: ReturnType<typeof createRoot> }
@@ -58,6 +67,31 @@ export function enhanceElementor(root: HTMLElement): () => void {
     )
   })
   return () => cleanups.forEach((c) => c())
+}
+
+/**
+ * Links with nothing to read (arrow buttons, icon-only links on cards): named after the nearest heading
+ * around them, else the last part of their address, so screen readers say where they go. A name the
+ * page already gives (text, aria-label, an image's alt, a title) is kept.
+ */
+function nameIconLinks(root: HTMLElement) {
+  root.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
+    if (a.textContent?.trim() || a.getAttribute('aria-label')?.trim() || a.hasAttribute('aria-labelledby') || a.title?.trim()) return
+    if (a.querySelector('img[alt]:not([alt=""]), [aria-label]:not([aria-label=""]), svg title')) return
+    const href = a.getAttribute('href') ?? ''
+    if (!href || href.startsWith('#') || href.includes('elementor-action')) return
+    let title = ''
+    for (let el = a.parentElement; el && !title && el !== root.parentElement; el = el.parentElement) {
+      title = el.querySelector('h1, h2, h3, h4, h5, h6')?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+    }
+    let fromPath = a.pathname.replace(/\/$/, '').split('/').pop() ?? ''
+    try {
+      fromPath = decodeURIComponent(fromPath)
+    } catch {}
+    fromPath = fromPath.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[-_]+/g, ' ').trim()
+    const name = title || (fromPath ? fromPath[0].toUpperCase() + fromPath.slice(1) : '')
+    if (name) a.setAttribute('aria-label', name.slice(0, 80))
+  })
 }
 
 const settingsOf = (el: HTMLElement): Record<string, unknown> => {
@@ -232,6 +266,29 @@ function tabs(w: HTMLElement) {
   }
   const start = Math.max(0, titles.findIndex((t) => t.getAttribute('aria-selected') === 'true'))
   show(start)
+  // Elementor's "Horizontal Scroll" (per device): when the titles overflow their row, Elementor's script
+  // aligns them to the start, so the row scrolls from the first title. A centred row that overflows
+  // cuts titles off on the left, where they can never be scrolled to (/csr/ on phones).
+  const s = settingsOf(w)
+  const heading = [...w.querySelectorAll<HTMLElement>('.e-n-tabs-heading')].find(own)
+  const align = () => {
+    if (!heading) return
+    const device = deviceOf(window.innerWidth)
+    let scroll = 'disable'
+    for (const d of CASCADE) {
+      const v = s[d === 'desktop' ? 'horizontal_scroll' : `horizontal_scroll_${d}`]
+      if (typeof v === 'string' && v) scroll = v
+      if (d === device) break
+    }
+    heading.style.removeProperty('--n-tabs-heading-justify-content')
+    const wide = [...heading.children].reduce((sum, c) => sum + c.getBoundingClientRect().width, 0) > heading.clientWidth
+    if (scroll === 'enable' && wide) {
+      heading.style.setProperty('--n-tabs-heading-justify-content', 'start')
+      heading.scrollLeft = 0
+    }
+  }
+  align()
+  window.addEventListener('resize', align)
   // On each title, as Elementor binds them: a site script that switches tabs itself (About Us leader
   // quotes, every 4 s) clicks the title with an event that does not bubble.
   const handlers = titles.map((t, i) => {
@@ -253,11 +310,13 @@ function tabs(w: HTMLElement) {
     titles[n].focus()
   }
   titles.forEach((t) => t.addEventListener('keydown', onKey))
-  return () =>
+  return () => {
+    window.removeEventListener('resize', align)
     titles.forEach((t, i) => {
       t.removeEventListener('click', handlers[i])
       t.removeEventListener('keydown', onKey)
     })
+  }
 }
 
 function nestedAccordion(w: HTMLElement) {
@@ -270,7 +329,26 @@ function nestedAccordion(w: HTMLElement) {
     if (d.open && s.max_items_expended !== 'multiple') items.forEach((o) => o !== d && (o.open = false))
   }
   items.forEach((d) => d.addEventListener('toggle', onToggle))
-  return () => items.forEach((d) => d.removeEventListener('toggle', onToggle))
+  // Keyboard: Elementor prints tabindex="-1" on every question but the first and moves focus with its
+  // own script. Here every question is in the Tab order (the WAI-ARIA accordion pattern; a paginated
+  // FAQ hides the first one), and the arrow keys, Home and End move between the visible questions.
+  const titles = items.map((d) => d.querySelector<HTMLElement>(':scope > summary')).filter((t): t is HTMLElement => Boolean(t))
+  titles.forEach((t) => (t.tabIndex = 0))
+  const onKey = (e: KeyboardEvent) => {
+    const shown = titles.filter((t) => t.getClientRects().length > 0)
+    const i = shown.indexOf(e.currentTarget as HTMLElement)
+    if (i < 0) return
+    const last = shown.length - 1
+    const n = ({ ArrowDown: i === last ? 0 : i + 1, ArrowUp: i === 0 ? last : i - 1, Home: 0, End: last } as Record<string, number>)[e.key]
+    if (n === undefined) return
+    e.preventDefault()
+    shown[n].focus()
+  }
+  titles.forEach((t) => t.addEventListener('keydown', onKey))
+  return () => {
+    items.forEach((d) => d.removeEventListener('toggle', onToggle))
+    titles.forEach((t) => t.removeEventListener('keydown', onKey))
+  }
 }
 
 /**
@@ -415,15 +493,31 @@ function carousel(w: HTMLElement) {
   // Elementor gives Swiper min-width breakpoints at 767 and 1024 px, so a carousel switches one pixel
   // before the CSS does: at exactly 1024 px it shows the desktop count (4 cards on the AI Strategy
   // ROI Calculator's industries), at 767 px the tablet one.
+  // kanerika.com also has the Tablet Landscape (≤1199) and Laptop (≤1365) breakpoints: a count set
+  // for them applies there, and each falls back to the next wider device's count.
   const perView = () => {
     const width = window.innerWidth
+    const desktop = num(s.slides_to_show ?? s.slides_per_view, 3)
+    const laptop = num(s.slides_to_show_laptop ?? s.slides_per_view_laptop, desktop)
+    const tabletExtra = num(s.slides_to_show_tablet_extra ?? s.slides_per_view_tablet_extra, laptop)
     if (width < 767) return num(s.slides_to_show_mobile ?? s.slides_per_view_mobile, 1)
-    if (width < 1024) return num(s.slides_to_show_tablet ?? s.slides_per_view_tablet, num(s.slides_to_show ?? s.slides_per_view, 3))
-    return num(s.slides_to_show ?? s.slides_per_view, 3)
+    if (width < 1024) return num(s.slides_to_show_tablet ?? s.slides_per_view_tablet, tabletExtra)
+    if (width < 1200) return tabletExtra
+    if (width < 1366) return laptop
+    return desktop
   }
   const gapOf = () => {
     const width = window.innerWidth
-    const g = width < 767 ? s.image_spacing_custom_mobile : width < 1024 ? s.image_spacing_custom_tablet : s.image_spacing_custom
+    const g =
+      width < 767
+        ? s.image_spacing_custom_mobile
+        : width < 1024
+          ? s.image_spacing_custom_tablet
+          : width < 1200
+            ? (s.image_spacing_custom_tablet_extra ?? s.image_spacing_custom_laptop ?? s.image_spacing_custom)
+            : width < 1366
+              ? (s.image_spacing_custom_laptop ?? s.image_spacing_custom)
+              : s.image_spacing_custom
     return num(g, s.image_spacing_custom ? num(s.image_spacing_custom, 10) : 10)
   }
   const step = num(s.slides_to_scroll, 1)
@@ -520,6 +614,7 @@ function carousel(w: HTMLElement) {
           index = back
           place(index, 0)
           jump = null
+          mark()
         }, ms)
       }
     } else {
@@ -528,7 +623,33 @@ function carousel(w: HTMLElement) {
       place(index, ms)
     }
     all.forEach((sl, j) => sl.classList.toggle('swiper-slide-active', j === index))
+    mark()
     showPage()
+    // As Swiper: a carousel that does not loop disables its arrows at the ends.
+    if (!loop) {
+      const ends: [string, boolean][] = [
+        ['.elementor-swiper-button-prev, .swiper-button-prev', index <= 0],
+        ['.elementor-swiper-button-next, .swiper-button-next', index >= max()],
+      ]
+      for (const [sel, off] of ends) {
+        w.querySelectorAll<HTMLElement>(sel).forEach((b) => {
+          b.classList.toggle('swiper-button-disabled', off)
+          b.setAttribute('aria-disabled', String(off))
+        })
+      }
+    }
+  }
+  // Slides out of view (and the loop's copies) leave the Tab order and the accessibility tree, as
+  // Swiper's a11y module does, so keyboard focus never lands on a hidden card. Only where the carousel
+  // clips its slides: a design that lets neighbouring slides show stays clickable.
+  function mark() {
+    if (!['hidden', 'clip'].includes(getComputedStyle(box!).overflowX)) return
+    const n = perView()
+    all.forEach((sl, j) => {
+      const off = !(j >= index && j < index + n)
+      sl.inert = off
+      if (sl.classList.contains('swiper-slide-duplicate')) sl.toggleAttribute('aria-hidden', off)
+    })
   }
   const next = () => go(index + step)
   const prev = () => go(index - step)
@@ -542,14 +663,41 @@ function carousel(w: HTMLElement) {
     }
   }
   w.addEventListener('click', onClick)
+  // Dots and arrows are role="button": Enter and Space work as a click.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const t = (e.target as HTMLElement).closest('.swiper-pagination-bullet, .elementor-swiper-button-next, .swiper-button-next, .elementor-swiper-button-prev, .swiper-button-prev')
+    if (!t || t.tagName === 'BUTTON' || t.tagName === 'A') return
+    e.preventDefault()
+    onClick({ target: t } as unknown as Event)
+  }
+  w.addEventListener('keydown', onKey)
+  // No automatic movement for visitors whose system asks for reduced motion, nor while keyboard focus
+  // is inside the carousel (as hover pauses it for the mouse).
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let focused = false
   const start = () => {
-    if (!autoplay || timer || max() === 0) return
+    if (!autoplay || timer || max() === 0 || reduce.matches || focused) return
     timer = setInterval(next, continuous ? speed * step : num(s.autoplay_speed, 5000))
   }
   const stop = () => {
     if (timer) clearInterval(timer)
     timer = null
   }
+  const onReduce = () => (reduce.matches ? stop() : start())
+  reduce.addEventListener('change', onReduce)
+  const onFocusIn = (e: FocusEvent) => {
+    if (!(e.target as HTMLElement).matches?.(':focus-visible')) return
+    focused = true
+    stop()
+  }
+  const onFocusOut = (e: FocusEvent) => {
+    if (w.contains(e.relatedTarget as Node | null)) return
+    focused = false
+    start()
+  }
+  w.addEventListener('focusin', onFocusIn)
+  w.addEventListener('focusout', onFocusOut)
   if (s.pause_on_hover === 'yes') {
     w.addEventListener('mouseenter', stop)
     w.addEventListener('mouseleave', start)
@@ -561,8 +709,13 @@ function carousel(w: HTMLElement) {
     stop()
     if (jump) clearTimeout(jump)
     copies.forEach((c) => c.remove())
+    slides.forEach((sl) => (sl.inert = false))
     window.removeEventListener('resize', layout)
+    reduce.removeEventListener('change', onReduce)
     w.removeEventListener('click', onClick)
+    w.removeEventListener('keydown', onKey)
+    w.removeEventListener('focusin', onFocusIn)
+    w.removeEventListener('focusout', onFocusOut)
     w.removeEventListener('mouseenter', stop)
     w.removeEventListener('mouseleave', start)
   }

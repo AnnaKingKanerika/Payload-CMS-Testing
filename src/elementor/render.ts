@@ -1,6 +1,7 @@
 import { convertLexicalToHTML, defaultHTMLConverters, type HTMLConverters } from '@payloadcms/richtext-lexical/html'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { linkRel } from '../lexical/linkRel'
+import { PHONE_PATTERN } from '../lib/forms/businessEmail'
 
 /**
  * Draws the Elementor layout blocks (src/elementor/blocks.ts) as the same HTML Elementor writes on
@@ -111,6 +112,14 @@ export const esc = (s: unknown) =>
  * textarea become <br>.
  */
 const textHtml = (s: unknown) => String(s ?? '').replace(/\r?\n/g, '<br>')
+/** A title's plain text (its inline HTML dropped), for an aria-label. */
+const plain = (s: unknown) =>
+  String(s ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim()
 const cls = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
 const target = (newTab?: boolean | null) => (newTab ? ' target="_blank" rel="noopener"' : '')
 const SAFE_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span'])
@@ -249,6 +258,50 @@ export function prefillServiceMessages(html: string): string {
   })
 }
 
+/**
+ * Imported Elementor form fields (rendered as stored, labels often hidden):
+ * - an autocomplete token from the field's name or type, so browsers can fill name, e-mail, phone,
+ *   company, job title and country;
+ * - the placeholder as the field's accessible name when no <label for> names it;
+ * - phone fields: the site's PHONE_PATTERN (Elementor's "[0-9()#&+*-=.]+" is invalid under the "v" flag
+ *   browsers now compile patterns with, so it was ignored) and inputmode="tel" on text-type ones.
+ * Field names (what the form posts) are unchanged. Safe to run twice.
+ */
+const AUTOCOMPLETE: [RegExp, string][] = [
+  [/e-?mail/i, 'email'],
+  [/phone|mobile|(^|_)tel(_|$)/i, 'tel'],
+  [/company|organi[sz]ation/i, 'organization'],
+  [/first_?name/i, 'given-name'],
+  [/last_?name|surname/i, 'family-name'],
+  [/(^|_)name$/i, 'name'],
+  [/designation|job_?title/i, 'organization-title'],
+  [/country/i, 'country-name'],
+]
+export function formFields(html: string): string {
+  if (!html.includes('form_fields[')) return html
+  return html.replace(/<(input|textarea|select)\b([^>]*\bname="form_fields\[([^\]]+)\]"[^>]*)>/g, (m, tag: string, attrs: string, field: string) => {
+    if (/\btype="(hidden|checkbox|radio|submit|button)"/.test(attrs)) return m
+    const add: string[] = []
+    const type = attrs.match(/\btype="([^"]*)"/)?.[1] ?? ''
+    let a = attrs
+    const ph = a.match(/\bplaceholder="([^"]*)"/)?.[1]?.trim()
+    // From the type, else the field's name, else a short placeholder (fields with a generated id:
+    // "field_3f2a1b"). Not on a message box.
+    const guess = (v: string) => AUTOCOMPLETE.find(([re]) => re.test(v))?.[1]
+    const short = ph && ph.split(/\s+/).length <= 4 ? ph.replace(/\W+/g, '_').replace(/^_|_$/g, '') : ''
+    const ac = tag === 'textarea' ? undefined : type === 'email' ? 'email' : type === 'tel' ? 'tel' : guess(field) || (short ? guess(short) : undefined)
+    if (ac && !/\bautocomplete="/.test(a)) add.push(`autocomplete="${ac}"`)
+    if (ac === 'tel' && tag === 'input') {
+      if (/\bpattern="/.test(a)) a = a.replace(/\bpattern="[^"]*"/, `pattern="${esc(PHONE_PATTERN)}"`)
+      else add.push(`pattern="${esc(PHONE_PATTERN)}"`)
+      if (type !== 'tel' && !/\binputmode="/.test(a)) add.push('inputmode="tel"')
+    }
+    const id = a.match(/\bid="([^"]+)"/)?.[1]
+    if (ph && !/\baria-label(ledby)?="/.test(a) && !(id && html.includes(`for="${id}"`))) add.push(`aria-label="${ph}"`)
+    return add.length ? `<${tag} ${add.join(' ')}${a}>` : `<${tag}${a}>`
+  })
+}
+
 export function renderElementor(content: Content, lookups: Lookups): string {
   const media = lookups.media
   if (!content?.root) return ''
@@ -278,7 +331,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
     },
   }
-  return inertScripts(roiCalculatorScroll(cloudflareEmails(rocketLoaderHandlers(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))))))
+  return inertScripts(roiCalculatorScroll(cloudflareEmails(rocketLoaderHandlers(formFields(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false })))))))))
 
   function nested(c: Content) {
     return renderElementor(c, lookups)
@@ -356,8 +409,11 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         // A button without a link (WordPress printed href=""): no href, so it does not reload the
         // page. tabindex="-1" keeps it out of the shared reset "a:not([href]):not([tabindex])
         // { color: inherit }", which would otherwise turn its white text dark on the gradient.
+        // An icon-only button keeps kanerika.com's aria-label (markup.aria); without one, the browser
+        // names it from the card's heading (ElementorInteractions nameIconLinks).
+        const aria = typeof mk.aria === 'string' && mk.aria.trim() ? ` aria-label="${esc(mk.aria.trim())}"` : ''
         return w.url
-          ? `<a class="${aClass}" href="${esc(w.url)}"${target(w.newTab)}>${content}</a>`
+          ? `<a class="${aClass}" href="${esc(w.url)}"${target(w.newTab)}${aria}>${content}</a>`
           : `<a class="${aClass.replace('elementor-button-link', '').trim()}" role="button" tabindex="-1">${content}</a>`
       }
       case 'icon-box':
@@ -365,9 +421,12 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         const isIcon = w.widgetType === 'icon-box'
         const p = isIcon ? 'elementor-icon-box' : 'elementor-image-box'
         const tag = tagOf(w.titleTag, 'h3')
+        // The icon link's name: kanerika.com's aria-label (markup.iconAria), else the box's title, else its
+        // description (boxes whose text sits in the description).
+        const iconName = (typeof mk.iconAria === 'string' && mk.iconAria.trim()) || plain(w.title) || plain(w.description).slice(0, 80)
         const media = isIcon
           ? w.icon
-            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="elementor-icon" tabindex="-1" aria-label="${esc(w.title ?? '')}">${w.icon}</a>` : `<span class="elementor-icon">${w.icon}</span>`}</div>`
+            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="elementor-icon" tabindex="-1"${iconName ? ` aria-label="${esc(iconName)}"` : ''}>${w.icon}</a>` : `<span class="elementor-icon">${w.icon}</span>`}</div>`
             : ''
           : w.image
             ? `<figure class="${p}-img">${link(img(w.image, m, mk.imgClass), w.url, ' tabindex="-1"')}</figure>`

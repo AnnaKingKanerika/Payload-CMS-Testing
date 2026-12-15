@@ -282,7 +282,7 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
           title: flat(text?.innerHTML),
           ...(a?.getAttribute('href') ? linkOf(a) : {}),
           icon: icon ? svgIn(icon) : undefined,
-          markup: { ...markup, aClass: a?.getAttribute('class') ?? undefined, iconAfter },
+          markup: { ...markup, aClass: a?.getAttribute('class') ?? undefined, iconAfter, aria: a?.getAttribute('aria-label')?.trim() || undefined },
         })
       }
       case 'icon-box':
@@ -305,7 +305,7 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
           ...linkOf(titleLink ?? imgLink ?? body.querySelector(`.${p}-icon a`)),
           icon: type === 'icon-box' ? svgIn(iconWrap) || undefined : undefined,
           image: m?.id,
-          markup: { ...markup, imgClass: img?.getAttribute('class') ?? undefined, iconLinked: Boolean(body.querySelector(`.${p}-icon a`)) },
+          markup: { ...markup, imgClass: img?.getAttribute('class') ?? undefined, iconLinked: Boolean(body.querySelector(`.${p}-icon a`)), iconAria: body.querySelector(`.${p}-icon a`)?.getAttribute('aria-label')?.trim() || undefined },
         })
       }
       case 'icon-list': {
