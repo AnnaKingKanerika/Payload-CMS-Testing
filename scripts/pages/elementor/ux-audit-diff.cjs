@@ -106,6 +106,19 @@ function diffViewport(vp, issues) {
     if (C.perf.cls > 0.1 && C.perf.cls > R.perf.cls) add('Medium', 'Performance', `Layout shift (CLS) ${C.perf.cls} (reference ${R.perf.cls}); content jumps while loading`, { ref: rn })
     if (C.perf.kb > R.perf.kb * 1.3 && C.perf.kb - R.perf.kb > 500) add('Low', 'Performance', `Page weight ${C.perf.kb} KB vs ${R.perf.kb} KB`, { ref: rn })
   }
+  // Keyboard (desktop): focus that cannot be seen, focus stuck on one element, or far fewer stops.
+  if (R && vp === 'desktop' && Array.isArray(C.focus) && Array.isArray(R.focus) && C.focus.length) {
+    const label = (f) => `${f.tag}${f.text ? ` "${f.text}"` : ''}${f.id ? ` (${f.id})` : ''}`
+    const rSeen = new Set(R.focus.filter((f) => f.visible).map((f) => f.id + f.tag + f.text))
+    const hidden = C.focus.filter((f) => !f.visible && f.onScreen && rSeen.has(f.id + f.tag + f.text))
+    if (hidden.length) add('Medium', 'Accessibility', `${hidden.length} element(s) show no focus ring when reached with Tab (visible on ${NAME[rn]})`, { got: hidden.slice(0, 8).map(label).join(' · '), ref: rn })
+    const off = C.focus.filter((f) => !f.onScreen)
+    const rOff = R.focus.filter((f) => !f.onScreen).length
+    if (off.length > rOff) add('Low', 'Accessibility', `${off.length} Tab stop(s) on hidden elements (reference ${rOff}): focus disappears`, { got: off.slice(0, 8).map(label).join(' · '), ref: rn })
+    const trap = C.focus.find((f) => f.trap)
+    if (trap && !R.focus.some((f) => f.trap)) add('High', 'Accessibility', `Keyboard focus gets stuck (Tab does not move on)`, { got: label(trap), ref: rn })
+    if (C.focus.length < 60 && R.focus.length >= C.focus.length + 10) add('Low', 'Accessibility', `Only ${C.focus.length} Tab stops vs ${R.focus.length} on ${NAME[rn]}: some controls cannot be reached by keyboard`, { ref: rn })
+  }
   if (C.overflowX > 1) add('High', 'Layout', `Page scrolls sideways: ${C.overflowX}px wider than the screen`, { got: C.wideEls.length ? `widest elements: ${C.wideEls.join(', ')}` : '' })
   for (const b of C.broken) add('High', 'Image', `Broken image`, { got: b })
   if (C.noAlt) add('Low', 'Accessibility', `${C.noAlt} content images without an alt attribute`)
@@ -278,16 +291,17 @@ function diffViewport(vp, issues) {
 
 ;(async () => {
   const raw = []
-  diffViewport('desktop', raw)
-  diffViewport('mobile', raw)
-  // Same issue on both viewports → one.
+  const VPS = ['desktop', 'tablet', 'tabletp', 'mobile'].filter((vp) => fs.existsSync(path.join(DIR, `cms-${vp}.json`)))
+  for (const vp of VPS) diffViewport(vp, raw)
+  // Same issue on several viewports → one, listing them.
   const map = new Map()
   for (const i of raw) {
     const k = [i.cat, i.id || '', i.msg, i.exp || '', i.got || ''].join('|')
     const m = map.get(k)
-    if (m) { m.vp = 'desktop + mobile'; continue }
-    map.set(k, { ...i })
+    if (m) { if (!m.vps.includes(i.vp)) m.vps.push(i.vp); continue }
+    map.set(k, { ...i, vps: [i.vp] })
   }
+  for (const m of map.values()) m.vp = m.vps.join(' + ')
   const issues = [...map.values()].sort((a, b) => SEV[a.sev] - SEV[b.sev] || (a.rr?.y ?? -1) - (b.rr?.y ?? -1))
   // Crops: reference | CMS, around the element.
   const cropDir = path.join(DIR, 'crops')
@@ -310,7 +324,7 @@ function diffViewport(vp, issues) {
   let n = 0
   for (const i of issues) {
     if (n >= max || !(i.rr || i.cr)) continue
-    const vp = i.vp.startsWith('mobile') ? 'mobile' : 'desktop'
+    const vp = i.vps[0]
     const a = await cut(i.rr?.site, vp, i.rr).catch(() => null)
     const b = await cut('cms', vp, i.cr).catch(() => null)
     if (!a && !b) continue
@@ -331,7 +345,7 @@ function diffViewport(vp, issues) {
   fs.rmSync(secDir, { recursive: true, force: true })
   fs.mkdirSync(secDir, { recursive: true })
   const sections = []
-  for (const vp of ['desktop', 'mobile']) {
+  for (const vp of VPS) {
     const S = load(vp)
     const C = S.cms
     if (!C?.els) continue
@@ -342,9 +356,9 @@ function diffViewport(vp, issues) {
     // Top-level sections of the CMS page in order (its layout decides the order).
     const tops = C.els.filter((e) => e.vis && e.h > 20 && (!e.parent || !cm.get(e.parent)))
     for (const c of tops) {
-      const site = tmap.get(c.id)?.vis && (pmap.has(c.id) || !S.prod) ? 'testweb' : pmap.get(c.id)?.vis ? 'prod' : null
+      const site = tmap.get(c.id)?.vis && (pmap.has(c.id) || !pmap.size) ? 'testweb' : pmap.get(c.id)?.vis ? 'prod' : null
       const r = site ? (site === 'testweb' ? tmap : pmap).get(c.id) : null
-      const W = vp === 'desktop' ? 640 : 300
+      const W = vp === 'desktop' ? 640 : vp === 'mobile' ? 300 : 480
       const piece = async (siteName, x) => {
         if (!x) return null
         const f = path.join(DIR, `${siteName}-${vp}.jpg`)

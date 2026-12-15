@@ -1,6 +1,6 @@
 /**
  * Visual / UX / animation / JS audit of one migrated page: reads the page on kanerika.com,
- * test-web.kanerika.com (when it has the page) and the CMS site, at desktop and mobile width, and
+ * test-web.kanerika.com (when it has the page) and the CMS site, at desktop, tablet (1024 / 768) and mobile width, and
  * writes what it measured (every Elementor element by data-id, page checks, widget behaviour,
  * hover states, errors, timings) plus full-page screenshots to
  *   wp-exports/import-log/ux-audit/<slug>/<site>-<viewport>.{json,jpg}
@@ -19,7 +19,9 @@ const opt = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) =>
 const CMS = (opt.cms || 'https://kanerika-test-web.vercel.app').replace(/\/$/, '')
 const SITES = { prod: 'https://kanerika.com', testweb: 'https://test-web.kanerika.com', cms: CMS }
 const only = opt.only ? opt.only.split(',') : Object.keys(SITES)
-const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } }
+// Tablet sizes are where Elementor's tablet styles apply (up to 1024 px) and its portrait layouts (768 px).
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 1024, height: 1366 }, tabletp: { width: 768, height: 1024 }, mobile: { width: 390, height: 844 } }
+const TOUCH = new Set(['mobile', 'tablet', 'tabletp'])
 const slug = PAGE.replace(/^\/|\/$/g, '').replace(/\//g, '__') || 'home'
 const OUT = path.resolve('wp-exports/import-log/ux-audit', slug)
 
@@ -264,6 +266,34 @@ async function hovers(pg) {
 }
 
 /** Full page as a visitor sees it: one screen at a time, stitched (one-shot full-page captures come out blank on some WordPress pages). */
+/**
+ * Keyboard: Tab through the page (up to 60 stops). For each stop, the Elementor element it is in,
+ * whether focus can be seen (outline, ring or a style change) and whether it is on screen; focus
+ * stuck on one element (a trap) ends the walk.
+ */
+async function focusWalk(pg) {
+  await pg.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur?.() })
+  const stops = []
+  let same = 0, last = null
+  for (let n = 0; n < 60; n++) {
+    await pg.keyboard.press('Tab')
+    const s = await pg.evaluate(() => {
+      const a = document.activeElement
+      if (!a || a === document.body) return null
+      const cs = getComputedStyle(a)
+      const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none')
+      const r = a.getBoundingClientRect()
+      const host = a.closest('[data-id]')
+      return { id: host?.dataset.id || '', tag: a.tagName.toLowerCase(), text: (a.getAttribute('aria-label') || a.textContent || a.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 40), visible: !!ring, onScreen: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden', key: (host?.dataset.id || '') + '|' + a.tagName + '|' + Math.round(r.x) + ',' + Math.round(r.y + scrollY) }
+    })
+    if (!s) break
+    if (s.key === last) { if (++same >= 3) { stops.push({ ...s, trap: true }); break } } else same = 0
+    last = s.key
+    stops.push(s)
+  }
+  return stops
+}
+
 async function stitch(pg, file, height) {
   const sharp = require('sharp')
   const { width, height: vh } = pg.viewportSize()
@@ -283,7 +313,7 @@ async function stitch(pg, file, height) {
 }
 
 async function visit(browser, site, vpName) {
-  const ctx = await browser.newContext({ viewport: VIEWPORTS[vpName], deviceScaleFactor: 1, userAgent: vpName === 'mobile' ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' : undefined, isMobile: vpName === 'mobile', hasTouch: vpName === 'mobile' })
+  const ctx = await browser.newContext({ viewport: VIEWPORTS[vpName], deviceScaleFactor: 1, userAgent: vpName === 'mobile' ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' : undefined, isMobile: vpName === 'mobile', hasTouch: TOUCH.has(vpName) })
   await ctx.addInitScript(INIT)
   const pg = await ctx.newPage()
   const errors = [], failed = []
@@ -325,6 +355,7 @@ async function visit(browser, site, vpName) {
   await pg.addStyleTag({ content: '*,*::before,*::after{animation-play-state:running!important;transition:revert!important}' }).catch(() => {})
   await pg.evaluate(() => { document.querySelectorAll('.elementor-popup-modal').forEach((m) => m.remove()); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.body.classList.remove('dialog-prevent-scroll') }).catch(() => {})
   data.hover = vpName === 'desktop' ? await hovers(pg).catch((e) => ({ error: e.message.slice(0, 100) })) : {}
+  data.focus = vpName === 'desktop' ? await focusWalk(pg).catch((e) => ({ error: e.message.slice(0, 100) })) : []
   data.widgets = await interactions(pg).catch((e) => ({ error: e.message.slice(0, 100) }))
   data.errors = [...new Set(errors)].slice(0, 30)
   data.failed = [...new Set(failed)].filter((f) => !/favicon|\/cdn-cgi\/|google|hubspot|hsforms|clarity|zoominfo|linkedin|facebook/.test(f)).slice(0, 30)

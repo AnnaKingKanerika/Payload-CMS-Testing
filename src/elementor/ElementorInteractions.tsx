@@ -84,15 +84,29 @@ const CASCADE = ['desktop', 'laptop', 'tablet_extra', 'tablet', 'mobile']
  * and never visibly moves: it stays beside the years box, which scrolls on its own. CSS sticky keeps
  * it at its text's height and lets it slide away, so such an element is left in place.
  */
-function fillsParent(el: HTMLElement) {
-  const parent = el.parentElement
-  if (!parent) return false
+function naturalHeight(el: HTMLElement) {
   const before = el.style.position
   el.style.position = 'absolute'
   const h = el.getBoundingClientRect().height
   el.style.position = before
+  return h
+}
+function fillsParent(el: HTMLElement) {
+  const parent = el.parentElement
+  if (!parent) return false
   const ph = parent.getBoundingClientRect().height
-  return ph > 0 && h >= ph - 1
+  return ph > 0 && naturalHeight(el) >= ph - 1
+}
+
+/**
+ * A sticky column in a row is stretched to the row's height, so CSS sticky has no room to move
+ * (AI Strategy ROI Calculator: the heading beside the step cards scrolled away). Elementor's pinned
+ * copy has its text's height, so the column keeps that height here too.
+ */
+function unstretch(el: HTMLElement) {
+  const parent = el.parentElement
+  if (!parent || !/flex/.test(getComputedStyle(parent).display)) return
+  if (el.getBoundingClientRect().height > naturalHeight(el) + 1) el.style.alignSelf = 'flex-start'
 }
 
 /**
@@ -116,9 +130,11 @@ function sticky(el: HTMLElement) {
   }
   const apply = () => {
     const device = deviceOf(window.innerWidth)
+    el.style.alignSelf = ''
     if (on.includes(device) && !fillsParent(el)) {
       el.style.position = 'sticky'
       el.style[side] = `${offsetFor(device)}px`
+      unstretch(el)
     } else {
       el.style.position = ''
       el.style[side] = ''
@@ -130,6 +146,7 @@ function sticky(el: HTMLElement) {
     window.removeEventListener('resize', apply)
     el.style.position = ''
     el.style[side] = ''
+    el.style.alignSelf = ''
   }
 }
 
@@ -376,15 +393,18 @@ function carousel(w: HTMLElement) {
   if (!box || !track) return () => {}
   const slides = [...track.children] as HTMLElement[]
   if (!slides.length) return () => {}
+  // Elementor gives Swiper min-width breakpoints at 767 and 1024 px, so a carousel switches one pixel
+  // before the CSS does: at exactly 1024 px it shows the desktop count (4 cards on the AI Strategy
+  // ROI Calculator's industries), at 767 px the tablet one.
   const perView = () => {
     const width = window.innerWidth
-    if (width <= 767) return num(s.slides_to_show_mobile ?? s.slides_per_view_mobile, 1)
-    if (width <= 1024) return num(s.slides_to_show_tablet ?? s.slides_per_view_tablet, num(s.slides_to_show ?? s.slides_per_view, 3))
+    if (width < 767) return num(s.slides_to_show_mobile ?? s.slides_per_view_mobile, 1)
+    if (width < 1024) return num(s.slides_to_show_tablet ?? s.slides_per_view_tablet, num(s.slides_to_show ?? s.slides_per_view, 3))
     return num(s.slides_to_show ?? s.slides_per_view, 3)
   }
   const gapOf = () => {
     const width = window.innerWidth
-    const g = width <= 767 ? s.image_spacing_custom_mobile : width <= 1024 ? s.image_spacing_custom_tablet : s.image_spacing_custom
+    const g = width < 767 ? s.image_spacing_custom_mobile : width < 1024 ? s.image_spacing_custom_tablet : s.image_spacing_custom
     return num(g, s.image_spacing_custom ? num(s.image_spacing_custom, 10) : 10)
   }
   const step = num(s.slides_to_scroll, 1)

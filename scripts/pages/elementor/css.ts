@@ -253,6 +253,12 @@ function globalRulesOf(css: string, id: string): string {
   return root.toString()
 }
 
+/** Inside a style rule (an @media nested in a rule, as CSS nesting allows). */
+export function hasRuleAncestor(node: { parent?: unknown }): boolean {
+  for (let p = node.parent as { type?: string; parent?: unknown } | undefined; p; p = p.parent as typeof p) if (p.type === 'rule') return true
+  return false
+}
+
 /** Purge, scope and minify a list of stylesheets against some markup. */
 export function purgeSheets(sheets: Sheet[], markup: string, wrapperClasses: string[], neutralize: boolean): string {
   const wrapper = new Set(wrapperClasses)
@@ -278,7 +284,10 @@ export function purgeSheets(sheets: Sheet[], markup: string, wrapperClasses: str
     // Elementor's lazy backgrounds ("…:not(.e-lazyloaded) * { background-image: none }") wait for
     // its script to mark each section as scrolled into view; without it they would hide every
     // background (and gradient text) below the first sections. Backgrounds simply load.
-    const kept = rule.selectors.filter((s) => !/e-lazyloaded/.test(s) && selectorUsed(s, t)).map((s) => scopeSelector(s, wrapper))
+    // A nested rule (CSS nesting: ".iconbox_list { & ul {…} }") is already inside its scoped parent;
+    // prefixing it too made ".iconbox_list :where(.kc-el) ul", which matches nothing.
+    const nested = rule.parent?.type === 'rule' || (parent?.type === 'atrule' && hasRuleAncestor(parent))
+    const kept = rule.selectors.filter((s) => !/e-lazyloaded/.test(s) && (nested || selectorUsed(s, t))).map((s) => (nested ? s : scopeSelector(s, wrapper)))
     if (!kept.length) rule.remove()
     else rule.selectors = [...new Set(kept)]
   })
