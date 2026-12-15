@@ -43,6 +43,8 @@ type ContentTypeArgs = {
   summaryFields?: Field[]
   /** Extra sidebar panels, placed right after Categories (e.g. Primary Category, Read time). */
   sidebarFields?: Field[]
+  /** Sidebar panels placed right after one taxonomy's panel, e.g. { webinarStatus: [...] }. */
+  afterTaxonomy?: Record<string, Field[]>
   uniqueSlug?: boolean
   overrides?: Partial<CollectionConfig>
 }
@@ -91,6 +93,7 @@ export const createContentType = ({
   topBoxes = [],
   summaryFields = [],
   sidebarFields = [],
+  afterTaxonomy = {},
   uniqueSlug = true,
   overrides = {},
 }: ContentTypeArgs): CollectionConfig => ({
@@ -203,7 +206,10 @@ export const createContentType = ({
     ...(hasExcerpt
       ? [{ ...excerptField, admin: { ...excerptField.admin, position: 'sidebar', description: 'Shown in listings and search results.' } } as Field]
       : []),
-    ...withAfterCategories(taxonomyFields(taxonomies), sidebarFields),
+    ...withAfterCategories(
+      taxonomyFields(taxonomies).flatMap((f) => [f, ...(('name' in f && afterTaxonomy[f.name]) || [])]),
+      sidebarFields,
+    ),
     wpIdField,
     ...editedByFields,
   ],

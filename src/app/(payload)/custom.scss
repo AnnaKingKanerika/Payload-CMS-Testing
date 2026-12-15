@@ -330,3 +330,40 @@ body:has(.collection-edit--forms) .drawer:has(.blocks-drawer__blocks-wrapper) {
     text-align: left;
   }
 }
+
+// Date and time pickers (Payload's react-datepicker): it draws them in hairline text (weight 100,
+// 10–11px), which reads as faded grey. Normal weight, readable sizes, clear dimmed states.
+.date-time-picker .react-datepicker {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--theme-elevation-800);
+}
+
+.date-time-picker .react-datepicker__day-name {
+  font-weight: 600;
+  color: var(--theme-elevation-650);
+}
+
+.date-time-picker .react-datepicker__day {
+  color: var(--theme-elevation-800);
+}
+
+.date-time-picker .react-datepicker__day--outside-month,
+.date-time-picker .react-datepicker__day--disabled {
+  color: var(--theme-elevation-400);
+}
+
+.date-time-picker .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--theme-elevation-800);
+}
+
+.date-time-picker .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--disabled {
+  color: var(--theme-elevation-400);
+}
+
+.date-time-picker .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected {
+  color: var(--theme-elevation-0);
+  font-weight: 600;
+}

@@ -151,6 +151,8 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'reuse-templates', view: 'create', label: 'Add New' },
           // Sections shown on many pages (e.g. the Get Started form): edit once, updates everywhere.
           { collection: 'containers', label: 'Reusable Containers' },
+          // Windows over the website (booking / webinar registration).
+          { collection: 'popups', label: 'Popups' },
         ],
       },
       {

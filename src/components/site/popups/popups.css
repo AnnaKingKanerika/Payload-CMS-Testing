@@ -1,0 +1,278 @@
+/* Reuse Templates → Popups (PopupDialog.tsx): kanerika.com's Elementor popup 167797, measured.
+   Calendar styles: src/blocks/blocks.css (.kb-booking); form: webinar-form.css (.wb-form). */
+html:has(dialog.kc-pop[open]) {
+  overflow: hidden;
+}
+/* Desktop: 840 × 630, 10px padding, the two parts of a slide 16px apart; never scrolls. */
+.kc-pop {
+  box-sizing: border-box;
+  width: 840px;
+  height: 630px;
+  max-width: 100vw;
+  max-height: 100dvh;
+  padding: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 7px -5px 0 3px rgb(0 0 0 / 0.2);
+  color: #04264d;
+  overflow: hidden;
+}
+.kc-pop::backdrop {
+  background: rgb(0 0 0 / 0.8);
+}
+.kc-pop:focus,
+.kc-pop button:focus:not(:focus-visible) {
+  outline: none;
+}
+.kc-pop__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 20;
+  display: grid;
+  width: 21px;
+  height: 21px;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: #04264d;
+  cursor: pointer;
+}
+.kc-pop__close svg,
+.kc-pop__arrow svg {
+  width: 100%;
+  height: 100%;
+}
+.kc-pop__caro {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.kc-pop__track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.2s ease;
+}
+.kc-pop__slide {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  height: 100%;
+}
+.kc-pop__slide > * {
+  min-height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.kc-pop__arrow {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 10;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1664df;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.kc-pop__arrow--next {
+  right: 0;
+  left: auto;
+}
+.kc-pop__arrow:disabled {
+  opacity: 0.3;
+  cursor: auto;
+}
+/* Pagination: one dot per slide, centred under the slides, shown with two or more slides. */
+.kc-pop__dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 1px 4px rgb(4 38 77 / 0.2);
+  transform: translateX(-50%);
+}
+.kc-pop__dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #1664df;
+  opacity: 0.3;
+  cursor: pointer;
+  transition: opacity 0.2s, width 0.2s;
+}
+.kc-pop__dots button[aria-current='true'] {
+  width: 20px;
+  border-radius: 4px;
+  opacity: 1;
+}
+
+/* Booking slide: photo, results band, client logos | calendar. */
+.kc-pop__left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: center / cover no-repeat;
+}
+.kc-pop__band {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  background: linear-gradient(80deg, #1662db, #1a4c9a);
+  color: #fff;
+  text-align: center;
+}
+.kc-pop__band > div {
+  max-width: 60%;
+  animation: kc-pop-fade 0.5s;
+}
+.kc-pop__value {
+  margin: 0 0 16px;
+  font: 600 45px/1.3 Inter, sans-serif;
+}
+.kc-pop__text {
+  margin: 0;
+  font: 400 16px/24px var(--font-sans);
+}
+.kc-pop__logos {
+  padding: 10px 0;
+  background: #fff;
+  overflow: hidden;
+}
+.kc-pop__logos > div {
+  display: flex;
+  width: max-content;
+  animation: kc-pop-logos linear infinite;
+}
+.kc-pop__logos span {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 68px;
+  margin-right: 10px;
+}
+.kc-pop__logos img {
+  width: 140px;
+  height: auto;
+  max-height: 68px;
+}
+.kc-pop__logos:hover > div {
+  animation-play-state: paused;
+}
+
+/* Webinar slide: banner | heading and form. */
+.kc-pop__banner {
+  background: linear-gradient(#e3efff, #ede0fc);
+}
+.kc-pop__banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kc-pop__banner .kc-pop__banner-m {
+  display: none;
+}
+.kc-pop__form {
+  padding: 24px;
+  background: linear-gradient(270.91deg, #fff2d3 -8.57%, #deeeff 96.63%);
+}
+.kc-pop__h {
+  margin: 4px 24px 8px 0;
+  font: 700 21px/1.3 var(--font-space), sans-serif;
+}
+.kc-pop__sub {
+  margin: 0 0 20px;
+  color: #004f98;
+  font: 400 16px/1 Inter, sans-serif;
+}
+/* The webinar's own Register form (webinar-form.css), tighter to fit the 610px slide. */
+.kc-pop .wb-form input:not([type='checkbox']),
+.kc-pop .wb-form select,
+.kc-pop .wb-form textarea {
+  margin-bottom: 8px;
+}
+.kc-pop .wb-form textarea {
+  min-height: 64px;
+  resize: none;
+}
+.kc-pop .wb-form__submit {
+  margin-top: 10px;
+  padding: 11px 24px;
+}
+
+@media (max-width: 767px) {
+  .kc-pop {
+    width: 100vw;
+    /* Not auto: a modal dialog with height auto stretches to the whole screen. */
+    height: fit-content;
+    overflow: auto;
+  }
+  .kc-pop__caro,
+  .kc-pop__track,
+  .kc-pop__slide {
+    height: auto;
+  }
+  .kc-pop__caro {
+    border: 1px solid rgb(4 38 77 / 0.22);
+    border-radius: 16px;
+  }
+  .kc-pop__slide,
+  .kc-pop__slide--webinar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .kc-pop__slide > * {
+    border-radius: 0;
+  }
+  .kc-pop__left,
+  .kc-pop__h,
+  .kc-pop__sub,
+  .kc-pop__banner img {
+    display: none;
+  }
+  .kc-pop__banner {
+    border-radius: 12px;
+    background: linear-gradient(90deg, #e3efff 38%, #ede0fc);
+  }
+  .kc-pop__banner .kc-pop__banner-m {
+    display: block;
+    height: auto;
+  }
+  .kc-pop__form {
+    padding: 32px;
+  }
+}
+@keyframes kc-pop-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kc-pop-logos {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-pop__track {
+    transition: none;
+  }
+  .kc-pop__band > div,
+  .kc-pop__logos > div {
+    animation: none;
+  }
+}

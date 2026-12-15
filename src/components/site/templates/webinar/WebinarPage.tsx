@@ -6,11 +6,9 @@ import { getListingCrumb } from '@/lib/site/data'
 
 import { Media, mediaURL } from '../../Media'
 import { hasText, RichText } from '../../RichText'
+import { webinarSessions } from './registerChoices'
 import { WebinarForm } from './WebinarForm'
 import './webinar.css'
-
-const CONSENT =
-  'I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.'
 
 const Chevron = () => (
   <svg aria-hidden="true" className="wb-crumbs__sep" height="13" viewBox="0 0 8 13" width="8">
@@ -35,12 +33,6 @@ const Clock = () => (
     />
   </svg>
 )
-
-const UTC = { timeZone: 'UTC' } as const
-const longDate = (v?: string | null) => (v ? new Date(v).toLocaleDateString('en-US', { ...UTC, month: 'long', day: 'numeric', year: 'numeric' }) : '')
-/** "11:00 am" (times of day are stored as UTC on 1 Jan 1970, see the webinar import). */
-const clock = (v?: string | null) =>
-  v ? new Date(v).toLocaleTimeString('en-US', { ...UTC, hour: 'numeric', minute: '2-digit' }).replace(/\s?(AM|PM)$/, (_, m: string) => ` ${m.toLowerCase()}`) : ''
 
 const slugsOf = (rels: Webinar['webinarStatus']) =>
   (rels ?? []).map((r) => (r && typeof r === 'object' ? (r as { slug?: string | null }).slug : null)).filter(Boolean) as string[]
@@ -114,11 +106,10 @@ function Speakers({ heading, speakers }: { heading: string; speakers: Speaker[] 
 export async function WebinarPage({ webinar }: { webinar: Webinar }) {
   const listing = (await getListingCrumb('webinars')) ?? { label: 'Events and Webinars', href: '/resources/events-and-webinars/' }
   const onDemand = isOnDemand(webinar)
-  const date = longDate(webinar.webinar_date)
-  const start = clock(webinar.start_time)
-  const end = clock(webinar.end_time)
-  const zone = webinar.time_zone?.trim()
-  const timeText = start ? `${start}${end ? ` - ${end}` : ''}${zone ? ` (${zone})` : ''}` : ''
+  const all = webinarSessions(webinar)
+  // The forms get the dates and times only; the videos stay on the server.
+  const sessions = all.map(({ date, time }) => ({ date, time }))
+  const hasVideo = all.some((s) => s.video)
   const speakers = (webinar.speakers ?? []).filter((s) => s?.name) as Speaker[]
   const banner = webinar.featuredImage as MediaType | number | null | undefined
   // [webinar_speakers] in the Content places the speakers there; otherwise they follow the Content.
@@ -126,8 +117,6 @@ export async function WebinarPage({ webinar }: { webinar: Webinar }) {
   const speakersBlock = speakers.length ? (
     <Speakers heading={webinar.speakers_heading || (speakers.length > 1 ? 'Speakers' : 'Speaker')} speakers={speakers} />
   ) : null
-  // Register form choices, as on kanerika.com: the webinar day and its start time.
-  const slot = start ? `${start.replace(' ', '').toUpperCase()}${zone ? ` (${zone})` : ''}` : ''
 
   return (
     <article className="wb">
@@ -146,22 +135,22 @@ export async function WebinarPage({ webinar }: { webinar: Webinar }) {
           {mediaURL(banner as MediaType) ? <Media className="wb-banner" media={banner} priority /> : null}
           <h1 className="wb-title">{webinar.title}</h1>
           <div className="wb-body">
-            {date || timeText ? (
-              <ul className="wb-when">
-                {date ? (
+            {all.map((s, i) => (
+              <ul className="wb-when" key={i}>
+                {s.date ? (
                   <li>
                     <Calendar />
-                    <span>{date}</span>
+                    <span>{s.date}</span>
                   </li>
                 ) : null}
-                {timeText ? (
+                {s.when ? (
                   <li>
                     <Clock />
-                    <span>{timeText}</span>
+                    <span>{s.when}</span>
                   </li>
                 ) : null}
               </ul>
-            ) : null}
+            ))}
             <div className="wb-secs">
               {hasText(before) ? (
                 <section className="wb-sec">
@@ -183,12 +172,12 @@ export async function WebinarPage({ webinar }: { webinar: Webinar }) {
           {onDemand ? (
             <div className="wb-box wb-box--watch">
               <p className="wb-box__title">Access the &quot;{webinar.title.trim()}&quot; Webinar Video</p>
-              <WebinarForm consent={CONSENT} hasVideo={Boolean(webinar.webinar_video)} kind="watch" webinarId={webinar.id} />
+              <WebinarForm hasVideo={hasVideo} kind="watch" sessions={sessions} webinarId={webinar.id} />
             </div>
           ) : (
             <div className="wb-box wb-box--register">
               <h2 className="wb-box__title">{webinar.title}</h2>
-              <WebinarForm consent={CONSENT} dates={date ? [date] : []} kind="register" times={slot ? [slot] : []} webinarId={webinar.id} />
+              <WebinarForm kind="register" sessions={sessions} webinarId={webinar.id} />
             </div>
           )}
           <div aria-hidden="true" className="wb-side__spacer" />

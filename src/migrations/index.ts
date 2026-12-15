@@ -30,6 +30,8 @@ import * as migration_20261208_124625_custom_code from './20261208_124625_custom
 import * as migration_20261208_184728_seo_schema_rules from './20261208_184728_seo_schema_rules';
 import * as migration_20261210_094535_podcast_feeds from './20261210_094535_podcast_feeds';
 import * as migration_20261214_123146_remove_popups from './20261214_123146_remove_popups';
+import * as migration_20261214_202415_popups_booking from './20261214_202415_popups_booking';
+import * as migration_20261215_093803_webinar_more_dates from './20261215_093803_webinar_more_dates';
 
 export const migrations = [
   {
@@ -190,6 +192,16 @@ export const migrations = [
   {
     up: migration_20261214_123146_remove_popups.up,
     down: migration_20261214_123146_remove_popups.down,
-    name: '20261214_123146_remove_popups'
+    name: '20261214_123146_remove_popups',
+  },
+  {
+    up: migration_20261214_202415_popups_booking.up,
+    down: migration_20261214_202415_popups_booking.down,
+    name: '20261214_202415_popups_booking',
+  },
+  {
+    up: migration_20261215_093803_webinar_more_dates.up,
+    down: migration_20261215_093803_webinar_more_dates.down,
+    name: '20261215_093803_webinar_more_dates'
   },
 ];

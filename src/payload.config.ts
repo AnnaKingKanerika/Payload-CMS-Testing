@@ -14,6 +14,7 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Containers } from './collections/Containers'
+import { Popups } from './collections/Popups'
 import { CustomCode } from './collections/CustomCode'
 import { YouTubeFeeds } from './collections/YouTubeFeeds'
 import { PodcastFeeds } from './collections/PodcastFeeds'
@@ -131,6 +132,7 @@ export default buildConfig({
     Webinars,
     ReuseTemplates,
     Containers,
+    Popups,
     CustomCode,
     YouTubeFeeds,
     PodcastFeeds,

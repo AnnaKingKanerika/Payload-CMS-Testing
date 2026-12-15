@@ -1,6 +1,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { webinarSessions } from '@/components/site/templates/webinar/registerChoices'
+import type { Webinar } from '@/payload-types'
 import { withFormErrors } from '@/lib/forms/businessEmail'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 
@@ -58,8 +60,14 @@ async function handlePost(request: Request): Promise<Response> {
       overrideAccess: true,
     })
     .then((r) => r.docs[0])
-    .catch(() => null)) as { title?: string; webinar_video?: string | null } | null
+    .catch(() => null)) as Webinar | null
   if (!webinar) return fail('Please reload the page and try again.', 404)
+  const date = text(body.date, 80)
+  const time = text(body.time, 80)
+  // Watch Now: the video of the chosen date (its own, else the webinar's).
+  const sessions = webinarSessions(webinar)
+  const session = sessions.find((s) => s.date === date && s.time === time) ?? sessions.find((s) => s.date === date)
+  const video = session?.video || webinar.webinar_video || undefined
 
   recent.set(ip, [...times, now])
   // Register: also the designation, the chosen date and time, and the message.
@@ -72,14 +80,14 @@ async function handlePost(request: Request): Promise<Response> {
       phone,
       organization,
       designation: kind === 'register' ? designation : undefined,
-      date: kind === 'register' ? text(body.date, 80) : undefined,
-      time: kind === 'register' ? text(body.time, 80) : undefined,
+      date: date || undefined,
+      time: time || undefined,
       message: kind === 'register' ? text(body.message, 5000) : undefined,
       consent,
     },
     { page: webinar.title ?? '', pageUrl: text(body.pageUrl, 500) },
   )
-  return Response.json({ ok: true, url: kind === 'watch' ? webinar.webinar_video || undefined : undefined })
+  return Response.json({ ok: true, url: kind === 'watch' ? video : undefined })
 }
 
 /** A personal email address (or other refused input) is answered with { ok: false, error }. */

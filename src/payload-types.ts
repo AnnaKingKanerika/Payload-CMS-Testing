@@ -79,6 +79,7 @@ export interface Config {
     webinars: Webinar;
     'reuse-templates': ReuseTemplate;
     containers: Container;
+    popups: Popup;
     'custom-code': CustomCode;
     'youtube-feeds': YoutubeFeed;
     'podcast-feeds': PodcastFeed;
@@ -114,6 +115,7 @@ export interface Config {
     webinars: WebinarsSelect<false> | WebinarsSelect<true>;
     'reuse-templates': ReuseTemplatesSelect<false> | ReuseTemplatesSelect<true>;
     containers: ContainersSelect<false> | ContainersSelect<true>;
+    popups: PopupsSelect<false> | PopupsSelect<true>;
     'custom-code': CustomCodeSelect<false> | CustomCodeSelect<true>;
     'youtube-feeds': YoutubeFeedsSelect<false> | YoutubeFeedsSelect<true>;
     'podcast-feeds': PodcastFeedsSelect<false> | PodcastFeedsSelect<true>;
@@ -2630,6 +2632,19 @@ export interface Webinar {
    */
   webinar_video?: string | null;
   countdown?: string | null;
+  /**
+   * Another day or time of this webinar. The Register and Watch Now forms list every date; the first is chosen already. Watch Now opens the video of the chosen date (empty: the video above).
+   */
+  more_dates?:
+    | {
+        webinar_date: string;
+        start_time?: string | null;
+        end_time?: string | null;
+        time_zone?: string | null;
+        webinar_video?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   content?: {
     root: {
       type: string;
@@ -2677,6 +2692,22 @@ export interface Webinar {
   publishedAt?: string | null;
   featuredImage?: (number | null) | Media;
   webinarStatus?: (number | WebinarStatus)[] | null;
+  /**
+   * Can be turned on once the Desktop banner below is added. Turns itself off when On-Going is unticked (as for On-Demand).
+   */
+  popup_show?: boolean | null;
+  /**
+   * Tall image, left of the form (as 695 × 1024).
+   */
+  popup_banner?: (number | null) | Media;
+  /**
+   * Lower shows first. The booking slide is 1 (Reuse Templates → Popups → Booking): 0 shows this webinar before it.
+   */
+  popup_order?: number | null;
+  /**
+   * Empty: the webinar title. Not shown on phones.
+   */
+  popup_heading?: string | null;
   domains?: (number | Domain)[] | null;
   industries?: (number | Industry)[] | null;
   services?: (number | Service)[] | null;
@@ -2730,6 +2761,59 @@ export interface Webinar {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Windows over the website. A link to #popup-<slug> opens one on any page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "popups".
+ */
+export interface Popup {
+  id: number;
+  title: string;
+  /**
+   * Off: never opens, not even from its links.
+   */
+  active?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  booking?: {
+    show?: boolean | null;
+    /**
+     * Lower shows first. Webinar slides have their own (Webinars → Popup Slide).
+     */
+    order?: number | null;
+    photo?: (number | null) | Media;
+    stats?:
+      | {
+          value: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    logos?: (number | Media)[] | null;
+  };
+  webinar?: {
+    /**
+     * Below each webinar heading. Not shown on phones.
+     */
+    subheading?: string | null;
+  };
+  /**
+   * Empty: only from links / clicks.
+   */
+  delay?: number | null;
+  frequency?: ('session' | 'day' | 'always') | null;
+  selector?: string | null;
+  /**
+   * One address per line. /careers/ = that page; /events-and-webinars/* = every page under it.
+   */
+  exclude?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Code added to the website (like Elementor → Custom Code): tracking tags, chat widgets, small scripts and styles. Only switched-on snippets run. Changes show on the next page load.
@@ -3567,6 +3651,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'containers';
         value: number | Container;
+      } | null)
+    | ({
+        relationTo: 'popups';
+        value: number | Popup;
       } | null)
     | ({
         relationTo: 'custom-code';
@@ -4595,6 +4683,16 @@ export interface WebinarsSelect<T extends boolean = true> {
   microsoft_webinar_url?: T;
   webinar_video?: T;
   countdown?: T;
+  more_dates?:
+    | T
+    | {
+        webinar_date?: T;
+        start_time?: T;
+        end_time?: T;
+        time_zone?: T;
+        webinar_video?: T;
+        id?: T;
+      };
   content?: T;
   carousel_image?: T;
   carousel_image_mobile?: T;
@@ -4613,6 +4711,10 @@ export interface WebinarsSelect<T extends boolean = true> {
   publishedAt?: T;
   featuredImage?: T;
   webinarStatus?: T;
+  popup_show?: T;
+  popup_banner?: T;
+  popup_order?: T;
+  popup_heading?: T;
   domains?: T;
   industries?: T;
   services?: T;
@@ -5088,6 +5190,42 @@ export interface ContainersSelect<T extends boolean = true> {
         requestForm?: T | RequestFormSectionSelect<T>;
         contactSection?: T | ContactSectionBlockSelect<T>;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "popups_select".
+ */
+export interface PopupsSelect<T extends boolean = true> {
+  title?: T;
+  active?: T;
+  generateSlug?: T;
+  slug?: T;
+  booking?:
+    | T
+    | {
+        show?: T;
+        order?: T;
+        photo?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              text?: T;
+              id?: T;
+            };
+        logos?: T;
+      };
+  webinar?:
+    | T
+    | {
+        subheading?: T;
+      };
+  delay?: T;
+  frequency?: T;
+  selector?: T;
+  exclude?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6727,6 +6865,7 @@ export interface TaskCreateCollectionExport {
       | 'webinars'
       | 'reuse-templates'
       | 'containers'
+      | 'popups'
       | 'custom-code'
       | 'youtube-feeds'
       | 'podcast-feeds'

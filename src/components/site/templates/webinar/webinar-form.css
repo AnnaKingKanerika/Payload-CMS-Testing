@@ -1,0 +1,162 @@
+/* The webinar Register / Watch Now form (WebinarForm.tsx): on webinar pages and in popup slides. */
+.wb-form {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -5px;
+}
+
+.wb-form__group {
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 0 5px;
+}
+
+.wb-form__group--half {
+  width: 50%;
+}
+
+.wb-form input:not([type='checkbox']),
+.wb-form select,
+.wb-form textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin: 0 0 14.4px;
+  padding: 8px 18px;
+  border: 1px solid #d0dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #04264d;
+  font: 400 14.4px/20.16px Inter, sans-serif;
+}
+
+.wb-form textarea {
+  height: auto;
+  min-height: 98.6px;
+  resize: vertical;
+}
+
+.wb-form select {
+  height: 41px;
+  /* Room for "11:00AM (EST)" in a half-width select. */
+  padding-right: 26px;
+  padding-left: 12px;
+  color: #000;
+  line-height: 23.04px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.wb-form input::placeholder,
+.wb-form textarea::placeholder {
+  color: #9aa4b0;
+}
+
+.wb-form [aria-invalid='true'] {
+  border-color: #d63638 !important;
+}
+
+/* Elementor "caret down" after the select's text */
+.wb-form__select {
+  position: relative;
+  display: block;
+}
+
+.wb-form__select::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: 10px;
+  border-top: 6px solid #04264d;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  pointer-events: none;
+}
+
+.wb-form__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #04264d;
+  font: 400 11.2px/12px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.wb-form__consent input {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.wb-form__hp {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px !important;
+  height: 1px !important;
+}
+
+.wb-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: calc(100% - 10px);
+  margin: 12.8px 5px 0;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
+  color: #fff;
+  font: 700 16px/25.6px var(--font-alt);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.wb-form__submit:hover {
+  filter: brightness(1.08);
+}
+
+.wb-form__submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.wb-form__error {
+  display: block;
+  margin: -10px 0 4px;
+  color: #d63638;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wb-form__group--consent .wb-form__error {
+  margin: 4px 0 0;
+}
+
+.wb-form__msg {
+  width: 100%;
+  margin: 10px 5px 0;
+  font-size: 13px;
+}
+
+.wb-form__done {
+  color: #1f7a3a;
+}
+
+@media (max-width: 767px) {
+  .wb-form__group--half {
+    width: 100%;
+  }
+
+  .wb-form input:not([type='checkbox']),
+  .wb-form select,
+  .wb-form textarea {
+    margin-bottom: 11.2px;
+  }
+
+  .wb-form textarea {
+    min-height: 100px;
+  }
+}

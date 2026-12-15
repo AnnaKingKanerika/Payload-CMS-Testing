@@ -1,3 +1,5 @@
+import type { FieldHook } from 'payload'
+
 import { elementorLayoutField } from '../elementor/blocks'
 import { createContentType } from './createContentType'
 import { image } from '../fields/shared'
@@ -5,6 +7,21 @@ import { urlField } from '../fields/url'
 import { hasWebinarStatus, whenFilled } from '../lib/admin/locationRules'
 
 const upcomingHelp = "Add Image Here if It's a Upcoming Webinar"
+
+/** "Show as a popup slide" turns itself off when the webinar is saved without the On-Going status. */
+const offUnlessOnGoing: FieldHook = async ({ value, data, originalDoc, req }) => {
+  if (!value) return value
+  const ids = ((data?.webinarStatus ?? originalDoc?.webinarStatus ?? []) as unknown[])
+    .map((s) => (s && typeof s === 'object' ? (s as { id: number }).id : s))
+    .filter((id): id is number => typeof id === 'number' || typeof id === 'string')
+  if (!ids.length) return false
+  const { totalDocs } = await req.payload.count({
+    collection: 'webinar-statuses',
+    where: { and: [{ id: { in: ids } }, { slug: { equals: 'on-going' } }] },
+    req,
+  })
+  return totalDocs > 0
+}
 
 const microsoftURL = urlField('microsoft_webinar_url', 'Microsoft Webinar Url')
 
@@ -27,6 +44,53 @@ export const Webinars = createContentType({
   urlPrefix: '/events-and-webinars',
   taxonomies: ['webinar-statuses', 'domains', 'industries', 'services', 'tags', 'categories'],
   sidebarFields: [elementorLayoutField],
+  // A slide of the site popup (Reuse Templates → Popups, src/app/(frontend)/next/popups): right
+  // under Webinar Status, shown only when On-Going is ticked.
+  afterTaxonomy: {
+    webinarStatus: [
+      {
+        type: 'collapsible',
+        label: 'Popup Slide',
+        admin: {
+          position: 'sidebar',
+          initCollapsed: false,
+          className: 'kc-panel',
+          condition: hasWebinarStatus('on-going'),
+          description: 'A slide of the "Booking and Registration" popup (Reuse Templates → Popups). Phones show the Featured Image as its banner.',
+        },
+        fields: [
+          {
+            name: 'popup_show',
+            label: 'Show as a popup slide',
+            type: 'checkbox',
+            defaultValue: false,
+            admin: {
+              description: 'Can be turned on once the Desktop banner below is added. Turns itself off when On-Going is unticked (as for On-Demand).',
+              components: { Field: '/components/admin/SwitchField#SwitchField' },
+              custom: { requires: 'popup_banner' },
+            },
+            hooks: { beforeChange: [offUnlessOnGoing] },
+            validate: (v: unknown, { siblingData }: { siblingData: Record<string, unknown> }) =>
+              !v || siblingData?.popup_banner ? true : 'Add the Desktop banner first.',
+          },
+          { ...image('popup_banner', 'Desktop banner'), admin: { description: 'Tall image, left of the form (as 695 × 1024).' } },
+          {
+            name: 'popup_order',
+            label: 'Slide order',
+            type: 'number',
+            defaultValue: 2,
+            admin: { description: 'Lower shows first. The booking slide is 1 (Reuse Templates → Popups → Booking): 0 shows this webinar before it.' },
+          },
+          {
+            name: 'popup_heading',
+            label: 'Heading',
+            type: 'text',
+            admin: { description: 'Empty: the webinar title. Not shown on phones.' },
+          },
+        ],
+      },
+    ],
+  },
   topBoxes: [
     {
       label: 'Webinar Details',
@@ -84,6 +148,51 @@ export const Webinars = createContentType({
               type: 'date',
               admin: { width: '40%', date: { pickerAppearance: 'dayAndTime', displayFormat: 'yyyy-MM-dd HH:mm:ss' } },
             },
+          ],
+        },
+        {
+          // More sessions of the same webinar. The forms offer every date (the first one chosen
+          // already); "Watch Now" opens the video of the chosen date (registerChoices.ts).
+          name: 'more_dates',
+          label: 'More Webinar Dates',
+          type: 'array',
+          labels: { singular: 'Webinar Date', plural: 'More Webinar Dates' },
+          admin: {
+            initCollapsed: false,
+            description: 'Another day or time of this webinar. The Register and Watch Now forms list every date; the first is chosen already. Watch Now opens the video of the chosen date (empty: the video above).',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'webinar_date',
+                  label: 'Webinar Date',
+                  type: 'date',
+                  required: true,
+                  admin: { width: '25%', date: { pickerAppearance: 'dayOnly', displayFormat: 'MMMM d, yyyy' } },
+                },
+                {
+                  name: 'start_time',
+                  label: 'Start Time',
+                  type: 'date',
+                  admin: { width: '25%', date: { pickerAppearance: 'timeOnly', displayFormat: 'h:mm a' } },
+                },
+                {
+                  name: 'end_time',
+                  label: 'End Time',
+                  type: 'date',
+                  admin: { width: '25%', date: { pickerAppearance: 'timeOnly', displayFormat: 'h:mm a' } },
+                },
+                {
+                  name: 'time_zone',
+                  label: 'Time Zone',
+                  type: 'text',
+                  admin: { width: '25%', placeholder: 'As above' },
+                },
+              ],
+            },
+            urlField('webinar_video', 'On Demand Webinar Video'),
           ],
         },
       ],

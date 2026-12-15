@@ -51,6 +51,7 @@ import { PreviewButton as PreviewButton_f658f49078f584b76eb94cb5e70d1e0a } from 
 import { PublishButton as PublishButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { ListView as ListView_379461f3ac57f35284ae1a86594df334 } from '../../../components/admin/ListView'
 import { Shortcode as Shortcode_7da5a9b1c3d083aee3a5025af7a815f8 } from '../../../components/admin/Shortcode'
+import { SwitchField as SwitchField_dbcc29faca47b9ed65ad16aeeb052b5b } from '../../../components/admin/SwitchField'
 import { BooleanCell as BooleanCell_b353e67bd28460401c49d9c1749b9d76 } from '../../../components/admin/BooleanCell'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { CustomCodeToggle as CustomCodeToggle_c1aabc16ea4c1f70f9b9d7fc06c18ea4 } from '../../../components/admin/CustomCodeToggle'
@@ -156,6 +157,7 @@ export const importMap = {
   "/components/admin/EditorButtons#PublishButton": PublishButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/ListView#ListView": ListView_379461f3ac57f35284ae1a86594df334,
   "/components/admin/Shortcode#Shortcode": Shortcode_7da5a9b1c3d083aee3a5025af7a815f8,
+  "/components/admin/SwitchField#SwitchField": SwitchField_dbcc29faca47b9ed65ad16aeeb052b5b,
   "/components/admin/BooleanCell#BooleanCell": BooleanCell_b353e67bd28460401c49d9c1749b9d76,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/CustomCodeToggle#CustomCodeToggle": CustomCodeToggle_c1aabc16ea4c1f70f9b9d7fc06c18ea4,

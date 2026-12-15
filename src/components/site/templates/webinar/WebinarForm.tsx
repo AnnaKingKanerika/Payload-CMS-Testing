@@ -2,14 +2,21 @@
 
 import React, { useState } from 'react'
 
+import type { WebinarSession } from './registerChoices'
+
+import './webinar-form.css'
+
+const CONSENT =
+  'I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.'
+
 type Props = {
   webinarId: number
   /** register: upcoming webinar (date, time, designation, message). watch: on-demand video. */
   kind: 'register' | 'watch'
-  consent: string
-  /** Register: the options of "Select Date" / "Select Time". */
-  dates?: string[]
-  times?: string[]
+  /** The marketing consent line (default: kanerika.com's). */
+  consent?: string
+  /** The webinar's dates ("Select Date" / "Select Time"); the first is chosen already. */
+  sessions?: WebinarSession[]
   /** Watch: the webinar has a video address (it opens in a new tab after the form). */
   hasVideo?: boolean
 }
@@ -28,14 +35,22 @@ const Arrow = () => (
 /**
  * The form beside a webinar: "Register" for upcoming webinars, "Watch Now" for on-demand ones
  * (kanerika.com template 56023). Entries go to Form Submissions (/next/webinar-form); "Watch Now"
- * then opens the recording in a new tab.
+ * then opens the recording of the chosen date in a new tab. Both forms show the webinar's dates,
+ * the first one chosen already. Also in popup slides (src/components/site/popups).
  */
 export function WebinarForm(props: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
+  // A new key empties the form after sending (and brings the first date back).
+  const [formKey, setFormKey] = useState(0)
   const watch = props.kind === 'watch'
+  const sessions = props.sessions ?? []
+  const [pick, setPick] = useState(0)
+  const chosen = sessions[pick]
+  const dates = [...new Set(sessions.map((s) => s.date).filter(Boolean))]
+  const times = sessions.filter((s) => s.date === chosen?.date && s.time).map((s) => s.time)
 
   const onSubmit = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault()
@@ -49,8 +64,8 @@ export function WebinarForm(props: Props) {
       if (!/^[+\d][\d\s()-]{5,}$/.test(v('phone'))) e.phone = 'Please enter a valid phone number.'
       if (!v('organization')) e.organization = REQUIRED
     } else {
-      if (props.dates?.length && !v('date')) e.date = REQUIRED
-      if (props.times?.length && !v('time')) e.time = REQUIRED
+      if (dates.length && !v('date')) e.date = REQUIRED
+      if (times.length && !v('time')) e.time = REQUIRED
       if (!v('designation')) e.designation = REQUIRED
     }
     if (f.get('consent') !== 'on') e.consent = REQUIRED
@@ -88,7 +103,9 @@ export function WebinarForm(props: Props) {
       else if (body.url) window.open(body.url, '_blank', 'noopener')
       else tab?.close()
       setDone(true)
-      form.reset()
+      setPick(0)
+      setFormKey((k) => k + 1)
+      document.dispatchEvent(new CustomEvent('kc:form-sent', { detail: { form: watch ? 'On Demand Webinar' : 'Webinar Register Form', element: form } }))
     } catch (err) {
       tab?.close()
       setError((err as Error).message || 'Something went wrong. Please try again.')
@@ -110,14 +127,26 @@ export function WebinarForm(props: Props) {
       {msg(name)}
     </div>
   )
-  const select = (name: 'date' | 'time', label: string, options: string[] = []) => (
+  // Choosing a date moves to its first time; a time belongs to the chosen date.
+  const choose = (name: 'date' | 'time', value: string) => {
+    const at = sessions.findIndex((s) => (name === 'date' ? s.date === value : s.date === chosen?.date && s.time === value))
+    if (at >= 0) setPick(at)
+  }
+  const select = (name: 'date' | 'time', label: string, options: string[]) => (
     <div className="wb-form__group wb-form__group--half">
       <span className="wb-form__select">
-        <select aria-invalid={Boolean(errors[name])} aria-label={label} defaultValue="" name={name}>
+        <select
+          aria-invalid={Boolean(errors[name])}
+          aria-label={label}
+          name={name}
+          onChange={(e) => choose(name, e.target.value)}
+          value={(name === 'date' ? chosen?.date : chosen?.time) || ''}
+        >
           <option value="">{label}</option>
           {options.map((o) => (
             <option key={o} value={o}>
-              {o}
+              {/* "Dec 17, 2026" fits the half-width select; the entry keeps "December 17, 2026". */}
+              {name === 'date' ? o.replace(/^([A-Z][a-z]{2})[a-z]+/, '$1') : o}
             </option>
           ))}
         </select>
@@ -128,18 +157,20 @@ export function WebinarForm(props: Props) {
 
   return (
     // method="post": a form sent before the page's script is ready never puts the details in the address.
-    <form action="/next/webinar-form" className="wb-form" method="post" noValidate onSubmit={onSubmit}>
+    <form action="/next/webinar-form" className="wb-form" key={formKey} method="post" noValidate onSubmit={onSubmit}>
       {input('name', 'Your Full Name*', 'text', 'name')}
       {input('email', 'Work Email*', 'email', 'email')}
       {watch ? (
         <>
           {input('phone', 'Mobile Number*', 'tel', 'tel')}
           {input('organization', 'Your Company*', 'text', 'organization')}
+          {dates.length ? select('date', 'Select Date', dates) : null}
+          {times.length ? select('time', 'Select Time', times) : null}
         </>
       ) : (
         <>
-          {select('date', 'Select Date', props.dates)}
-          {select('time', 'Select Time', props.times)}
+          {select('date', 'Select Date', dates)}
+          {select('time', 'Select Time', times)}
           {input('designation', 'Designation', 'text', 'organization-title')}
           <div className="wb-form__group">
             <textarea aria-label="Message" name="message" placeholder="Message" rows={4} />
@@ -149,7 +180,7 @@ export function WebinarForm(props: Props) {
       <div className="wb-form__group wb-form__group--consent">
         <label className="wb-form__consent">
           <input aria-invalid={Boolean(errors.consent)} name="consent" type="checkbox" />
-          <span>{props.consent}</span>
+          <span>{props.consent ?? CONSENT}</span>
         </label>
         {msg('consent')}
       </div>
