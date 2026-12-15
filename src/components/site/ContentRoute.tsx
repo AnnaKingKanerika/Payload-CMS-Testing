@@ -9,7 +9,7 @@ import { CaseStudyTemplate } from '@/components/site/templates/CaseStudyTemplate
 import { PageTemplate } from '@/components/site/templates/PageTemplate'
 import { PostTemplate } from '@/components/site/templates/PostTemplate'
 import { ArticleSchema } from '@/components/site/ArticleSchema'
-import { BreadcrumbSchema, PageSchema, RuleSchemas } from '@/components/site/SchemaCode'
+import { BreadcrumbSchema, PageSchema, RuleSchemas, WebPageSchema } from '@/components/site/SchemaCode'
 import { modifiedDate } from '@/lib/site/postDates'
 import { ResourceTemplate } from '@/components/site/templates/ResourceTemplate'
 import { WebinarTemplate } from '@/components/site/templates/WebinarTemplate'
@@ -88,6 +88,9 @@ export async function ContentPage({ segments, query }: { segments: string[]; que
         name={(resolved.doc as { title?: string | null }).title}
         path={docPath(linker, resolved.collection, resolved.doc as never)}
       />
+      {resolved.collection !== 'posts' ? (
+        <WebPageSchema doc={resolved.doc} kind={resolved.collection} path={docPath(linker, resolved.collection, resolved.doc as never)} />
+      ) : null}
       <PageSchema doc={resolved.doc} path={docPath(linker, resolved.collection, resolved.doc as never)} />
       <RuleSchemas doc={resolved.doc} kind={resolved.collection} path={docPath(linker, resolved.collection, resolved.doc as never)} />
     </>

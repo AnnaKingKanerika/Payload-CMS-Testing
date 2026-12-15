@@ -11,6 +11,8 @@ import { saveFormEntry } from '@/lib/forms/saveEntry'
  * emailed the team. Here each entry is saved in Payload Form → Submissions under the calculator's
  * form (created in All Forms on its first entry; its notification emails are set there), and the
  * reply has WordPress's shape ({ success, data }) — two calculators show the results only after it.
+ * The AI Maturity Assessment posts the same way, as form data with the action in the body
+ * (WordPress's own style); its PDF report (pdf_data) is not kept: the visitor downloads it.
  * Plain checks: known actions only, limited fields and lengths, a few posts per minute per address.
  */
 const FORMS: Record<string, string> = {
@@ -19,7 +21,15 @@ const FORMS: Record<string, string> = {
   send_ai_roi_alert: 'ROI Calculator – AI Strategy',
   send_data_analytics_roi_alert: 'ROI Calculator – Data Analytics',
   send_agentic_ai_roi_alert: 'ROI Calculator – Agentic AI',
+  send_maturity_pdf: 'AI Maturity Assessment',
 }
+
+/** Fields that are not saved: the action itself and the maturity report's PDF (base64, up to 4 MB). */
+const SKIP = new Set(['action', 'pdf_data'])
+
+/** The page name an entry shows, and the reply to the visitor. */
+const pageName = (formTitle: string) => (formTitle.startsWith('ROI Calculator – ') ? formTitle.replace('ROI Calculator – ', '') + ' ROI Calculator' : formTitle)
+const THANKS: Record<string, string> = { send_maturity_pdf: 'Thank you! Your report is on its way.' }
 
 /** Settings of a calculator's form when it is created: its emails (as WordPress sent them). */
 const FORM_DEFAULTS: Record<string, Record<string, unknown>> = {
@@ -45,18 +55,28 @@ function asText(v: unknown): string {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const action = new URL(request.url).searchParams.get('action') ?? ''
-  const formTitle = FORMS[action]
-  if (!formTitle) return fail('Unknown request.', 400)
+  const type = request.headers.get('content-type') ?? ''
+  const isForm = /multipart\/form-data|application\/x-www-form-urlencoded/i.test(type)
+  const queryAction = new URL(request.url).searchParams.get('action') ?? ''
+  // A JSON post names its action in the address; a form post may name it in the body.
+  if (!isForm && !FORMS[queryAction]) return fail('Unknown request.', 400)
 
   let body: Record<string, unknown>
   try {
-    const parsed = await request.json()
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
-    body = parsed as Record<string, unknown>
+    if (isForm) {
+      body = {}
+      for (const [k, v] of (await request.formData()).entries()) if (typeof v === 'string') body[k] = v
+    } else {
+      const parsed = await request.json()
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
+      body = parsed as Record<string, unknown>
+    }
   } catch {
     return fail('Please fill in the form again.', 400)
   }
+  const action = queryAction || (typeof body.action === 'string' ? body.action : '')
+  const formTitle = FORMS[action]
+  if (!formTitle) return fail('Unknown request.', 400)
 
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
   const now = Date.now()
@@ -65,6 +85,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const values: Record<string, string> = {}
   for (const [k, v] of Object.entries(body).slice(0, 60)) {
+    if (SKIP.has(k)) continue
     const key = k.replace(/[^\w-]/g, '').slice(0, 60)
     const value = asText(v)
     if (key && value) values[key] = value
@@ -85,7 +106,7 @@ export async function POST(request: Request): Promise<Response> {
       payload,
       formTitle,
       { name, email, first_name, ...values, page_url: pageUrl },
-      { page: formTitle.replace('ROI Calculator – ', '') + ' ROI Calculator', pageUrl, formDefaults: FORM_DEFAULTS[action] },
+      { page: pageName(formTitle), pageUrl, formDefaults: FORM_DEFAULTS[action] },
     )
   } catch (err) {
     // A personal email address: the calculator shows the message (src/lib/forms/businessEmail.ts).
@@ -93,5 +114,5 @@ export async function POST(request: Request): Promise<Response> {
     console.error('ROI calculator entry not saved:', err)
     return fail('Your request could not be sent. Please try again.', 500)
   }
-  return Response.json({ success: true, data: { message: 'Thank you! Your ROI results are ready.' } })
+  return Response.json({ success: true, data: { message: THANKS[action] ?? 'Thank you! Your ROI results are ready.' } })
 }

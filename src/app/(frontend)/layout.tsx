@@ -64,7 +64,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     // data-scroll-behavior: the site scrolls smoothly (styles.css), but Next.js turns that off while
     // changing pages, so a new page opens at its top (header) instead of gliding up from the footer.
-    <html className={`${schibsted.variable} ${spaceGrotesk.variable}`} data-scroll-behavior="smooth" lang="en">
+    <html className={`${schibsted.variable} ${spaceGrotesk.variable}`} data-scroll-behavior="smooth" lang="en-US">
       <body>
         <NavigationProgress />
         <a href="#main" className="skip-link">

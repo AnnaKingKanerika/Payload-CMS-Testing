@@ -128,7 +128,18 @@ for (const sheet of sheets) {
   const liveTexts = new Set(liveRules.map((r) => r.text))
   const liveKeys = new Set(liveRules.map((r) => r.key))
   let kept = 0
-  for (const r of rulesOf(tw, sheet)) {
+  const twRules = rulesOf(tw, sheet)
+  // Restored rules come after all of the page's CSS, so a rule for wider screens (max-width:880px)
+  // would beat the page's own rule for narrower ones (max-width:767px) that comes before it. Elementor
+  // orders them widest first, so after each restored rule test-web's narrower rules for the same
+  // selector are repeated: they still win on smaller screens, as on test-web.
+  const maxW = (key: string) => {
+    const m = key.split('|')[0].match(/max-width:\s*(\d+)px/)
+    return m ? Number(m[1]) : Infinity
+  }
+  const selOf = (key: string) => key.split('|').slice(1).join('|')
+  const after: { key: string; node: ChildNode }[] = []
+  for (const r of twRules) {
     // Also rules of elements the CMS page shows but its CSS styles nowhere (the import kept only what
     // kanerika.com still showed, e.g. the 4 review cards a shared template has but kanerika.com dropped).
     const unstyled = [...r.key.matchAll(/\.elementor-element-([0-9a-f]{7})\b/g)].some((m) => shows.classes.has(`elementor-element-${m[1]}`) && !storedCss.includes(`elementor-element-${m[1]}`))
@@ -150,8 +161,21 @@ for (const sheet of sheets) {
     rule.walkDecls(/^animation(-name)?$/, (d) => d.value.split(/[\s,]+/).forEach((v) => keyframesUsed.add(v)))
     out.append(r.node)
     kept++
+    const w = maxW(r.key)
+    for (const n of twRules) {
+      if (n === r || selOf(n.key) !== selOf(r.key) || !(maxW(n.key) < w) || n.node.type !== 'atrule' || !/^@media\s*\(max-width:\s*\d+px\)$/.test(n.key.split('|')[0])) continue
+      if (after.some((a) => a.key === n.key)) continue
+      // kanerika.com's newer version of that rule, if it changed it (the CMS has that one).
+      const copy = (liveRules.find((l) => l.key === n.key) ?? n).node.clone() as AtRule
+      copy.walkRules((x: Rule) => {
+        x.selectors = [...new Set(x.selectors.filter((s) => selectorUsed(s, shows)).map((s) => scopeSelector(s, wrapper)))]
+      })
+      after.push({ key: n.key, node: copy })
+    }
   }
-  console.log(`  ${sheet}: ${kept} rule(s) only test-web has`)
+  // Narrowest last, as in Elementor's stylesheets.
+  for (const a of after.sort((x, y) => maxW(y.key) - maxW(x.key))) out.append(a.node)
+  console.log(`  ${sheet}: ${kept} rule(s) only test-web has${after.length ? `, ${after.length} narrower-screen rule(s) repeated after them` : ''}`)
 }
 for (const k of keyframes) if (keyframesUsed.has((k as AtRule).params.trim())) out.append(k)
 

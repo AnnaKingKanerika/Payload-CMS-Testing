@@ -112,8 +112,8 @@ function Pane({ tab }: { tab: NavTab }) {
 
       {tab.cards.length ? (
         <ul className={`kh-cards kh-cards--${tab.columns}`}>
-          {tab.cards.map((c, n) => (
-            <li key={c.url + c.label} style={{ '--i': Math.min(n, 12) } as React.CSSProperties}>
+          {tab.cards.map((c) => (
+            <li key={c.url + c.label}>
               <SmartLink className="kh-card" href={c.url}>
                 <span className="kh-card__icon">
                   {c.icon ? (

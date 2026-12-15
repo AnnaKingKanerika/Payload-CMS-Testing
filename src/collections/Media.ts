@@ -165,6 +165,18 @@ export const Media: CollectionConfig = {
       { name: 'large', width: 1536 },
     ],
     adminThumbnail: 'thumbnail',
+    // A part of a file (Range request, 206: how browsers fetch videos) must not be kept by Vercel's
+    // CDN: it kept the first 1 MB of a video and served it to every later request, whatever range
+    // was asked for, so hero videos never started and the browser fetched the same MB 30+ times.
+    // Whole files (200) stay cached as before.
+    modifyResponseHeaders: ({ headers }) => {
+      if (headers.has('Content-Range')) {
+        headers.set('Cache-Control', 'private, no-store')
+        headers.set('CDN-Cache-Control', 'no-store')
+        headers.set('Vercel-CDN-Cache-Control', 'no-store')
+      }
+      return headers
+    },
   },
   fields: [
     {

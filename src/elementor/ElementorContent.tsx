@@ -192,6 +192,14 @@ export async function ElementorContent({
         own, and without the layer they were hidden behind it.
       */}
       <style dangerouslySetInnerHTML={{ __html: '.kc-el{height:auto!important;min-height:0!important;max-height:none!important;isolation:isolate}' }} />
+      {/*
+        Elementor Canvas pages (the Google Ads landing pages, Schedule a Free Consultation…) have no
+        site header or footer on kanerika.com, only the page itself: the site's are hidden here too.
+        Their wrapper classes, copied from WordPress's <body>, carry the template.
+      */}
+      {/\belementor-template-canvas\b/.test(bodyClasses ?? '') ? (
+        <style dangerouslySetInnerHTML={{ __html: 'header.kh,footer.kf{display:none!important}:root{--header-h:0px}' }} />
+      ) : null}
       {/* The site-wide voice-to-text button on form message fields (ElementorInteractions). */}
       <link href={`/elementor/voice-input.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
       {parts.map((part, i) =>

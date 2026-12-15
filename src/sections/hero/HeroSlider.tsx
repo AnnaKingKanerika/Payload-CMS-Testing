@@ -11,7 +11,8 @@ import './hero.css'
 
 /**
  * Home hero (kanerika.com: Elementor nested carousel 44f0213 + stat grid e396475).
- * Optimised: the first slide's heading is the page H1 (live has none), videos load only for the
+ * Optimised: the first slide's heading is the page H1 (live has none), the first video is in the
+ * server HTML and starts at once (no wait for scripts), the other videos load only for the
  * slide on screen (and the next one, just before it slides in), the poster shows until a video
  * plays, and no carousel library is loaded. Videos and posters come straight from Blob's CDN.
  */
@@ -30,7 +31,7 @@ export function HeroSlider({ block }: { block: HeroSliderSection }) {
           return (
             <div className="ks-hero__slide" key={s.id ?? i}>
               {video ? (
-                <AutoVideo className="ks-hero__video" poster={directMediaURL(s.poster as Media)} src={video} />
+                <AutoVideo className="ks-hero__video" eager={i === 0} poster={directMediaURL(s.poster as Media)} src={video} />
               ) : s.poster ? (
                 <Img className="ks-hero__video" media={s.poster} priority={i === 0} />
               ) : null}

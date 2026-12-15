@@ -6,15 +6,20 @@ import React, { useEffect, useRef, useState } from 'react'
  * A muted, looping background video that plays only while on screen (e.g. the active hero slide);
  * off-screen it pauses. It downloads when shown, or in a carousel when it is the next slide. Shows
  * the poster until it plays.
+ *
+ * `eager` (the first hero slide): the address and autoplay are in the server HTML, so the browser
+ * downloads and starts the video while the page is still loading, without waiting for scripts.
  */
-export function AutoVideo({ src, poster, className }: { src: string; poster?: string | null; className?: string }) {
+export function AutoVideo({ src, poster, className, eager = false }: { src: string; poster?: string | null; className?: string; eager?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
-  const [load, setLoad] = useState(false)
+  const [load, setLoad] = useState(eager)
 
   useEffect(() => {
     const v = ref.current
     if (!v) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // An eager video autoplays from the HTML; honour "reduce motion" once scripts run.
+    if (eager && reduce) v.pause()
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting && e.intersectionRatio >= 0.5) {
@@ -52,12 +57,12 @@ export function AutoVideo({ src, poster, className }: { src: string; poster?: st
       near.disconnect()
       seen.disconnect()
     }
-  }, [])
+  }, [eager])
 
   return (
     <video
       aria-hidden="true"
-      autoPlay={false}
+      autoPlay={eager}
       className={className}
       loop
       muted

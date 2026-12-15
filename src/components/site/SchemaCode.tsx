@@ -111,14 +111,18 @@ export async function PageSchema({ doc, path }: { doc: unknown; path?: string })
  * addresses match this page, with the page's values in its placeholders.
  * kind: a content type (pages, posts…), "archive", "author" or "home".
  */
-export async function RuleSchemas({ kind, path, doc, title }: { kind: string; path: string; doc?: unknown; title?: string | null }) {
+async function matchingRules(kind: string, path: string) {
   const { schemaRules } = await getSeoSettings()
-  const matching = schemaRules.filter((r) => {
+  return schemaRules.filter((r) => {
     if (r.contentTypes.length && !r.contentTypes.includes(kind)) return false
     const include = pathLines(r.includePaths)
     if (include.length && !include.some((p) => pathMatches(path, p))) return false
     return !pathLines(r.excludePaths).some((p) => pathMatches(path, p))
   })
+}
+
+export async function RuleSchemas({ kind, path, doc, title }: { kind: string; path: string; doc?: unknown; title?: string | null }) {
+  const matching = await matchingRules(kind, path)
   if (!matching.length) return null
   const tokens = await pageTokens(path, doc, title)
   const blocks = matching.flatMap((r) => parseSchemaCode(fillSchemaTokens(r.code, tokens)).blocks)
@@ -173,6 +177,51 @@ export async function BreadcrumbSchema({ path, name, doc }: { path: string; name
     '@type': 'BreadcrumbList',
     '@id': `${absoluteUrl(path)}#breadcrumb`,
     itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: t.url })),
+  }
+  return <Scripts blocks={[data]} />
+}
+
+/** schema.org types that describe the page itself (a second one would describe it twice). */
+const PAGE_TYPES = ['WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'ItemPage', 'ProfilePage', 'SearchResultsPage', 'CheckoutPage', 'MedicalWebPage', 'QAPage', 'RealEstateListing']
+
+/**
+ * WebPage (as Yoast on kanerika.com): the page's name, address, description, dates, main image
+ * (ImageObject) and its links to the WebSite and the BreadcrumbList. Left out when the page's own
+ * schema code, the site-wide code or a matching "More schemas" rule already describes the page.
+ */
+export async function WebPageSchema({ doc, path, kind }: { doc: unknown; path: string; kind: string }) {
+  const seo = await getSeoSettings()
+  if (!seo.autoSchema) return null
+  const d = (doc ?? {}) as DocLike
+  const rules = (await matchingRules(kind, path)).flatMap((r) => parseSchemaCode(r.code).blocks)
+  const blocks = [...parseSchemaCode(d.meta?.customSchema).blocks, ...parseSchemaCode(seo.siteSchema).blocks, ...rules]
+  if (PAGE_TYPES.some((t) => hasSchemaType(blocks, t))) return null
+  const url = absoluteUrl(path)
+  const home = absoluteUrl('/')
+  const t = await pageTokens(path, doc)
+  const img = (d.meta?.image && typeof d.meta.image === 'object' ? d.meta.image : d.featuredImage) as { width?: number | null; height?: number | null; alt?: string | null } | null
+  const image = t.image
+    ? { '@type': 'ImageObject', '@id': `${url}#primaryimage`, url: t.image, contentUrl: t.image, ...(img?.width ? { width: img.width } : {}), ...(img?.height ? { height: img.height } : {}), ...(img?.alt ? { caption: img.alt } : {}), inLanguage: 'en-US' }
+    : null
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': url,
+        url,
+        name: d.meta?.title || t.title,
+        isPartOf: { '@id': `${home}#website` },
+        ...(image ? { primaryImageOfPage: { '@id': image['@id'] }, image: { '@id': image['@id'] }, thumbnailUrl: image.url } : {}),
+        ...(t.date_published ? { datePublished: t.date_published } : {}),
+        ...(t.date_modified ? { dateModified: t.date_modified } : {}),
+        ...(t.description ? { description: t.description } : {}),
+        ...(path !== '/' ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
+        inLanguage: 'en-US',
+        potentialAction: [{ '@type': 'ReadAction', target: [url] }],
+      },
+      ...(image ? [image] : []),
+    ],
   }
   return <Scripts blocks={[data]} />
 }

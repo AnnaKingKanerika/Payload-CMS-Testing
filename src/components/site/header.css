@@ -194,7 +194,6 @@
   padding-top: 18px;
   background: rgb(0 0 0 / 41%);
   overflow-y: auto;
-  animation: kh-fade 0.3s ease both;
 }
 
 .kh-mega__box {
@@ -208,7 +207,6 @@
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 24px 48px rgb(4 38 77 / 18%);
-  animation: kh-drop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* One-section menus (Industries): the full-width box, cards 3 per row. */
@@ -219,45 +217,6 @@
 .kh-mega__box--single .kh-cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-height: none;
-}
-
-/* ---- Motion: panel drops in, tab contents fade in, cards follow one after another. ---- */
-@keyframes kh-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes kh-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.985);
-  }
-}
-
-@keyframes kh-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-.kh-pane {
-  animation: kh-fade 0.3s ease both;
-}
-
-.kh-cards > li {
-  animation: kh-rise 0.35s ease both;
-  animation-delay: calc(var(--i, 0) * 30ms + 60ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kh-mega,
-  .kh-mega__box,
-  .kh-pane,
-  .kh-cards > li {
-    animation: none;
-  }
 }
 
 .kh-rail {
