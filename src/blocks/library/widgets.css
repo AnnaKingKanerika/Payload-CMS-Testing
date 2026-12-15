@@ -44,7 +44,8 @@
 }
 
 /* Shared widget frame */
-.kb-w.kb-w {
+/* Not inside a migrated Elementor HTML widget: those use .kb-w for their own markup (the effort bars). */
+.kb-w.kb-w:not(.elementor-widget-html *) {
   margin: 1.6em 0;
   color: #04264d;
 }

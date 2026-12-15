@@ -302,10 +302,15 @@ export function renderElementor(content: Content, lookups: Lookups): string {
     return `${open}${inner(w, m)}</div>`
   }
 
-  function img(value: unknown, m: MediaLookup, imgClass?: string, eager = false): string {
+  function img(value: unknown, m: MediaLookup, imgClass?: string, eager = false, printed?: { w?: unknown; h?: unknown }): string {
     const info = m(value)
     if (!info) return ''
-    const size = info.width && info.height ? ` width="${info.width}" height="${info.height}"` : ''
+    // The size WordPress printed on the <img> (e.g. its "large" size), when the import kept it: an
+    // image no CSS sizes is drawn at its width attribute.
+    const pw = Number(printed?.w) || 0
+    const ph = Number(printed?.h) || 0
+    const [w, h] = pw && ph ? [pw, ph] : [info.width, info.height]
+    const size = w && h ? ` width="${w}" height="${h}"` : ''
     return `<img${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${size} src="${esc(info.url)}"${imgClass ? ` class="${esc(imgClass)}"` : ''} alt="${esc(info.alt ?? '')}">`
   }
 
@@ -338,7 +343,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         return one && !/<\/p>/i.test(one[1]) ? one[1] : out
       }
       case 'image': {
-        const image = img(w.image, m, mk.imgClass, Boolean(mk.eager))
+        const image = img(w.image, m, mk.imgClass, Boolean(mk.eager), { w: mk.imgWidth, h: mk.imgHeight })
         const caption = mk.caption ? `<figcaption class="widget-image-caption wp-caption-text">${textHtml(mk.caption)}</figcaption>` : ''
         const body = link(image, w.url)
         return caption ? `<figure class="wp-caption">${body}${caption}</figure>` : body

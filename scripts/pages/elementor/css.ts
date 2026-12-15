@@ -26,6 +26,8 @@ const SAFELIST = [
   // The Zoho Recruit job list (careers) is built by Zoho's embed_jobs.js after load, so its classes are never in
   // the saved markup; without these the site's Additional CSS for it is purged.
   /^rec[-_]/, /^embed_jobs/, /^zrsite_/,
+  // Form replies, added by ElementorInteractions form() after sending.
+  /^elementor-message/,
 ]
 
 /** Stylesheets and inline styles in the order they appear in the page's <head>/<body>. */

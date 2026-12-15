@@ -17,6 +17,16 @@ import type { Payload } from 'payload'
 
 import { wpGet } from '../../wp-import/wp'
 
+/** A counter's number with Elementor's thousands separator ("2280", "," → "2,280"). */
+const delimited = (n: string, d: string) => (d && /^\d{4,}$/.test(n) ? n.replace(/\B(?=(\d{3})+(?!\d))/g, d) : n)
+/** The size WordPress printed on an image (e.g. its "large" size): drawn at it where no CSS sizes the image. */
+const printedSize = (img: Element | null | undefined) => {
+  const w = Number(img?.getAttribute('width'))
+  const h = Number(img?.getAttribute('height'))
+  return w && h ? { imgWidth: w, imgHeight: h } : {}
+}
+
+
 export type ElNode = {
   id: string
   elType: 'container' | 'widget' | 'section' | 'column'
@@ -258,7 +268,7 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
           ...base,
           image: m?.id,
           ...linkOf(a),
-          markup: { ...markup, imgClass: img?.getAttribute('class') ?? undefined, eager: img?.getAttribute('fetchpriority') === 'high', caption: body.querySelector('figcaption')?.textContent?.trim() || undefined },
+          markup: { ...markup, imgClass: img?.getAttribute('class') ?? undefined, eager: img?.getAttribute('fetchpriority') === 'high', caption: body.querySelector('figcaption')?.textContent?.trim() || undefined, ...printedSize(img) },
         })
       }
       case 'button': {
@@ -327,9 +337,11 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
           ...base,
           title: flat(title?.innerHTML),
           titleTag: title?.tagName.toLowerCase(),
-          prefix: body.querySelector('.elementor-counter-number-prefix')?.textContent?.trim() ?? '',
-          number: num?.getAttribute('data-to-value') ?? num?.textContent?.trim() ?? '',
-          suffix: body.querySelector('.elementor-counter-number-suffix')?.textContent?.trim() ?? '',
+          // Elementor writes the space between number and word into the prefix / suffix (" Hours").
+          prefix: (body.querySelector('.elementor-counter-number-prefix')?.textContent ?? '').replace(/\s+/g, ' ').trimStart(),
+          // The thousands separator (data-delimiter) is part of what visitors see: "2,280".
+          number: delimited(num?.getAttribute('data-to-value') ?? num?.textContent?.trim() ?? '', num?.getAttribute('data-delimiter') ?? ''),
+          suffix: (body.querySelector('.elementor-counter-number-suffix')?.textContent ?? '').replace(/\s+/g, ' ').trimEnd(),
           markup: { ...markup, titleAfter: Boolean(title && wrap && wrap.compareDocumentPosition(title) & 4) },
         })
       }

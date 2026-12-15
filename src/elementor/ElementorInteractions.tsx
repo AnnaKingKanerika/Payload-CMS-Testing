@@ -671,12 +671,12 @@ function form(f: HTMLFormElement) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ form: name, fields: data, page: document.title, pageUrl: location.href }),
       })
-      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; redirect?: string }
+      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; redirect?: string; message?: string }
       if (out.redirect) return void (location.href = out.redirect)
       const msg = document.createElement('div')
-      msg.className = `elementor-message ${out.ok ? 'elementor-message-success' : 'elementor-message-danger'}`
+      msg.className = `elementor-message ${out.ok ? 'elementor-message-success elementor-message-svg' : 'elementor-message-danger'}`
       msg.setAttribute('role', 'alert')
-      msg.textContent = out.ok ? f.dataset.successMessage || 'Thank you! We will get back to you shortly.' : out.error || 'Something went wrong. Please try again.'
+      msg.textContent = out.ok ? out.message || f.dataset.successMessage || 'Thank you! We will get back to you shortly.' : out.error || 'Something went wrong. Please try again.'
       f.appendChild(msg)
       if (out.ok) {
         f.reset()

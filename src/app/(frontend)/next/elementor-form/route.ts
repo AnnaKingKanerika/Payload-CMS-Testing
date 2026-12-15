@@ -46,23 +46,37 @@ async function handlePost(request: Request): Promise<Response> {
   recent.set(ip, times)
   const payload = await getPayload({ config })
   await saveFormEntry(payload, form, values, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
-  return Response.json({ ok: true, redirect: await redirectOf(payload, form) })
+  return Response.json({ ok: true, ...(await confirmationOf(payload, form)) })
 }
 
 /**
- * Where the visitor goes after sending: the form's "Redirect" confirmation in All Forms (e.g. an
- * e-book popup opening its PDF, as Elementor's "Redirect" action did). Undefined: the form's message.
+ * What the visitor sees after sending, from the form's confirmation in All Forms: "Redirect" sends
+ * them to a page (e.g. an e-book popup opening its PDF, as Elementor's "Redirect" action did);
+ * "Message" shows the form's own text under it (as Elementor's success message did).
  */
-async function redirectOf(payload: Awaited<ReturnType<typeof getPayload>>, title: string): Promise<string | undefined> {
+async function confirmationOf(payload: Awaited<ReturnType<typeof getPayload>>, title: string): Promise<{ redirect?: string; message?: string }> {
   const id = await ensureForm(payload, title, [])
   const f = (await payload.findByID({ collection: 'forms', id, depth: 1, overrideAccess: true }).catch(() => null)) as {
     confirmationType?: string | null
+    confirmationMessage?: unknown
     redirect?: { type?: string | null; url?: string | null; reference?: { value?: unknown } | null } | null
   } | null
-  if (f?.confirmationType !== 'redirect') return undefined
-  const ref = f.redirect?.type === 'reference' ? (f.redirect.reference?.value as { path?: string | null } | null) : null
-  const url = ref?.path || f.redirect?.url || ''
-  return /^(https?:\/\/|\/)/.test(url) ? url : undefined
+  if (f?.confirmationType === 'redirect') {
+    const ref = f.redirect?.type === 'reference' ? (f.redirect.reference?.value as { path?: string | null } | null) : null
+    const url = ref?.path || f.redirect?.url || ''
+    return /^(https?:\/\/|\/)/.test(url) ? { redirect: url } : {}
+  }
+  const words: string[] = []
+  const walk = (n: unknown) => {
+    if (!n || typeof n !== 'object') return
+    const o = n as { text?: unknown; children?: unknown[]; root?: unknown }
+    if (typeof o.text === 'string') words.push(o.text)
+    if (o.root) walk(o.root)
+    o.children?.forEach(walk)
+  }
+  walk(f?.confirmationMessage)
+  const message = words.join(' ').replace(/\s+/g, ' ').trim()
+  return message ? { message } : {}
 }
 
 /** A personal email address (or other refused input) is answered with { ok: false, error }. */
