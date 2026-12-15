@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useId, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 
+import { voiceInput } from '@/elementor/voiceInput'
 import { readTracking } from '../tracking'
 
 /**
@@ -14,6 +15,9 @@ export function ContactForm({ consent, buttonLabel, formName }: { consent?: stri
   const id = useId()
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [error, setError] = useState('')
+  const message = useRef<HTMLTextAreaElement>(null)
+  // The microphone button kanerika.com puts in the message box (speech to text).
+  useEffect(() => (message.current ? voiceInput(message.current) : undefined), [])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -75,7 +79,7 @@ export function ContactForm({ consent, buttonLabel, formName }: { consent?: stri
         <label className="gs-form__label gs-form__label--req" htmlFor={`${id}-message`}>
           How Can We Help You
         </label>
-        <textarea id={`${id}-message`} maxLength={5000} name="message" placeholder="Queries" required rows={2} />
+        <textarea id={`${id}-message`} maxLength={5000} name="message" placeholder="Queries" ref={message} required rows={2} />
       </div>
       {/* Left empty by people; bots fill it. */}
       <input aria-hidden="true" autoComplete="off" className="bl-form__trap" name="website" tabIndex={-1} />

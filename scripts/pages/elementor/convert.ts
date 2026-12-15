@@ -313,7 +313,10 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
       }
       case 'icon': {
         const a = body.querySelector('a.elementor-icon')
-        return block('elWidget', { widgetType: 'icon', ...base, icon: svgIn(body.querySelector('.elementor-icon')), ...linkOf(a), markup })
+        const iconEl = body.querySelector('.elementor-icon')
+        // Its class carries the hover animation (e.g. elementor-animation-bounce-in).
+        const aClass = iconEl?.getAttribute('class') || undefined
+        return block('elWidget', { widgetType: 'icon', ...base, icon: svgIn(iconEl), ...linkOf(a), markup: aClass && aClass !== 'elementor-icon' ? { ...markup, aClass } : markup })
       }
       case 'counter': {
         const title = body.querySelector('.elementor-counter-title')

@@ -355,8 +355,11 @@ export function renderElementor(content: Content, lookups: Lookups): string {
           .join('')
         return `<ul class="${ulClass}">${lis}</ul>`
       }
-      case 'icon':
-        return `<div class="elementor-icon-wrapper">${w.url ? `<a class="elementor-icon" href="${esc(w.url)}"${target(w.newTab)}>${w.icon ?? ''}</a>` : `<div class="elementor-icon">${w.icon ?? ''}</div>`}</div>`
+      case 'icon': {
+        // The class kanerika.com gives the icon, with its hover animation (markup.aClass).
+        const iconClass = esc(typeof mk.aClass === 'string' && mk.aClass ? mk.aClass : 'elementor-icon')
+        return `<div class="elementor-icon-wrapper">${w.url ? `<a class="${iconClass}" href="${esc(w.url)}"${target(w.newTab)}>${w.icon ?? ''}</a>` : `<div class="${iconClass}">${w.icon ?? ''}</div>`}</div>`
+      }
       case 'counter': {
         const tag = tagOf(w.titleTag, 'p')
         const title = w.title ? `<${tag} class="elementor-counter-title">${textHtml(w.title)}</${tag}>` : ''
