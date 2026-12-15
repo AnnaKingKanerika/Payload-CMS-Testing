@@ -1,45 +1,121 @@
-import { revalidatePath } from 'next/cache'
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, PayloadRequest, Plugin } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, Payload, PayloadRequest, Plugin } from 'payload'
+
+import { purgePage, purgeSection, purgeWholeSite } from './cachePurge'
+import { contentCollections, docPath, termPath, type ContentCollection } from './routes'
 
 /**
  * Website pages are cached (built once, then served from Vercel's network) and rebuilt when content
- * changes: this plugin clears the whole page cache after a publish, unpublish, edit or delete in any
- * collection or global that can show on the site. Header, footer, menus, templates and settings are
- * on every page, so everything is cleared rather than guessing which pages one change touches.
+ * changes. After a save this plugin clears only what the change can show on:
  *
- * Draft saves (Save Draft, and autosave every few seconds) do not change the website and clear
- * nothing: the admin sends them with ?draft=true. Pages also rebuild on their own every hour
- * (src/app/(frontend)/[...segments]/page.tsx) for changes these hooks cannot see (import scripts,
- * date-based lists such as upcoming webinars).
+ * - a blog, case study, webinar, checklist, data sheet or pillar page: its own page (old and new
+ *   address), its listing page, its category pages, the home page and the sitemap. Other places that
+ *   show it (related items) catch up when pages rebuild on their own, every hour;
+ * - a page: that page; the whole website when its title, address or parent changes, or it is
+ *   published / unpublished (menus and child pages show those);
+ * - a new image in Media: nothing (no page uses it yet); an edited or deleted one: the whole website;
+ * - anything else (header, footer, menus, Reuse Templates, popups, settings...): the whole website.
+ *
+ * Nothing is cleared for draft saves (Save Draft, autosave: the admin sends ?draft=true) or for saves
+ * that change nothing. Admin bar → Clear cache clears by hand (src/components/admin/CacheMenu).
  */
 
 /** Collections that never show on the website. */
-const NOT_ON_SITE = new Set(['form-submissions', 'payload-form-submissions', 'exports', 'imports'])
+const NOT_ON_SITE = new Set([
+  'form-submissions',
+  'payload-form-submissions',
+  'exports',
+  'imports',
+  'payload-locked-documents',
+  'payload-preferences',
+  'payload-migrations',
+  'payload-jobs',
+])
+
+/** Bookkeeping that changes on every save, or never shows on the site. */
+const VOLATILE = new Set(['updatedAt', 'createdAt', 'sessions', 'loginAttempts', 'lockUntil', 'resetPasswordToken', 'resetPasswordExpiration', 'salt', 'hash'])
 
 const isDraftSave = (req: PayloadRequest | undefined) => {
   const draft = (req?.query as Record<string, unknown> | undefined)?.draft
   return draft === 'true' || draft === true
 }
 
-export function clearSiteCache() {
-  try {
-    revalidatePath('/', 'layout')
-  } catch {
-    // Not running inside Next.js (import scripts): nothing cached to clear; pages rebuild within the hour.
+const strip = (doc: unknown): string =>
+  JSON.stringify(doc ?? {}, (key, value) => (VOLATILE.has(key) ? undefined : value))
+
+const changed = (doc: unknown, previous: unknown) => strip(doc) !== strip(previous)
+
+type Doc = Record<string, unknown>
+const published = (d: Doc | undefined) => d?._status === 'published' || (d !== undefined && !('_status' in d))
+const relIds = (v: unknown): number[] =>
+  (Array.isArray(v) ? v : []).map((x) => (x && typeof x === 'object' ? (x as { id?: unknown }).id : x)).filter((x): x is number => typeof x === 'number')
+
+/** Clears one published document's pages (both versions when its address changed). */
+async function purgeDoc(collection: ContentCollection, docs: Doc[]): Promise<string[]> {
+  // Loaded here: data.ts reads the Payload config, which loads this file.
+  const { getLinker, getListingCrumb } = await import('./data')
+  const linker = await getLinker()
+  const pages = new Set<string>()
+  const sections = new Set<string>()
+  for (const d of docs) {
+    pages.add(docPath(linker, collection, d as never))
+    for (const id of relIds(d.categories)) {
+      const term = linker.categories.get(id)
+      if (term) sections.add(termPath(linker, 'categories', term))
+    }
   }
+  if (collection !== 'pages') {
+    const listing = await getListingCrumb(collection as never).catch(() => null)
+    if (listing) sections.add(listing.href)
+    pages.add('/')
+  }
+  pages.add('/sitemap.xml')
+  pages.forEach(purgePage)
+  sections.forEach(purgeSection)
+  return [...pages, ...[...sections].map((s) => `${s}*`)]
 }
 
-const afterChange: CollectionAfterChangeHook = ({ doc, req }) => {
-  if (!isDraftSave(req)) clearSiteCache()
+const PAGE_KEYS = ['title', 'slug', 'path', 'parent', '_status']
+
+async function afterSave(payload: Payload, collection: string, doc: Doc, previous: Doc | undefined, operation: 'create' | 'update' | 'delete') {
+  const whole = (why: string) => purgeWholeSite() && payload.logger.info(`Cache: whole website cleared (${collection} #${String(doc.id)}: ${why})`)
+  if ((contentCollections as string[]).includes(collection)) {
+    const shown = [doc, previous].filter((d): d is Doc => Boolean(d && published(d)))
+    if (!shown.length) return // never on the website (drafts only)
+    if (collection === 'pages' && (operation === 'delete' || PAGE_KEYS.some((k) => JSON.stringify(doc[k]) !== JSON.stringify(previous?.[k]))))
+      return void whole('page title, address or status')
+    try {
+      const cleared = await purgeDoc(collection as ContentCollection, shown)
+      payload.logger.info(`Cache: ${collection} #${String(doc.id)} cleared ${cleared.join(' ')}`)
+    } catch (err) {
+      payload.logger.warn(`Cache: could not work out the pages of ${collection} #${String(doc.id)} (${(err as Error).message})`)
+      whole('fallback')
+    }
+    return
+  }
+  if (collection === 'media' && operation === 'create') return
+  whole(operation)
+}
+
+const afterChange: CollectionAfterChangeHook = async ({ collection, doc, previousDoc, operation, req }) => {
+  if (isDraftSave(req)) return doc
+  if (operation === 'update' && !changed(doc, previousDoc)) return doc
+  await afterSave(req.payload, collection.slug, doc as Doc, operation === 'update' ? (previousDoc as Doc) : undefined, operation)
   return doc
 }
-const afterDelete: CollectionAfterDeleteHook = ({ doc }) => {
-  clearSiteCache()
+
+const afterDelete: CollectionAfterDeleteHook = async ({ collection, doc, req }) => {
+  await afterSave(req.payload, collection.slug, doc as Doc, doc as Doc, 'delete')
   return doc
 }
-const globalAfterChange: GlobalAfterChangeHook = ({ doc, req }) => {
-  if (!isDraftSave(req)) clearSiteCache()
+
+const globalAfterChange: GlobalAfterChangeHook = ({ doc, previousDoc, req }) => {
+  if (!isDraftSave(req) && changed(doc, previousDoc)) purgeWholeSite()
   return doc
+}
+
+/** Kept for callers outside the hooks (import tools): clears the whole website. */
+export const clearSiteCache = () => {
+  purgeWholeSite()
 }
 
 /** Added last in payload.config.ts plugins, so collections added by other plugins are covered too. */

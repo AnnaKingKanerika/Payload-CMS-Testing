@@ -6,6 +6,7 @@ import { formatAdminURL } from 'payload/shared'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { AccountMenu } from '../AccountMenu'
+import { CacheMenu } from '../CacheMenu'
 import { installReplaceTracker } from '../MediaLibrary/replaceTarget'
 import './index.scss'
 
@@ -31,8 +32,9 @@ const PER_SOURCE = 5
 type Result = { id: string; label: string; type: string; status?: string; href: string }
 
 /**
- * WordPress-style admin bar above the whole admin: "Kanerika" (the website, in a new tab) and a
- * search across all content (Ctrl+K / ⌘K). Settings are in the side menu.
+ * WordPress-style admin bar above the whole admin: "Kanerika" (the website, in a new tab) and
+ * "Clear cache" on the left, a search across all content (Ctrl+K / ⌘K) in the middle, the account
+ * menu on the right. Settings are in the side menu.
  */
 export function AdminBar() {
   // Media picker: opened by an image's "Replace", it shows the image being replaced.
@@ -172,11 +174,14 @@ export function AdminBar() {
 
   return (
     <div className={baseClass} role="navigation" aria-label="Toolbar">
-      <a className={`${baseClass}__item`} href="/" target="_blank" rel="noopener noreferrer">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" height={16} src="/brand/favicon-32.png" width={16} />
-        <span>Kanerika</span>
-      </a>
+      <div className={`${baseClass}__start`}>
+        <a className={`${baseClass}__item`} href="/" target="_blank" rel="noopener noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" height={16} src="/brand/favicon-32.png" width={16} />
+          <span>Kanerika</span>
+        </a>
+        <CacheMenu />
+      </div>
 
       <div className={`${baseClass}__search`} ref={wrapRef}>
         <svg aria-hidden="true" className={`${baseClass}__search-icon`} width="14" height="14" viewBox="0 0 20 20">

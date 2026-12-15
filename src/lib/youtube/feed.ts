@@ -200,7 +200,7 @@ export async function getFeedVideos(q: FeedQuery): Promise<FeedResult> {
   try {
     return await unstable_cache(cached, ['youtube-feed', String(q.feedId), q.source.type, q.source.id, String(max), q.sort ?? '', key ? 'api' : 'rss'], {
       revalidate: Math.max(1, q.cacheHours || 6) * 3600,
-      tags: [`youtube-feed:${q.feedId}`],
+      tags: [`youtube-feed:${q.feedId}`, 'feeds'],
     })()
   } catch (e) {
     if (e instanceof FeedFailed) return e.result

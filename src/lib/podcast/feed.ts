@@ -118,7 +118,7 @@ export async function getPodcastEpisodes(q: PodcastQuery): Promise<PodcastResult
   try {
     return await unstable_cache(cached, ['podcast-feed', String(q.feedId), q.url, String(max)], {
       revalidate: Math.max(1, q.cacheHours || 6) * 3600,
-      tags: [`podcast-feed:${q.feedId}`],
+      tags: [`podcast-feed:${q.feedId}`, 'feeds'],
     })()
   } catch (e) {
     if (e instanceof FeedFailed) return e.result
