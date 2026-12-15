@@ -14,7 +14,8 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 const SLUG = 'booking-and-registration'
-const PHOTO = 'PopUp-Book-a-meeting-wo-text.jpg'
+// The same photo; databases imported in parts hold it under one of these names.
+const PHOTO = ['PopUp-Book-a-meeting-wo-text.jpg', 'PopUp-Book-a-meeting-wo-text-1.jpg', 'PopUp-Book-a-meeting-wo-text-2.jpg']
 // In the order of the Elementor logo carousel.
 const LOGOS = ['SSMH_Logo_svg-1.svg', 'Haulhub.svg', 'The-wonderful-company.svg', 'Fortegra.svg', 'Ahava.svg', 'Alteryx.svg', 'Trax.svg', 'Sealink.svg', 'Kroger.svg', 'Allen.svg', 'ABX-1.svg', 'ABX.svg']
 
@@ -46,7 +47,7 @@ async function main() {
     booking: {
       show: true,
       order: 1,
-      photo: await mediaId(PHOTO),
+      photo: (await Promise.all(PHOTO.map(mediaId))).find((x) => x !== null) ?? null,
       stats: [
         { value: '$1.2M', text: 'Average Annual Cost Savings in Logistics Operations' },
         { value: '50%', text: 'Faster Time-to-market for Fintech and Healthtech products' },
@@ -62,6 +63,7 @@ async function main() {
     exclude: EXCLUDE.join('\n'),
   }
   console.log({ photo: data.booking.photo, logos: `${logos.length}/${LOGOS.length}` })
+  if (!data.booking.photo || logos.length !== LOGOS.length) throw new Error('Missing images: upload them to Media first.')
   if (dry) return process.exit(0)
 
   const existing = (await payload.find({ collection: 'popups', where: { slug: { equals: SLUG } }, limit: 1, depth: 0 })).docs[0]
