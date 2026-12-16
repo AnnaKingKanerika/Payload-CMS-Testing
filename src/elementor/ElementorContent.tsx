@@ -169,7 +169,12 @@ export async function ElementorContent({
   const feeds = await loadFeeds(feedNumbers(allHtml))
   const podcasts = await loadPodcasts(allHtml)
 
-  const allCss = [css ?? '', ...[...templates.values()].map((t) => t.css ?? '')].join('\n')
+  // WordPress order: the page's post-<id>.css prints in <head>, before the CSS loaded after it (base-post,
+  // with the Additional CSS); a Reuse Template's post-<id>.css is enqueued when the template renders, so it
+  // prints in the footer, after base-post. A template rule therefore wins over an Additional CSS rule of the
+  // same specificity (process-step cards' padding, the active step's single icon).
+  const pageCss = css ?? ''
+  const templateCss = [...templates.values()].map((t) => t.css ?? '').join('\n')
 
   return (
     <>
@@ -179,8 +184,9 @@ export async function ElementorContent({
         it (shared, cached). Rendered in place, in this order.
       */}
       <link href={`/elementor/base-pre.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
-      <style dangerouslySetInnerHTML={{ __html: allCss }} />
+      <style dangerouslySetInnerHTML={{ __html: pageCss }} />
       <link href={`/elementor/base-post.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
+      {templateCss ? <style dangerouslySetInnerHTML={{ __html: templateCss }} /> : null}
       {/*
         A page's "body { height: 100vh }" (the AI agents' upload tool) is harmless on WordPress: the
         page scrolls past the body. Here body rules style the content wrapper, and a fixed height
