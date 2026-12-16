@@ -1020,6 +1020,9 @@ html.kc-loading * {
   .kc-el .elementor-button-text {
     white-space: normal;
   }
+}
+
+/*
  * Pause / play button of the continuously scrolling logo strips (added by ElementorInteractions'
  * carousel). Small and quiet in the strip's bottom-right corner; a 44px hit area around a 26px circle.
  * :where() weighs nothing, so a widget that is already positioned keeps its own position.
