@@ -486,8 +486,13 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       case 'html':
       case 'static':
       case 'form':
+      case 'breadcrumbs': {
+        // Yoast's trail is a plain <p id="breadcrumbs">: made a navigation landmark (role on the same
+        // element, so the layout and every #breadcrumbs rule stay as they are).
+        const html = mk.shell ? fromShell(w) : (w.html ?? '')
+        return html.replace(/<p id="breadcrumbs"(?![^>]*\brole=)/, '<p id="breadcrumbs" role="navigation" aria-label="Breadcrumb"')
+      }
       case 'image-carousel':
-      case 'breadcrumbs':
       default:
         return mk.shell ? fromShell(w) : (w.html ?? '')
     }

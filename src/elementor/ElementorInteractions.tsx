@@ -6,6 +6,9 @@ import { createRoot } from 'react-dom/client'
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import { voiceInput } from '@/elementor/voiceInput'
 
+/** What keyboard focus can land on (used to keep carousel copies out of the Tab order). */
+const FOCUSABLE = 'a[href], button, input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])'
+
 /**
  * What Elementor's JavaScript did on kanerika.com, for the migrated layouts, in a few KB instead of
  * jQuery + Elementor + Swiper: tabs, accordions, carousels (same slides per view, gap, autoplay,
@@ -716,7 +719,26 @@ function carousel(w: HTMLElement) {
   // Swiper's a11y module does, so keyboard focus never lands on a hidden card. Only where the carousel
   // clips its slides: a design that lets neighbouring slides show stays clickable.
   function mark() {
-    if (!['hidden', 'clip'].includes(getComputedStyle(box!).overflowX)) return
+    if (!['hidden', 'clip'].includes(getComputedStyle(box!).overflowX)) {
+      // Neighbouring slides show: the copies stay clickable but, being aria-hidden, leave the Tab order.
+      copies.forEach((c) => {
+        c.setAttribute('aria-hidden', 'true')
+        c.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((e) => {
+          if (!e.hasAttribute('data-kc-notab')) e.setAttribute('data-kc-notab', e.getAttribute('tabindex') ?? '')
+          e.tabIndex = -1
+        })
+      })
+      return
+    }
+    // Clipped (again): copies go back to the inert logic below with their own tabindex.
+    copies.forEach((c) =>
+      c.querySelectorAll<HTMLElement>('[data-kc-notab]').forEach((e) => {
+        const t = e.getAttribute('data-kc-notab')
+        if (t) e.setAttribute('tabindex', t)
+        else e.removeAttribute('tabindex')
+        e.removeAttribute('data-kc-notab')
+      }),
+    )
     const n = perView()
     all.forEach((sl, j) => {
       const off = !(j >= index && j < index + n)
