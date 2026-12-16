@@ -100,8 +100,11 @@
         opacity: 1;
     }
 
-    /* Adjust textarea padding to prevent text overlap with button */
-    .voice-input-container textarea {
-        padding-right: 60px !important;
+    /* Adjust textarea padding to prevent text overlap with button: the button is 52px wide, 12px from
+       the right edge, so the text stops 8px before it (72px). The second selector outranks base-post.css's
+       ".elementor-form .elementor-field-type-textarea textarea" (60px) on Elementor forms. */
+    .voice-input-container textarea,
+    .elementor-form .elementor-field-type-textarea .voice-input-container textarea {
+        padding-right: 72px !important;
         padding-bottom: 50px !important;
     }

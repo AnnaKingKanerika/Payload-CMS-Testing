@@ -536,6 +536,45 @@
   opacity: 1;
 }
 
+/* On pages and posts the note takes its own space above the calendar instead of covering the top of
+   the frame (the frame keeps the editor's height; the calendar fills what the note leaves), and the
+   close button gets a 44×44px hit area. Scoped away from the Booking & Registration popup
+   (dialog.kc-pop), which keeps the rules above unchanged. */
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__frame iframe {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__note {
+  position: relative;
+  flex: none;
+  padding-right: 52px;
+}
+
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__note p {
+  padding-right: 0;
+}
+
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__note button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  right: 4px;
+  border-radius: 6px;
+}
+
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__note button:hover,
+.kb-booking:not(.kc-pop .kb-booking) .kb-booking__note button:focus {
+  background: rgba(133, 100, 4, 0.12);
+}
+
 .kb-booking__error {
   padding: 40px;
   border: 1px solid #ddd;
