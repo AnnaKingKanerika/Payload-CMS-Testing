@@ -66,3 +66,8 @@
     transform: translateX(-50%);
   }
 }
+
+/* Raster logos (e.g. Forest River .webp) keep their own ratio instead of being squashed or stretched. */
+.ks-logos__item img {
+  object-fit: contain;
+}

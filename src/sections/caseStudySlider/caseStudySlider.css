@@ -219,3 +219,16 @@
     margin-top: 12px;
   }
 }
+
+/* ≤1340px: side arrows inside the viewport (they stuck out and made the page scroll sideways at 1151–1300px). */
+@media (max-width: 1340px) {
+  .ks-cases__car .ks-car__arrow--prev {
+    left: -20px;
+  }
+  .ks-cases__car .ks-car__arrow--next {
+    right: -20px;
+  }
+}
+.ks-cases {
+  overflow-x: clip;
+}

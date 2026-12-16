@@ -212,3 +212,15 @@
     line-height: 20.8px;
   }
 }
+
+/* 768–1400px: keep the hero text clear of the side arrows (left/right 40px, 32px wide). */
+@media (min-width: 768px) and (max-width: 1400px) {
+  .ks-hero__content {
+    padding: 0 84px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1299px) {
+  .ks-hero__stats {
+    width: calc(100% - 40px);
+  }
+}

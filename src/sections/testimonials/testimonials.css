@@ -351,3 +351,13 @@
 .ks-testi__reviews .ks-testi__heading {
   text-transform: none;
 }
+
+/* ≤1340px: side arrows on screen (off-screen but still tabbable at 768–1150px). */
+@media (max-width: 1340px) {
+  .ks-testi__car .ks-car__arrow--prev {
+    left: -20px;
+  }
+  .ks-testi__car .ks-car__arrow--next {
+    right: -20px;
+  }
+}

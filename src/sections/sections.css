@@ -255,3 +255,10 @@
     padding-bottom: var(--ks-pb-m);
   }
 }
+
+/* Tablets/small laptops: 20px side gutter (was 10px, content touched the screen edge). */
+@media (min-width: 768px) and (max-width: 1299px) {
+  .ks-wrap {
+    padding: 0 20px;
+  }
+}

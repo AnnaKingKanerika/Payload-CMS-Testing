@@ -347,3 +347,19 @@
     display: none;
   }
 }
+
+/* 1151–1340px: side arrows inside the viewport (they stuck out and made the page scroll sideways at 1151–1300px).
+ * Below 1150px the arrows move under the cards (rules above). */
+@media (min-width: 1151px) and (max-width: 1340px) {
+  .ks-cards--industry .ks-car__arrow--prev,
+  .ks-cards--recognition .ks-car__arrow--prev {
+    left: -20px;
+  }
+  .ks-cards--industry .ks-car__arrow--next,
+  .ks-cards--recognition .ks-car__arrow--next {
+    right: -20px;
+  }
+}
+.ks-cards {
+  overflow-x: clip;
+}
