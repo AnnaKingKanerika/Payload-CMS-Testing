@@ -1141,3 +1141,16 @@ html.kc-loading * {
     display: none;
   }
 }
+
+/*
+ * Phone field in the service-page contact form: "Callback Phone Number (with country code)" was cut off mid-word
+ * at 1920/1440/1280 and on phones. base-post.css sets every placeholder to 0.9rem !important, so this needs
+ * !important too. At 13px the whole text fits from 1440 up and on tablets; where the field is still narrower
+ * (1280, phones) it ends in "…" instead of a hard cut. Typed numbers keep the field's own font size.
+ */
+.kc-el .elementor-field-type-tel .elementor-field-textual {
+  text-overflow: ellipsis;
+}
+.kc-el .elementor-field-type-tel .elementor-field-textual::placeholder {
+  font-size: 0.8125rem !important;
+}
