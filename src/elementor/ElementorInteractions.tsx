@@ -672,6 +672,26 @@ function carousel(w: HTMLElement) {
     onClick({ target: t } as unknown as Event)
   }
   w.addEventListener('keydown', onKey)
+  // Touch: a horizontal swipe moves one step, as Swiper does on kanerika.com (vertical swipes still
+  // scroll the page). Not on continuous tickers, which only scroll by themselves.
+  let sx = 0
+  let sy = 0
+  const onTouchStart = (e: TouchEvent) => {
+    sx = e.touches[0].clientX
+    sy = e.touches[0].clientY
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    const t = e.changedTouches[0]
+    const dx = t.clientX - sx
+    const dy = t.clientY - sy
+    if (continuous || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    if (dx < 0) next()
+    else prev()
+    stop()
+    start()
+  }
+  box.addEventListener('touchstart', onTouchStart, { passive: true })
+  box.addEventListener('touchend', onTouchEnd, { passive: true })
   // No automatic movement for visitors whose system asks for reduced motion, nor while keyboard focus
   // is inside the carousel (as hover pauses it for the mouse).
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -714,6 +734,8 @@ function carousel(w: HTMLElement) {
     reduce.removeEventListener('change', onReduce)
     w.removeEventListener('click', onClick)
     w.removeEventListener('keydown', onKey)
+    box.removeEventListener('touchstart', onTouchStart)
+    box.removeEventListener('touchend', onTouchEnd)
     w.removeEventListener('focusin', onFocusIn)
     w.removeEventListener('focusout', onFocusOut)
     w.removeEventListener('mouseenter', stop)
