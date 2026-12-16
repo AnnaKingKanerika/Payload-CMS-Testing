@@ -34,6 +34,7 @@ export function ElementorInteractions() {
 export function enhanceElementor(root: HTMLElement): () => void {
   const cleanups: (() => void)[] = []
   root.querySelectorAll<HTMLElement>('.elementor-widget-n-tabs').forEach((w) => cleanups.push(tabs(w)))
+  root.querySelectorAll<HTMLElement>('.elementor-widget-tabs').forEach((w) => cleanups.push(classicTabs(w)))
   root.querySelectorAll<HTMLElement>('.elementor-widget-n-accordion').forEach((w) => cleanups.push(nestedAccordion(w)))
   root.querySelectorAll<HTMLElement>('.elementor-widget-accordion, .elementor-widget-toggle').forEach((w) => cleanups.push(classicAccordion(w)))
   root.querySelectorAll<HTMLElement>('.accordion-section.local_pages').forEach((s) => cleanups.push(faqPages(s)))
@@ -316,6 +317,69 @@ function tabs(w: HTMLElement) {
       t.removeEventListener('click', handlers[i])
       t.removeEventListener('keydown', onKey)
     })
+  }
+}
+
+/**
+ * Elementor's classic Tabs widget ("tabs"): one title per tab in the desktop row and again above each
+ * panel for phones, both with the same data-tab. Elementor's CSS hides every panel and the saved HTML
+ * marks them hidden, so without this only the titles show (/product/klarity360-automated-data-validation/).
+ */
+function classicTabs(w: HTMLElement) {
+  // Only this widget's own titles and panels (a panel can hold another tabs widget).
+  const own = <T extends HTMLElement>(el: T) => el.closest('.elementor-widget-tabs') === w
+  const titles = [...w.querySelectorAll<HTMLElement>('.elementor-tab-title[data-tab]')].filter(own)
+  const panels = [...w.querySelectorAll<HTMLElement>('.elementor-tab-content[data-tab]')].filter(own)
+  const keys = [...new Set(titles.map((t) => t.dataset.tab!))]
+  if (!keys.length) return () => {}
+  const show = (key: string) => {
+    titles.forEach((t) => {
+      const on = t.dataset.tab === key
+      t.classList.toggle('elementor-active', on)
+      t.setAttribute('aria-selected', String(on))
+      t.setAttribute('aria-expanded', String(on))
+      t.tabIndex = on ? 0 : -1
+    })
+    panels.forEach((p) => {
+      const on = p.dataset.tab === key
+      p.classList.toggle('elementor-active', on)
+      p.hidden = !on
+      // Elementor's CSS hides every panel; its script shows the active one with an inline display.
+      p.style.display = on ? 'block' : ''
+      if (on) loadImages(p)
+    })
+  }
+  show(keys[0])
+  const onClick = (e: Event) => {
+    const title = (e.target as HTMLElement).closest<HTMLElement>('.elementor-tab-title[data-tab]')
+    if (title && own(title)) show(title.dataset.tab!)
+  }
+  w.addEventListener('click', onClick)
+  // Keyboard, as Elementor's own tabs script: only the selected title is in the Tab order, the arrow keys,
+  // Home and End move between the titles of the same row (desktop or phone), Enter and Space select one
+  // (the titles are divs, not buttons).
+  const onKey = (e: KeyboardEvent) => {
+    const title = e.target as HTMLElement
+    if (!title.matches?.('.elementor-tab-title[data-tab]') || !own(title)) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      show(title.dataset.tab!)
+      return
+    }
+    const row = titles.filter((t) => t.parentElement === title.parentElement)
+    const i = row.indexOf(title)
+    const last = row.length - 1
+    const next = i === last ? 0 : i + 1
+    const prev = i === 0 ? last : i - 1
+    const n = ({ ArrowRight: next, ArrowDown: next, ArrowLeft: prev, ArrowUp: prev, Home: 0, End: last } as Record<string, number>)[e.key]
+    if (n === undefined) return
+    e.preventDefault()
+    row[n].focus()
+  }
+  w.addEventListener('keydown', onKey)
+  return () => {
+    w.removeEventListener('click', onClick)
+    w.removeEventListener('keydown', onKey)
   }
 }
 

@@ -993,3 +993,16 @@ html.kc-loading * {
 .kc-el .desktop-process-active .elementor-image-box-img img {
   height: 0 !important;
 }
+
+/*
+ * Elementor's "Mobile Landscape" breakpoint (mobile_extra, 768–880px). test-web turns it on, so elements
+ * edited there can carry "Hide on Mobile Landscape" (elementor-hidden-mobile_extra), e.g. the "View More"
+ * link above the video on /product/klara/. The shared Elementor CSS here has kanerika.com's breakpoints,
+ * which leave it out, so those elements showed at 768–880px. Same range as test-web; the tablet range
+ * (768–1024px) stays as it is, so elements hidden on tablet still hide on the whole of it.
+ */
+@media (min-width: 768px) and (max-width: 880px) {
+  .kc-el .elementor-hidden-mobile_extra {
+    display: none;
+  }
+}
