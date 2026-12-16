@@ -56,6 +56,8 @@ type Markup = Record<string, unknown> & {
   emptyIcon?: boolean
   /** Icon box / image box: the icon or image is a link too. */
   iconLinked?: boolean
+  /** Icon box: the icon's class on kanerika.com, with its hover animation (e.g. "elementor-icon elementor-animation-grow"). */
+  iconClass?: string
   /** Icon list laid out inline. */
   inline?: boolean
 }
@@ -427,9 +429,11 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         // The icon link's name: kanerika.com's aria-label (markup.iconAria), else the box's title, else its
         // description (boxes whose text sits in the description).
         const iconName = (typeof mk.iconAria === 'string' && mk.iconAria.trim()) || plain(w.title) || plain(w.description).slice(0, 80)
+        // The icon's class on kanerika.com, with its hover animation (markup.iconClass), e.g. elementor-animation-grow.
+        const iconBoxClass = esc(typeof mk.iconClass === 'string' && mk.iconClass ? mk.iconClass : 'elementor-icon')
         const media = isIcon
           ? w.icon
-            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="elementor-icon" tabindex="-1"${iconName ? ` aria-label="${esc(iconName)}"` : ''}>${w.icon}</a>` : `<span class="elementor-icon">${w.icon}</span>`}</div>`
+            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="${iconBoxClass}" tabindex="-1"${iconName ? ` aria-label="${esc(iconName)}"` : ''}>${w.icon}</a>` : `<span class="${iconBoxClass}">${w.icon}</span>`}</div>`
             : ''
           : w.image
             ? `<figure class="${p}-img">${link(img(w.image, m, mk.imgClass), w.url, ' tabindex="-1"')}</figure>`

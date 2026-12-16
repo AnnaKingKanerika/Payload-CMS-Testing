@@ -998,8 +998,8 @@ html.kc-loading * {
  * Elementor's "Mobile Landscape" breakpoint (mobile_extra, 768–880px). test-web turns it on, so elements
  * edited there can carry "Hide on Mobile Landscape" (elementor-hidden-mobile_extra), e.g. the "View More"
  * link above the video on /product/klara/. The shared Elementor CSS here has kanerika.com's breakpoints,
- * which leave it out, so those elements showed at 768–880px. Same range as test-web; the tablet range
- * (768–1024px) stays as it is, so elements hidden on tablet still hide on the whole of it.
+ * which leave it out, so those elements showed at 768–880px. Same range as test-web. The tablet range is
+ * narrowed to match test-web as well: see "Hide on Tablet" below.
  */
 @media (min-width: 768px) and (max-width: 880px) {
   .kc-el .elementor-hidden-mobile_extra {
@@ -1113,4 +1113,28 @@ html.kc-loading * {
 /* Heavier than the page forms' own !important border colours (e.g. .contact-section .elem-form input). */
 :is(.kc-el form, form.gs-form, form.fb-form) :is(input, textarea, select)[aria-invalid='true'] {
   border-color: #b42318 !important;
+}
+
+/*
+ * "Hide on Tablet" (elementor-hidden-tablet). With test-web's Mobile Landscape breakpoint on, Tablet is
+ * 881–1024px, so test-web hides these elements only there. The shared Elementor CSS (base-pre.css, built
+ * from kanerika.com) hides them at 768–1024px, so at 768–880px the CMS dropped content test-web shows, e.g.
+ * the photo beside the service tabs on /technology/databricks/ (the text card then stretched to 680px).
+ * At 768–880px an element hidden on tablet shows again unless it is also hidden on Mobile Landscape, but
+ * only on pages built with that breakpoint (.kc-bp-mx, set by ElementorContent when the page's own CSS has
+ * 880px rules). Pages that exist only on kanerika.com keep the 768–1024px range: there a desktop block
+ * hidden on tablet often has a phone twin, and both would show (e.g. /google-ads/agentic-ai-services/).
+ * Containers get their own display back (var(--display)); other elements get display:block. An inactive tab
+ * panel stays closed.
+ */
+@media (min-width: 768px) and (max-width: 880px) {
+  .kc-el.kc-bp-mx .elementor .elementor-hidden-tablet:not(.elementor-hidden-mobile_extra) {
+    display: block;
+  }
+  .kc-el.kc-bp-mx .elementor .e-con.elementor-hidden-tablet:not(.elementor-hidden-mobile_extra) {
+    display: var(--display);
+  }
+  .kc-el.kc-bp-mx .elementor .e-n-tabs-content > .e-con.elementor-hidden-tablet:not(.e-active) {
+    display: none;
+  }
 }

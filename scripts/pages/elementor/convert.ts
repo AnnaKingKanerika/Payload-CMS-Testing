@@ -290,6 +290,8 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
       }
       case 'icon-box':
       case 'image-box': {
+        // The icon's class when kanerika.com adds more than "elementor-icon" (its hover animation).
+        const iconClassOf = (iconEl: Element | null) => { const c = iconEl?.getAttribute('class')?.trim().replace(/\s+/g, ' '); return c && c !== 'elementor-icon' ? c : undefined }
         const p = type === 'icon-box' ? 'elementor-icon-box' : 'elementor-image-box'
         const titleEl = body.querySelector(`.${p}-title`)
         const titleLink = titleEl?.querySelector('a')
@@ -308,7 +310,7 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
           ...linkOf(titleLink ?? imgLink ?? body.querySelector(`.${p}-icon a`)),
           icon: type === 'icon-box' ? svgIn(iconWrap) || undefined : undefined,
           image: m?.id,
-          markup: { ...markup, imgClass: img?.getAttribute('class') ?? undefined, iconLinked: Boolean(body.querySelector(`.${p}-icon a`)), iconAria: body.querySelector(`.${p}-icon a`)?.getAttribute('aria-label')?.trim() || undefined },
+          markup: { ...markup, imgClass: img?.getAttribute('class') ?? undefined, iconLinked: Boolean(body.querySelector(`.${p}-icon a`)), iconAria: body.querySelector(`.${p}-icon a`)?.getAttribute('aria-label')?.trim() || undefined, iconClass: iconClassOf(body.querySelector(`.${p}-icon .elementor-icon`)) },
         })
       }
       case 'icon-list': {

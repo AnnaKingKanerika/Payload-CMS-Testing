@@ -2,7 +2,8 @@
  * Icon widgets imported before 997e26f lost kanerika.com's class on the icon (e.g.
  * "elementor-icon elementor-animation-bounce-in": its hover animation). This reads each page on
  * test-web (the look the audit follows; kanerika.com when test-web lacks the page) and sets
- * markup.aClass on the matching icon blocks of the page and of the Reuse Templates it shows.
+ * markup.aClass on the matching icon blocks, and markup.iconClass on the matching icon-box blocks (the
+ * box's icon, e.g. "elementor-icon elementor-animation-grow"), of the page and of the Reuse Templates it shows.
  * Nothing else changes.
  *
  *   npx tsx scripts/pages/backfill-icon-class.ts --pages=<file with one path per line> [--write]
@@ -24,15 +25,17 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (Kanerika CMS page migration)' }
 const payload = await getPayload({ config })
 console.log('database host:', new URL(process.env.DATABASE_URL || process.env.DATABASE_URI || 'x://none').hostname)
 
-/** data-id → icon class, for icon widgets whose icon has an animation class. */
+/** data-id → icon class, for icon and icon-box widgets whose icon has an animation class. */
 async function iconClasses(path: string) {
   for (const base of ['https://test-web.kanerika.com', 'https://kanerika.com']) {
     const res = await fetch(base + path, { headers: UA, redirect: 'follow' }).catch(() => null)
     if (!res || res.status !== 200 || new URL(res.url).pathname.replace(/\/?$/, '/') !== path) continue
     const html = await res.text()
     const out = new Map<string, string>()
-    for (const m of html.matchAll(/data-id="([0-9a-f]+)"[^>]*data-widget_type="icon\.default"[\s\S]*?class="(elementor-icon(?:\s[^"]*)?)"/g)) {
-      if (/elementor-animation-/.test(m[2])) out.set(m[1], m[2].trim())
+    // The first "elementor-icon …" class inside the widget, before the next element starts (an icon box
+    // without an icon must not pick up the next widget's icon).
+    for (const m of html.matchAll(/data-id="([0-9a-f]+)"[^>]*data-widget_type="icon(?:-box)?\.default"(?:(?!data-id=)[\s\S])*?class="(elementor-icon(?:\s[^"]*)?)"/g)) {
+      if (/elementor-animation-/.test(m[2])) out.set(m[1], m[2].trim().replace(/\s+/g, ' '))
     }
     return out
   }
@@ -42,10 +45,11 @@ function fill(x: unknown, want: Map<string, string>, changed: Set<string>) {
   if (Array.isArray(x)) return x.forEach((v) => fill(v, want, changed))
   if (!x || typeof x !== 'object') return
   const o = x as Json
-  if (o.widgetType === 'icon' && typeof o.elementId === 'string' && want.has(o.elementId)) {
+  if ((o.widgetType === 'icon' || o.widgetType === 'icon-box') && typeof o.elementId === 'string' && want.has(o.elementId)) {
     const mk = (o.markup && typeof o.markup === 'object' ? o.markup : {}) as Json
-    if (mk.aClass !== want.get(o.elementId)) {
-      o.markup = { ...mk, aClass: want.get(o.elementId) }
+    const key = o.widgetType === 'icon' ? 'aClass' : 'iconClass'
+    if (mk[key] !== want.get(o.elementId)) {
+      o.markup = { ...mk, [key]: want.get(o.elementId) }
       changed.add(o.elementId)
     }
   }

@@ -174,6 +174,12 @@ export async function ElementorContent({
   // prints in the footer, after base-post. A template rule therefore wins over an Additional CSS rule of the
   // same specificity (process-step cards' padding, the active step's single icon).
   const pageCss = css ?? ''
+  // Pages built on test-web, where Elementor's Mobile Landscape breakpoint (768–880px) is on, have
+  // responsive rules at max-width 880px in their own CSS; pages from kanerika.com, which lacks that
+  // breakpoint, have none. Only the first kind follows test-web's narrower "Hide on Tablet" range
+  // (styles.css, .kc-bp-mx): on kanerika.com pages a tablet-hidden block and its phone twin would both
+  // show at 768–880px.
+  const mobileExtra = /\(max-width:\s*880px\)/.test(pageCss)
   const templateCss = [...templates.values()].map((t) => t.css ?? '').join('\n')
 
   return (
@@ -216,7 +222,7 @@ export async function ElementorContent({
             <BookingCalendar height={part.height} />
           </div>
         ) : (
-          <div className={`kc-el ${bodyClasses ?? ''}`.trim()} key={`el-${i}`}>
+          <div className={`kc-el${mobileExtra ? ' kc-bp-mx' : ''} ${bodyClasses ?? ''}`.trim()} key={`el-${i}`}>
             <div className={`elementor elementor-${wpId}`} data-elementor-id={wpId} data-elementor-type="wp-page" dangerouslySetInnerHTML={{ __html: part.html }} />
           </div>
         ),
