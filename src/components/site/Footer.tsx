@@ -43,7 +43,14 @@ function Badges({ badges, side }: { badges: Badge[]; side: 'left' | 'right' }) {
       {list.map((b, i) => {
         const img = (
           // eslint-disable-next-line @next/next/no-img-element
-          <img alt={b.label} loading="lazy" src={mediaURL(b.image as never)!} />
+          <img
+            alt={b.label}
+            // Reserve the badge's space before it loads (CSS keeps it 58px tall, width auto).
+            height={(b.image as { height?: number | null } | null)?.height ?? undefined}
+            loading="lazy"
+            src={mediaURL(b.image as never)!}
+            width={(b.image as { width?: number | null } | null)?.width ?? undefined}
+          />
         )
         return (
           <li key={b.id ?? i}>

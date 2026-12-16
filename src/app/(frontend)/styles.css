@@ -823,8 +823,9 @@ h3 {
   .back-to-top {
     right: 16px;
     bottom: 16px;
-    width: 40px;
-    height: 40px;
+    /* 44px: the touch-target guideline (it was 40px on phones). */
+    width: 44px;
+    height: 44px;
   }
 }
 

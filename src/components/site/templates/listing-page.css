@@ -1052,7 +1052,8 @@
 
 .gs-form input::placeholder,
 .gs-form textarea::placeholder {
-  color: #bbb;
+  /* 4.5:1 on white (#bbb was 1.9:1, too faint to read). */
+  color: #767676;
   font-size: 14.4px;
   text-transform: capitalize;
   opacity: 1;
