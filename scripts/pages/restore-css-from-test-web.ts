@@ -123,7 +123,14 @@ const keyframes: ChildNode[] = []
 for (const sheet of sheets) {
   const tw = await get(`${TEST_WEB}/wp-content/uploads/elementor/css/${sheet}`)
   if (!tw) continue
-  const live = (await get(`${LIVE}/wp-content/uploads/elementor/css/${sheet}`)) ?? ''
+  // A timeout or server error must not read as an empty sheet: every test-web rule would then look
+  // missing and the whole sheet would be written again. Only a 404 (no such sheet) counts as empty.
+  const liveUrl = `${LIVE}/wp-content/uploads/elementor/css/${sheet}`
+  await new Promise((r) => setTimeout(r, 1500))
+  const liveRes = await fetch(liveUrl, { headers: UA }).catch((e: Error) => e)
+  if (liveRes instanceof Error || (!liveRes.ok && liveRes.status !== 404))
+    throw new Error(`kanerika.com did not answer for ${sheet} (${liveRes instanceof Error ? liveRes.message : liveRes.status}): run again; nothing was written`)
+  const live = liveRes.ok ? await liveRes.text() : ''
   const liveRules = rulesOf(live, sheet)
   const liveTexts = new Set(liveRules.map((r) => r.text))
   const liveKeys = new Set(liveRules.map((r) => r.key))
