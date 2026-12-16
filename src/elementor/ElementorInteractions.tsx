@@ -613,6 +613,21 @@ function carousel(w: HTMLElement) {
     : []
   const all = [...slides, ...copies]
   let jump: ReturnType<typeof setTimeout> | null = null
+  // In the copies: back to the matching original once the move under way ends (in ms).
+  const jumpBack = (ms: number) => {
+    const back = index - count
+    jump = setTimeout(() => {
+      index = back
+      place(index, 0)
+      jump = null
+      mark()
+    }, ms)
+  }
+  // Continuous tickers: the move under way, so a pause can stop the strip where it is and "play"
+  // finishes that move at the same speed. rest = ms of a stopped move still to go.
+  let moveStart = 0
+  let moveMs = 0
+  let rest: number | null = null
 
   // Pagination as the widget's setting: bullets, or "1 / 5" (fraction); classes as Swiper sets them.
   const dots = w.querySelector<HTMLElement>('.swiper-pagination')
@@ -648,9 +663,12 @@ function carousel(w: HTMLElement) {
     const offset = position * (all[0].getBoundingClientRect().width + gapOf())
     track!.style.transitionDuration = `${ms}ms`
     track!.style.transform = `translate3d(${-offset}px,0,0)`
+    moveStart = performance.now()
+    moveMs = ms
   }
   function go(i: number, animate = true) {
     const ms = animate ? (continuous ? speed * step : speed) : 0
+    rest = null
     if (jump) {
       // A move starting before the jump back was made: make it now (same picture), then move on.
       clearTimeout(jump)
@@ -671,16 +689,7 @@ function carousel(w: HTMLElement) {
       }
       index = i
       place(index, ms)
-      if (index >= count) {
-        // In the copies: back to the matching original once the move ends.
-        const back = index - count
-        jump = setTimeout(() => {
-          index = back
-          place(index, 0)
-          jump = null
-          mark()
-        }, ms)
-      }
+      if (index >= count) jumpBack(ms)
     } else {
       const last = max()
       index = i > last ? (loop ? 0 : last) : i < 0 ? (loop ? last : 0) : i
@@ -761,13 +770,46 @@ function carousel(w: HTMLElement) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
   let focused = false
   let userPaused = false
+  let started = false
   const start = () => {
     if (!autoplay || timer || max() === 0 || reduce.matches || focused || userPaused) return
-    timer = setInterval(next, continuous ? speed * step : num(s.autoplay_speed, 5000))
+    const every = continuous ? speed * step : num(s.autoplay_speed, 5000)
+    if (rest !== null) {
+      // A stopped ticker: finish the move from where it stopped, then go on as before.
+      const left = rest
+      rest = null
+      place(index, left)
+      if (looping() && index >= count) jumpBack(left)
+      timer = setTimeout(() => {
+        timer = setInterval(next, every)
+        next()
+      }, left)
+      return
+    }
+    timer = setInterval(next, every)
+    // A ticker stopped between two moves goes on at once (not after a whole step's pause).
+    if (continuous && started) next()
+  }
+  // A ticker stops where it is (not at the end of its current move, up to speed × step ms later).
+  const freeze = () => {
+    if (!continuous || rest !== null) return
+    const left = moveMs - (performance.now() - moveStart)
+    if (left <= 0) return
+    const x = new DOMMatrixReadOnly(getComputedStyle(track!).transform).m41
+    track!.style.transitionDuration = '0ms'
+    track!.style.transform = `translate3d(${x}px,0,0)`
+    if (jump) clearTimeout(jump)
+    jump = null
+    rest = left
   }
   const stop = () => {
-    if (timer) clearInterval(timer)
+    if (timer) {
+      // The first wait after a resume is a timeout, later ones an interval.
+      clearTimeout(timer)
+      clearInterval(timer)
+    }
     timer = null
+    freeze()
   }
   const onReduce = () => (reduce.matches ? stop() : start())
   reduce.addEventListener('change', onReduce)
@@ -791,10 +833,13 @@ function carousel(w: HTMLElement) {
     w.addEventListener('mouseleave', start)
   }
   let pauseButton: HTMLButtonElement | null = null
+  const showPaused = () => {
+    pauseButton?.setAttribute('aria-pressed', String(userPaused))
+    pauseButton?.setAttribute('aria-label', userPaused ? 'Play the scrolling logos' : 'Pause the scrolling logos')
+  }
   const setPaused = (paused: boolean) => {
     userPaused = paused
-    pauseButton?.setAttribute('aria-pressed', String(paused))
-    pauseButton?.setAttribute('aria-label', paused ? 'Play the scrolling logos' : 'Pause the scrolling logos')
+    showPaused()
     if (paused) stop()
     else {
       // An explicit "play" runs even while the button itself has keyboard focus.
@@ -813,10 +858,11 @@ function carousel(w: HTMLElement) {
     pauseButton.addEventListener('click', onPauseClick)
     w.classList.add('kc-ticker')
     w.appendChild(pauseButton)
-    setPaused(false)
+    showPaused()
   }
   layout()
   start()
+  started = true
   window.addEventListener('resize', layout)
   return () => {
     stop()
