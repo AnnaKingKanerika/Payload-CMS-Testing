@@ -977,3 +977,19 @@ html.kc-loading * {
 .kc-el .elementor-field-group .elementor-field-textual::placeholder {
   opacity: 0.7;
 }
+
+/*
+ * Process-step cards ("How Our … Works" on the service location pages). Their rules came from an Elementor
+ * template whose CSS WordPress prints in the footer, after the Additional CSS; here they were merged into the
+ * page's CSS, which comes first, so .p-24 and ".serv-process .swiper-slide img" won: 32px padding instead of
+ * 16px at tablet widths (cards 299px tall, test-web 205px) and the active step showed its blue icon under the
+ * white one. Same rules, one class stronger.
+ */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .kc-el .desktop-process-cards {
+    padding: 1rem;
+  }
+}
+.kc-el .desktop-process-active .elementor-image-box-img img {
+  height: 0 !important;
+}
