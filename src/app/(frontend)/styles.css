@@ -1006,3 +1006,18 @@ html.kc-loading * {
     display: none;
   }
 }
+
+/*
+ * Buttons on narrow phones: the imported CSS keeps button text on one line under 980px
+ * (.elementor-button-text{white-space:nowrap}), so a long label ("Schedule a Free Consultation", 318px)
+ * ran past a 272px column and was cut off at the screen edge at 320px. Under 480px a button may not be
+ * wider than its column and its text wraps instead. A button that already fits keeps its size.
+ */
+@media (max-width: 479px) {
+  .kc-el .elementor-button {
+    max-width: 100%;
+  }
+  .kc-el .elementor-button-text {
+    white-space: normal;
+  }
+}
