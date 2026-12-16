@@ -48,7 +48,8 @@ export function StackedCards({ block }: { block: StackedCardsBlock }) {
                   {c.shortText ? <p className="ks-agents__text ks-agents__text--short">{c.shortText}</p> : null}
                 </div>
                 <div className="ks-agents__panel">
-                  <Img className="ks-agents__img" media={c.image} />
+                  {/* Shown 420px wide (tablets 45% of the card, phones the card's width): phones get a resized copy. */}
+                  <Img className="ks-agents__img" media={c.image} sizes="(max-width: 767px) calc(100vw - 100px), (max-width: 1024px) calc(45vw - 80px), 420px" />
                 </div>
               </li>
             ))}

@@ -185,6 +185,85 @@
 .ks-car__dot[aria-current='true'] {
   background: #1664df;
 }
+/* Dots (6–8px): a 24px hit area around each one, the same look (as the Elementor carousels' dots). */
+.ks-car__dot {
+  position: relative;
+}
+.ks-car__dot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+/* Arrows on touch screens: an invisible hit area of at least 44×44px around each, same look. */
+@media (pointer: coarse) {
+  .ks-car__arrow::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+/*
+ * Pause / play button of autoplaying carousels (Carousel.tsx), the look of the logo strip's
+ * (.kc-ticker-pause): a small light circle, two bars or a triangle, a 44px hit area.
+ * Default place: over the bottom-right corner of the slides; sections move it beside their dots.
+ */
+.ks-car__pause {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(4, 38, 77, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  opacity: 0.75;
+}
+.ks-car__pause:hover,
+.ks-car__pause:focus-visible {
+  opacity: 1;
+}
+.ks-car__pause::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+/* Pause: two bars. Play (aria-pressed): a triangle. */
+.ks-car__pause::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-left: 3px solid #04264d;
+  border-right: 3px solid #04264d;
+  box-sizing: border-box;
+}
+.ks-car__pause[aria-pressed='true']::after {
+  width: 0;
+  height: 0;
+  margin-left: 1px;
+  border-left: 9px solid #04264d;
+  border-right: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
 
 /* YouTube poster with play button (media.tsx) */
 .ks-yt {
@@ -261,4 +340,14 @@
   .ks-wrap {
     padding: 0 20px;
   }
+}
+
+/* Section headings: lines of even length, no one-word last line (as the Elementor headings' h1–h3 rule). */
+.ks-agents__name,
+.ks-cases__title,
+.ks-hero__title,
+.ks-videos__title,
+.ks-cards__heading,
+.ks-testi__heading {
+  text-wrap: balance;
 }

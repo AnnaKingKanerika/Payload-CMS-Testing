@@ -32,6 +32,7 @@ export function VideoCarousel({ block }: { block: VideoCarouselBlock }) {
             <Carousel
               autoplay={block.autoplay}
               className="ks-videos__car"
+              dots
               label={block.heading}
               perView={{ desktop: 1, tablet: 1, mobile: 1 }}
               speed={200}

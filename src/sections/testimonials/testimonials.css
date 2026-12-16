@@ -361,3 +361,21 @@
     right: -20px;
   }
 }
+
+/* Pause / play buttons (Carousel.tsx): right end of the counter's line / the review controls row. */
+.ks-testi__car .ks-car__pause {
+  right: 0;
+  bottom: -6px;
+}
+.ks-testi__rcar .ks-car__pause {
+  right: 0;
+  bottom: 15px;
+}
+/* Phones: the review arrows take the row's ends, so the button sits on the card's top-right corner. */
+@media (max-width: 767px) {
+  .ks-testi__rcar .ks-car__pause {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+  }
+}

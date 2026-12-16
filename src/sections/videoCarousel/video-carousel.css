@@ -112,6 +112,18 @@
 .ks-videos__car .ks-car__arrow--next {
   right: calc(50% - 120px);
 }
+/* Dots between the arrows (as kanerika.com), the pause / play button at the right end of that line. */
+.ks-videos__car .ks-car__dots {
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  right: 0;
+  margin: 0;
+}
+.ks-videos__car .ks-car__pause {
+  right: 0;
+  bottom: -12px;
+}
 
 @media (max-width: 1080px) and (min-width: 768px) {
   .ks-videos {

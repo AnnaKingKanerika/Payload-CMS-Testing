@@ -47,23 +47,40 @@ export function Highlight({ text, highlight }: { text?: string | null; highlight
   )
 }
 
-/** An image from Media; decorative (alt="") unless the file has alt text. */
+/** srcset of a Media image: its resized copies (300 / 768 / 1536px) and the file itself. */
+export const srcSetOf = (media: MediaType): string | undefined => {
+  const all = [...Object.values(media.sizes ?? {}), { url: media.url, width: media.width }]
+  const seen = new Set<number>()
+  const list = all
+    .filter((x): x is { url: string; width: number } => Boolean(x?.url && x.width))
+    .sort((a, b) => a.width - b.width)
+    .filter((x) => !seen.has(x.width) && Boolean(seen.add(x.width)))
+  return list.length > 1 ? list.map((x) => `${x.url} ${x.width}w`).join(', ') : undefined
+}
+
+/**
+ * An image from Media; decorative (alt="") unless the file has alt text. With `sizes` (the shown
+ * width per screen size), the browser picks the smallest resized copy that fits (srcset).
+ */
 export function Img({
   media,
   className,
   size,
+  sizes,
   priority,
   alt,
 }: {
   media: MediaValue
   className?: string
   size?: 'thumbnail' | 'medium' | 'large'
+  sizes?: string
   priority?: boolean
   alt?: string
 }) {
   if (!media || typeof media !== 'object') return null
   const src = mediaURL(media, size)
   if (!src) return null
+  const srcSet = sizes ? srcSetOf(media) : undefined
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -73,7 +90,9 @@ export function Img({
       fetchPriority={priority ? 'high' : undefined}
       height={media.height ?? undefined}
       loading={priority ? 'eager' : 'lazy'}
+      sizes={srcSet ? sizes : undefined}
       src={src}
+      srcSet={srcSet}
       width={media.width ?? undefined}
     />
   )

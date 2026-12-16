@@ -149,6 +149,11 @@
   .ks-cases__car .ks-car__dots {
     margin-top: 16px;
   }
+  /* One column: the banner keeps its own shape (524 × 224) instead of a 224px-high crop of the full width. */
+  .ks-cases__media img {
+    height: auto;
+    aspect-ratio: 524 / 224;
+  }
 }
 @media (max-width: 1360px) {
   /* Not enough room outside the content for the arrows: tuck them in. */
@@ -231,4 +236,10 @@
 }
 .ks-cases {
   overflow-x: clip;
+}
+
+/* Pause / play button (Carousel.tsx, only with autoplay on): right end of the dots' row. */
+.ks-cases__car .ks-car__pause {
+  right: 0;
+  bottom: -10px;
 }

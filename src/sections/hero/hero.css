@@ -224,3 +224,15 @@
     width: calc(100% - 40px);
   }
 }
+
+/* Pause / play button (Carousel.tsx): on the dots' line, under the Next arrow (phones: 24px in). */
+.ks-hero__car .ks-car__pause {
+  right: 43px;
+  bottom: 105px;
+}
+@media (max-width: 767px) {
+  .ks-hero__car .ks-car__pause {
+    right: 24px;
+    bottom: 10px;
+  }
+}

@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
+import { useCarouselPaused } from './Carousel'
+
 /**
  * A muted, looping background video that plays only while on screen (e.g. the active hero slide);
  * off-screen it pauses. It downloads when shown, or in a carousel when it is the next slide. Shows
@@ -9,10 +11,14 @@ import React, { useEffect, useRef, useState } from 'react'
  *
  * `eager` (the first hero slide): the address and autoplay are in the server HTML, so the browser
  * downloads and starts the video while the page is still loading, without waiting for scripts.
+ * In a carousel, its pause button stops the video too.
  */
 export function AutoVideo({ src, poster, className, eager = false }: { src: string; poster?: string | null; className?: string; eager?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [load, setLoad] = useState(eager)
+  const paused = useCarouselPaused()
+  const pausedRef = useRef(paused)
+  const shown = useRef(false)
 
   useEffect(() => {
     const v = ref.current
@@ -22,9 +28,10 @@ export function AutoVideo({ src, poster, className, eager = false }: { src: stri
     if (eager && reduce) v.pause()
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting && e.intersectionRatio >= 0.5) {
+        shown.current = e.isIntersecting && e.intersectionRatio >= 0.5
+        if (shown.current) {
           setLoad(true)
-          if (!reduce) void v.play().catch(() => undefined)
+          if (!reduce && !pausedRef.current) void v.play().catch(() => undefined)
         } else v.pause()
       },
       { threshold: [0, 0.5] },
@@ -58,6 +65,15 @@ export function AutoVideo({ src, poster, className, eager = false }: { src: stri
       seen.disconnect()
     }
   }, [eager])
+
+  // The carousel's pause / play button.
+  useEffect(() => {
+    pausedRef.current = paused
+    const v = ref.current
+    if (!v) return
+    if (paused) v.pause()
+    else if (shown.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) void v.play().catch(() => undefined)
+  }, [paused])
 
   return (
     <video

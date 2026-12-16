@@ -363,3 +363,15 @@
 .ks-cards {
   overflow-x: clip;
 }
+
+/* Pause / play button (Carousel.tsx): right end of the dots' row, centred on the 6px dots.
+   Industries on wide screens have no dots: there it sits under the last card. */
+.ks-cards__car .ks-car__pause {
+  right: 0;
+  bottom: -10px;
+}
+@media (min-width: 1240px) {
+  .ks-cards--industry .ks-cards__car .ks-car__pause {
+    bottom: -40px;
+  }
+}

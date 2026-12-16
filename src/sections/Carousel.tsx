@@ -1,6 +1,6 @@
 'use client'
 
-import React, { Children, useCallback, useEffect, useRef, useState } from 'react'
+import React, { Children, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 export type PerView = { desktop?: number | null; tablet?: number | null; mobile?: number | null } | null | undefined
 
@@ -16,12 +16,20 @@ const Chevron = ({ dir, size }: { dir: 'prev' | 'next'; size: number }) => (
  */
 export const CAROUSEL_STOP = 'ks-carousel-stop'
 
+/** True while the visitor has paused the carousel (pause button): slides with their own motion, such as the hero videos, stop too. */
+const PausedContext = createContext(false)
+export const useCarouselPaused = () => useContext(PausedContext)
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /**
  * Carousel used by the page sections (replaces Elementor's Swiper carousels): native scrolling
  * with snap points, so it also works by swiping and without JavaScript. Cards per view and the
  * gap are set per screen size through CSS variables (sections.css, .ks-car).
  * Autoplay pauses on hover / focus, while off-screen, in a background tab, and for visitors who
- * prefer reduced motion; it stops for good on CAROUSEL_STOP (e.g. a video was opened).
+ * prefer reduced motion; it stops on CAROUSEL_STOP (e.g. a video was opened). With autoplay on, a
+ * pause / play button (as the logo strip's, WCAG 2.2.2) stops the slides and any motion inside them.
+ * Slides out of view are inert, so Tab and screen readers skip them (as the Elementor carousels).
  */
 export function Carousel({
   children,
@@ -63,8 +71,18 @@ export function Carousel({
   const root = useRef<HTMLDivElement>(null)
   const [state, setState] = useState({ index: 0, pages: 1, start: true, end: false })
   const hold = useRef(false)
-  // Set for good when something inside asks the carousel to stop (CAROUSEL_STOP, e.g. a video opened).
-  const stopped = useRef(false)
+  // Paused by the visitor (pause button), by CAROUSEL_STOP (e.g. a video opened) or by an arrow / dot
+  // click with stopOnInteraction. The play button starts the autoplay again.
+  const [paused, setPausedState] = useState(false)
+  const pausedRef = useRef(false)
+  const setPaused = useCallback((p: boolean) => {
+    pausedRef.current = p
+    setPausedState(p)
+  }, [])
+  // The pause button shows only once scripts run, with autoplay on and motion allowed.
+  const [canPause, setCanPause] = useState(false)
+  // The "3 / 11" counter is read out only after an arrow click, not on every autoplay step.
+  const [announce, setAnnounce] = useState(!autoplay)
 
   const step = useCallback(() => {
     const t = track.current
@@ -79,6 +97,14 @@ export function Carousel({
     const s = step() || 1
     const max = t.scrollWidth - t.clientWidth
     const visible = Math.max(1, Math.round((t.clientWidth + (parseFloat(getComputedStyle(t).columnGap) || 0)) / s))
+    // Slides out of view leave the Tab order and the screen-reader reading.
+    const box = t.getBoundingClientRect()
+    if (box.width > 0)
+      for (const el of Array.from(t.children) as HTMLElement[]) {
+        const r = el.getBoundingClientRect()
+        const shown = Math.min(r.right, box.right) - Math.max(r.left, box.left)
+        el.inert = shown < Math.min(r.width, box.width) / 2
+      }
     setState({
       index: Math.round(t.scrollLeft / s),
       pages: Math.max(1, slides.length - visible + 1),
@@ -92,7 +118,7 @@ export function Carousel({
     (left: number) => {
       const t = track.current
       if (!t) return
-      if (!speed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!speed || reducedMotion()) {
         t.scrollTo({ left, behavior: speed ? 'auto' : 'smooth' })
         return
       }
@@ -125,9 +151,10 @@ export function Carousel({
   )
 
   const goTo = (i: number) => scrollTo(i * step())
-  /** A visitor used the arrows / dots: with stopOnInteraction the autoplay stops for good. */
+  /** A visitor used the arrows / dots: with stopOnInteraction the autoplay stops. */
   const interacted = () => {
-    if (stopOnInteraction) stopped.current = true
+    setAnnounce(true)
+    if (stopOnInteraction && autoplay) setPaused(true)
   }
 
   useEffect(() => {
@@ -141,26 +168,28 @@ export function Carousel({
     }
   }, [update])
 
-  // Autoplay: only while on screen, not hovered / focused, tab visible, motion allowed.
+  // Autoplay: only while on screen, not hovered / focused / paused, tab visible, motion allowed.
   useEffect(() => {
-    if (!autoplay || slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = root.current
+    const stop = () => setPaused(true)
+    el?.addEventListener(CAROUSEL_STOP, stop)
+    if (!autoplay || slides.length < 2 || reducedMotion()) return () => el?.removeEventListener(CAROUSEL_STOP, stop)
+    setCanPause(true)
     let onScreen = false
     const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting), { threshold: 0.3 })
-    const el = root.current
-    const stop = () => (stopped.current = true)
-    if (el) {
-      io.observe(el)
-      el.addEventListener(CAROUSEL_STOP, stop)
-    }
+    if (el) io.observe(el)
     const timer = window.setInterval(() => {
-      if (onScreen && !hold.current && !stopped.current && !document.hidden) go(1)
+      if (onScreen && !hold.current && !pausedRef.current && !document.hidden) {
+        setAnnounce(false)
+        go(1)
+      }
     }, autoplay * 1000)
     return () => {
       io.disconnect()
       el?.removeEventListener(CAROUSEL_STOP, stop)
       window.clearInterval(timer)
     }
-  }, [autoplay, go, slides.length])
+  }, [autoplay, go, setPaused, slides.length])
 
   const pv = {
     '--pv-d': perView?.desktop || 1,
@@ -185,11 +214,13 @@ export function Carousel({
       style={pv}
     >
       <div className="ks-car__track" ref={track}>
-        {slides.map((slide, i) => (
-          <div aria-label={`${i + 1} of ${slides.length}`} aria-roledescription="slide" className="ks-car__slide" key={i} role="group">
-            {slide}
-          </div>
-        ))}
+        <PausedContext.Provider value={paused}>
+          {slides.map((slide, i) => (
+            <div aria-label={`${i + 1} of ${slides.length}`} aria-roledescription="slide" className="ks-car__slide" key={i} role="group">
+              {slide}
+            </div>
+          ))}
+        </PausedContext.Provider>
       </div>
       {arrows && slides.length > 1 ? (
         <>
@@ -200,7 +231,7 @@ export function Carousel({
             <Chevron dir="next" size={arrowSize} />
           </button>
           {fraction ? (
-            <p aria-live="polite" className="ks-car__fraction">
+            <p aria-live={announce ? 'polite' : 'off'} className="ks-car__fraction">
               <span>{Math.min(state.index + 1, slides.length)}</span> / <span>{slides.length}</span>
             </p>
           ) : null}
@@ -219,6 +250,19 @@ export function Carousel({
             />
           ))}
         </div>
+      ) : null}
+      {canPause ? (
+        <button
+          aria-label={paused ? 'Play carousel' : 'Pause carousel'}
+          aria-pressed={paused}
+          className="ks-car__pause"
+          onClick={() => {
+            // An explicit "play" runs even while the button itself has focus or the mouse.
+            if (paused) hold.current = false
+            setPaused(!paused)
+          }}
+          type="button"
+        />
       ) : null}
     </div>
   )
