@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useId, useState } from 'react'
 
 import { BUSINESS_EMAIL_MESSAGE, isFreeMail, PHONE_PATTERN } from '@/lib/forms/businessEmail'
 import { FORM_TOPIC_TOKEN, hasFormTopicToken } from '@/lib/forms/formTopic'
@@ -69,6 +69,9 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState<PageInfo | null>(null)
+  // The email field the business-email check refused: marked invalid and pointed at the message.
+  const [badField, setBadField] = useState<string | null>(null)
+  const errorId = `${useId()}-error`
   const withRecaptcha = recaptcha && !preview
 
   useEffect(() => {
@@ -80,7 +83,10 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
     e.preventDefault()
     // Work emails only, as on every form (the server checks too: src/lib/forms/businessEmail.ts).
     const filled = new FormData(e.currentTarget)
-    if (fields.some((f) => f.name && (f.blockType === 'email' || /mail/i.test(f.name)) && isFreeMail(String(filled.get(f.name) ?? '')))) {
+    const freeMail = fields.find((f) => f.name && (f.blockType === 'email' || /mail/i.test(f.name)) && isFreeMail(String(filled.get(f.name) ?? '')))
+    setBadField(freeMail?.name ?? null)
+    if (freeMail) {
+      ;(e.currentTarget.elements.namedItem(freeMail.name!) as HTMLElement | null)?.focus()
       setError(BUSINESS_EMAIL_MESSAGE)
       setState('error')
       return
@@ -132,11 +138,16 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
     <form className="fb-form" onSubmit={onSubmit}>
       <div className="fb-form__fields">
         {fields.map((f, i) => (
-          <Field field={f} key={(f.name ?? f.blockType) + i + (page ? ':p' : '')} page={page} />
+          <Field
+            errorId={error && badField === f.name ? errorId : undefined}
+            field={f}
+            key={(f.name ?? f.blockType) + i + (page ? ':p' : '')}
+            page={page}
+          />
         ))}
       </div>
       {error ? (
-        <p className="fb-form__error" role="alert">
+        <p className="fb-form__error" id={errorId} role="alert">
           {error}
         </p>
       ) : null}
@@ -147,7 +158,7 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
   )
 }
 
-function Field({ field: f, page }: { field: BuilderField; page: PageInfo | null }) {
+function Field({ field: f, page, errorId }: { field: BuilderField; page: PageInfo | null; errorId?: string }) {
   const style = { '--fb-w': `${f.width || 100}%` } as React.CSSProperties
   if (f.blockType === 'message') return <div className="fb-form__message">{f.html}</div>
   // Honeypot (spam trap): off screen and skipped by keyboard and screen readers, so people leave it
@@ -161,7 +172,12 @@ function Field({ field: f, page }: { field: BuilderField; page: PageInfo | null 
     )
   const id = `fb-${f.name}`
   const label = f.label || f.name
-  const common = { id, name: f.name, required: Boolean(f.required) }
+  const common = {
+    id,
+    name: f.name,
+    required: Boolean(f.required),
+    ...(errorId ? { 'aria-invalid': true as const, 'aria-describedby': errorId } : {}),
+  }
   const raw = f.defaultValue == null ? undefined : String(f.defaultValue)
   // {{page_title}} is filled in once the page is known (after the first render in the browser).
   const def = raw && /\{\{\s*(page_title|page_url|form_topic)\s*\}\}/.test(raw) ? (page ? fillTokens(raw, page) : '') : raw

@@ -760,8 +760,9 @@ function carousel(w: HTMLElement) {
   // is inside the carousel (as hover pauses it for the mouse).
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
   let focused = false
+  let userPaused = false
   const start = () => {
-    if (!autoplay || timer || max() === 0 || reduce.matches || focused) return
+    if (!autoplay || timer || max() === 0 || reduce.matches || focused || userPaused) return
     timer = setInterval(next, continuous ? speed * step : num(s.autoplay_speed, 5000))
   }
   const stop = () => {
@@ -782,9 +783,37 @@ function carousel(w: HTMLElement) {
   }
   w.addEventListener('focusin', onFocusIn)
   w.addEventListener('focusout', onFocusOut)
-  if (s.pause_on_hover === 'yes') {
+  // Continuous tickers (logo strips) have no arrows or dots, so they always pause under the mouse, and
+  // get a small pause / play button: moving content that runs longer than 5 s needs a way to stop it
+  // for keyboard and touch visitors too (WCAG 2.2.2).
+  if (s.pause_on_hover === 'yes' || continuous) {
     w.addEventListener('mouseenter', stop)
     w.addEventListener('mouseleave', start)
+  }
+  let pauseButton: HTMLButtonElement | null = null
+  const setPaused = (paused: boolean) => {
+    userPaused = paused
+    pauseButton?.setAttribute('aria-pressed', String(paused))
+    pauseButton?.setAttribute('aria-label', paused ? 'Play the scrolling logos' : 'Pause the scrolling logos')
+    if (paused) stop()
+    else {
+      // An explicit "play" runs even while the button itself has keyboard focus.
+      focused = false
+      start()
+    }
+  }
+  const onPauseClick = (e: Event) => {
+    e.stopPropagation()
+    setPaused(!userPaused)
+  }
+  if (continuous && max() > 0) {
+    pauseButton = document.createElement('button')
+    pauseButton.type = 'button'
+    pauseButton.className = 'kc-ticker-pause'
+    pauseButton.addEventListener('click', onPauseClick)
+    w.classList.add('kc-ticker')
+    w.appendChild(pauseButton)
+    setPaused(false)
   }
   layout()
   start()
@@ -804,6 +833,9 @@ function carousel(w: HTMLElement) {
     w.removeEventListener('focusout', onFocusOut)
     w.removeEventListener('mouseenter', stop)
     w.removeEventListener('mouseleave', start)
+    pauseButton?.removeEventListener('click', onPauseClick)
+    pauseButton?.remove()
+    w.classList.remove('kc-ticker')
   }
 }
 

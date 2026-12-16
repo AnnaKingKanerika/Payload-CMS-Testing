@@ -6,6 +6,7 @@ import { AdditionalCss } from '@/components/site/AdditionalCss'
 import { BackToTop } from '@/components/site/BackToTop'
 import { CustomCodeHost } from '@/components/site/customCode/CustomCodeHost'
 import { Footer } from '@/components/site/Footer'
+import { FormErrors } from '@/components/site/FormErrors'
 import { Header } from '@/components/site/Header'
 import { NavigationProgress } from '@/components/site/NavigationProgress'
 import { PopupHost } from '@/components/site/popups/PopupHost'
@@ -76,6 +77,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <BackToTop />
+        {/* Site forms: the browser's "required / wrong format" messages shown under each field. */}
+        <FormErrors />
         {/* Tools → Payload SEO → Schema: Organization / WebSite and the site-wide schema code. */}
         <SiteSchema />
         {/* Reuse Templates → Popups: only their open rules; the window loads when one opens. */}

@@ -1020,4 +1020,97 @@ html.kc-loading * {
   .kc-el .elementor-button-text {
     white-space: normal;
   }
+ * Pause / play button of the continuously scrolling logo strips (added by ElementorInteractions'
+ * carousel). Small and quiet in the strip's bottom-right corner; a 44px hit area around a 26px circle.
+ * :where() weighs nothing, so a widget that is already positioned keeps its own position.
+ */
+:where(.kc-el .kc-ticker) {
+  position: relative;
+}
+.kc-el .kc-ticker-pause {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(4, 38, 77, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  opacity: 0.75;
+}
+/* The theme's button hover/focus colours (dark fill) would hide the icon: keep the light circle. */
+.kc-el .kc-ticker .kc-ticker-pause:is(:hover, :focus, :active) {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(4, 38, 77, 0.25);
+  color: #04264d;
+  box-shadow: none;
+}
+.kc-el .kc-ticker-pause:hover,
+.kc-el .kc-ticker-pause:focus-visible {
+  opacity: 1;
+}
+.kc-el .kc-ticker-pause::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+/* Pause: two bars. Play (aria-pressed): a triangle. */
+.kc-el .kc-ticker-pause::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-left: 3px solid #04264d;
+  border-right: 3px solid #04264d;
+  box-sizing: border-box;
+}
+.kc-el .kc-ticker-pause[aria-pressed='true']::after {
+  width: 0;
+  height: 0;
+  margin-left: 1px;
+  border-left: 9px solid #04264d;
+  border-right: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+
+/*
+ * Touch size (at least 44×44px) of the "Leave a message / Book a Consultation" switch and of carousel
+ * arrows (they measured 33–36px and 50×34px tall). An invisible hit area around each, centred on it: the
+ * buttons keep their look and size, so nothing on the page moves. Both are already positioned
+ * (the tabs relative, the arrows absolute) and have no ::after of their own.
+ */
+.kc-el .e-n-tabs-heading .e-n-tab-title::after,
+.kc-el .elementor-swiper-button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Inline form errors (FormErrors): the message under a field the browser found invalid. */
+.kc-field-error {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* Heavier than the page forms' own !important border colours (e.g. .contact-section .elem-form input). */
+:is(.kc-el form, form.gs-form, form.fb-form) :is(input, textarea, select)[aria-invalid='true'] {
+  border-color: #b42318 !important;
 }
