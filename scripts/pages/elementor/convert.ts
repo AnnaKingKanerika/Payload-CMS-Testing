@@ -276,13 +276,16 @@ async function convertWidget(node: ElNode, el: Element, ctx: ConvertContext): Pr
         const icon = body.querySelector('.elementor-button-icon')
         const text = body.querySelector('.elementor-button-text')
         const iconAfter = Boolean(icon && text && text.compareDocumentPosition(icon) & 4)
+        // Some buttons (/partners/ "Learn About Our … Partnership") have an EMPTY icon span that the
+        // page's CSS draws the arrow on: no SVG to keep, so the span itself is remembered.
+        const emptyIcon = Boolean(icon && !icon.querySelector('svg, i, img') && !icon.textContent?.trim())
         return block('elWidget', {
           widgetType: 'button',
           ...base,
           title: flat(text?.innerHTML),
           ...(a?.getAttribute('href') ? linkOf(a) : {}),
           icon: icon ? svgIn(icon) : undefined,
-          markup: { ...markup, aClass: a?.getAttribute('class') ?? undefined, iconAfter, aria: a?.getAttribute('aria-label')?.trim() || undefined },
+          markup: { ...markup, aClass: a?.getAttribute('class') ?? undefined, iconAfter, aria: a?.getAttribute('aria-label')?.trim() || undefined, emptyIcon: emptyIcon || undefined },
         })
       }
       case 'icon-box':

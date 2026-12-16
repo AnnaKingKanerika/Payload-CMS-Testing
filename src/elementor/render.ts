@@ -52,6 +52,8 @@ type Markup = Record<string, unknown> & {
   imgClass?: string
   /** Icon after the text (buttons). */
   iconAfter?: boolean
+  /** Button with an empty icon span (the page's CSS draws its arrow): the span is written. */
+  emptyIcon?: boolean
   /** Icon box / image box: the icon or image is a link too. */
   iconLinked?: boolean
   /** Icon list laid out inline. */
@@ -402,7 +404,8 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         return caption ? `<figure class="wp-caption">${body}${caption}</figure>` : body
       }
       case 'button': {
-        const icon = w.icon ? `<span class="elementor-button-icon">${w.icon}</span>` : ''
+        // An empty icon span (markup.emptyIcon) is kept: the page's CSS draws an arrow on it.
+        const icon = w.icon ? `<span class="elementor-button-icon">${w.icon}</span>` : mk.emptyIcon ? '<span class="elementor-button-icon"></span>' : ''
         const text = `<span class="elementor-button-text">${textHtml(w.title)}</span>`
         const content = `<span class="elementor-button-content-wrapper">${mk.iconAfter ? text + icon : icon + text}</span>`
         const aClass = esc(mk.aClass ?? 'elementor-button elementor-button-link elementor-size-sm')
