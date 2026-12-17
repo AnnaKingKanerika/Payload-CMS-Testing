@@ -1369,3 +1369,27 @@ html.kc-loading * {
 :where(.kc-el) .elementor-widget .elementor-icon-list-item .elementor-icon-list-text a {
   display: inline;
 }
+
+/*
+ * Post grids (.resource-post-grid, e.g. "Blogs & News" on /partners/): WordPress zooms the card picture on
+ * hover with scale(1.1) translate(-50%, -50%), written for a picture centred with position:absolute. Here the
+ * picture is in normal flow, so the translate threw it to the card's top-left corner. Zoom only.
+ */
+.kc-el .resource-post-grid .elementor-grid-item:hover .elementor-post__thumbnail img {
+  transform: scale(1.1) !important;
+}
+
+/*
+ * Case-study cards (loop template 112615, "Read full case study"): each card was as tall as its own text,
+ * so cards in a row differed in height and their links sat at different heights. Every card now fills its
+ * grid cell and the link sits at the bottom, lined up across the row.
+ */
+.kc-el .elementor-112615 > .elementor-element-a4a47b6 {
+  height: 100%;
+}
+.kc-el .elementor-112615 .elementor-element-a4a47b6 > .elementor-element-047073a {
+  flex-grow: 1;
+}
+.kc-el .elementor-112615 .elementor-element-047073a > .elementor-element.elementor-element-43edac8 {
+  margin-top: auto;
+}

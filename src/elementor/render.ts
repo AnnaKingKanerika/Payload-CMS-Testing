@@ -385,7 +385,27 @@ export function renderElementor(content: Content, lookups: Lookups): string {
     const href = tag === 'a' && f.link ? ` href="${esc(f.link)}"` : ''
     const settings = f.dataSettings ? ` data-settings="${esc(f.dataSettings)}"` : ''
     const inner = nested(f.content)
-    return `<${tag}${htmlIdAttr(f.htmlId)}${href} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, f.classes))}" data-id="${esc(id)}" data-element_type="container" data-e-type="container"${settings}>${f.boxed ? `<div class="e-con-inner">${inner}</div>` : inner}</${tag}>`
+    return `<${tag}${htmlIdAttr(f.htmlId)}${href} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, f.classes))}" data-id="${esc(id)}" data-element_type="container" data-e-type="container"${settings}>${backgroundVideo(f.dataSettings)}${f.boxed ? `<div class="e-con-inner">${inner}</div>` : inner}</${tag}>`
+  }
+
+  /**
+   * A container whose background is a self-hosted video (Background type "Video"): WordPress prints the
+   * video box first in the container and Elementor's script gives the video its file. Here the file is
+   * in the markup, filling the box (object-fit: cover from the shared CSS). Without "Play on mobile" it
+   * stays hidden on phones, as Elementor does. YouTube/Vimeo links are not played (none on the site).
+   */
+  function backgroundVideo(dataSettings?: string | null): string {
+    if (!dataSettings || !dataSettings.includes('background_video_link')) return ''
+    let s: { background_background?: string; background_video_link?: string; background_play_on_mobile?: string }
+    try {
+      s = JSON.parse(dataSettings)
+    } catch {
+      return ''
+    }
+    const src = s.background_background === 'video' ? (s.background_video_link ?? '').trim() : ''
+    if (!src || /youtube\.com|youtu\.be|vimeo\.com/i.test(src)) return ''
+    const mobile = s.background_play_on_mobile === 'yes' ? '' : ' elementor-hidden-mobile'
+    return `<div class="elementor-background-video-container${mobile}" aria-hidden="true"><video class="elementor-background-video-hosted" role="presentation" src="${esc(src)}" autoplay muted playsinline loop preload="metadata" style="width:100%;height:100%"></video></div>`
   }
 
   function widget(w: Widget, m: MediaLookup): string {

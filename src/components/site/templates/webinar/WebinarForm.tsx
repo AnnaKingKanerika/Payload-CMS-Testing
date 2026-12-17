@@ -158,8 +158,9 @@ export function WebinarForm(props: Props) {
           <option value="">{label}</option>
           {options.map((o) => (
             <option key={o} value={o}>
-              {/* "Dec 17, 2026" fits the half-width select; the entry keeps "December 17, 2026". */}
-              {name === 'date' ? o.replace(/^([A-Z][a-z]{2})[a-z]+/, '$1') : o}
+              {/* "Dec 17, 2026" fits the half-width select; the entry keeps "December 17, 2026".
+                  Times read "11:00 AM (EST)"; the entry keeps the WordPress value "11:00AM (EST)". */}
+              {name === 'date' ? o.replace(/^([A-Z][a-z]{2})[a-z]+/, '$1') : o.replace(/(\d)(AM|PM)\b/, '$1 $2')}
             </option>
           ))}
         </select>

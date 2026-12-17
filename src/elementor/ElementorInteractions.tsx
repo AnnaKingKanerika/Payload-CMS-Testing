@@ -584,9 +584,12 @@ function carousel(w: HTMLElement) {
   // ROI Calculator's industries), at 767 px the tablet one.
   // kanerika.com also has the Tablet Landscape (≤1199) and Laptop (≤1365) breakpoints: a count set
   // for them applies there, and each falls back to the next wider device's count.
+  // Elementor's own default when the count was never changed (so not saved): 1 testimonial per view
+  // (Testimonial Carousel), 3 slides for the other carousels.
+  const defaultCount = w.classList.contains('elementor-widget-testimonial-carousel') ? 1 : 3
   const perView = () => {
     const width = window.innerWidth
-    const desktop = num(s.slides_to_show ?? s.slides_per_view, 3)
+    const desktop = num(s.slides_to_show ?? s.slides_per_view, defaultCount)
     const laptop = num(s.slides_to_show_laptop ?? s.slides_per_view_laptop, desktop)
     const tabletExtra = num(s.slides_to_show_tablet_extra ?? s.slides_per_view_tablet_extra, laptop)
     if (width < 767) return num(s.slides_to_show_mobile ?? s.slides_per_view_mobile, 1)
@@ -611,7 +614,10 @@ function carousel(w: HTMLElement) {
   }
   const step = num(s.slides_to_scroll, 1)
   const speed = num(s.speed, 500)
-  const loop = s.infinite === 'yes' || s.loop === 'yes'
+  // "Infinite loop" (Loop on the Testimonial Carousel) is on by default in Elementor, and a default is not
+  // saved: a carousel without the setting loops, as on kanerika.com. Without this an autoplaying carousel
+  // ran to its last slides and stopped there (Financial Forecasting agent: cards 4-6 frozen).
+  const loop = (s.infinite ?? s.loop ?? 'yes') === 'yes'
   const autoplay = s.autoplay === 'yes'
   const continuous = autoplay && Number(s.autoplay_speed) === 0
   let index = 0
