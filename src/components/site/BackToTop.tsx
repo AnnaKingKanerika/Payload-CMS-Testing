@@ -6,7 +6,7 @@ import { captureTracking } from './tracking'
 
 /**
  * "Back to top" button on every page (frontend layout): appears after scrolling down a screen,
- * bottom right; scrolls smoothly to the top (instantly with reduced motion).
+ * bottom left; scrolls smoothly to the top (instantly with reduced motion).
  */
 export function BackToTop() {
   const [shown, setShown] = useState(false)

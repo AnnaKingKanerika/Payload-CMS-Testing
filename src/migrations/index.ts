@@ -33,6 +33,8 @@ import * as migration_20261214_123146_remove_popups from './20261214_123146_remo
 import * as migration_20261214_202415_popups_booking from './20261214_202415_popups_booking';
 import * as migration_20261215_093803_webinar_more_dates from './20261215_093803_webinar_more_dates';
 import * as migration_20261217_090514_admin_history_trash_folders_redirects_status from './20261217_090514_admin_history_trash_folders_redirects_status';
+import * as migration_20261217_113734_popup_triggers_rules from './20261217_113734_popup_triggers_rules';
+import * as migration_20261217_114003_popup_drop_delay from './20261217_114003_popup_drop_delay';
 
 export const migrations = [
   {
@@ -208,6 +210,16 @@ export const migrations = [
   {
     up: migration_20261217_090514_admin_history_trash_folders_redirects_status.up,
     down: migration_20261217_090514_admin_history_trash_folders_redirects_status.down,
-    name: '20261217_090514_admin_history_trash_folders_redirects_status'
+    name: '20261217_090514_admin_history_trash_folders_redirects_status',
+  },
+  {
+    up: migration_20261217_113734_popup_triggers_rules.up,
+    down: migration_20261217_113734_popup_triggers_rules.down,
+    name: '20261217_113734_popup_triggers_rules',
+  },
+  {
+    up: migration_20261217_114003_popup_drop_delay.up,
+    down: migration_20261217_114003_popup_drop_delay.down,
+    name: '20261217_114003_popup_drop_delay'
   },
 ];

@@ -3,7 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 
-export type BookingCalendarProps = { height?: number | null }
+export type BookingCalendarProps = {
+  height?: number | null
+  /** Load at once, also while hidden (the popup loads it behind its "Book a meeting" button). */
+  eager?: boolean
+}
 
 /**
  * "Booking Calendar" (WordPress shortcode [dynamic_calendly_widget]): the Microsoft Bookings
@@ -11,7 +15,7 @@ export type BookingCalendarProps = { height?: number | null }
  * A skeleton shows at once; the calendar loads when the block comes near the screen; a note on
  * job enquiries sits on top of it (it can be closed). One component for every page and post.
  */
-export function BookingCalendar({ height }: BookingCalendarProps) {
+export function BookingCalendar({ height, eager }: BookingCalendarProps) {
   const h = Math.max(320, Number(height) || 700)
   const ref = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'waiting' | 'error' | { url: string }>('waiting')
@@ -29,10 +33,11 @@ export function BookingCalendar({ height }: BookingCalendarProps) {
         .then((d: { success?: boolean; data?: { booking_url?: string } }) => setState(d.success && d.data?.booking_url ? { url: d.data.booking_url } : 'error'))
         .catch(() => setState('error'))
     }
+    if (eager) return load()
     const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && (load(), io.disconnect()), { rootMargin: '100px' })
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [eager])
 
   return (
     <div className="kb-booking" ref={ref}>
@@ -72,7 +77,7 @@ export function BookingCalendar({ height }: BookingCalendarProps) {
               </button>
             </div>
           ) : null}
-          <iframe height="100%" loading="lazy" src={state.url} title="Select a Date & Time" width="100%" />
+          <iframe height="100%" loading={eager ? 'eager' : 'lazy'} src={state.url} title="Select a Date & Time" width="100%" />
         </div>
       )}
     </div>

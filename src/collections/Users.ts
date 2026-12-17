@@ -29,6 +29,14 @@ const recordLogin: CollectionAfterLoginHook = async ({ req, user }) => {
   return user
 }
 
+/** The CMS roles (also offered by Popups → Advanced rules → Hide for logged in users). */
+export const USER_ROLES = [
+  { label: 'Administrator', value: 'administrator' },
+  { label: 'Editor', value: 'editor' },
+  { label: 'Author', value: 'author' },
+  { label: 'SEO Team', value: 'seo-team' },
+]
+
 /** WordPress users. Roles: administrator, editor, author, seo-team. ACF: Team Name, Author Details. */
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -92,12 +100,7 @@ export const Users: CollectionConfig = {
       name: 'role',
       type: 'select',
       defaultValue: 'author',
-      options: [
-        { label: 'Administrator', value: 'administrator' },
-        { label: 'Editor', value: 'editor' },
-        { label: 'Author', value: 'author' },
-        { label: 'SEO Team', value: 'seo-team' },
-      ],
+      options: USER_ROLES,
       access: { create: isAdminField, update: isAdminField },
       admin: { position: 'sidebar' },
     },

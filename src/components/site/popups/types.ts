@@ -2,16 +2,40 @@
 
 export type PopupImage = { url: string; alt: string; width: number | null; height: number | null }
 
-/** What every page carries: when each active popup opens. */
+/** What every page carries: when each active popup opens (only the settings that are on). */
 export type PopupRule = {
   slug: string
-  /** Seconds before it opens by itself; null = only from links / clicks. */
-  delay: number | null
   frequency: 'session' | 'day' | 'always'
-  /** Extra elements whose clicks open it (CSS selector). */
+  /** Extra elements whose clicks open it (CSS selector), whatever the rules. */
   selector: string | null
-  /** Addresses it never opens by itself on. */
+  /** Addresses it opens by itself on (empty: all) and never on. */
+  include: string[]
   exclude: string[]
+  /** Popups → Triggers: any one opens it. */
+  triggers: {
+    load?: number
+    scrollDown?: number
+    scrollUp?: true
+    scrollTo?: string
+    clicks?: number
+    inactivity?: number
+    exit?: true
+    adblock?: true
+  }
+  /** Popups → Advanced rules: all must be met. */
+  rules: {
+    views?: number
+    sessions?: number
+    upTo?: number
+    fromUrl?: string[]
+    arrivingFrom?: string[]
+    /** Hide for logged-in users: every role, or these roles. */
+    hideLoggedIn?: 'all' | string[]
+    devices?: string[]
+    browsers?: string[]
+    start?: string
+    end?: string
+  }
 }
 
 /** One slide, in the order they show. */

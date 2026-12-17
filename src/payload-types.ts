@@ -2846,16 +2846,129 @@ export interface Popup {
      */
     subheading?: string | null;
   };
-  /**
-   * Empty: only from links / clicks.
-   */
-  delay?: number | null;
+  on_load?: {
+    /**
+     * After the page has been open for the set time.
+     */
+    on?: boolean | null;
+    delay?: number | null;
+  };
+  on_scroll?: {
+    /**
+     * When the visitor scrolls down past the set part of the page, or scrolls back up.
+     */
+    on?: boolean | null;
+    direction?: ('down' | 'up') | null;
+    percent?: number | null;
+  };
+  on_scroll_to?: {
+    /**
+     * When this element comes into view.
+     */
+    on?: boolean | null;
+    selector?: string | null;
+  };
+  on_click?: {
+    /**
+     * After this many clicks anywhere on the page.
+     */
+    on?: boolean | null;
+    clicks?: number | null;
+  };
+  on_inactivity?: {
+    /**
+     * When the visitor has not moved, scrolled, clicked or typed for this long.
+     */
+    on?: boolean | null;
+    seconds?: number | null;
+  };
+  on_exit?: {
+    /**
+     * When the pointer leaves the top of the window, toward the tabs or address bar (desktops; phones have no pointer).
+     */
+    on?: boolean | null;
+  };
+  on_adblock?: {
+    /**
+     * When the visitor’s browser blocks ads.
+     */
+    on?: boolean | null;
+  };
   frequency?: ('session' | 'day' | 'always') | null;
+  /**
+   * Always, whatever the rules.
+   */
   selector?: string | null;
+  /**
+   * Empty: every page. One address per line. /careers/ = that page; /services/* = every page under it.
+   */
+  include?: string | null;
   /**
    * One address per line. /careers/ = that page; /events-and-webinars/* = every page under it.
    */
   exclude?: string | null;
+  after_views?: {
+    /**
+     * Counted over all the visitor’s visits.
+     */
+    on?: boolean | null;
+    views?: number | null;
+  };
+  after_sessions?: {
+    /**
+     * From the visitor’s X-th visit on (a visit ends when the browser is closed).
+     */
+    on?: boolean | null;
+    sessions?: number | null;
+  };
+  up_to?: {
+    /**
+     * Opens by itself at most this many times for each visitor, ever.
+     */
+    on?: boolean | null;
+    times?: number | null;
+  };
+  from_url?: {
+    /**
+     * The page the visitor came from contains one of these.
+     */
+    on?: boolean | null;
+    urls?: string | null;
+  };
+  arriving_from?: {
+    /**
+     * Where the visitor came from.
+     */
+    on?: boolean | null;
+    sources?: ('search' | 'external' | 'internal')[] | null;
+  };
+  hide_logged_in?: {
+    /**
+     * Logged-in CMS users never get it by itself (they can still open it from its links).
+     */
+    on?: boolean | null;
+    who?: ('all' | 'custom') | null;
+    roles?: ('administrator' | 'editor' | 'author' | 'seo-team')[] | null;
+  };
+  devices?: {
+    /**
+     * Phones up to 767px wide, tablets up to 1024px.
+     */
+    on?: boolean | null;
+    list?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  };
+  browsers?: {
+    on?: boolean | null;
+    list?: ('chrome' | 'edge' | 'firefox' | 'safari' | 'opera' | 'other')[] | null;
+  };
+  schedule?: {
+    /**
+     * Only between these times (in your own time zone). Either can be empty.
+     */
+    on?: boolean | null;
+    start?: string | null;
+    end?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -5282,10 +5395,107 @@ export interface PopupsSelect<T extends boolean = true> {
     | {
         subheading?: T;
       };
-  delay?: T;
+  on_load?:
+    | T
+    | {
+        on?: T;
+        delay?: T;
+      };
+  on_scroll?:
+    | T
+    | {
+        on?: T;
+        direction?: T;
+        percent?: T;
+      };
+  on_scroll_to?:
+    | T
+    | {
+        on?: T;
+        selector?: T;
+      };
+  on_click?:
+    | T
+    | {
+        on?: T;
+        clicks?: T;
+      };
+  on_inactivity?:
+    | T
+    | {
+        on?: T;
+        seconds?: T;
+      };
+  on_exit?:
+    | T
+    | {
+        on?: T;
+      };
+  on_adblock?:
+    | T
+    | {
+        on?: T;
+      };
   frequency?: T;
   selector?: T;
+  include?: T;
   exclude?: T;
+  after_views?:
+    | T
+    | {
+        on?: T;
+        views?: T;
+      };
+  after_sessions?:
+    | T
+    | {
+        on?: T;
+        sessions?: T;
+      };
+  up_to?:
+    | T
+    | {
+        on?: T;
+        times?: T;
+      };
+  from_url?:
+    | T
+    | {
+        on?: T;
+        urls?: T;
+      };
+  arriving_from?:
+    | T
+    | {
+        on?: T;
+        sources?: T;
+      };
+  hide_logged_in?:
+    | T
+    | {
+        on?: T;
+        who?: T;
+        roles?: T;
+      };
+  devices?:
+    | T
+    | {
+        on?: T;
+        list?: T;
+      };
+  browsers?:
+    | T
+    | {
+        on?: T;
+        list?: T;
+      };
+  schedule?:
+    | T
+    | {
+        on?: T;
+        start?: T;
+        end?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

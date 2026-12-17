@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { adminBarData, type BarData } from './adminBarData'
 import './site-admin-bar.css'
 
 /**
@@ -13,17 +14,8 @@ import './site-admin-bar.css'
  * so the pages themselves stay the same for everyone.
  */
 
-type Link = { label: string; href: string }
-
 /** Admin links open in a new tab, so the page being viewed stays open. */
 const NEW_TAB = { rel: 'noopener', target: '_blank' } as const
-type BarData = {
-  user: { name: string; email: string; avatar: string | null } | null
-  admin?: string
-  profile?: string
-  newItems?: Link[]
-  edit?: Link[]
-}
 
 const Icon = {
   plus: (
@@ -52,10 +44,7 @@ export function SiteAdminBar() {
 
   useEffect(() => {
     let live = true
-    fetch(`/next/admin-bar?path=${encodeURIComponent(pathname || '/')}`, { credentials: 'include', cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { user: null }))
-      .then((d: BarData) => live && setData(d))
-      .catch(() => live && setData({ user: null }))
+    adminBarData(pathname || '/').then((d) => live && setData(d))
     return () => {
       live = false
     }

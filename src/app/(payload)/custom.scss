@@ -367,3 +367,27 @@ body:has(.collection-edit--forms) .drawer:has(.blocks-drawer__blocks-wrapper) {
   color: var(--theme-elevation-0);
   font-weight: 600;
 }
+
+/* Popups → Triggers / Advanced rules: one compact line per switch, as in Elementor's popup settings
+   (src/collections/Popups.ts, toggle()). */
+.group-field.kc-pop-rule {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+
+  .row__fields {
+    margin-bottom: 0;
+    align-items: flex-start;
+  }
+
+  .kc-switch-field {
+    margin-bottom: 0;
+    padding-top: 8px;
+  }
+
+  .field-type {
+    margin-bottom: 0;
+  }
+}

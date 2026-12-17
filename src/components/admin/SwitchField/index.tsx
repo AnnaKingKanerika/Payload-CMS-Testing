@@ -26,7 +26,11 @@ export const SwitchField: CheckboxFieldClientComponent = ({ field, path, readOnl
   const label = typeof field.label === 'string' ? field.label : field.name
   const description = typeof field.admin?.description === 'string' ? field.admin.description : null
   return (
-    <div className="kc-switch-field">
+    // Its width inside a row (admin.width), as Payload's own fields do (mergeFieldStyles).
+    <div
+      className="kc-switch-field"
+      style={(field.admin?.width ? { '--field-width': field.admin.width } : { flex: '1 1 auto' }) as React.CSSProperties}
+    >
       <button
         aria-checked={on}
         className={`kc-code-toggle${on ? ' kc-code-toggle--on' : ''}`}

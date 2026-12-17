@@ -57,7 +57,7 @@ async function main() {
       logos,
     },
     webinar: { subheading: 'Limited seats available! Register Now' },
-    delay: 12,
+    on_load: { on: true, delay: 12 },
     frequency: 'session' as const,
     selector: '#open_contact_popuo',
     exclude: EXCLUDE.join('\n'),

@@ -1,0 +1,83 @@
+/* The minimised popup (PopupTriggers.tsx): a round "Book a meeting" button bottom left, just above
+   the back-to-top button (the chatbot is on the right). Only the icon shows; on hover or keyboard
+   focus it widens to show its label. Loaded on every page, so kept small. */
+.kc-pop-tab {
+  position: fixed;
+  bottom: 80px; /* back-to-top: 24px + 44px, then a 12px gap */
+  left: 24px;
+  z-index: 9990;
+}
+.kc-pop-tab button {
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+.kc-pop-tab__open {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8e44ec, #ff5f3c);
+  box-shadow: 0 6px 18px rgb(4 38 77 / 0.3);
+  font: 600 13px/1 var(--font-sans, Inter, sans-serif);
+}
+.kc-pop-tab__open svg {
+  flex: none;
+}
+.kc-pop-tab__label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.2s,
+    margin 0.2s;
+}
+.kc-pop-tab:hover .kc-pop-tab__label,
+.kc-pop-tab__open:focus-visible .kc-pop-tab__label {
+  max-width: 140px;
+  margin: 0 4px 0 8px;
+}
+.kc-pop-tab__open:focus-visible,
+.kc-pop-tab__hide:focus-visible {
+  outline: 3px solid #8cb8ff;
+  outline-offset: 2px;
+}
+/* The small × on the corner: on hover or focus (always on touch screens, which have no hover). */
+.kc-pop-tab__hide {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  background: #04264d;
+  visibility: hidden;
+}
+.kc-pop-tab:hover .kc-pop-tab__hide,
+.kc-pop-tab:focus-within .kc-pop-tab__hide {
+  visibility: visible;
+}
+@media (hover: none) {
+  .kc-pop-tab__hide {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-pop-tab__label {
+    transition: none;
+  }
+}
+@media (max-width: 767px) {
+  .kc-pop-tab {
+    bottom: 66px; /* back-to-top: 16px + 40px, then a 10px gap */
+    left: 16px;
+  }
+  .kc-pop-tab__open {
+    height: 40px;
+    padding: 0 11px;
+  }
+}

@@ -74,7 +74,8 @@ export async function GET(request: Request): Promise<Response> {
 
   return Response.json(
     {
-      user: { name: (user as { name?: string | null }).name || user.email, email: user.email, avatar },
+      // role: popups set to "Hide for logged in users" check it (src/components/site/popups).
+      user: { name: (user as { name?: string | null }).name || user.email, email: user.email, avatar, role: (user as { role?: string | null }).role || null },
       admin,
       profile: `${admin}/account`,
       newItems,

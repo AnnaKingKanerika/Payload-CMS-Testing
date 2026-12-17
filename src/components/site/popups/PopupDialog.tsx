@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import { WebinarForm } from '@/components/site/templates/webinar/WebinarForm'
 
+import { popupData } from './popupData'
 import type { PopupData, PopupImage } from './types'
 
 import '@/blocks/blocks.css'
@@ -45,7 +46,23 @@ function Stats({ stats }: { stats: { value: string; text: string }[] }) {
  * carousel (booking calendar, one sign-up slide per webinar, in the order the route gives) with
  * arrows and dots, moving on every 8 s and starting again after the last slide.
  */
-export default function PopupDialog({ slug, onClose }: { slug: string; onClose: () => void }) {
+/**
+ * visible: shown, or kept loaded but hidden (minimised to the "Book a meeting" button, or loaded
+ * ahead), so it shows again at once, calendar included.
+ * onMinimize: the visitor closed it (×, Esc, a click outside); it shrinks to the "Book a meeting"
+ * button (PopupTriggers). onClose: it closes for good (nothing to show, or it could not load).
+ */
+export default function PopupDialog({
+  slug,
+  visible,
+  onClose,
+  onMinimize,
+}: {
+  slug: string
+  visible: boolean
+  onClose: () => void
+  onMinimize: () => void
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const [data, setData] = useState<PopupData | null>(null)
   const [slide, setSlide] = useState(0)
@@ -53,17 +70,26 @@ export default function PopupDialog({ slug, onClose }: { slug: string; onClose: 
   const [typing, setTyping] = useState(false)
 
   useEffect(() => {
-    fetch(`/next/popups/${encodeURIComponent(slug)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: PopupData | null) => (d?.slides?.length ? setData(d) : onClose()))
-      .catch(onClose)
+    let live = true
+    void popupData(slug).then((d) => live && (d ? setData(d) : onClose()))
+    return () => {
+      live = false
+    }
   }, [slug, onClose])
 
   useEffect(() => {
+    const dialog = ref.current
+    if (!data || !dialog) return
+    if (visible && !dialog.open) {
+      dialog.showModal()
+      // Focus the window, not its × button (no focus ring on open, as on kanerika.com).
+      dialog.focus()
+    }
+    if (!visible && dialog.open) dialog.close()
+  }, [data, visible])
+
+  useEffect(() => {
     if (!data) return
-    ref.current?.showModal()
-    // Focus the window, not its × button (no focus ring on open, as on kanerika.com).
-    ref.current?.focus()
     // The visitor signed up here: it no longer opens by itself.
     const sent = (e: Event) => ref.current?.contains((e as CustomEvent<{ element?: Node }>).detail?.element ?? null) && localStorage.setItem(`kc-popup:sent:${slug}`, '1')
     document.addEventListener('kc:form-sent', sent)
@@ -74,17 +100,17 @@ export default function PopupDialog({ slug, onClose }: { slug: string; onClose: 
   // Autoplay: the next slide every 8 s, back to the first after the last. Waits while the pointer
   // is on the slides or a form field has the focus; arrows and dots restart the 8 s.
   useEffect(() => {
-    if (count < 2 || hover || typing) return
+    if (!visible || count < 2 || hover || typing) return
     const t = setTimeout(() => setSlide((n) => (n + 1) % count), 8000)
     return () => clearTimeout(t)
-  }, [hover, typing, slide, count])
+  }, [visible, hover, typing, slide, count])
 
   if (!data) return null
   const { subheading } = data
   const go = (n: number) => setSlide(n)
   return (
-    <dialog className="kc-pop" onClick={(e) => e.target === e.currentTarget && onClose()} onClose={onClose} ref={ref} tabIndex={-1}>
-      <button aria-label="Close" className="kc-pop__close" onClick={onClose} type="button">
+    <dialog className="kc-pop" onClick={(e) => e.target === e.currentTarget && onMinimize()} onClose={() => visible && onMinimize()} ref={ref} tabIndex={-1}>
+      <button aria-label="Close" className="kc-pop__close" onClick={onMinimize} type="button">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="2.5" />
         </svg>
@@ -114,7 +140,7 @@ export default function PopupDialog({ slug, onClose }: { slug: string; onClose: 
                     </div>
                   ) : null}
                 </div>
-                <BookingCalendar height={610} />
+                <BookingCalendar eager height={610} />
               </div>
             ) : (
               <div aria-hidden={slide !== i} className="kc-pop__slide kc-pop__slide--webinar" key={i}>

@@ -777,10 +777,11 @@ h3 {
   font-size: 18px;
 }
 
-/* Back to top (components/site/BackToTop.tsx): every page, bottom right, after a screen of scrolling. */
+/* Back to top (components/site/BackToTop.tsx): every page, bottom left (the chatbot is on the
+   right), after a screen of scrolling. The minimised popup button sits above it (popup-tab.css). */
 .back-to-top {
   position: fixed;
-  right: 24px;
+  left: 24px;
   bottom: 24px;
   z-index: 90;
   display: grid;
@@ -821,7 +822,7 @@ h3 {
 
 @media (max-width: 767px) {
   .back-to-top {
-    right: 16px;
+    left: 16px;
     bottom: 16px;
     /* 44px: the touch-target guideline (it was 40px on phones). */
     width: 44px;
