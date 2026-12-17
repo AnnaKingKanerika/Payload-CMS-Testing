@@ -1333,3 +1333,33 @@ html.kc-loading * {
   text-decoration-line: underline !important;
   text-underline-offset: 0.15em;
 }
+
+/*
+ * Migration ROI calculators (#kroi, the html widget on the migration and location pages): the helper
+ * lines under the asset counts were #7a90a8 at 11px (3.29:1 on white); #5f7389 is 4.88:1, same blue-grey.
+ * On phones the text fields and the complexity select use 16px, so iPhone Safari does not zoom the page
+ * in when one is tapped (they were 14px).
+ */
+.kc-el #kroi .k-hint-t {
+  color: #5f7389;
+}
+@media (max-width: 767px) {
+  .kc-el #kroi :is(.k-input, .k-select) {
+    font-size: 16px;
+  }
+}
+
+/*
+ * "Info" buttons (Get Free Quote, Book a Free Consultation…) use the same purple-orange gradient as the
+ * form submit: white text on its orange end (#ff5f3d) was 3.0:1. As for #btn_submit above, the orange end
+ * is darkened just enough (#c94b30) for at least 4.6:1 along the whole button; angle and purple end stay.
+ */
+.kc-el .elementor-button-info .elementor-button {
+  background-image: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%);
+}
+.kc-el .elementor-button-info .elementor-button:hover {
+  background-image: linear-gradient(49deg, #8c48ff -10.68%, #c94b30 80.14%) !important;
+}
+.kc-el .elementor-button-info .elementor-button:active {
+  background-image: linear-gradient(87deg, #8c48ff -5.68%, #c94b30 80.14%);
+}
