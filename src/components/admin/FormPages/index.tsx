@@ -20,6 +20,7 @@ export function FormPages() {
   const [usage, setUsage] = useState<Usage | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [all, setAll] = useState(false)
+  const [allPlaced, setAllPlaced] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -33,6 +34,8 @@ export function FormPages() {
   if (!id) return null
   const submitted = usage?.submitted ?? []
   const shown = all ? submitted : submitted.slice(0, 10)
+  const placed = usage?.placed ?? []
+  const shownPlaced = allPlaced ? placed : placed.slice(0, 15)
 
   return (
     <div className="kc-form-pages">
@@ -44,13 +47,13 @@ export function FormPages() {
           <p className="kc-form-pages__head">Placed on ({usage.placed.length})</p>
           {usage.placed.length ? (
             <ul>
-              {usage.placed.map((p) => (
+              {shownPlaced.map((p) => (
                 <li key={`${p.collection}-${p.id}`}>
                   <a href={p.edit} title={`Edit (${p.how})`}>
                     {p.title}
                   </a>
                   <span className="kc-form-pages__meta">
-                    {p.type}
+                    {p.how.startsWith('Through') ? `${p.type} · ${p.how.replace('Through the template', 'via')}` : p.type}
                     {p.status === 'draft' ? ' · draft' : ''}
                     {p.view ? (
                       <>
@@ -65,8 +68,14 @@ export function FormPages() {
               ))}
             </ul>
           ) : (
-            <p className="kc-form-pages__muted">Not placed by name or Form block. Forms built into a page layout (e.g. Get Started) show under Submissions came from.</p>
+            <p className="kc-form-pages__muted">Not placed by name or Form block. Pages that show it through a template or a Reusable Container are listed too.</p>
           )}
+
+          {placed.length > 15 ? (
+            <button className="kc-form-pages__more" onClick={() => setAllPlaced((a) => !a)} type="button">
+              {allPlaced ? 'Show fewer' : `Show all ${placed.length}`}
+            </button>
+          ) : null}
 
           <p className="kc-form-pages__head">Submissions came from ({submitted.length} {submitted.length === 1 ? 'page' : 'pages'})</p>
           {submitted.length ? (
