@@ -36,6 +36,7 @@ import * as migration_20261217_090514_admin_history_trash_folders_redirects_stat
 import * as migration_20261217_113734_popup_triggers_rules from './20261217_113734_popup_triggers_rules';
 import * as migration_20261217_114003_popup_drop_delay from './20261217_114003_popup_drop_delay';
 import * as migration_20261217_131206_admin_bulk_edit_review_template_404_log from './20261217_131206_admin_bulk_edit_review_template_404_log';
+import * as migration_20261217_154802_forms_admin_customer_email from './20261217_154802_forms_admin_customer_email';
 
 export const migrations = [
   {
@@ -226,6 +227,11 @@ export const migrations = [
   {
     up: migration_20261217_131206_admin_bulk_edit_review_template_404_log.up,
     down: migration_20261217_131206_admin_bulk_edit_review_template_404_log.down,
-    name: '20261217_131206_admin_bulk_edit_review_template_404_log'
+    name: '20261217_131206_admin_bulk_edit_review_template_404_log',
+  },
+  {
+    up: migration_20261217_154802_forms_admin_customer_email.up,
+    down: migration_20261217_154802_forms_admin_customer_email.down,
+    name: '20261217_154802_forms_admin_customer_email'
   },
 ];

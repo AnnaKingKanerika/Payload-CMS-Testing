@@ -21,15 +21,38 @@ export function FormPages() {
   const [error, setError] = useState<string | null>(null)
   const [all, setAll] = useState(false)
   const [allPlaced, setAllPlaced] = useState(false)
+  // Folded or open, remembered in this browser.
+  const [open, setOpen] = useState(true)
+  useEffect(() => setOpen(localStorage.getItem('kc-form-pages-open') !== '0'), [])
+  const toggle = () =>
+    setOpen((o) => {
+      localStorage.setItem('kc-form-pages-open', o ? '0' : '1')
+      return !o
+    })
+  // Submissions date filter: a preset or a custom range.
+  const [range, setRange] = useState('all')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
 
   useEffect(() => {
     if (!id) return
     setError(null)
-    fetch(`/next/form-usage?id=${encodeURIComponent(String(id))}`, { credentials: 'include', cache: 'no-store' })
+    const q = new URLSearchParams({ id: String(id) })
+    const ymd = (d: Date) => d.toISOString().slice(0, 10)
+    if (range === 'custom') {
+      if (from) q.set('from', from)
+      if (to) q.set('to', to)
+    } else if (range !== 'all') {
+      const d = new Date()
+      if (range === 'year') d.setMonth(0, 1)
+      else d.setDate(d.getDate() - Number(range) + 1)
+      q.set('from', ymd(d))
+    }
+    fetch(`/next/form-usage?${q}`, { credentials: 'include', cache: 'no-store' })
       .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error((await r.json().catch(() => null))?.error || `HTTP ${r.status}`))))
       .then(setUsage)
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
-  }, [id, lastUpdateTime])
+  }, [id, lastUpdateTime, range, from, to])
 
   if (!id) return null
   const submitted = usage?.submitted ?? []
@@ -39,7 +62,14 @@ export function FormPages() {
 
   return (
     <div className="kc-form-pages">
-      <p className="kc-form-pages__title">Pages with this form</p>
+      <button aria-expanded={open} className="kc-form-pages__title kc-form-pages__toggle" onClick={toggle} type="button">
+        <span>Pages with this form</span>
+        <span aria-hidden="true" className={`kc-form-pages__chevron${open ? ' is-open' : ''}`}>
+          ▾
+        </span>
+      </button>
+      {!open ? null : (
+        <>
       {error ? <p className="kc-form-pages__muted">Could not load: {error}</p> : null}
       {!usage && !error ? <p className="kc-form-pages__muted">Looking for pages…</p> : null}
       {usage ? (
@@ -77,6 +107,26 @@ export function FormPages() {
             </button>
           ) : null}
 
+          <div className="kc-form-pages__filter">
+            <label>
+              <span>Submissions from</span>
+              <select onChange={(e) => setRange(e.target.value)} value={range}>
+                <option value="all">All time</option>
+                <option value="7">Last 7 days</option>
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="year">This year</option>
+                <option value="custom">Custom dates…</option>
+              </select>
+            </label>
+            {range === 'custom' ? (
+              <div className="kc-form-pages__dates">
+                <input aria-label="From" onChange={(e) => setFrom(e.target.value)} type="date" value={from} />
+                <span>to</span>
+                <input aria-label="To" onChange={(e) => setTo(e.target.value)} type="date" value={to} />
+              </div>
+            ) : null}
+          </div>
           <p className="kc-form-pages__head">Submissions came from ({submitted.length} {submitted.length === 1 ? 'page' : 'pages'})</p>
           {submitted.length ? (
             <ul>
@@ -114,6 +164,8 @@ export function FormPages() {
           ) : null}
         </>
       ) : null}
+        </>
+      )}
     </div>
   )
 }

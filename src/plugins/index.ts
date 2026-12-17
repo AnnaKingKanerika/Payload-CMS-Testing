@@ -214,28 +214,141 @@ function relabelEmailFields(fields: Field[]): Field[] {
   })
 }
 
+/** Variables every form email understands (src/lib/email/formEmail.ts fillVariables). */
+const VARIABLES_HELP =
+  'Variables: {{field_id}} for any answer (e.g. {{name}}, {{email}}), {{all_fields}} for every answer, {{page_title}}, {{page_url}}, {{form_title}}, {{date}}, {{time}}.'
+
+/** The visitor's confirmation email (like Elementor's "Email 2"). Sent only when ticked. */
+const customerEmailGroup: Field = {
+  name: 'customerEmail',
+  type: 'group',
+  label: 'Confirmation email to the visitor',
+  admin: { description: `Sent to the person who filled in the form, right after they submit. ${VARIABLES_HELP}` },
+  fields: [
+    {
+      name: 'enabled',
+      label: 'Send a confirmation email to the visitor',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'Tick to send this email. The settings below are saved either way.' },
+    },
+    {
+      name: 'subject',
+      label: 'Customer subject',
+      type: 'text',
+      defaultValue: 'Thank You for Reaching out to Kanerika',
+      admin: { description: 'Subject line of the confirmation email. Variables work here, e.g. "Thanks {{name}}".' },
+    },
+    {
+      name: 'message',
+      label: 'Customer message',
+      type: 'textarea',
+      defaultValue:
+        'Hello {{name}},\n\nThank you for getting in touch with us! We’ve received your query and our team is reviewing it. You can expect a response shortly.\n\nWe look forward to connecting with you!\n\nBest regards,\nTeam Kanerika',
+      admin: { rows: 8, description: 'Line breaks are kept.' },
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'to', label: 'Send to', type: 'text', defaultValue: '{{email}}', admin: { width: '50%', description: 'The visitor: {{email}} (the Field ID of the email field).' } },
+        { name: 'replyTo', label: 'Reply-to', type: 'text', defaultValue: 'marketing@kanerika.com', admin: { width: '50%', description: 'Where the visitor’s reply goes (admin mail).' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'cc', label: 'CC', type: 'text', admin: { width: '50%', description: 'Comma separated.' } },
+        { name: 'bcc', label: 'BCC', type: 'text', admin: { width: '50%', description: 'Comma separated, hidden from the visitor.' } },
+      ],
+    },
+  ],
+}
+
+/** The team's notification of each submission (like Elementor's "Email"). */
+const adminEmailGroup: Field = {
+  name: 'adminEmail',
+  type: 'group',
+  label: 'Notification email to the team',
+  admin: {
+    description: `Sent to the team for every submission (unless notifications are off in Settings → Email SMTP). Empty boxes use the defaults. ${VARIABLES_HELP}`,
+  },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'to', label: 'Send to', type: 'text', admin: { width: '50%', description: 'Comma separated. Empty: the recipients in Settings → Email SMTP.' } },
+        { name: 'replyTo', label: 'Reply-to', type: 'text', admin: { width: '50%', placeholder: '{{email}}', description: 'Empty: replies go to the visitor.' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'cc', label: 'CC', type: 'text', admin: { width: '50%', description: 'Comma separated, e.g. lead.validation@kanerika.com' } },
+        { name: 'bcc', label: 'BCC', type: 'text', admin: { width: '50%', description: 'Comma separated, hidden copy.' } },
+      ],
+    },
+    { name: 'subject', label: 'Admin subject', type: 'text', admin: { placeholder: 'Contact Request from website {{page_title}} page', description: 'Empty: “Contact Request from website {{page_title}} page”.' } },
+    {
+      name: 'message',
+      label: 'Admin message',
+      type: 'textarea',
+      admin: { rows: 6, placeholder: '{{all_fields}}', description: 'Empty: every answer, one per line (as on WordPress). Line breaks are kept.' },
+    },
+    {
+      name: 'metadata',
+      label: 'Meta data at the bottom',
+      type: 'select',
+      hasMany: true,
+      defaultValue: ['date', 'time', 'page_url'],
+      options: [
+        { label: 'Date', value: 'date' },
+        { label: 'Time', value: 'time' },
+        { label: 'Page URL', value: 'page_url' },
+      ],
+      admin: { description: 'Shown under a line at the end of the email.' },
+    },
+  ],
+}
+
+const section = (label: string, fields: Field[], initCollapsed = false): Field => ({ type: 'collapsible', label, admin: { initCollapsed }, fields })
+
 /**
- * Settings of All Forms: clearer email settings, field rows, and the sidebar's Category and
- * reCAPTCHA switch.
+ * Settings of All Forms, in folding sections: Form fields, Button settings, Customer (what the
+ * visitor sees and gets), Admin (the team's email), More email notifications; and the sidebar's
+ * Category, reCAPTCHA switch and pages list.
  */
-const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
-  ...defaultFields.map((f): Field => {
-    if (f.type === 'blocks' && f.name === 'fields') return { ...f, blocks: formFieldBlocks(f.blocks) }
-    if (f.type === 'array' && f.name === 'emails')
-      return {
-        ...f,
-        label: 'Email notifications',
-        labels: { singular: 'Email', plural: 'Emails' },
-        admin: {
-          ...f.admin,
-          description:
-            'Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email SMTP.',
-          components: { ...f.admin?.components, RowLabel: '/components/admin/FormFieldLabel#EmailRowLabel' },
-        },
-        fields: relabelEmailFields(f.fields),
-      } as Field
-    return f
-  }),
+const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => {
+  const byName = (name: string) => defaultFields.find((f) => 'name' in f && f.name === name)
+  const take = (...names: string[]) => names.map(byName).filter(Boolean) as Field[]
+  const fields = byName('fields') as Field & { blocks: Block[] }
+  const emails = byName('emails') as Field & { fields: Field[]; admin?: Record<string, any> }
+  const known = new Set(['title', 'fields', 'submitButtonLabel', 'confirmationType', 'confirmationMessage', 'redirect', 'emails'])
+  return [
+    ...take('title'),
+    section('Form fields', [{ ...fields, blocks: formFieldBlocks(fields.blocks) } as Field]),
+    section('Button settings', take('submitButtonLabel')),
+    section('Customer', [...take('confirmationType', 'confirmationMessage', 'redirect'), customerEmailGroup]),
+    section('Admin', [adminEmailGroup]),
+    section(
+      'More email notifications',
+      [
+        {
+          ...emails,
+          label: 'Email notifications',
+          labels: { singular: 'Email', plural: 'Emails' },
+          admin: {
+            ...emails.admin,
+            description:
+              'Extra emails, each with its own Send to, CC, BCC, subject and message (advanced). An email here to a fixed address replaces the Admin email above. Variables: {{field_id}}, {{page_url}}, {{page_title}}, {{submitted_at}}, and {{*:table}} for every answer in a table.',
+            components: { ...emails.admin?.components, RowLabel: '/components/admin/FormFieldLabel#EmailRowLabel' },
+          },
+          fields: relabelEmailFields(emails.fields),
+        } as Field,
+      ],
+      true,
+    ),
+    // Anything the plugin adds later stays on the screen.
+    ...defaultFields.filter((f) => !('name' in f) || !known.has(f.name)),
   {
     name: 'category',
     label: 'Category',
@@ -264,7 +377,8 @@ const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
     type: 'ui',
     admin: { position: 'sidebar', components: { Field: '/components/admin/FormPages#FormPages' } },
   },
-]
+  ]
+}
 
 const inPluginsGroup = (collection: CollectionConfig, access: CollectionConfig['access']): CollectionConfig => ({
   ...collection,

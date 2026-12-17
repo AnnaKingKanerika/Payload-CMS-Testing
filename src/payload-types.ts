@@ -3523,7 +3523,73 @@ export interface Form {
     url?: string | null;
   };
   /**
-   * Emails sent automatically each time someone submits this form. Add one for your team (Send to: your address, plus CC / BCC for others) and, if you like, one back to the visitor (Send to: {{email}}). Put an answer in with its Field ID in double curly brackets, e.g. {{first_name}}; {{page_url}}, {{page_title}} and {{submitted_at}} are also available, and {{*:table}} lists every answer in a table. No email here: the team is notified with Settings → Email SMTP.
+   * Sent to the person who filled in the form, right after they submit. Variables: {{field_id}} for any answer (e.g. {{name}}, {{email}}), {{all_fields}} for every answer, {{page_title}}, {{page_url}}, {{form_title}}, {{date}}, {{time}}.
+   */
+  customerEmail?: {
+    /**
+     * Tick to send this email. The settings below are saved either way.
+     */
+    enabled?: boolean | null;
+    /**
+     * Subject line of the confirmation email. Variables work here, e.g. "Thanks {{name}}".
+     */
+    subject?: string | null;
+    /**
+     * Line breaks are kept.
+     */
+    message?: string | null;
+    /**
+     * The visitor: {{email}} (the Field ID of the email field).
+     */
+    to?: string | null;
+    /**
+     * Where the visitor’s reply goes (admin mail).
+     */
+    replyTo?: string | null;
+    /**
+     * Comma separated.
+     */
+    cc?: string | null;
+    /**
+     * Comma separated, hidden from the visitor.
+     */
+    bcc?: string | null;
+  };
+  /**
+   * Sent to the team for every submission (unless notifications are off in Settings → Email SMTP). Empty boxes use the defaults. Variables: {{field_id}} for any answer (e.g. {{name}}, {{email}}), {{all_fields}} for every answer, {{page_title}}, {{page_url}}, {{form_title}}, {{date}}, {{time}}.
+   */
+  adminEmail?: {
+    /**
+     * Comma separated. Empty: the recipients in Settings → Email SMTP.
+     */
+    to?: string | null;
+    /**
+     * Empty: replies go to the visitor.
+     */
+    replyTo?: string | null;
+    /**
+     * Comma separated, e.g. lead.validation@kanerika.com
+     */
+    cc?: string | null;
+    /**
+     * Comma separated, hidden copy.
+     */
+    bcc?: string | null;
+    /**
+     * Empty: “Contact Request from website {{page_title}} page”.
+     */
+    subject?: string | null;
+    /**
+     * Empty: every answer, one per line (as on WordPress). Line breaks are kept.
+     */
+    message?: string | null;
+    /**
+     * Shown under a line at the end of the email.
+     */
+    metadata?: ('date' | 'time' | 'page_url')[] | null;
+  };
+  /**
+   * Extra emails, each with its own Send to, CC, BCC, subject and message (advanced). An email here to a fixed address replaces the Admin email above. Variables: {{field_id}}, {{page_url}}, {{page_title}}, {{submitted_at}}, and {{*:table}} for every answer in a table.
    */
   emails?:
     | {
@@ -6050,6 +6116,28 @@ export interface FormsSelect<T extends boolean = true> {
         type?: T;
         reference?: T;
         url?: T;
+      };
+  customerEmail?:
+    | T
+    | {
+        enabled?: T;
+        subject?: T;
+        message?: T;
+        to?: T;
+        replyTo?: T;
+        cc?: T;
+        bcc?: T;
+      };
+  adminEmail?:
+    | T
+    | {
+        to?: T;
+        replyTo?: T;
+        cc?: T;
+        bcc?: T;
+        subject?: T;
+        message?: T;
+        metadata?: T;
       };
   emails?:
     | T

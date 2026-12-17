@@ -40,7 +40,12 @@ export async function GET(request: Request): Promise<Response> {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: request.headers })
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  const id = Number(new URL(request.url).searchParams.get('id'))
+  const params = new URL(request.url).searchParams
+  const id = Number(params.get('id'))
+  // Submissions date filter (sidebar): from / to as YYYY-MM-DD, both optional.
+  const day = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
+  const from = day(params.get('from'))
+  const to = day(params.get('to'))
   if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'Missing form id' }, { status: 400 })
 
   const form = (await payload.findByID({ collection: 'forms', id, depth: 0, overrideAccess: true }).catch(() => null)) as { title?: string } | null
@@ -158,7 +163,9 @@ export async function GET(request: Request): Promise<Response> {
     select regexp_replace(regexp_replace(coalesce(page_url, ''), '^https?://[^/]+', ''), '[?#].*$', '') as path,
            max(page) as page, count(*)::int as n, max(created_at) as last
     from form_entries
-    where form_id = ${id} or (form_id is null and form_name = ${title})
+    where (form_id = ${id} or (form_id is null and form_name = ${title}))
+      ${from ? sql`and created_at >= ${from}::date` : sql``}
+      ${to ? sql`and created_at < (${to}::date + 1)` : sql``}
     group by 1 order by n desc, last desc limit 100`)
   const submitted = sub.map((r) => ({ path: String(r.path || '') || null, page: (r.page as string | null) ?? null, count: Number(r.n), last: r.last }))
 
