@@ -1,6 +1,8 @@
 /* Request Form — measured from kanerika.com/submit-guest-blog/ ("Collaborate with Kanerika", d2d1d97 / form d43a5ad). */
 .ks-rform {
   padding: 58px 0 52px;
+  /* Soft gradient band, as test-web.kanerika.com (Elementor class grad1). */
+  background: linear-gradient(93.09deg, rgb(222, 238, 255) -6.32%, rgb(246, 242, 255) 47.4%, rgb(255, 249, 236) 101.12%);
 }
 .ks-rform__head {
   display: flex;
@@ -121,6 +123,7 @@
   font: 400 14px/20px var(--font);
 }
 .ks-rform .ks-rform__submit {
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%); /* darker orange end: white text 4.6:1 */
   grid-column: 1 / -1;
   width: 100%;
   margin-top: 20px;

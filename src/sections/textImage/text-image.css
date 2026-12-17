@@ -1,4 +1,8 @@
 /* Text and Image — measured from kanerika.com/submit-guest-blog/ ("Topics we welcome", 25d9fd8). */
+.ks-timg {
+  /* Soft gradient band, as test-web.kanerika.com (Elementor class grad1). */
+  background: linear-gradient(93.09deg, rgb(222, 238, 255) -6.32%, rgb(246, 242, 255) 47.4%, rgb(255, 249, 236) 101.12%);
+}
 .ks-timg__row {
   display: flex;
   align-items: center;

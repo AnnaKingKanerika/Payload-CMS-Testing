@@ -1154,3 +1154,59 @@ html.kc-loading * {
 .kc-el .elementor-field-type-tel .elementor-field-textual::placeholder {
   font-size: 0.8125rem !important;
 }
+
+/*
+ * Links inside running text (WCAG 1.4.1). The Elementor kit sets every link in Space Grotesk
+ * (base-pre.css ".elementor-kit-6 a"), so a linked word switched font mid-sentence, and most in-text
+ * links had the text's own colour and no underline. Here they keep the sentence's font and are underlined
+ * (!important: some carry an inline "text-decoration:none" from WordPress). Only text links: paragraphs and
+ * lists of Text Editor widgets, paragraph-style Heading widgets, shortcode paragraphs and breadcrumbs.
+ * Buttons, menus, icon lists, post-title links, linked images and labelled card links ("Read more" with an
+ * aria-label) keep their own look.
+ */
+.kc-el .elementor-widget-text-editor :is(p, li, td, dd, blockquote) a:not(.elementor-button, [aria-label]):not(:has(img, svg)),
+.kc-el .elementor-widget-shortcode p a:not(.elementor-button):not(:has(img, svg)),
+.kc-el .elementor-widget-heading:not(.elementor-widget-theme-post-title) p.elementor-heading-title a:not(:has(img, svg)),
+.kc-el .elementor-widget-breadcrumbs a,
+.kc-el #breadcrumbs a {
+  font-family: inherit;
+  text-decoration-line: underline !important;
+  text-underline-offset: 0.15em;
+}
+/*
+ * Text Editor links that only inherit the paragraph's colour (base-post.css ":where(.kc-el) a { color: inherit }")
+ * take the site's link blue (#1664df, 5.35:1 on white). Kept at the lowest weight, so a link colour set on the
+ * widget, in the page's CSS or inline still wins.
+ */
+:where(.kc-el .elementor-widget-text-editor) :is(p, li, td, dd, blockquote) a {
+  color: #1664df;
+}
+/* Blog and other post bodies: their links are already blue (2.8:1 against the navy text), now underlined too. */
+:is(.bp-content, .pp-wp__content, .rs-ds__content, .ap-content) :is(p, li, td) a:not(:has(img, svg)) {
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+/*
+ * Product agent cards on phones: the page CSS keeps the icon box at 140px (--min-height) under 767px, so a
+ * 56px icon left about 98px empty above the card title. The box now takes the icon's height (26px gap, as on desktop).
+ */
+@media (max-width: 767px) {
+  .kc-el .karl_card .karl_img {
+    --min-height: 0px;
+    min-height: 0;
+  }
+}
+
+/*
+ * Submit buttons of the Elementor contact/hero forms (#btn_submit) and the old newsletter form: white 16px
+ * text on the orange end (#ff5f3d) of the purple-orange gradient was 3.0:1. The orange end is darkened just
+ * enough (#c94b30) for at least 4.6:1 along the whole button; the purple end and the angle stay.
+ */
+.kc-el .contact-section .elem-form #btn_submit,
+.kc-el .tnp.tnp-subscription .tnp-submit {
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%) !important;
+}
+.kc-el .contact-section .elem-form #btn_submit:hover {
+  background: linear-gradient(49deg, #8c48ff -10.68%, #c94b30 80.14%) !important;
+}

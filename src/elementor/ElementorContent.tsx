@@ -13,6 +13,7 @@ import { feedSettings, feedVideos, findFeed } from '@/lib/youtube/server'
 import { findPodcastFeed, PODCAST_SHORTCODE_IN_HTML, podcastEpisodes, podcastSettings } from '@/lib/podcast/server'
 
 import { ELEMENTOR_ASSETS_VERSION } from './assetsVersion'
+import { fixLowContrastColours } from './contrastColours'
 import { type ElementorFeedData, ElementorFeeds } from './ElementorFeeds'
 import { type ElementorPodcastData, ElementorPodcasts } from './ElementorPodcasts'
 import { ElementorInteractions } from './ElementorInteractions'
@@ -173,14 +174,14 @@ export async function ElementorContent({
   // with the Additional CSS); a Reuse Template's post-<id>.css is enqueued when the template renders, so it
   // prints in the footer, after base-post. A template rule therefore wins over an Additional CSS rule of the
   // same specificity (process-step cards' padding, the active step's single icon).
-  const pageCss = css ?? ''
+  const pageCss = fixLowContrastColours(css ?? '')
   // Pages built on test-web, where Elementor's Mobile Landscape breakpoint (768–880px) is on, have
   // responsive rules at max-width 880px in their own CSS; pages from kanerika.com, which lacks that
   // breakpoint, have none. Only the first kind follows test-web's narrower "Hide on Tablet" range
   // (styles.css, .kc-bp-mx): on kanerika.com pages a tablet-hidden block and its phone twin would both
   // show at 768–880px.
   const mobileExtra = /\(max-width:\s*880px\)/.test(pageCss)
-  const templateCss = [...templates.values()].map((t) => t.css ?? '').join('\n')
+  const templateCss = fixLowContrastColours([...templates.values()].map((t) => t.css ?? '').join('\n'))
 
   return (
     <>
