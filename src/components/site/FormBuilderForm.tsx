@@ -8,6 +8,7 @@ import { FORM_TOPIC_TOKEN, hasFormTopicToken } from '@/lib/forms/formTopic'
 import { loadRecaptcha, recaptchaToken } from '@/lib/forms/recaptchaClient'
 
 import { pageFormTopic } from './FormTopic'
+import { TRAP_NAME } from '@/lib/forms/ajaxGuard'
 
 /** A Form Builder field, as stored in the form's "fields" blocks. */
 export type BuilderField = {
@@ -108,6 +109,8 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
       }))
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      // The built-in trap (below) filled in: a bot. The server refuses it (submissionChecks.ts).
+      if (String(data.get(TRAP_NAME) ?? '').trim()) headers['x-kc-trap'] = '1'
       if (withRecaptcha) {
         const token = await recaptchaToken()
         if (token) headers['x-recaptcha-token'] = token
@@ -136,6 +139,10 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
 
   return (
     <form className="fb-form" onSubmit={onSubmit}>
+      {/* Built-in spam trap on every form, besides any Honeypot field the form has: people never see it. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+        <input autoComplete="off" defaultValue="" name={TRAP_NAME} tabIndex={-1} type="text" />
+      </div>
       <div className="fb-form__fields">
         {fields.map((f, i) => (
           <Field
