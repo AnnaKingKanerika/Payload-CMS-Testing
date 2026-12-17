@@ -589,6 +589,55 @@
   }
 }
 
+// Bulk Edit: selected titles, categories to add, then the other fields (WordPress's layout).
+.kc-wplist__quick fieldset.kc-wplist__bulk-grid {
+  grid-template-columns: 1.2fr 1fr 1fr;
+  align-items: start;
+}
+
+.kc-wplist__bulk-titles {
+  max-height: 140px;
+  margin: 0;
+  padding: 4px 8px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-0);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 1px 0;
+  }
+}
+
+.kc-wplist__bulk-remove {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #b32d2e;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.kc-wplist__bulk-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// "Pending Review" after the title: a yellow badge editors spot quickly.
+.kc-wplist__pending {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #fcf9e8;
+  color: #614a00;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 @media (max-width: 782px) {
   .kc-wplist__quick fieldset {
     grid-template-columns: 1fr;

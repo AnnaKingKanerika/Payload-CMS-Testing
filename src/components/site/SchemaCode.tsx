@@ -47,13 +47,15 @@ export async function SiteSchema() {
           '@id': `${home}#website`,
           url: home,
           name: seo.siteName,
+          // Settings → General "Tagline", as Yoast's WebSite description.
+          ...(seo.tagline ? { description: seo.tagline } : {}),
           ...(withOrg ? { publisher: { '@id': `${home}#organization` } } : {}),
           potentialAction: {
             '@type': 'SearchAction',
             target: { '@type': 'EntryPoint', urlTemplate: `${absoluteUrl('/search/')}?q={search_term_string}` },
             'query-input': 'required name=search_term_string',
           },
-          inLanguage: 'en-US',
+          inLanguage: seo.language,
         },
       ],
     })
@@ -201,7 +203,7 @@ export async function WebPageSchema({ doc, path, kind }: { doc: unknown; path: s
   const t = await pageTokens(path, doc)
   const img = (d.meta?.image && typeof d.meta.image === 'object' ? d.meta.image : d.featuredImage) as { width?: number | null; height?: number | null; alt?: string | null } | null
   const image = t.image
-    ? { '@type': 'ImageObject', '@id': `${url}#primaryimage`, url: t.image, contentUrl: t.image, ...(img?.width ? { width: img.width } : {}), ...(img?.height ? { height: img.height } : {}), ...(img?.alt ? { caption: img.alt } : {}), inLanguage: 'en-US' }
+    ? { '@type': 'ImageObject', '@id': `${url}#primaryimage`, url: t.image, contentUrl: t.image, ...(img?.width ? { width: img.width } : {}), ...(img?.height ? { height: img.height } : {}), ...(img?.alt ? { caption: img.alt } : {}), inLanguage: seo.language }
     : null
   const data = {
     '@context': 'https://schema.org',
@@ -217,7 +219,7 @@ export async function WebPageSchema({ doc, path, kind }: { doc: unknown; path: s
         ...(t.date_modified ? { dateModified: t.date_modified } : {}),
         ...(t.description ? { description: t.description } : {}),
         ...(path !== '/' ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
-        inLanguage: 'en-US',
+        inLanguage: seo.language,
         potentialAction: [{ '@type': 'ReadAction', target: [url] }],
       },
       ...(image ? [image] : []),

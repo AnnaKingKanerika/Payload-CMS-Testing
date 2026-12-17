@@ -188,6 +188,14 @@ export const GUIDES: Record<string, { title: string; body: React.ReactNode }> = 
               Many redirects can be added or checked at once with <strong>Export Redirects</strong> / <strong>Import Redirects</strong> (CSV) at the top
               of the list.
             </li>
+            <li>
+              Moving redirects from WordPress: <strong>Import from WordPress</strong> takes the CSV exported by the Redirection plugin, shows what will
+              be added, skipped (Old URL already redirected) or refused and why, then imports.
+            </li>
+            <li>
+              <strong>404 Log</strong> lists addresses visitors opened that have no page, most visited first. <strong>Create redirect</strong> on a row
+              opens a new redirect with that Old URL filled in.
+            </li>
             <li>Changes are live on the website within about 30 seconds.</li>
           </ul>
         </section>

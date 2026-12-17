@@ -110,6 +110,8 @@ export type MediaItem = {
   height?: number | null
   filesize?: number | null
   createdAt: string
+  /** Last change: added to preview addresses so a replaced file shows at once (same file name). */
+  updatedAt: string
 }
 
 type RawMedia = {
@@ -126,6 +128,7 @@ type RawMedia = {
   height?: number | null
   filesize?: number | null
   createdAt?: string
+  updatedAt?: string
   sizes?: Record<string, { url?: string | null } | undefined> | null
 }
 
@@ -136,6 +139,7 @@ export const toMediaItem = (doc: RawMedia): MediaItem => {
   const filename = doc.filename ?? ''
   const isImage = mime.startsWith('image/')
   const uploader = doc.uploadedBy
+  const thumb = isImage ? (doc.sizes?.thumbnail?.url ?? doc.sizes?.medium?.url ?? doc.url ?? null) : null
   return {
     id: String(doc.id),
     title: doc.title?.trim() || doc.alt?.trim() || titleFromFilename(filename) || `#${doc.id}`,
@@ -149,14 +153,19 @@ export const toMediaItem = (doc: RawMedia): MediaItem => {
     filename,
     alt: doc.alt ?? '',
     mimeType: mime,
-    thumb: isImage ? (doc.sizes?.thumbnail?.url ?? doc.sizes?.medium?.url ?? doc.url ?? null) : null,
+    thumb: thumb && doc.updatedAt ? versioned(thumb, doc.updatedAt) : thumb,
     url: doc.url ?? null,
     width: doc.width,
     height: doc.height,
     filesize: doc.filesize,
     createdAt: doc.createdAt ?? '',
+    updatedAt: doc.updatedAt ?? '',
   }
 }
+
+/** A file address with "?v=<last change>", so the browser does not show a replaced file's old copy. */
+export const versioned = (url: string, updatedAt: string) =>
+  updatedAt ? `${url}${url.includes('?') ? '&' : '?'}v=${encodeURIComponent(updatedAt)}` : url
 
 export type MediaData = {
   baseHref: string
@@ -170,6 +179,8 @@ export type MediaData = {
   months: { value: string; label: string }[]
   canCreate: boolean
   canDelete: boolean
+  /** May edit files (titles, alt text) and replace them: administrators, editors, SEO team. */
+  canUpdate: boolean
   /** Upload limits from Media Settings, e.g. "PNG: 2 MB". Empty: none set. */
   limits: string[]
   /** The user may skip the limits (Media Settings > Allowed to bypass). */

@@ -14,6 +14,7 @@ import { contentCollections, docPath, termPath, type ContentCollection } from '.
  * - a page: that page; the whole website when its title, address or parent changes, or it is
  *   published / unpublished (menus and child pages show those);
  * - a new image in Media: nothing (no page uses it yet); an edited or deleted one: the whole website;
+ *   a replaced file (Media → Replace file): only the pages that use it (purgeMediaUsage);
  * - anything else (header, footer, menus, Reuse Templates, popups, settings...): the whole website.
  *
  * Nothing is cleared for draft saves (Save Draft, autosave: the admin sends ?draft=true) or for saves
@@ -29,6 +30,8 @@ const NOT_ON_SITE = new Set([
   'form-categories',
   // Redirects clear their own rule set (payload.config.ts); they never show inside a page.
   'redirects',
+  // Tools → 404 Log: written on every 404 visit (raw SQL, no hooks); never shown on the site.
+  'not-found-log',
   'exports',
   'imports',
   'payload-locked-documents',
@@ -107,6 +110,8 @@ async function afterSave(payload: Payload, collection: string, doc: Doc, previou
 
 const afterChange: CollectionAfterChangeHook = async ({ collection, doc, previousDoc, operation, req }) => {
   if (isDraftSave(req)) return doc
+  // Media → Replace file clears the pages that use the file itself (purgeMediaUsage).
+  if (collection.slug === 'media' && req.context?.[MEDIA_REPLACE_CONTEXT]) return doc
   if (operation === 'update' && !changed(doc, previousDoc)) return doc
   await afterSave(req.payload, collection.slug, doc as Doc, operation === 'update' ? (previousDoc as Doc) : undefined, operation)
   return doc
@@ -125,6 +130,51 @@ const globalAfterChange: GlobalAfterChangeHook = ({ doc, global, previousDoc, re
     if (global.slug === PERMALINKS_SLUG) purgeRedirects()
   }
   return doc
+}
+
+/** Set in `req.context` by Media → Replace file, which clears the cache itself (purgeMediaUsage). */
+export const MEDIA_REPLACE_CONTEXT = 'mediaReplace'
+
+/**
+ * After a media file is replaced: clears the pages that use it (src/lib/admin/mediaUsage.ts), with
+ * their listing, category and home pages as a save of them would. Used in Reuse Templates, menus,
+ * settings or anything else shared (or the list was cut short): the whole website.
+ * Returns what was cleared, for the log.
+ */
+export async function purgeMediaUsage(
+  payload: Payload,
+  usages: { slug: string; kind: 'collection' | 'global'; id: string | null }[],
+  more: boolean,
+): Promise<string> {
+  const shared = more || usages.some((u) => u.kind === 'global' || !(contentCollections as string[]).includes(u.slug))
+  if (shared) {
+    purgeWholeSite()
+    return 'the whole website'
+  }
+  if (!usages.length) return 'nothing (not used)'
+  const bySlug = new Map<ContentCollection, string[]>()
+  for (const u of usages) if (u.id) bySlug.set(u.slug as ContentCollection, [...(bySlug.get(u.slug as ContentCollection) ?? []), u.id])
+  const cleared: string[] = []
+  try {
+    for (const [slug, ids] of bySlug) {
+      // The published documents (drafts are not on the website).
+      const { docs } = await payload.find({
+        collection: slug,
+        where: { id: { in: ids } },
+        depth: 0,
+        limit: ids.length,
+        pagination: false,
+        overrideAccess: true,
+      })
+      const shown = (docs as unknown as Doc[]).filter(published)
+      if (shown.length) cleared.push(...(await purgeDoc(slug, shown)))
+    }
+  } catch (err) {
+    payload.logger.warn(`Cache: could not work out the pages using a replaced file (${(err as Error).message})`)
+    purgeWholeSite()
+    return 'the whole website (fallback)'
+  }
+  return cleared.length ? [...new Set(cleared)].join(' ') : 'nothing (used in drafts only)'
 }
 
 /** Kept for callers outside the hooks (import tools): clears the whole website. */

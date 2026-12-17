@@ -57,7 +57,7 @@ async function relatedPosts(post: Post, categoryId: number | null, count: number
     depth: 1,
     draft,
     overrideAccess: true,
-    select: { title: true, slug: true, categories: true, publishedAt: true, featuredImage: true } as never,
+    select: { title: true, slug: true, categories: true, primaryCategory: true, publishedAt: true, featuredImage: true } as never,
   })
   return docs as Post[]
 }
@@ -196,7 +196,7 @@ export async function BlogPost({ post, template, variant = 'blog' }: { post: Pos
                 ) : null}
                 {updated ? (
                   <li>
-                    Last Updated <time dateTime={updated}>{formatDate(updated)}</time>
+                    Last Updated <time dateTime={updated}>{formatDate(updated, { dayOnly: true })}</time>
                   </li>
                 ) : null}
               </ul>

@@ -1,0 +1,39 @@
+// Tools → 404 Log: "Create redirect" link (list column) and button (entry screen).
+.kc-404-action {
+  color: #2271b1;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: #0a4b78;
+    text-decoration: underline;
+  }
+
+  &--button {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid #2271b1;
+    border-radius: 3px;
+    background: #2271b1;
+    color: #fff;
+
+    &:hover {
+      background: #135e96;
+      color: #fff;
+      text-decoration: none;
+    }
+  }
+}
+
+.kc-404-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.kc-404-check {
+  color: #2271b1;
+  font-size: 13px;
+}

@@ -84,6 +84,7 @@ export interface Config {
     'youtube-feeds': YoutubeFeed;
     'podcast-feeds': PodcastFeed;
     'form-submissions': FormSubmission;
+    'not-found-log': NotFoundLog;
     categories: Category;
     tags: Tag;
     domains: Domain;
@@ -125,6 +126,7 @@ export interface Config {
     'youtube-feeds': YoutubeFeedsSelect<false> | YoutubeFeedsSelect<true>;
     'podcast-feeds': PodcastFeedsSelect<false> | PodcastFeedsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    'not-found-log': NotFoundLogSelect<false> | NotFoundLogSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     domains: DomainsSelect<false> | DomainsSelect<true>;
@@ -1194,6 +1196,10 @@ export interface Post {
    */
   excerpt?: string | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Used in the address (/{category}/{slug}/), breadcrumbs and category label. Changing it changes the address: you are offered a redirect.
+   */
+  primaryCategory?: (number | null) | Category;
   tags?: (number | Tag)[] | null;
   domains?: (number | Domain)[] | null;
   industries?: (number | Industry)[] | null;
@@ -1201,6 +1207,7 @@ export interface Post {
   wpId?: number | null;
   editedBy?: string | null;
   editedById?: number | null;
+  reviewStatus?: ('none' | 'pending') | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1399,9 +1406,9 @@ export interface Page {
   path?: string | null;
   menu_order?: number | null;
   /**
-   * Page template name (kept from the old site).
+   * Default: header, page title and content. Full width: header and footer, no page title, content across the full width. Canvas: no site header or footer (landing pages).
    */
-  template?: string | null;
+  template?: ('default' | 'elementor_header_footer' | 'elementor_canvas') | null;
   /**
    * Forms on this page open with "I need help with <topic> solutions." in the message box (e.g. Agentic AI). Empty: the message box stays empty. New service, product and industry pages get one from the title.
    */
@@ -2460,6 +2467,7 @@ export interface Checklist {
   wpId?: number | null;
   editedBy?: string | null;
   editedById?: number | null;
+  reviewStatus?: ('none' | 'pending') | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -3085,6 +3093,25 @@ export interface FormSubmission {
     utm_content?: string | null;
     gclid?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Addresses on the website that visitors opened but that have no page (404). The most visited first: add a redirect for the ones that should go somewhere, then delete the row. Files, admin and hacking attempts are not logged.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "not-found-log".
+ */
+export interface NotFoundLog {
+  id: number;
+  path: string;
+  hits?: number | null;
+  /**
+   * The page that linked here, on the last visit (empty: typed in, a bookmark, or the browser did not say).
+   */
+  referrer?: string | null;
+  firstSeen?: string | null;
+  lastSeen?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3839,6 +3866,10 @@ export interface PayloadLockedDocument {
         value: number | FormSubmission;
       } | null)
     | ({
+        relationTo: 'not-found-log';
+        value: number | NotFoundLog;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
@@ -3966,6 +3997,7 @@ export interface PostsSelect<T extends boolean = true> {
   featuredImage?: T;
   excerpt?: T;
   categories?: T;
+  primaryCategory?: T;
   tags?: T;
   domains?: T;
   industries?: T;
@@ -3973,6 +4005,7 @@ export interface PostsSelect<T extends boolean = true> {
   wpId?: T;
   editedBy?: T;
   editedById?: T;
+  reviewStatus?: T;
   meta?:
     | T
     | {
@@ -4722,6 +4755,7 @@ export interface ChecklistsSelect<T extends boolean = true> {
   wpId?: T;
   editedBy?: T;
   editedById?: T;
+  reviewStatus?: T;
   meta?:
     | T
     | {
@@ -5606,6 +5640,19 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
         utm_content?: T;
         gclid?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "not-found-log_select".
+ */
+export interface NotFoundLogSelect<T extends boolean = true> {
+  path?: T;
+  hits?: T;
+  referrer?: T;
+  firstSeen?: T;
+  lastSeen?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7166,6 +7213,7 @@ export interface TaskCreateCollectionExport {
       | 'youtube-feeds'
       | 'podcast-feeds'
       | 'form-submissions'
+      | 'not-found-log'
       | 'categories'
       | 'tags'
       | 'domains'

@@ -4,17 +4,15 @@ import React from 'react'
 import type { Media as MediaType, User } from '@/payload-types'
 
 import { faqPageSchema, jsonLd, type SchemaQA } from '@/blocks/faq/schema'
+import { formatSiteDate } from '@/lib/site/siteDates'
 
 import { Media } from './Media'
 import { hasText, plainText, RichText } from './RichText'
 
 type RT = Parameters<typeof RichText>[0]['data']
 
-/** "August 12, 2026", like kanerika.com. */
-export const formatDate = (value?: string | null) =>
-  value
-    ? new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-    : null
+/** "August 12, 2026", like kanerika.com: Settings → General date format and timezone (siteDates.ts). */
+export const formatDate = (value?: string | null, opts?: { dayOnly?: boolean }) => (value ? formatSiteDate(value, opts) || null : null)
 
 export const nameOf = (rel: unknown): string | null => {
   if (!rel || typeof rel !== 'object') return null

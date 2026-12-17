@@ -5,18 +5,17 @@ import type {
   CollectionBeforeOperationHook,
   CollectionBeforeValidateHook,
   CollectionConfig,
-  CollectionSlug,
-  Field,
   PayloadRequest,
 } from 'payload'
 
 import { readFile } from 'fs/promises'
-import { sql } from '@payloadcms/db-postgres'
 import { APIError } from 'payload'
 
 import { editorsOnly, isEditorOrAdmin, loggedIn, mediaEditors } from '../access'
 import { originUrl } from '../lib/mediaFallback'
 import { wpIdField } from '../fields/shared'
+import { mediaToolEndpoints } from '../lib/admin/mediaReplace'
+import { findMediaUsage, usageText } from '../lib/admin/mediaUsage'
 import { altFromFilename, altProblem, titleFromFilename, titleProblem } from '../lib/admin/mediaText'
 import {
   canBypass,
@@ -200,200 +199,7 @@ const checkFileSafety: CollectionBeforeOperationHook = async ({ args, operation,
   return args
 }
 
-// --- Delete safety: a file that is still used somewhere cannot be deleted ---
-
-/** Content that is not searched for a file's use (the file list itself, logs, form answers, exports). */
-const NOT_SEARCHED = new Set(['media', 'exports', 'imports', 'form-entries', 'form-submissions'])
-
-/**
- * Names of upload fields inside rich text blocks (block library, Elementor layout widgets): stored
- * in the rich text JSON as "image": 123, so they are found with a pattern on that JSON.
- */
-const BLOCK_UPLOAD_KEYS = [
-  'image', 'images', 'imageMobile', 'file', 'photo', 'icon', 'poster', 'media', 'logo', 'logos', 'bannerImage',
-  'featuredImage', 'defaultImage', 'siteIcon', 'author_profile_picture', 'background', 'backgroundImage', 'video', 'audio', 'pdf',
-]
-
-type Exec = { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
-
-/**
- * The database, outside the delete's transaction: these are read-only searches, and a failed query
- * inside the transaction would abort the delete itself.
- */
-const dbOf = (req: PayloadRequest): Exec | null => (req.payload.db as unknown as { drizzle?: Exec }).drizzle ?? null
-
-/** JSON and text columns of every table, read once per server start. */
-let columnsCache: Promise<Map<string, { json: string[]; text: string[] }>> | null = null
-const tableColumns = (exec: Exec) => {
-  columnsCache ??= exec
-    .execute(
-      sql`select table_name, column_name, data_type from information_schema.columns
-          where table_schema = current_schema() and data_type in ('jsonb', 'json', 'text', 'character varying')`,
-    )
-    .then(({ rows }) => {
-      const map = new Map<string, { json: string[]; text: string[] }>()
-      for (const r of rows) {
-        const table = String(r.table_name)
-        const column = String(r.column_name)
-        if (!/^[a-z0-9_]+$/.test(table) || !/^[a-z0-9_]+$/.test(column)) continue
-        const entry = map.get(table) ?? { json: [], text: [] }
-        if (String(r.data_type).startsWith('json')) entry.json.push(column)
-        else entry.text.push(column)
-        map.set(table, entry)
-      }
-      return map
-    })
-    .catch((e) => {
-      columnsCache = null
-      throw e
-    })
-  return columnsCache
-}
-
-/** Where-paths of the upload / relationship fields to Media in a collection (also inside groups, arrays and blocks). */
-function mediaFieldPaths(fields: Field[], prefix = '', inBlocks = false): { path: string; inBlocks: boolean }[] {
-  const out: { path: string; inBlocks: boolean }[] = []
-  for (const f of fields) {
-    if (f.type === 'tabs') {
-      for (const tab of f.tabs) out.push(...mediaFieldPaths(tab.fields, 'name' in tab && tab.name ? `${prefix}${tab.name}.` : prefix, inBlocks))
-      continue
-    }
-    if (f.type === 'row' || f.type === 'collapsible') {
-      out.push(...mediaFieldPaths(f.fields, prefix, inBlocks))
-      continue
-    }
-    const name = 'name' in f ? f.name : undefined
-    if (f.type === 'group') out.push(...mediaFieldPaths(f.fields, name ? `${prefix}${name}.` : prefix, inBlocks))
-    else if (f.type === 'array' && name) out.push(...mediaFieldPaths(f.fields, `${prefix}${name}.`, inBlocks))
-    else if (f.type === 'blocks' && name) {
-      for (const block of f.blocks ?? []) out.push(...mediaFieldPaths(block.fields, `${prefix}${name}.`, true))
-    } else if ((f.type === 'upload' || f.type === 'relationship') && name) {
-      const to = f.relationTo
-      if (to === 'media') out.push({ path: `${prefix}${name}`, inBlocks })
-    }
-  }
-  // The same path can come from several blocks.
-  return out.filter((p, i) => out.findIndex((q) => q.path === p.path) === i)
-}
-
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, '\\$&')
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-/**
- * Up to `max` places (e.g. 'Posts “AI in Banking” (#123)') where a media file is used: its upload /
- * relationship fields (featured image, SEO image …), upload nodes and block fields in rich text,
- * and Elementor layouts or HTML that link to the file by name (/api/media/file/<name>, or the
- * kanerika.com address with the same name). Globals (site icon, SEO default image) too.
- */
-export async function findMediaUsage(req: PayloadRequest, media: { id: number | string; filename?: string | null; sizes?: unknown }, max = 5): Promise<string[]> {
-  const id = Number(media.id)
-  const places: string[] = []
-  const seen = new Set<string>()
-  const add = (label: string) => {
-    if (places.length < max && !seen.has(label)) {
-      seen.add(label)
-      places.push(label)
-    }
-  }
-
-  const filenames = [
-    media.filename,
-    ...Object.values((media.sizes ?? {}) as Record<string, { filename?: string | null } | null>).map((s) => s?.filename),
-  ].filter((n): n is string => typeof n === 'string' && n.length > 2)
-
-  // "image": 123 / "logos": [4, 123] in block fields; "type": "upload", "value": 123 for rich text upload nodes (jsonb text form).
-  const idRegex = Number.isFinite(id)
-    ? `("(${BLOCK_UPLOAD_KEYS.map(escapeRegex).join('|')})": (${id}[,}]|\\[([0-9]+, )*${id}[],]))|("type": "upload", "value": ${id}[,}])`
-    : null
-
-  const exec = dbOf(req)
-  const columns = exec ? await tableColumns(exec).catch(() => null) : null
-  const tableNames = (req.payload.db as unknown as { tableNameMap?: Map<string, string> }).tableNameMap
-
-  for (const slug of Object.keys(req.payload.collections)) {
-    if (places.length >= max) break
-    if (NOT_SEARCHED.has(slug) || slug.startsWith('payload-')) continue
-    const config = req.payload.collections[slug as CollectionSlug].config
-    const plural = typeof config.labels?.plural === 'string' ? config.labels.plural : slug
-    const titleField = config.admin?.useAsTitle && config.admin.useAsTitle !== 'id' ? config.admin.useAsTitle : null
-    const label = (doc: Record<string, unknown>) => {
-      const title = titleField ? doc[titleField] : null
-      return typeof title === 'string' && title.trim() ? `${plural} “${title.trim().slice(0, 80)}” (#${doc.id})` : `${plural} #${doc.id}`
-    }
-    const ids = new Set<string>()
-
-    // 1. Upload / relationship fields (Payload query: also finds them inside arrays and blocks).
-    const paths = mediaFieldPaths(config.fields)
-    for (const group of [paths.filter((p) => !p.inBlocks), paths.filter((p) => p.inBlocks)]) {
-      if (!group.length || ids.size >= max) continue
-      try {
-        const { docs } = await req.payload.find({
-          collection: slug as CollectionSlug,
-          where: { or: group.map((p) => ({ [p.path]: { equals: id } })) },
-          depth: 0,
-          limit: max,
-          overrideAccess: true,
-          draft: true,
-          // No req: outside the delete's transaction (see dbOf).
-          ...(titleField ? { select: { [titleField]: true } as never } : {}),
-        })
-        for (const doc of docs as unknown as Record<string, unknown>[]) {
-          ids.add(String(doc.id))
-          add(label(doc))
-        }
-      } catch {
-        // A path the database cannot query (e.g. a block layout it stores differently): the text search below still runs.
-      }
-    }
-
-    // 2. Rich text, Elementor layouts and HTML / URL fields of the collection's own table.
-    const table = tableNames?.get(slug.replace(/-/g, '_')) ?? slug.replace(/-/g, '_')
-    const cols = columns?.get(table)
-    if (!exec || !cols || !/^[a-z0-9_]+$/.test(table) || places.length >= max) continue
-    const conditions: ReturnType<typeof sql>[] = []
-    if (idRegex) for (const c of cols.json) conditions.push(sql`${sql.raw(`"${c}"`)}::text ~ ${idRegex}`)
-    for (const name of filenames) {
-      const like = `%/${escapeLike(name)}%`
-      for (const c of [...cols.json, ...cols.text]) conditions.push(sql`${sql.raw(`"${c}"`)}::text like ${like}`)
-    }
-    if (!conditions.length) continue
-    try {
-      const titleColumn = titleField && /^[a-zA-Z0-9_]+$/.test(titleField) ? titleField.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`) : null
-      const selectTitle = titleColumn && cols.text.includes(titleColumn) ? sql.raw(`, "${titleColumn}" as title`) : sql.raw('')
-      const { rows } = await exec.execute(
-        sql`select id${selectTitle} from ${sql.raw(`"${table}"`)} where ${sql.join(conditions, sql.raw(' or '))} limit ${max}`,
-      )
-      for (const row of rows) {
-        if (ids.has(String(row.id))) continue
-        add(label(titleField ? { id: row.id, [titleField]: row.title } : { id: row.id }))
-      }
-    } catch (e) {
-      req.payload.logger.warn({ msg: `Media usage check: ${table} could not be searched`, err: e })
-    }
-  }
-
-  // 3. Settings (site icon, SEO default image …).
-  if (places.length < max) {
-    const idInValue = new RegExp(`(^|[\\[,])${id}([\\],]|$)`)
-    for (const g of req.payload.config.globals) {
-      if (places.length >= max) break
-      const paths = mediaFieldPaths(g.fields)
-      const doc = (await req.payload.findGlobal({ slug: g.slug as never, depth: 0, overrideAccess: true }).catch(() => null)) as Record<string, unknown> | null
-      if (!doc) continue
-      // The value at each Media field's path (arrays give a list), as JSON: "12", "[3,12]".
-      const byField = paths.some((p) => {
-        let v: unknown = doc
-        for (const part of p.path.split('.')) {
-          v = Array.isArray(v) ? v.flatMap((x) => (x as Record<string, unknown> | null)?.[part] ?? []) : (v as Record<string, unknown> | null)?.[part]
-        }
-        return idInValue.test(JSON.stringify(v ?? null))
-      })
-      const json = JSON.stringify(doc)
-      if (byField || filenames.some((n) => json.includes(`/${n}`))) add(`Settings → ${typeof g.label === 'string' ? g.label : g.slug}`)
-    }
-  }
-  return places
-}
+// --- Delete safety: a file that is still used somewhere cannot be deleted (src/lib/admin/mediaUsage.ts) ---
 
 /**
  * Deleting a file that pages still show would break them (WordPress lets it happen; we do not).
@@ -408,10 +214,10 @@ const refuseDeleteWhenUsed: CollectionBeforeDeleteHook = async ({ id, req }) => 
     sizes?: unknown
   } | null
   if (!media) return
-  const places = await findMediaUsage(req, media, 5)
-  if (!places.length) return
+  const { usages, more } = await findMediaUsage(req, media, 5)
+  if (!usages.length) return
   throw new APIError(
-    `“${media.filename ?? `#${id}`}” cannot be deleted: it is still used in ${places.join('; ')}${places.length >= 5 ? ' and maybe more' : ''}. Remove or replace it there first.`,
+    `“${media.filename ?? `#${id}`}” cannot be deleted: it is still used in ${usages.map(usageText).join('; ')}${more ? ' and maybe more' : ''}. Remove or replace it there first (Media → the file → Used in).`,
     409,
     null,
     true,
@@ -447,6 +253,8 @@ export const Media: CollectionConfig = {
     update: mediaEditors,
     delete: editorsOnly,
   },
+  // Replace file and Used in (src/lib/admin/mediaReplace.ts): /api/media/:id/replace, /:id/usage.
+  endpoints: mediaToolEndpoints,
   hooks: {
     beforeOperation: [checkFileSafety, enforceUploadLimits, renameIfTaken],
     afterRead: [fileUrlsWithoutSlash],
@@ -536,6 +344,12 @@ export const Media: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       admin: { position: 'sidebar', readOnly: true },
+    },
+    // Edit screen sidebar: Replace file and Used in. No column in the database.
+    {
+      name: 'mediaTools',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/MediaLibrary/MediaTools#MediaToolsField' } },
     },
     wpIdField,
   ],

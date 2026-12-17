@@ -118,7 +118,7 @@ const urlSelect = (collection: string): Record<string, true> =>
   collection === 'pages'
     ? { slug: true, path: true, _status: true }
     : collection === 'posts'
-      ? { slug: true, categories: true, author: true, publishedAt: true, createdAt: true, _status: true }
+      ? { slug: true, categories: true, primaryCategory: true, author: true, publishedAt: true, createdAt: true, _status: true }
       : { slug: true, _status: true }
 
 const publicPath = async (collection: string, doc: Record<string, unknown>): Promise<string | null> => {

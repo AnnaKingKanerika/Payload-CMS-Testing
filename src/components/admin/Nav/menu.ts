@@ -231,6 +231,8 @@ export const navMenu: MenuGroupConfig[] = [
         icon: 'tools',
         children: [
           { collection: 'redirects', label: 'Redirects' },
+          // Addresses visitors opened that have no page: make redirects for them (src/collections/NotFoundLog.ts).
+          { collection: 'not-found-log', label: '404 Log' },
           { global: 'seo-settings', label: 'Payload SEO' },
           // Like Smash Balloon: playlists and channels shown as video grids (src/collections/YouTubeFeeds.ts).
           { collection: 'youtube-feeds', label: 'YouTube Playlists' },

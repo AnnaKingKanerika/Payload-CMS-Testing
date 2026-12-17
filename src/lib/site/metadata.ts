@@ -24,6 +24,10 @@ type SEODoc = {
 export type SiteSeo = {
   siteName: string
   separator: string
+  /** Settings → General: tagline, site language (e.g. "en-US") and Site Icon address. */
+  tagline: string | null
+  language: string
+  siteIcon: string | null
   twitterHandle: string
   defaultDescription: string | null
   defaultImage: string | null
@@ -77,6 +81,8 @@ export function seoMetadata(
       description: meta.og?.description || description,
       url: path,
       siteName: seo.siteName,
+      // og:locale from Settings → General "Site Language" (en-US → en_US, as Yoast).
+      locale: seo.language.replace('-', '_'),
       type: collection === 'posts' ? 'article' : 'website',
       // article:published_time / article:modified_time (as Yoast); modified: src/lib/site/postDates.ts.
       ...(collection === 'posts'

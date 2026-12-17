@@ -8,7 +8,7 @@ import type { Linker } from './routes'
  * The date counts only when it is a later calendar day than the publish date and not in the
  * future. When it counts it is the visible "Last Updated" line, the schema's dateModified and the
  * article:modified_time tag; when it does not, the line is hidden and both use the publish date.
- * Days are compared in UTC, the zone the site's dates are shown in (formatDate).
+ * Days are compared in UTC: the Last Updated date is a day-only value (stored at noon UTC, shown in UTC).
  */
 const day = (value?: string | null) => (value ? new Date(value).toISOString().slice(0, 10) : null)
 

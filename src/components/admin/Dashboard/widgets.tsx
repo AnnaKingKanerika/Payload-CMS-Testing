@@ -3,7 +3,11 @@ import type { CollectionSlug, Payload, SanitizedPermissions, TypedUser, Where } 
 import React from 'react'
 
 import { altProblem } from '../../../lib/admin/mediaText'
+import { getLinker } from '../../../lib/site/data'
+import { docPath } from '../../../lib/site/routes'
+import { formatPhpDate, type DateSettings } from '../../../lib/site/siteDates'
 import type { WidgetId } from './layout'
+import { QuickDraftForm, type DraftItem } from './QuickDraft'
 
 /** Content types shown on the dashboard, in sidebar order. */
 const CONTENT_SLUGS = [
@@ -21,6 +25,9 @@ export type WidgetContext = {
   user: TypedUser
   permissions: SanitizedPermissions
   adminRoute: string
+  apiRoute: string
+  /** Settings → General timezone and date / time formats. */
+  dates: DateSettings
 }
 
 type Doc = Record<string, unknown> & { id: number | string }
@@ -83,6 +90,32 @@ const formatDate = (value: unknown): string => {
   const date = value instanceof Date ? value : new Date(String(value))
   if (Number.isNaN(date.getTime())) return '—'
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+/** "Today, 4:15 pm", "December 12, 2026, 4:15 pm": Settings → General formats and timezone. */
+const formatWhen = (ctx: WidgetContext, value: unknown): string => {
+  if (!value) return '—'
+  const date = new Date(String(value))
+  if (Number.isNaN(date.getTime())) return '—'
+  const { timeZone, dateFormat, timeFormat } = ctx.dates
+  const dayOf = (d: Date) => formatPhpDate(d, 'Y-m-d', timeZone)
+  const day = dayOf(date)
+  const label =
+    day === dayOf(new Date()) ? 'Today' : day === dayOf(new Date(Date.now() - 86_400_000)) ? 'Yesterday' : formatPhpDate(date, dateFormat, timeZone)
+  return `${label}, ${formatPhpDate(date, timeFormat, timeZone)}`
+}
+
+/** The first ten words of Lexical content, as WordPress's draft list. */
+const snippetOf = (content: unknown): string => {
+  const words: string[] = []
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object' || words.length > 10) return
+    const n = node as { text?: unknown; children?: unknown[] }
+    if (typeof n.text === 'string') words.push(...n.text.split(/\s+/).filter(Boolean))
+    n.children?.forEach(walk)
+  }
+  walk((content as { root?: unknown } | null)?.root)
+  return words.length > 10 ? `${words.slice(0, 10).join(' ')}…` : words.join(' ')
 }
 
 const titleOf = (doc: Doc) =>
@@ -218,6 +251,155 @@ async function AtAGlance(ctx: WidgetContext) {
       ))}
     </div>
   )
+}
+
+/**
+ * WordPress's Activity box: "Recently Published" and, instead of comments, "Recently Edited"
+ * (who saved what last, autosaves and drafts included, from the revisions).
+ * Two small queries per content type, read with the user's own access.
+ */
+async function Activity(ctx: WidgetContext) {
+  const slugs = readableContent(ctx)
+  if (!slugs.length) return <Empty>You do not have access to any content yet.</Empty>
+  const userAccess = { depth: 0, pagination: false, overrideAccess: false, user: ctx.user } as const
+
+  const [published, edited, linker] = await Promise.all([
+    Promise.all(
+      slugs.map(async (slug) => {
+        const fields = ['title', 'slug', 'path', 'publishedAt', 'createdAt', 'author', 'categories'].filter(
+          (f) => f === 'createdAt' || hasField(ctx, slug, f),
+        )
+        const { docs } = await ctx.payload.find({
+          collection: asSlug(slug),
+          where: { _status: { equals: 'published' } },
+          sort: '-publishedAt',
+          limit: 5,
+          select: Object.fromEntries(fields.map((f) => [f, true])),
+          ...userAccess,
+        })
+        return (docs as unknown as Doc[]).map((d): ContentRow => ({ ...d, _slug: slug }))
+      }),
+    ).then((rows) =>
+      rows
+        .flat()
+        .sort((a, b) => String(b.publishedAt ?? b.createdAt).localeCompare(String(a.publishedAt ?? a.createdAt)))
+        .slice(0, 5),
+    ),
+    Promise.all(
+      slugs.map(async (slug) => {
+        const trash = Boolean(ctx.payload.collections[asSlug(slug)]?.config.trash)
+        // latest: one row per document, its newest save.
+        const { docs } = await ctx.payload.findVersions({
+          collection: asSlug(slug),
+          where: { latest: { equals: true } },
+          sort: '-updatedAt',
+          limit: 6,
+          select: {
+            parent: true,
+            updatedAt: true,
+            version: { title: true, editedBy: true, editedById: true, _status: true, ...(trash ? { deletedAt: true } : {}) },
+          } as never,
+          ...userAccess,
+        })
+        return (docs as unknown as { parent: unknown; updatedAt: string; version?: Record<string, unknown> }[])
+          .filter((v) => !v.version?.deletedAt)
+          .map((v) => {
+            const id = (v.parent && typeof v.parent === 'object' ? (v.parent as Doc).id : v.parent) as number | string
+            return { id, v }
+          })
+          .map(({ id, v }) => ({
+            slug,
+            id,
+            at: v.updatedAt,
+            title: titleOf({ id, title: v.version?.title }),
+            status: v.version?._status,
+            by: v.version?.editedBy as string | undefined,
+            byMe: v.version?.editedById != null && String(v.version.editedById) === String(ctx.user.id),
+          }))
+      }),
+    ).then((rows) =>
+      rows
+        .flat()
+        .sort((a, b) => b.at.localeCompare(a.at))
+        .slice(0, 6),
+    ),
+    getLinker().catch(() => null),
+  ])
+
+  return (
+    <div className="kc-activity">
+      <h3 className="kc-section-head__title">Recently Published</h3>
+      {published.length ? (
+        <ul className="kc-list">
+          {published.map((row) => (
+            <li className="kc-list__item" key={`${row._slug}-${row.id}`}>
+              <a className="kc-list__title" href={editUrl(ctx, row._slug, row.id)}>
+                {titleOf(row)}
+              </a>
+              <div className="kc-list__meta">
+                <span className="kc-pill">{labelOf(ctx, row._slug, 'singular')}</span>
+                <span title={String(row.publishedAt ?? '')}>{formatWhen(ctx, row.publishedAt ?? row.createdAt)}</span>
+                {linker && (
+                  <a href={docPath(linker, row._slug, row as Parameters<typeof docPath>[2])} rel="noopener" target="_blank">
+                    View
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty>Nothing published yet.</Empty>
+      )}
+
+      <h3 className="kc-section-head__title kc-section-head__title--spaced">Recently Edited by the Team</h3>
+      {edited.length ? (
+        <ul className="kc-list">
+          {edited.map((e) => (
+            <li className="kc-list__item" key={`${e.slug}-${e.id}`}>
+              <a className="kc-list__title" href={editUrl(ctx, e.slug, e.id)}>
+                {e.title}
+              </a>
+              <div className="kc-list__meta">
+                <span className="kc-pill">{labelOf(ctx, e.slug, 'singular')}</span>
+                <StatusBadge status={e.status} />
+                <span>{e.byMe ? 'by you' : e.by ? `by ${e.by}` : 'by someone (not recorded)'}</span>
+                <span title={e.at}>{formatWhen(ctx, e.at)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty>No edits yet.</Empty>
+      )}
+    </div>
+  )
+}
+
+/** WordPress's Quick Draft: a draft post for the current user, saved through the REST API (QuickDraft.tsx). */
+async function QuickDraft(ctx: WidgetContext) {
+  if (!ctx.payload.collections.posts || !ctx.permissions?.collections?.posts?.create) {
+    return <Empty>Your role cannot create posts.</Empty>
+  }
+  const { docs } = await ctx.payload.find({
+    collection: 'posts',
+    where: { and: [{ author: { equals: ctx.user.id } }, { _status: { equals: 'draft' } }] },
+    sort: '-updatedAt',
+    limit: 5,
+    depth: 0,
+    pagination: false,
+    overrideAccess: false,
+    user: ctx.user,
+    select: { title: true, updatedAt: true, content: true },
+  })
+  const drafts: DraftItem[] = (docs as unknown as Doc[]).map((d) => ({
+    id: d.id,
+    title: titleOf(d),
+    editUrl: editUrl(ctx, 'posts', d.id),
+    when: formatWhen(ctx, d.updatedAt),
+    snippet: snippetOf(d.content),
+  }))
+  return <QuickDraftForm adminRoute={ctx.adminRoute} apiRoute={ctx.apiRoute} initialDrafts={drafts} userId={ctx.user.id} />
 }
 
 async function QuickActions(ctx: WidgetContext) {
@@ -562,6 +744,8 @@ async function RecentLogins(ctx: WidgetContext) {
 
 const renderers: Record<WidgetId, (ctx: WidgetContext) => Promise<React.ReactNode>> = {
   'at-a-glance': AtAGlance,
+  activity: Activity,
+  'quick-draft': QuickDraft,
   'quick-actions': QuickActions,
   'recent-content': RecentContent,
   'recent-drafts': RecentDrafts,

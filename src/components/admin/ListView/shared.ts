@@ -7,6 +7,8 @@
 export type WPListConfig = {
   hasAuthor: boolean
   hasExcerpt: boolean
+  /** Authors can "Submit for Review" (reviewStatus field): Pending tab and badges. */
+  hasReview?: boolean
   taxonomies: { field: string; label: string; relationTo: string }[]
 }
 
@@ -88,7 +90,8 @@ export const normalisePrefs = (value: unknown, columns: ColumnDef[]): ListPrefs 
 
 /** URL parameters, named as in WordPress where they exist. */
 export type ListQuery = {
-  status: 'all' | 'mine' | 'publish' | 'future' | 'draft' | 'trash'
+  /** pending: WordPress's "Pending" (authors' drafts submitted for review). */
+  status: 'all' | 'mine' | 'publish' | 'future' | 'draft' | 'pending' | 'trash'
   /** Yoast's "Cornerstone content" view (?yoast_filter=cornerstone). */
   cornerstone: boolean
   s: string
@@ -114,7 +117,7 @@ export const parseQuery = (params: Params, cfg: WPListConfig): ListQuery => {
   const status = one(p.post_status)
   const orderby = one(p.orderby)
   return {
-    status: status === 'mine' || status === 'publish' || status === 'future' || status === 'draft' || status === 'trash' ? status : 'all',
+    status: status === 'mine' || status === 'publish' || status === 'future' || status === 'draft' || status === 'pending' || status === 'trash' ? status : 'all',
     cornerstone: one(p.yoast_filter) === 'cornerstone',
     s: one(p.s).trim(),
     m: /^\d{6}$/.test(one(p.m)) ? one(p.m) : '',
@@ -156,6 +159,8 @@ export type Row = {
   status: 'draft' | 'published' | 'scheduled'
   /** Published, with saved edits that are not live yet (the editor's "Changed"). */
   changed?: boolean
+  /** Submitted for review by its author (newest version), not published since. */
+  pending?: boolean
   /** ISO dates for Quick Edit. */
   publishedAt?: string
   scheduledAt?: string
@@ -191,7 +196,7 @@ export type ListData = {
   newHref: string | null
   baseHref: string
   query: ListQuery
-  counts: { all: number; mine?: number; publish: number; future: number; draft: number; trash: number; cornerstone: number }
+  counts: { all: number; mine?: number; publish: number; future: number; draft: number; pending?: number; trash: number; cornerstone: number }
   rows: Row[]
   totalDocs: number
   totalPages: number
@@ -208,6 +213,8 @@ export type ListData = {
     /** Tags are typed as names, separated by commas (as in WordPress). */
     hasTags: boolean
     parents?: { id: string; name: string }[]
+    /** Pages: Template choices (Bulk Edit). */
+    templates?: { id: string; name: string }[]
   }
   hasEventDate: boolean
   hasParent: boolean

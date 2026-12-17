@@ -4,6 +4,7 @@ import {
   FormSubmit,
   PopupList,
   toast,
+  useAuth,
   useConfig,
   useDocumentInfo,
   useForm,
@@ -25,24 +26,27 @@ import './styles.scss'
  *   Publish / Publish changes, with the arrow menu:
  *     Save Draft · Schedule Publish… · Discard changes (back to the live version) · Switch to Draft (takes a live post off the website) · Cancel schedule
  * "Save Draft" also has its own button (autosave.showSaveDraftButton).
+ * Pending Review (Posts and other author-written types, src/lib/admin/review.ts): authors get
+ * "Submit for Review" next to Publish; while it waits, everyone sees a "Pending Review" badge and
+ * the arrow menu offers to take it out of review. Publishing ends the review.
  * Like WordPress, a document that is not live yet and has a Published Date in the future shows
  * "Schedule" instead of "Publish": it is saved as a draft and published automatically at that date
  * (same mechanism as Quick Edit's Scheduled status).
  */
 
-/** Saves the form as a draft, like Payload's "Save Draft" button. */
+/** Saves the form as a draft, like Payload's "Save Draft" button. `extra`: more values to save with it. */
 function useSaveDraft() {
   const { id, collectionSlug } = useDocumentInfo()
   const { config } = useConfig()
   const { submit } = useForm()
   const modified = useFormModified()
   return useCallback(
-    async (force = false) => {
+    async (force = false, extra: Record<string, unknown> = {}) => {
       if (!modified && !force && id) return true
       const res = await submit({
         action: `${config.serverURL}${config.routes.api}/${collectionSlug}${id ? `/${id}` : ''}?depth=0&draft=true`,
         method: id ? 'PATCH' : 'POST',
-        overrides: { _status: 'draft' },
+        overrides: { ...extra, _status: 'draft' },
         skipValidation: true,
       })
       return Boolean(res?.res?.ok)
@@ -64,7 +68,13 @@ export function PublishButton() {
     uploadStatus,
   } = useDocumentInfo()
   const { config } = useConfig()
-  const { getData, setModified, submit } = useForm()
+  const { dispatchFields, getData, setModified, submit } = useForm()
+  const { user } = useAuth()
+  // Pending Review: only where the collection has the field.
+  const review = useFormFields(([fields]) => fields?.reviewStatus?.value) as string | null | undefined
+  const hasReview = review !== undefined
+  const pending = review === 'pending'
+  const isAuthor = (user as { role?: string } | null)?.role === 'author'
   const modified = useFormModified()
   const { isModalOpen, toggleModal } = useModal()
   const publishedAt = useFormFields(([fields]) => fields?.publishedAt?.value) as string | null | undefined
@@ -94,12 +104,29 @@ export function PublishButton() {
       overrides: { _status: 'published' },
     })
     if (result) {
+      // Publishing ends the review (clearReviewOnPublish on the server).
+      if (hasReview) dispatchFields({ type: 'UPDATE', path: 'reviewStatus', value: 'none' })
       setUnpublishedVersionCount(0)
       setMostRecentVersionIsAutosaved(false)
       setHasPublishedDoc(true)
       setScheduledAt(null) // publishing by hand drops the schedule (dropScheduleOnPublish)
     }
-  }, [uploadStatus, submit, config.serverURL, config.routes.api, collectionSlug, id, setUnpublishedVersionCount, setMostRecentVersionIsAutosaved, setHasPublishedDoc])
+  }, [uploadStatus, submit, config.serverURL, config.routes.api, collectionSlug, id, hasReview, dispatchFields, setUnpublishedVersionCount, setMostRecentVersionIsAutosaved, setHasPublishedDoc])
+
+  /** Submit for Review (pending) or take it out of review (none): saved as a draft, nothing goes live. */
+  const setReview = async (value: 'pending' | 'none') => {
+    if (busy || !id || uploadStatus === 'uploading') return
+    setBusy(true)
+    try {
+      if (!(await saveDraft(true, { reviewStatus: value }))) throw new Error('Saving failed, so nothing was changed.')
+      dispatchFields({ type: 'UPDATE', path: 'reviewStatus', value })
+      toast.success(value === 'pending' ? 'Submitted for review. An editor will check and publish it.' : 'Taken out of review: it is a draft again.')
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Saving failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   // WordPress: a future Published Date on a document that is not live yet turns Publish into Schedule.
   const scheduleFor =
@@ -200,6 +227,22 @@ export function PublishButton() {
 
   return (
     <>
+      {pending ? (
+        <span className="kc-review-badge" title="Submitted for review by its author. Publish it, or take it out of review in the arrow menu.">
+          Pending Review
+        </span>
+      ) : null}
+      {hasReview && isAuthor && id && !pending && !hasPublishedDoc ? (
+        <button
+          className="kc-preview-btn"
+          disabled={busy || uploadStatus === 'uploading'}
+          onClick={() => void setReview('pending')}
+          title="Save as a draft and ask an editor to review and publish it"
+          type="button"
+        >
+          Submit for Review
+        </button>
+      ) : null}
       {scheduledAt ? (
         <span className="kc-scheduled-badge" title="Published automatically at this time">
           Scheduled: <LocalTime format="datetime" iso={scheduledAt} />
@@ -232,6 +275,28 @@ export function PublishButton() {
                 }}
               >
                 {scheduledAt ? 'Change schedule…' : 'Schedule Publish…'}
+              </PopupList.Button>
+            ) : null}
+            {id && hasReview && isAuthor && !pending && hasPublishedDoc ? (
+              <PopupList.Button
+                id="kc-submit-review"
+                onClick={() => {
+                  close()
+                  void setReview('pending')
+                }}
+              >
+                Submit changes for Review
+              </PopupList.Button>
+            ) : null}
+            {id && pending ? (
+              <PopupList.Button
+                id="kc-remove-review"
+                onClick={() => {
+                  close()
+                  void setReview('none')
+                }}
+              >
+                {isAuthor ? 'Withdraw from review' : 'Remove from review'}
               </PopupList.Button>
             ) : null}
             {id && scheduledAt ? (

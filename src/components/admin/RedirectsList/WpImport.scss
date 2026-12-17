@@ -1,0 +1,155 @@
+@use '../dialog' as *;
+
+// Tools → Redirects → "Import from WordPress" (Redirection plugin CSV): preview and import dialog.
+.kc-wpimport {
+  @include dialog(860px);
+
+  &__box {
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+
+    p {
+      margin: 0 0 14px;
+    }
+  }
+
+  &__file {
+    display: block;
+    margin: 0 0 14px;
+  }
+
+  &__muted {
+    color: #646970;
+    font-size: 13px;
+  }
+
+  &__error {
+    padding: 8px 12px;
+    border-left: 4px solid #d63638;
+    background: #fcf0f1;
+  }
+
+  &__summary {
+    padding: 10px 12px;
+    border-left: 4px solid #2271b1;
+    background: #f0f6fc;
+  }
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 8px;
+
+    button {
+      padding: 4px 10px;
+      border: 1px solid #c3c4c7;
+      border-radius: 3px;
+      background: #f6f7f7;
+      color: #2271b1;
+      font-size: 13px;
+      cursor: pointer;
+
+      &.is-current {
+        border-color: #2271b1;
+        background: #2271b1;
+        color: #fff;
+      }
+    }
+  }
+
+  &__table-wrap {
+    max-height: 45vh;
+    overflow-y: auto;
+    margin: 0 0 16px;
+    border: 1px solid #dcdcde;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #f0f0f1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f6f7f7;
+      font-weight: 600;
+    }
+
+    td:first-child {
+      width: 48px;
+      color: #646970;
+    }
+
+    td:last-child {
+      width: 38%;
+    }
+
+    code {
+      word-break: break-all;
+      font-size: 12px;
+    }
+  }
+
+  &__row--duplicate strong {
+    color: #996800;
+  }
+
+  &__row--error strong {
+    color: #d63638;
+  }
+
+  &__row--add strong {
+    color: #00a32a;
+  }
+
+  &__reason {
+    display: block;
+    color: #50575e;
+    font-size: 12px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  &__primary,
+  &__secondary {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 3px;
+    font-size: 14px;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+
+  &__primary {
+    border: 1px solid #2271b1;
+    background: #2271b1;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #135e96;
+    }
+  }
+
+  &__secondary {
+    border: 1px solid #2271b1;
+    background: #f6f7f7;
+    color: #2271b1;
+  }
+}

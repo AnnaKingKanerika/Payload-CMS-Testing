@@ -723,6 +723,7 @@ export function MediaClient({ data }: { data: MediaData }) {
         <AttachmentDetails
           api={api}
           canDelete={data.canDelete}
+          canUpdate={data.canUpdate}
           editHref={data.editBase}
           hasNext={openIndex! < items.length - 1}
           hasPrev={openIndex! > 0}

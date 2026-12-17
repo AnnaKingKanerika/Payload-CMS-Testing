@@ -28,3 +28,20 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+// "Pending Review" (an author's draft waiting for an editor), before Publish.
+.kc-review-badge {
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: #fcf9e8;
+  color: #614a00;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+button.kc-preview-btn {
+  cursor: pointer;
+  font-family: inherit;
+}

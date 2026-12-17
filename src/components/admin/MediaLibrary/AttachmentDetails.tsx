@@ -5,7 +5,8 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { LocalTime } from '../LocalTime'
 
-import type { MediaItem } from './shared'
+import { ReplaceFile, UsedIn } from './MediaTools'
+import { toMediaItem, versioned, type MediaItem } from './shared'
 
 const cls = 'kc-attach'
 
@@ -34,6 +35,7 @@ const formatSize = (bytes?: number | null) => {
 export function AttachmentDetails({
   api,
   canDelete,
+  canUpdate,
   editHref,
   hasNext,
   hasPrev,
@@ -47,6 +49,7 @@ export function AttachmentDetails({
 }: {
   api: string
   canDelete: boolean
+  canUpdate: boolean
   editHref: string
   hasNext: boolean
   hasPrev: boolean
@@ -191,9 +194,9 @@ export function AttachmentDetails({
           <div className={`${cls}__preview`}>
             {isImage && item.url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img alt={values.alt} src={item.url} />
+              <img alt={values.alt} src={versioned(item.url, item.updatedAt)} />
             ) : isVideo && item.url ? (
-              <video controls src={item.url} />
+              <video controls src={versioned(item.url, item.updatedAt)} />
             ) : (
               <div className={`${cls}__file`}>
                 <span>{item.filename.split('.').pop()?.toUpperCase()}</span>
@@ -278,6 +281,22 @@ export function AttachmentDetails({
               <p className={`${cls}__status ${status ? `${cls}__status--${status.kind}` : ''}`} role="status">
                 {status?.text ?? ''}
               </p>
+
+              {canUpdate ? (
+                <div className={`${cls}__row`}>
+                  <span className={`${cls}__label`}>File:</span>
+                  <ReplaceFile
+                    api={api}
+                    item={item}
+                    onReplaced={(doc) => onSaved(toMediaItem(doc as Parameters<typeof toMediaItem>[0]))}
+                  />
+                </div>
+              ) : null}
+
+              <div className={`${cls}__row`}>
+                <span className={`${cls}__label`} />
+                <UsedIn api={api} auto={false} id={item.id} version={item.updatedAt} />
+              </div>
 
               <p className={`${cls}__links`}>
                 {item.url ? (

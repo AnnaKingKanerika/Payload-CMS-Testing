@@ -51,7 +51,7 @@ export function normaliseFrom(value: string): string {
 }
 
 /** A redirect target as a path on this website, or null (another website, mailto:, empty). */
-function sitePath(to: string | null | undefined): string | null {
+export function sitePath(to: string | null | undefined): string | null {
   const t = (to ?? '').trim()
   if (!t) return null
   if (/^https?:\/\//i.test(t)) {
@@ -156,7 +156,6 @@ export const checkRedirectBeforeChange: CollectionBeforeChangeHook = async ({ da
   const fail = (message: string): never => {
     throw new ValidationError({ collection: 'redirects', errors: [{ path: 'from', message }], req })
   }
-  const start = exactKey(from)
   const selfId = operation === 'update' ? (originalDoc as RedirectData | undefined)?.id : undefined
 
   const { docs } = await req.payload.find({
@@ -174,35 +173,61 @@ export const checkRedirectBeforeChange: CollectionBeforeChangeHook = async ({ da
     (d) => !d.isPattern && isActive(d) && typeof d.from === 'string',
   )
 
-  const clash = others.find((d) => exactKey(normaliseFrom(d.from as string)) === start)
-  if (clash) fail(`Another redirect already uses this Old URL: "${clash.from}" (redirect #${clash.id}). Capitals and the last "/" do not count. Edit that redirect instead.`)
+  const clash = redirectClash(from, others)
+  if (clash) fail(clash)
 
   // 410 (Gone): no New URL, so no circle or loop.
   if (gone) return data
   const target = await ownTarget(to, req)
   if (target === null) return data
-  if (exactKey(target) === start) fail('The New URL is the same address as the Old URL, so this redirect would send visitors in a circle.')
+  const loop = redirectLoop(from, target, others)
+  if (loop) fail(loop)
+  return data
+}
 
-  // Old URL → the rule that starts there (custom New URLs only; a page / post target or a 410 ends the chain).
-  const byKey = new Map<string, { id: number; from: string; to: string | null }>()
-  for (const d of [...others].sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0) || a.id - b.id)) {
-    const key = exactKey(normaliseFrom(d.from as string))
-    if (!byKey.has(key)) byKey.set(key, { id: d.id, from: d.from as string, to: d.type !== GONE_TYPE && d.to?.type === 'custom' ? sitePath(d.to.url) : null })
+/** An active "URL only" rule, as the clash and loop checks see it. */
+export type RuleForCheck = RedirectData & { id: number | string; position?: number | null; /** How messages name it (default "redirect #id"). */ label?: string }
+
+const ruleName = (r: RuleForCheck) => r.label ?? `redirect #${r.id}`
+
+/** Another active rule with the same Old URL (capitals and the last "/" ignored): why it is refused, or null. */
+export function redirectClash(from: string, others: RuleForCheck[]): string | null {
+  const start = exactKey(from)
+  const clash = others.find((d) => typeof d.from === 'string' && exactKey(normaliseFrom(d.from)) === start)
+  return clash
+    ? `Another redirect already uses this Old URL: "${clash.from}" (${ruleName(clash)}). Capitals and the last "/" do not count. Edit that redirect instead.`
+    : null
+}
+
+/**
+ * A New URL (a path here) that is the Old URL itself, or that leads back to it by following the other
+ * active rules (custom New URLs only; a page / post target or a 410 ends the chain): why it is refused, or null.
+ */
+export function redirectLoop(from: string, target: string, others: RuleForCheck[]): string | null {
+  const start = exactKey(from)
+  if (exactKey(target) === start) return 'The New URL is the same address as the Old URL, so this redirect would send visitors in a circle.'
+  // Old URL → the rule that starts there.
+  const byKey = new Map<string, { name: string; to: string | null }>()
+  const ordered = [...others].sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0) || (Number(a.id) || 0) - (Number(b.id) || 0))
+  for (const d of ordered) {
+    if (typeof d.from !== 'string') continue
+    const key = exactKey(normaliseFrom(d.from))
+    if (!byKey.has(key)) byKey.set(key, { name: ruleName(d), to: d.type !== GONE_TYPE && d.to?.type === 'custom' ? sitePath(d.to.url) : null })
   }
   const chain = [from, target]
   const seen = new Set([start])
   let next: string | null = target
   for (let i = 0; next && i < 100; i++) {
     const key = exactKey(next)
-    if (key === start) fail(`This would make a redirect loop: ${chain.join(' → ')}. Change the New URL or the other redirect.`)
+    if (key === start) return `This would make a redirect loop: ${chain.join(' → ')}. Change the New URL or the other redirect.`
     if (seen.has(key)) break // a loop among other redirects, not through this one
     seen.add(key)
     const rule = byKey.get(key)
     if (!rule?.to) break
     next = rule.to
-    chain.push(`${rule.to} (redirect #${rule.id})`)
+    chain.push(`${rule.to} (${rule.name})`)
   }
-  return data
+  return null
 }
 
 /**
@@ -230,6 +255,17 @@ const newUrlAfterRead: FieldHook = async ({ siblingData, req }) => {
   }
 }
 
+/**
+ * A new redirect's field filled from the create screen's address (?from=…&note=…), used by the 404
+ * Log's "Create redirect". The admin request carries the address's query (req.query).
+ */
+export const queryDefault =
+  (key: string, max: number) =>
+  ({ req }: { req?: { query?: Record<string, unknown> } }): string | undefined => {
+    const v = req?.query?.[key]
+    return typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined
+  }
+
 /** Plugin fields with clearer labels, plus the summary box and the computed New URL. */
 export const redirectFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => [
   // Top of the edit screen: "Old URL … / New URL …" and the "How to use redirects" button.
@@ -243,6 +279,8 @@ export const redirectFields = ({ defaultFields }: { defaultFields: Field[] }): F
       return {
         ...f,
         label: 'Old URL',
+        // Tools → 404 Log → Create redirect opens /redirects/create?from=/old-page/.
+        defaultValue: queryDefault('from', 500),
         validate: validateFrom,
         hooks: { ...f.hooks, beforeValidate: [...(f.hooks?.beforeValidate ?? []), normaliseFromHook] },
         admin: {

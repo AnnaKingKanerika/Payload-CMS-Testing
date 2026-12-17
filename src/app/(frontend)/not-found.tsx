@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import React from 'react'
 
-/** 404: white page with the site's header and footer. */
+import { NotFoundLogger } from '@/components/site/NotFoundLogger'
+
+/** 404: white page with the site's header and footer. The visit is logged in Tools → 404 Log. */
 export default function NotFound() {
   return (
     <section className="not-found">
@@ -13,6 +15,7 @@ export default function NotFound() {
           Back to Home
         </Link>
       </div>
+      <NotFoundLogger />
     </section>
   )
 }

@@ -7,6 +7,8 @@ export const MAX_COLUMNS = 4
 
 export type WidgetId =
   | 'at-a-glance'
+  | 'activity'
+  | 'quick-draft'
   | 'quick-actions'
   | 'recent-content'
   | 'recent-drafts'
@@ -25,6 +27,12 @@ export type WidgetMeta = {
 
 export const widgetCatalog: WidgetMeta[] = [
   { id: 'at-a-glance', title: 'At a Glance', description: 'Content counts by type and status.' },
+  {
+    id: 'activity',
+    title: 'Activity',
+    description: 'Recently published content and the team\'s latest edits.',
+  },
+  { id: 'quick-draft', title: 'Quick Draft', description: 'Save a post draft from the dashboard.' },
   { id: 'quick-actions', title: 'Quick Actions', description: 'Shortcuts to create new content.' },
   {
     id: 'recent-content',
@@ -69,8 +77,8 @@ export type DashboardLayout = {
 }
 
 const DEFAULT_COLUMNS: WidgetId[][] = [
-  ['at-a-glance', 'recent-content', 'recent-drafts'],
-  ['site-health', 'recent-logins', 'quick-actions'],
+  ['at-a-glance', 'activity', 'recent-content', 'recent-drafts'],
+  ['quick-draft', 'site-health', 'recent-logins', 'quick-actions'],
   ['seo-overview', 'upcoming-webinars'],
 ]
 

@@ -67,6 +67,7 @@ export async function MediaLibrary(props: ListViewServerProps) {
     months,
     canCreate: Boolean(perms?.create),
     canDelete: Boolean(perms?.delete),
+    canUpdate: Boolean(perms?.update),
     limits: summariseLimits(settings),
     bypassLimits: canBypass(settings, user as { id?: number | string; role?: string | null } | null),
   }

@@ -10,6 +10,7 @@ import sharp from 'sharp'
 import { editorsOrSEO } from './access'
 import { CaseStudies } from './collections/CaseStudies'
 import { FormSubmissions } from './collections/FormSubmissions'
+import { NotFoundLog } from './collections/NotFoundLog'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
@@ -31,7 +32,7 @@ import { Integrations } from './globals/Integrations'
 import { AdditionalCss } from './globals/AdditionalCss'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
-import { checkRedirectBeforeChange, redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
+import { checkRedirectBeforeChange, queryDefault, redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
 import { validateSchemaCode } from './lib/site/schemaCode'
 import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
 import { formBuilder, importExport } from './plugins'
@@ -137,6 +138,8 @@ export default buildConfig({
     YouTubeFeeds,
     PodcastFeeds,
     FormSubmissions,
+    // Tools → 404 Log: addresses visitors opened that have no page (src/collections/NotFoundLog.ts).
+    NotFoundLog,
     ...taxonomyCollections,
     Media,
     Users,
@@ -200,8 +203,12 @@ export default buildConfig({
       tabbedUI: false,
       // "Generate" buttons: the site name, separator and default description of Tools → Payload SEO.
       generateTitle: async ({ doc, req }) => {
-        const s = await req.payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 0, req }).catch(() => null)
-        const site = s?.siteName?.trim() || SEO_DEFAULTS.siteName
+        const [s, general] = await Promise.all([
+          req.payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 0, req }).catch(() => null),
+          req.payload.findGlobal({ slug: 'general-settings', depth: 0, req }).catch(() => null),
+        ])
+        // Empty SEO site name: Settings → General "Site Title" (as on the website).
+        const site = s?.siteName?.trim() || general?.siteTitle?.trim() || SEO_DEFAULTS.siteName
         return doc?.title ? `${doc.title} ${s?.separator || SEO_DEFAULTS.separator} ${site}` : site
       },
       // Search preview: the page's real address (permalink settings, category, parent page).
@@ -352,7 +359,7 @@ export default buildConfig({
                 'The Old URL is a regular expression, e.g. ^/datasheet-page/(.+)$, and the New URL can use $1, $2 for the matched parts. Checked after exact addresses, case-insensitive.',
             },
           },
-          { name: 'note', label: 'Note', type: 'text', admin: { position: 'sidebar', description: 'Why this redirect exists (not shown on the site).' } },
+          { name: 'note', label: 'Note', type: 'text', defaultValue: queryDefault('note', 200), admin: { position: 'sidebar', description: 'Why this redirect exists (not shown on the site).' } },
         ],
         access: {
           read: () => true,

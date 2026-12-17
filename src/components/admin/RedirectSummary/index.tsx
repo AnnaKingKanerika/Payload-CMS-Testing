@@ -12,6 +12,7 @@ type Overlap = { valid: boolean; error?: string; matches: string[]; total: numbe
  * or the public URL of the chosen page / post (saved value; it updates after Save). For a regex rule,
  * a warning when the pattern is invalid or also matches the Old URL of exact rules (those are checked
  * first, so the regex never applies to them).
+ * (A new redirect opened with ?from=/old-page/&note=… starts with them filled in: fields.ts queryDefault.)
  */
 export function RedirectSummary() {
   const { id } = useDocumentInfo()

@@ -1209,3 +1209,96 @@
     background: #f0f0f1;
   }
 }
+
+// Replace file and Used in (MediaTools.tsx): Attachment details and the media edit screen sidebar.
+.kc-attach__label {
+  padding-top: 9px;
+  color: $wp-muted;
+  text-align: right;
+}
+
+.kc-attach__row + .kc-attach__row {
+  margin-top: 10px;
+}
+
+.kc-mtools {
+  margin-bottom: calc(var(--base) * 1.5);
+  font-size: 13px;
+
+  .kc-attach__button {
+    margin-top: 0;
+  }
+}
+
+.kc-mtools__replace {
+  .kc-attach__button--small {
+    margin-top: 2px;
+  }
+}
+
+.kc-mtools__help,
+.kc-mtools__muted {
+  margin: 4px 0 0;
+  color: $wp-muted;
+  font-size: 12px;
+}
+
+.kc-mtools__status {
+  margin: 6px 0 0;
+  font-size: 12px;
+
+  &--busy {
+    color: $wp-muted;
+  }
+
+  &--success {
+    color: #00a32a;
+  }
+
+  &--error {
+    color: #d63638;
+  }
+}
+
+.kc-mtools__error {
+  margin: 4px 0 0;
+  color: #d63638;
+  font-size: 12px;
+}
+
+.kc-mtools__used {
+  margin-top: 14px;
+
+  h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  ul {
+    max-height: 260px;
+    margin: 0;
+    padding: 0 0 0 16px;
+    overflow-y: auto;
+  }
+
+  li {
+    margin: 0 0 4px;
+    line-height: 1.4;
+  }
+
+  a {
+    color: $wp-link;
+  }
+}
+
+.kc-attach__row .kc-mtools__used {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+  .kc-attach__label {
+    padding-top: 0;
+    text-align: left;
+  }
+}

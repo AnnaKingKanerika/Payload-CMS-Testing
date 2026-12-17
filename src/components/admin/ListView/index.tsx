@@ -5,6 +5,7 @@ import React from 'react'
 
 import { scheduledPublishes } from '../../../lib/admin/schedule'
 import { GENERAL_SETTINGS_SLUG } from '../../../lib/loginGate'
+import { PAGE_TEMPLATES } from '../../../lib/site/pageTemplates'
 import { getLinker } from '../../../lib/site/data'
 import { docPath, previewURL } from '../../../lib/site/routes'
 import { cleanEmptyDrafts } from './emptyDrafts'
@@ -174,11 +175,37 @@ export async function ListView(props: ListViewServerProps) {
     ? { and: [{ _status: { equals: 'draft' } }, { id: { not_in: scheduledIds } }] }
     : { _status: { equals: 'draft' } }
 
+  // Pending (WordPress's "Pending Review"): the newest version was submitted for review and not
+  // published since (src/lib/admin/review.ts). Drafts live in the versions, so they are read there.
+  const hasReview = Boolean(cfg.hasReview) && has('reviewStatus')
+  const pendingIds = hasReview
+    ? (
+        (
+          await payload
+            .findVersions({
+              collection: slug,
+              where: { and: [{ latest: { equals: true } }, { 'version.reviewStatus': { equals: 'pending' } }, { 'version._status': { equals: 'draft' } }] },
+              depth: 0,
+              limit: 0,
+              pagination: false,
+              select: { parent: true } as SelectType,
+              ...access,
+            })
+            .catch(() => null)
+        )?.docs ?? []
+      )
+        .map((v) => relId((v as { parent?: unknown }).parent))
+        .filter((id): id is string => Boolean(id))
+    : []
+  const pendingSet = new Set(pendingIds)
+  const pendingCount = pendingIds.length ? (await payload.count({ collection: slug, where: { id: { in: pendingIds } }, ...access })).totalDocs : 0
+
   // Filters -> where. The month filter is applied after loading (dates in the site's time zone).
   const and: Where[] = []
   if (query.status === 'publish') and.push({ _status: { equals: 'published' } })
   if (query.status === 'future') and.push({ id: { in: scheduledIds.length ? scheduledIds : ['0'] } }, { _status: { equals: 'draft' } })
   if (query.status === 'draft') and.push(draftWhere)
+  if (query.status === 'pending') and.push({ id: { in: pendingIds.length ? pendingIds : ['0'] } })
   // Trash view: only trashed documents (the other views never include them).
   const inTrash = query.status === 'trash'
   if (inTrash) and.push({ deletedAt: { exists: true } })
@@ -207,7 +234,7 @@ export async function ListView(props: ListViewServerProps) {
 
   // Only the fields the list shows (no content or layouts), and only names and titles of related items.
   const select: Record<string, unknown> = { updatedAt: true, createdAt: true }
-  for (const name of ['title', 'slug', 'path', 'parent', '_status', 'publishedAt', 'deletedAt', 'excerpt', 'author', extras.eventDateField, ...cfg.taxonomies.map((t) => t.field)]) {
+  for (const name of ['title', 'slug', 'path', 'parent', '_status', 'publishedAt', 'deletedAt', 'excerpt', 'author', 'primaryCategory', extras.eventDateField, ...cfg.taxonomies.map((t) => t.field)]) {
     if (name && has(name)) select[name] = true
   }
   if (has('meta')) select.meta = { title: true, description: true, cornerstone: true }
@@ -419,6 +446,7 @@ export async function ListView(props: ListViewServerProps) {
       slug: typeof doc.slug === 'string' ? doc.slug : '',
       status: published ? 'published' : scheduledAt ? 'scheduled' : 'draft',
       changed: published && changedIds.has(String(doc.id)),
+      pending: pendingSet.has(String(doc.id)),
       publishedAt: typeof doc.publishedAt === 'string' ? doc.publishedAt : undefined,
       scheduledAt,
       excerpt: cfg.hasExcerpt && typeof doc.excerpt === 'string' ? doc.excerpt : undefined,
@@ -488,7 +516,7 @@ export async function ListView(props: ListViewServerProps) {
     newHref: perms?.create ? formatAdminURL({ adminRoute, path: `/collections/${slug}/create` }) : null,
     baseHref,
     query,
-    counts: { all: all.totalDocs, mine: mine?.totalDocs, publish: publish.totalDocs, future: scheduledCount, draft: draft.totalDocs, trash: trashed.totalDocs, cornerstone: cornerstone.totalDocs },
+    counts: { all: all.totalDocs, mine: mine?.totalDocs, publish: publish.totalDocs, future: scheduledCount, draft: draft.totalDocs, pending: hasReview ? pendingCount : undefined, trash: trashed.totalDocs, cornerstone: cornerstone.totalDocs },
     rows,
     totalDocs,
     totalPages,
@@ -501,6 +529,7 @@ export async function ListView(props: ListViewServerProps) {
       categories: categoryOptions,
       hasTags,
       parents,
+      templates: slug === 'pages' && perms?.update && has('template') ? PAGE_TEMPLATES.map((t) => ({ id: t.value, name: t.label })) : undefined,
     },
     hasEventDate: Boolean(eventField),
     hasParent: extras.hasParent,

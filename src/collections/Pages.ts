@@ -9,6 +9,7 @@ import { childOf, forgetPage, rememberPage, whenChecked } from '../lib/admin/loc
 import { cascadePagePaths, parentFilterOptions, rememberPagePath, validateParent } from '../hooks/pageTree'
 import { defaultFormTopic } from '../lib/forms/formTopic'
 import { editorsOnly, publishedOrLoggedIn } from '../access'
+import { PAGE_TEMPLATES } from '../lib/site/pageTemplates'
 
 /**
  * Builds the full URL path from the parent chain, like WordPress page permalinks.
@@ -110,10 +111,17 @@ export const Pages = createContentType({
       defaultValue: 0,
     },
     {
+      // WordPress "Template" (Page Attributes), with Elementor's template keys as values.
+      // How each one draws the page: src/components/site/templates/PageTemplate.tsx.
       name: 'template',
       label: 'Template',
-      type: 'text',
-      admin: { description: 'Page template name (kept from the old site).' },
+      type: 'select',
+      defaultValue: 'default',
+      options: PAGE_TEMPLATES,
+      admin: {
+        description:
+          'Default: header, page title and content. Full width: header and footer, no page title, content across the full width. Canvas: no site header or footer (landing pages).',
+      },
     },
     {
       name: 'formTopic',

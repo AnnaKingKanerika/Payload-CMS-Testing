@@ -88,13 +88,16 @@ export const categoryPath = (linker: Linker, id: number): string => {
 }
 
 /**
- * The category in a post's URL: of its categories, the one with the lowest WordPress ID
- * (WordPress's rule; every live post URL follows it). Categories made in the CMS (no WordPress ID)
- * come after those, by CMS ID. Without the linker, the lowest CMS ID.
+ * The category in a post's URL: its Primary Category when that is one of its categories; else, of
+ * its categories, the one with the lowest WordPress ID (WordPress's rule; every live post URL
+ * follows it). Categories made in the CMS (no WordPress ID) come after those, by CMS ID. Without the
+ * linker, the lowest CMS ID.
  */
-export const postCategoryId = (doc: { categories?: Rel[] | null }, linker?: Linker): number | null => {
+export const postCategoryId = (doc: { categories?: Rel[] | null; primaryCategory?: Rel }, linker?: Linker): number | null => {
   const ids = (doc.categories ?? []).map(relId).filter((n): n is number => n !== null)
   if (!ids.length) return null
+  const primary = relId(doc.primaryCategory)
+  if (primary !== null && ids.includes(primary)) return primary
   const key = (id: number) => {
     const wp = linker?.categories.get(id)?.wpId
     return wp ? [0, wp] : [1, id]
@@ -110,7 +113,7 @@ const fallbackSlug = (value: Rel): string | undefined =>
   value && typeof value === 'object' && value.slug ? value.slug : undefined
 
 /** %category% of a post. Works with ids or populated categories. */
-export const postCategoryPath = (linker: Linker, doc: { categories?: Rel[] | null }): string => {
+export const postCategoryPath = (linker: Linker, doc: { categories?: Rel[] | null; primaryCategory?: Rel }): string => {
   const id = postCategoryId(doc, linker)
   if (id && linker.categories.has(id)) return categoryPath(linker, id)
   return doc.categories?.map(fallbackSlug).find(Boolean) ?? DEFAULT_CATEGORY_SLUG
@@ -164,6 +167,7 @@ type DocLike = {
   createdAt?: string | null
   author?: Rel
   categories?: Rel[] | null
+  primaryCategory?: Rel
 }
 
 /** Path of the CMS page shown as the home page ("/"). */

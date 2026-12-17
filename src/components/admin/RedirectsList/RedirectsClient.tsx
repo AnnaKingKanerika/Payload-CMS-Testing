@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react'
 import { RESET_HITS_HEADER } from '../../../lib/redirects/tags'
 import { HelpGuide } from '../HelpGuide'
 import { LocalTime } from '../LocalTime'
+import { WpImport } from './WpImport'
 import '../ListView/index.scss'
 import './index.scss'
 
@@ -277,6 +278,11 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
             Add redirect
           </Link>
         ) : null}
+        {/* WordPress Redirection plugin CSV: preview, then import (WpImport.tsx). */}
+        {data.canCreate ? <WpImport /> : null}
+        <Link className={`${cls}__button ${cls}__button--secondary`} href="/admin/collections/not-found-log" prefetch={false} title="Addresses visitors opened that have no page">
+          404 Log
+        </Link>
         {menu?.length ? <div className={`${cls}__plugin-menu`}>{menu}</div> : null}
         <div className="kc-redirects__help">
           <HelpGuide topic="redirects" />

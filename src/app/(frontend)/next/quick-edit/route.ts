@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type CollectionSlug, type Payload, type SelectType } from 'payload'
 
 import { cancelScheduledPublish, scheduledPublishes, schedulePublish } from '@/lib/admin/schedule'
+import { isPageTemplate } from '@/lib/site/pageTemplates'
 import { contentCollections, type ContentCollection } from '@/lib/site/routes'
 
 /** The editor's Publish box asks when a document is scheduled: ?collection=posts&id=12 -> { scheduledAt }. */
@@ -37,7 +38,24 @@ type Body = {
   tags?: string
   /** Parent page id ('' or null: no parent). Pages only. */
   parent?: string | null
+  /** Bulk Edit (with `ids`): the changes for every item; a field left out is not changed. */
+  edit?: BulkEditBody
 }
+
+type BulkEditBody = {
+  status?: string
+  author?: string | null
+  /** Category ids added to each item. */
+  addCategories?: string[]
+  /** Tag names, separated by commas, added to each item. */
+  addTags?: string
+  /** Pages only. */
+  parent?: string | null
+  /** Pages only: src/lib/site/pageTemplates.ts. */
+  template?: string
+}
+
+type User = NonNullable<Awaited<ReturnType<Payload['auth']>>['user']>
 
 const isId = (v: unknown): v is string | number => (typeof v === 'string' || typeof v === 'number') && /^\d+$/.test(String(v))
 const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback)
@@ -65,7 +83,11 @@ export async function POST(request: Request): Promise<Response> {
   if (!contentCollections.includes(collection)) return Response.json({ error: 'Unknown item.' }, { status: 400 })
 
   // Bulk actions "Publish" / "Move to Draft": status only, and any schedule is dropped.
-  if (Array.isArray(body.ids)) return bulkStatus(payload, collection, body.ids, body.status, user)
+  // Bulk action "Edit": the changes in `edit` for every item.
+  if (Array.isArray(body.ids)) {
+    if (body.edit && typeof body.edit === 'object') return bulkEdit(payload, collection, body.ids, body.edit, user)
+    return bulkStatus(payload, collection, body.ids, body.status, user)
+  }
   if (!body.id || !isId(body.id)) return Response.json({ error: 'Unknown item.' }, { status: 400 })
 
   const date = body.date ? new Date(body.date) : null
@@ -200,7 +222,7 @@ async function bulkStatus(
   collection: ContentCollection,
   rawIds: unknown[],
   status: string | undefined,
-  user: NonNullable<Awaited<ReturnType<Payload['auth']>>['user']>,
+  user: User,
 ): Promise<Response> {
   if (status !== 'published' && status !== 'draft') return Response.json({ error: 'Unknown status.' }, { status: 400 })
   const ids = [...new Set(rawIds.filter(isId).map(String))].slice(0, MAX_BULK)
@@ -234,4 +256,113 @@ async function bulkStatus(
   const message = `${updated.length} of ${ids.length} ${verb}.`
   if (!updated.length) return Response.json({ ok: false, updated, failed, error: `None ${verb}.` }, { status: 400 })
   return Response.json({ ok: failed.length === 0, updated, failed, message })
+}
+
+const idOf = (v: unknown): string | null => {
+  const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v
+  return isId(id) ? String(id) : null
+}
+const idList = (v: unknown): string[] => (Array.isArray(v) ? v.map(idOf).filter((x): x is string => x !== null) : [])
+
+/**
+ * WordPress's Bulk Edit: status, author, categories and tags (added), and for Pages parent and
+ * template, for many items at once, as the logged-in user (refused items are reported by title).
+ * Status left as it is: a live item stays live; when it has unpublished edits the change is saved
+ * with those edits (a draft), so they are not published by surprise.
+ */
+async function bulkEdit(payload: Payload, collection: ContentCollection, rawIds: unknown[], edit: BulkEditBody, user: User): Promise<Response> {
+  const ids = [...new Set(rawIds.filter(isId).map(String))].slice(0, MAX_BULK)
+  if (!ids.length) return Response.json({ error: 'Nothing selected.' }, { status: 400 })
+  const status = edit.status
+  if (status !== undefined && status !== 'published' && status !== 'draft') return Response.json({ error: 'Unknown status.' }, { status: 400 })
+
+  // Shared changes, checked once (author, tags; new tag names become tags as in Quick Edit).
+  const fields = new Set(payload.collections[collection].config.flattenedFields.map((f) => f.name))
+  const role = (user as { role?: string }).role
+  const shared: Record<string, unknown> = {}
+  const problem = await extraFields(
+    payload,
+    collection,
+    { ...(edit.author !== undefined ? { author: edit.author } : {}), ...(typeof edit.addTags === 'string' && edit.addTags.trim() ? { tags: edit.addTags } : {}) },
+    fields,
+    role,
+    shared,
+  )
+  if (problem) return Response.json({ error: problem }, { status: 400 })
+  const addTags = Array.isArray(shared.tags) ? (shared.tags as unknown[]).map(String) : []
+  delete shared.tags
+
+  let addCategories: string[] = []
+  if (edit.addCategories !== undefined && fields.has('categories')) {
+    if (!Array.isArray(edit.addCategories) || !edit.addCategories.every(isId)) return Response.json({ error: 'Unknown category.' }, { status: 400 })
+    addCategories = [...new Set(edit.addCategories.map(String))]
+    if (addCategories.length) {
+      const found = await payload.count({ collection: 'categories', where: { id: { in: addCategories } }, overrideAccess: true })
+      if (found.totalDocs !== addCategories.length) return Response.json({ error: 'One of the categories no longer exists.' }, { status: 400 })
+    }
+  }
+  if (edit.template !== undefined) {
+    if (collection !== 'pages' || !fields.has('template') || !isPageTemplate(edit.template)) return Response.json({ error: 'Unknown template.' }, { status: 400 })
+    shared.template = edit.template
+  }
+  const setParent = edit.parent !== undefined && collection === 'pages'
+  if (!status && !Object.keys(shared).length && !addCategories.length && !addTags.length && !setParent) {
+    return Response.json({ error: 'Nothing to change.' }, { status: 400 })
+  }
+
+  // Titles, for the list of failures.
+  const titles = new Map<string, string>()
+  const found = await payload
+    .find({ collection: collection as CollectionSlug, where: { id: { in: ids } }, depth: 0, limit: 0, pagination: false, select: { title: true } as SelectType, overrideAccess: true })
+    .catch(() => null)
+  for (const d of (found?.docs ?? []) as { id: number | string; title?: string | null }[]) titles.set(String(d.id), d.title || '(no title)')
+
+  const select = { _status: true, ...(addCategories.length ? { categories: true } : {}), ...(addTags.length ? { tags: true } : {}) } as SelectType
+  const editOne = async (id: string): Promise<'live' | 'draft'> => {
+    const data: Record<string, unknown> = { ...shared }
+    if (setParent) {
+      const parentProblem = await extraFields(payload, collection, { id, parent: edit.parent }, fields, role, data)
+      if (parentProblem) throw new Error(parentProblem)
+    }
+    // The newest version (a draft when there are unpublished edits) and the live row.
+    const [latest, main] = await Promise.all([
+      payload.findByID({ collection, id, draft: true, depth: 0, select, user, overrideAccess: false }),
+      payload.findByID({ collection, id, depth: 0, select: { _status: true } as SelectType, user, overrideAccess: false }),
+    ])
+    const latestDoc = latest as unknown as Record<string, unknown>
+    if (addCategories.length) data.categories = [...new Set([...idList(latestDoc.categories), ...addCategories])].map(Number)
+    if (addTags.length) data.tags = [...new Set([...idList(latestDoc.tags), ...addTags])].map(Number)
+    if (status) {
+      await payload.update({ collection, id, data: { ...data, _status: status } as never, user, overrideAccess: false, depth: 0 })
+      await cancelScheduledPublish(payload, collection, id)
+      return 'live'
+    }
+    const live = (main as { _status?: string })._status === 'published'
+    if (live && latestDoc._status === 'draft') {
+      // Unpublished edits: the change joins them, the live version stays as it is.
+      await payload.update({ collection, id, data: data as never, draft: true, user, overrideAccess: false, depth: 0 })
+      return 'draft'
+    }
+    await payload.update({ collection, id, data: { ...data, _status: live ? 'published' : 'draft' } as never, user, overrideAccess: false, depth: 0 })
+    return 'live'
+  }
+
+  const updated: string[] = []
+  const inDraft: string[] = []
+  const failed: { id: string; title: string; error: string }[] = []
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK)
+    const results = await Promise.allSettled(chunk.map(editOne))
+    results.forEach((r, j) => {
+      const id = chunk[j]
+      if (r.status === 'fulfilled') {
+        updated.push(id)
+        if (r.value === 'draft') inDraft.push(id)
+      } else failed.push({ id, title: titles.get(id) ?? `#${id}`, error: errorText(r.reason, 'Failed.') })
+    })
+  }
+
+  const message = `${updated.length} of ${ids.length} updated.`
+  if (!updated.length) return Response.json({ ok: false, updated, inDraft, failed, error: 'None updated.' }, { status: 400 })
+  return Response.json({ ok: failed.length === 0, updated, inDraft, failed, message })
 }

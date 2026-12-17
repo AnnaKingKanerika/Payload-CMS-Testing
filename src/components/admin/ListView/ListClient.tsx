@@ -6,11 +6,12 @@ import React, { useEffect, useMemo, useState } from 'react'
 
 import { formatLocal, LocalTime } from '../LocalTime'
 
+import { BulkEdit, type BulkEditValues } from './BulkEdit'
 import { listPrefKey, MAX_PER_PAGE, toSearch, type ListData, type ListPrefs, type ListQuery, type Row } from './shared'
 
 const cls = 'kc-wplist'
 
-type BulkAction = '' | 'publish' | 'draft' | 'trash' | 'restore' | 'delete'
+type BulkAction = '' | 'edit' | 'publish' | 'draft' | 'trash' | 'restore' | 'delete'
 /** undo: ids just moved to the Trash, so the notice can offer "Undo" as WordPress does. */
 type Notice = { kind: 'success' | 'error'; text: string; undo?: string[] } | null
 /** Answers of Payload's REST API (bulk: docs / errors) and of /next/quick-edit (updated / failed). */
@@ -21,6 +22,8 @@ type ApiBody = {
   error?: string
   updated?: string[]
   failed?: { id: string; title: string; error: string }[]
+  /** Bulk Edit: live items whose change went into their unpublished edits. */
+  inDraft?: string[]
 }
 const failedList = (failed: NonNullable<ApiBody['failed']>) => failed.map((f) => `“${f.title}”: ${f.error}`).join(' · ')
 
@@ -160,11 +163,18 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     if (!action || !selectedIds.length) return
     // Only rows this user may change (authors: their own), as the row links show.
     const rowsById = new Map(data.rows.map((r) => [r.id, r]))
-    const allowed = (r: Row | undefined) => (action === 'publish' || action === 'draft' ? r?.canUpdate : r?.canDelete)
+    const allowed = (r: Row | undefined) => (action === 'edit' || action === 'publish' || action === 'draft' ? r?.canUpdate : r?.canDelete)
     const ids = selectedIds.filter((id) => allowed(rowsById.get(id)))
     const skipped = selectedIds.length - ids.length
     if (!ids.length) {
       setNotice({ kind: 'error', text: `You may not change the selected ${noun(selectedIds.length)}.` })
+      return
+    }
+    // Bulk Edit opens its panel above the rows; it lists the items it will change.
+    if (action === 'edit') {
+      setNotice(skipped ? { kind: 'error', text: `Skipped ${skipped} you may not change.` } : null)
+      setEditing(null)
+      setBulkIds(ids)
       return
     }
     const what = `${ids.length} ${noun(ids.length)}`
@@ -197,7 +207,23 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
       body: JSON.stringify(body),
     })
   const [editing, setEditing] = useState<string | null>(null)
-  useEffect(() => setEditing(null), [data.rows])
+  const [bulkIds, setBulkIds] = useState<string[] | null>(null)
+  useEffect(() => {
+    setEditing(null)
+    setBulkIds(null)
+  }, [data.rows])
+
+  /** Bulk Edit: one request; the answer lists what changed and, by title, what was refused. */
+  const saveBulkEdit = (ids: string[], values: BulkEditValues) =>
+    run('Bulk Edit', () => quickEdit({ collection: data.collection, ids, edit: values }), (body) => {
+      const updated = body.updated?.length ?? 0
+      const failed = body.failed ?? []
+      const inDraft = body.inDraft?.length ?? 0
+      const lead = updated === ids.length ? `${updated} ${noun(updated)} updated.` : `${updated} of ${ids.length} ${noun(ids.length)} updated.`
+      const draftNote = inDraft ? ` ${inDraft} live ${noun(inDraft)} had unpublished edits: the change was saved with those edits (live after Publish).` : ''
+      if (!failed.length) return { text: `${lead}${draftNote}` }
+      return { kind: 'error', text: `${lead}${draftNote} Not changed (${failed.length}): ${failedList(failed)}` }
+    })
 
   const saveQuickEdit = async (row: Row, values: QuickValues) => {
     setBusy(true)
@@ -251,6 +277,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     { key: 'publish' as const, label: 'Published', count: data.counts.publish },
     { key: 'future' as const, label: 'Scheduled', count: data.counts.future },
     { key: 'draft' as const, label: 'Drafts', count: data.counts.draft },
+    ...(data.counts.pending !== undefined ? [{ key: 'pending' as const, label: 'Pending', count: data.counts.pending }] : []),
     { key: 'trash' as const, label: 'Trash', count: data.counts.trash },
   ].filter((l) => l.key === 'all' || l.key === query.status || (l.count ?? 0) > 0)
   const showCornerstone = query.cornerstone || data.counts.cornerstone > 0
@@ -430,6 +457,20 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
             {headRow}
           </thead>
           <tbody>
+            {bulkIds?.length ? (
+              <tr className={`${cls}__quick-row`}>
+                <td colSpan={colCount}>
+                  <BulkEdit
+                    busy={busy}
+                    onCancel={() => setBulkIds(null)}
+                    onRemove={(id) => setBulkIds((prev) => (prev ?? []).filter((x) => x !== id))}
+                    onSave={(v) => void saveBulkEdit(bulkIds, v)}
+                    options={data.quickEdit}
+                    rows={bulkIds.map((id) => data.rows.find((r) => r.id === id)).filter((r): r is Row => Boolean(r))}
+                  />
+                </td>
+              </tr>
+            ) : null}
             {data.rows.length === 0 ? (
               <tr>
                 <td className={`${cls}__empty`} colSpan={colCount}>
@@ -470,7 +511,13 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
                           ★
                         </span>
                       ) : null}
-                      {row.status === 'draft' ? <span className={`${cls}__state`}> — Draft</span> : null}
+                      {row.status === 'draft' && !row.pending ? <span className={`${cls}__state`}> — Draft</span> : null}
+                      {row.pending ? (
+                        <span className={`${cls}__state`} title="Submitted for review by its author: open it to review, then Publish.">
+                          {' — '}
+                          <span className={`${cls}__pending`}>Pending Review</span>
+                        </span>
+                      ) : null}
                       {row.changed ? (
                         <span className={`${cls}__state`} title="Published, with saved edits that are not live yet: open it and click Publish changes.">
                           {' '}
@@ -673,6 +720,7 @@ function TableNav({
               ) : null
             ) : (
               <>
+                {data.canUpdate ? <option value="edit">Edit</option> : null}
                 {data.canUpdate ? <option value="publish">Publish</option> : null}
                 {data.canUpdate ? <option value="draft">Move to Draft</option> : null}
                 {data.canDelete ? <option value="trash">Move to Trash</option> : null}

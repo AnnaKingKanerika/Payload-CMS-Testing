@@ -35,6 +35,7 @@ import * as migration_20261215_093803_webinar_more_dates from './20261215_093803
 import * as migration_20261217_090514_admin_history_trash_folders_redirects_status from './20261217_090514_admin_history_trash_folders_redirects_status';
 import * as migration_20261217_113734_popup_triggers_rules from './20261217_113734_popup_triggers_rules';
 import * as migration_20261217_114003_popup_drop_delay from './20261217_114003_popup_drop_delay';
+import * as migration_20261217_131206_admin_bulk_edit_review_template_404_log from './20261217_131206_admin_bulk_edit_review_template_404_log';
 
 export const migrations = [
   {
@@ -220,6 +221,11 @@ export const migrations = [
   {
     up: migration_20261217_114003_popup_drop_delay.up,
     down: migration_20261217_114003_popup_drop_delay.down,
-    name: '20261217_114003_popup_drop_delay'
+    name: '20261217_114003_popup_drop_delay',
+  },
+  {
+    up: migration_20261217_131206_admin_bulk_edit_review_template_404_log.up,
+    down: migration_20261217_131206_admin_bulk_edit_review_template_404_log.down,
+    name: '20261217_131206_admin_bulk_edit_review_template_404_log'
   },
 ];

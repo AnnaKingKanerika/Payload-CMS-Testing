@@ -85,7 +85,7 @@ export async function latestPosts(categoryIds: number[], excludeId: number, coun
     depth: 1,
     draft,
     overrideAccess: true,
-    select: { title: true, slug: true, categories: true, publishedAt: true, featuredImage: true } as never,
+    select: { title: true, slug: true, categories: true, primaryCategory: true, publishedAt: true, featuredImage: true } as never,
   })
   return docs as Post[]
 }

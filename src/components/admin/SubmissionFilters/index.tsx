@@ -150,6 +150,22 @@ export function SubmissionFilters() {
     void refineListData({ where: and.length ? { and } : {}, page: 1 } as never)
   }
 
+  /**
+   * Export CSV: the entries the list shows now (its filters and search), one column per question
+   * (src/app/(frontend)/next/form-entries-csv). Times in this browser's time zone.
+   */
+  const exportCsv = () => {
+    const parts: Where[] = []
+    if (query?.where && Object.keys(query.where).length) parts.push(query.where as Where)
+    const search = typeof query?.search === 'string' ? query.search.trim() : ''
+    // The list's search box (its searchable fields: name, email, page, form name).
+    if (search) parts.push({ or: ['name', 'email', 'page', 'formName'].map((f) => ({ [f]: { like: search } })) })
+    const where = parts.length > 1 ? { and: parts } : parts[0]
+    const p = new URLSearchParams({ tz: String(new Date().getTimezoneOffset()) })
+    if (where) p.set('where', JSON.stringify(where))
+    window.location.href = `/next/form-entries-csv?${p.toString()}`
+  }
+
   return (
     <div className="kc-subfilters">
       <ul aria-label="Status" className="kc-subfilters__views">
@@ -224,6 +240,14 @@ export function SubmissionFilters() {
           Clear filters
         </button>
       ) : null}
+      <button
+        className="kc-subfilters__export"
+        onClick={exportCsv}
+        title="Download the entries shown (current form, status, date and search) as a CSV file for Excel, one column per question."
+        type="button"
+      >
+        Export CSV
+      </button>
     </div>
   )
 }

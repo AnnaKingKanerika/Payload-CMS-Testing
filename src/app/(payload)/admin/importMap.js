@@ -57,8 +57,11 @@ import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloa
 import { CustomCodeToggle as CustomCodeToggle_c1aabc16ea4c1f70f9b9d7fc06c18ea4 } from '../../../components/admin/CustomCodeToggle'
 import { YouTubeFeedShortcode as YouTubeFeedShortcode_c7d3e3860647dec9fe3131ac41310e21 } from '../../../components/admin/YouTubeFeedShortcode'
 import { PodcastFeedShortcode as PodcastFeedShortcode_fb51a3460c443a293a1ae236a1614d34 } from '../../../components/admin/PodcastFeedShortcode'
+import { CreateRedirectCell as CreateRedirectCell_986ee390192aec4c572d646b0a1c63f0 } from '../../../components/admin/NotFoundActions'
+import { CreateRedirectField as CreateRedirectField_986ee390192aec4c572d646b0a1c63f0 } from '../../../components/admin/NotFoundActions'
 import { ListingField as ListingField_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { ListingCell as ListingCell_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
+import { MediaToolsField as MediaToolsField_f07b6706f667f467732034e354d0ae87 } from '../../../components/admin/MediaLibrary/MediaTools'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { MediaLibrary as MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35 } from '../../../components/admin/MediaLibrary'
@@ -167,8 +170,11 @@ export const importMap = {
   "/components/admin/CustomCodeToggle#CustomCodeToggle": CustomCodeToggle_c1aabc16ea4c1f70f9b9d7fc06c18ea4,
   "/components/admin/YouTubeFeedShortcode#YouTubeFeedShortcode": YouTubeFeedShortcode_c7d3e3860647dec9fe3131ac41310e21,
   "/components/admin/PodcastFeedShortcode#PodcastFeedShortcode": PodcastFeedShortcode_fb51a3460c443a293a1ae236a1614d34,
+  "/components/admin/NotFoundActions#CreateRedirectCell": CreateRedirectCell_986ee390192aec4c572d646b0a1c63f0,
+  "/components/admin/NotFoundActions#CreateRedirectField": CreateRedirectField_986ee390192aec4c572d646b0a1c63f0,
   "/components/admin/CategoryListingLink#ListingField": ListingField_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/CategoryListingLink#ListingCell": ListingCell_fa12df273d36ff57714b1e4bd5f46eee,
+  "/components/admin/MediaLibrary/MediaTools#MediaToolsField": MediaToolsField_f07b6706f667f467732034e354d0ae87,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/components/admin/MediaLibrary#MediaLibrary": MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35,

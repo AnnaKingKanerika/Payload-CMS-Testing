@@ -37,7 +37,7 @@ async function allPosts(): Promise<PostLite[]> {
     pagination: false,
     sort: '-publishedAt',
     overrideAccess: true,
-    select: { title: true, slug: true, publishedAt: true, categories: true },
+    select: { title: true, slug: true, publishedAt: true, categories: true, primaryCategory: true },
   })
   return docs as unknown as PostLite[]
 }

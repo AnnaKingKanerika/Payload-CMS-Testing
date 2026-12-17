@@ -103,6 +103,15 @@ export function FormPages() {
               {all ? 'Show fewer' : `Show all ${submitted.length}`}
             </button>
           ) : null}
+          {submitted.length ? (
+            // Every entry of this form as a CSV file for Excel, one column per question (administrators and editors).
+            <a
+              className="kc-form-pages__export"
+              href={`/next/form-entries-csv?${new URLSearchParams({ where: JSON.stringify({ form: { equals: id } }), tz: String(new Date().getTimezoneOffset()) }).toString()}`}
+            >
+              Export submissions (CSV)
+            </a>
+          ) : null}
         </>
       ) : null}
     </div>

@@ -87,6 +87,12 @@ h3 {
   max-width: 880px;
 }
 
+/* Pages → Template "Canvas" (PageTemplate.tsx): no site header or footer on this page. */
+body:has(.kc-canvas) .kh,
+body:has(.kc-canvas) #main-footer {
+  display: none;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;

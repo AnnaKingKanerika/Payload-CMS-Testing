@@ -5,6 +5,8 @@ import { finishDuplicate, markDuplicate } from '../hooks/duplicate'
 import { redirectOnUrlChange, rememberPublicUrl } from '../lib/admin/autoRedirect'
 import type { WPListConfig } from '../components/admin/ListView/shared'
 import { editedByFields, pruneOldVersions, recordEditor } from '../lib/admin/editHistory'
+import { primaryCategoryField, setPrimaryCategory } from '../lib/admin/primaryCategory'
+import { clearReviewOnPublish, reviewStatusField } from '../lib/admin/review'
 import { dropScheduleOnPublish } from '../lib/admin/schedule'
 import { previewURL } from '../lib/site/routes'
 import { revalidateAfterChange as redirectsAfterChange, revalidateAfterDelete as redirectsAfterDelete } from '../lib/redirects/fields'
@@ -137,6 +139,7 @@ export const createContentType = ({
       wpList: {
         hasAuthor,
         hasExcerpt,
+        hasReview: hasReview(hasAuthor, collectionSlug),
         taxonomies: taxonomyColumns(taxonomies),
       } satisfies WPListConfig,
     },
@@ -212,12 +215,18 @@ export const createContentType = ({
       ? [{ ...excerptField, admin: { ...excerptField.admin, position: 'sidebar', description: 'Shown in listings and search results.' } } as Field]
       : []),
     ...withAfterCategories(
-      taxonomyFields(taxonomies).flatMap((f) => [f, ...(('name' in f && afterTaxonomy[f.name]) || [])]),
+      // Posts: Primary Category right below Categories.
+      taxonomyFields(taxonomies).flatMap((f) => [
+        f,
+        ...('name' in f && f.name === 'categories' && hasPrimaryCategory(collectionSlug) ? [primaryCategoryField] : []),
+        ...(('name' in f && afterTaxonomy[f.name]) || []),
+      ]),
       sidebarFields,
     ),
     // A duplicate clears the WordPress ID and is marked as a copy (finishDuplicate, below).
     { ...wpIdField, hooks: { ...('hooks' in wpIdField ? wpIdField.hooks : {}), beforeDuplicate: [markDuplicate] } } as Field,
     ...editedByFields,
+    ...(hasReview(hasAuthor, collectionSlug) ? [reviewStatusField] : []),
   ],
   ...overrides,
   hooks: {
@@ -230,10 +239,14 @@ export const createContentType = ({
     afterDelete: [...(overrides.hooks?.afterDelete ?? []), redirectsAfterDelete],
     // recordEditor: who saved each version, for the "Latest Update" popup.
     // finishDuplicate: a duplicate is a draft without the original's canonical URL.
+    // setPrimaryCategory: keeps Primary Category one of the ticked categories (src/lib/admin/primaryCategory.ts).
+    // clearReviewOnPublish: publishing ends "Pending Review" (src/lib/admin/review.ts).
     beforeChange: [
       ...(overrides.hooks?.beforeChange ?? []),
       finishDuplicate,
       setPublishedDateOnFirstPublish,
+      ...(taxonomies.includes('categories') && hasPrimaryCategory(collectionSlug) ? [setPrimaryCategory] : []),
+      ...(hasReview(hasAuthor, collectionSlug) ? [clearReviewOnPublish] : []),
       recordEditor,
       rememberPublicUrl,
     ],
@@ -271,6 +284,12 @@ export function absolutePreviewURL(
     (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https')
   return `${proto}://${host}${path}`
 }
+
+/** Primary Category only on Posts: the only type whose URL, breadcrumbs and label use a category. */
+const hasPrimaryCategory = (collection: string) => collection === 'posts'
+
+/** "Pending Review" where authors write (Pages are editors-only). */
+const hasReview = (hasAuthor: boolean, collection: string) => hasAuthor && collection !== 'pages'
 
 /** Puts extra sidebar panels right after Categories (or at the end when there is none). */
 function withAfterCategories(taxonomies: Field[], extra: Field[]): Field[] {

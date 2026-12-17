@@ -35,37 +35,43 @@ const spaceGrotesk = Space_Grotesk({
 })
 
 
-const baseMetadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kanerika.com'),
-  title: { default: 'Kanerika', template: '%s | Kanerika' },
-  icons: {
-    icon: [
-      { url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/brand/favicon-192.png', sizes: '192x192', type: 'image/png' },
-    ],
-    apple: '/brand/apple-touch-icon.png',
-  },
+/** kanerika.com's icons (public/brand), used until Settings → General has a Site Icon. */
+const brandIcons: Metadata['icons'] = {
+  icon: [
+    { url: '/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    { url: '/brand/favicon-192.png', sizes: '192x192', type: 'image/png' },
+  ],
+  apple: '/brand/apple-touch-icon.png',
 }
 
-/** The site's metadata, with the search engines' verification tags (Tools → Payload SEO → Webmaster Tools). */
+/**
+ * The site's metadata: default title "Site name | Tagline" (pages set their own), the Site Icon and
+ * og:site_name / og:locale (Settings → General; the SEO site name wins), and the search engines'
+ * verification tags (Tools → Payload SEO → Webmaster Tools).
+ */
 export async function generateMetadata(): Promise<Metadata> {
-  const { verification: v } = await getSeoSettings()
+  const { verification: v, siteName, separator, tagline, language, siteIcon } = await getSeoSettings()
   const other: Record<string, string> = {}
   if (v.bing) other['msvalidate.01'] = v.bing
   if (v.pinterest) other['p:domain_verify'] = v.pinterest
   if (v.baidu) other['baidu-site-verification'] = v.baidu
   if (v.facebook) other['facebook-domain-verification'] = v.facebook
   return {
-    ...baseMetadata,
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://kanerika.com'),
+    title: { default: tagline ? `${siteName} ${separator} ${tagline}` : siteName, template: `%s ${separator} ${siteName}` },
+    icons: siteIcon ? { icon: siteIcon, apple: siteIcon } : brandIcons,
+    openGraph: { siteName, locale: language.replace('-', '_') },
     verification: { google: v.google || undefined, yandex: v.yandex || undefined, other },
   }
 }
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  // Settings → General "Site Language".
+  const { language } = await getSeoSettings()
   return (
     // data-scroll-behavior: the site scrolls smoothly (styles.css), but Next.js turns that off while
     // changing pages, so a new page opens at its top (header) instead of gliding up from the footer.
-    <html className={`${schibsted.variable} ${spaceGrotesk.variable}`} data-scroll-behavior="smooth" lang="en-US">
+    <html className={`${schibsted.variable} ${spaceGrotesk.variable}`} data-scroll-behavior="smooth" lang={language}>
       <body>
         <NavigationProgress />
         <a href="#main" className="skip-link">

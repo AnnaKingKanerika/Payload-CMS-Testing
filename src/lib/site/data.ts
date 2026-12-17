@@ -9,6 +9,7 @@ import type {
   Checklist,
   DataSheet,
   Form,
+  GeneralSetting,
   Page,
   PillarPage,
   Post,
@@ -23,6 +24,7 @@ import { PINTEREST_VERIFY_DEFAULT, SEO_DEFAULTS, SEO_SETTINGS_SLUG, SOCIAL_DEFAU
 
 import { GENERAL_SETTINGS_SLUG } from '../loginGate'
 import type { SiteSeo } from './metadata'
+import { setSiteDates, toDateSettings } from './siteDates'
 import { BASED_COLLECTIONS, matchStructure, PERMALINKS_SLUG, toPermalinkSettings, type BasedCollection } from './permalinks'
 import {
   categoryPath,
@@ -49,12 +51,23 @@ export const isPreview = cache(async (): Promise<boolean> => {
   return Boolean(user)
 })
 
+/** Settings → General (site title, tagline, icon, language, timezone, date formats...), once per request. */
+export const getGeneralSettings = cache(async (): Promise<GeneralSetting | null> => {
+  const payload = await getPayloadClient()
+  const general = (await payload
+    .findGlobal({ slug: GENERAL_SETTINGS_SLUG, depth: 1, overrideAccess: true })
+    .catch(() => null)) as GeneralSetting | null
+  // Dates on the website (formatDate) follow its timezone and date format.
+  setSiteDates(toDateSettings(general))
+  return general
+})
+
 /** Permalink settings + category tree + timezone, loaded once per request. */
 export const getLinker = cache(async (): Promise<Linker> => {
   const payload = await getPayloadClient()
   const [permalinks, general, categories] = await Promise.all([
     payload.findGlobal({ slug: PERMALINKS_SLUG, depth: 0, overrideAccess: true }).catch(() => null),
-    payload.findGlobal({ slug: GENERAL_SETTINGS_SLUG, depth: 0, overrideAccess: true }).catch(() => null),
+    getGeneralSettings(),
     payload.find({
       collection: 'categories',
       depth: 0,
@@ -585,10 +598,15 @@ export const getSeoSettings = cache(async (): Promise<SiteSeo> => {
   const payload = await getPayloadClient()
   const [s, general] = await Promise.all([
     payload.findGlobal({ slug: SEO_SETTINGS_SLUG, depth: 1, overrideAccess: true }).catch(() => null) as Promise<SeoSetting | null>,
-    payload.findGlobal({ slug: GENERAL_SETTINGS_SLUG, depth: 0, overrideAccess: true }).catch(() => null) as Promise<{ discourageSearchEngines?: boolean | null } | null>,
+    getGeneralSettings(),
   ])
+  const icon = general?.siteIcon && typeof general.siteIcon === 'object' ? general.siteIcon : null
   return {
-    siteName: s?.siteName?.trim() || SEO_DEFAULTS.siteName,
+    // The SEO site name wins; empty: Settings → General "Site Title".
+    siteName: s?.siteName?.trim() || general?.siteTitle?.trim() || SEO_DEFAULTS.siteName,
+    tagline: general?.tagline?.trim() || null,
+    language: general?.siteLanguage || 'en-US',
+    siteIcon: icon ? (icon.sizes?.thumbnail?.url ?? icon.url ?? null) : null,
     separator: s?.separator || SEO_DEFAULTS.separator,
     twitterHandle: s?.twitterHandle?.trim() || SEO_DEFAULTS.twitterHandle,
     defaultDescription: s?.defaultDescription?.trim() || null,
