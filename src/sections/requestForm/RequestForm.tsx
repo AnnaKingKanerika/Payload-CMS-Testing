@@ -4,6 +4,7 @@ import type { RequestFormSection } from '@/payload-types'
 import { SmartLink } from '@/components/site/SmartLink'
 import { SocialIcons } from '@/components/site/socialIcons'
 import { getSiteTemplates } from '@/lib/site/data'
+import { ELEMENTOR_ASSETS_VERSION } from '@/elementor/assetsVersion'
 
 import { Img } from '../ui'
 import { RequestFormClient } from './RequestFormClient'
@@ -49,6 +50,8 @@ export async function RequestForm({ block }: { block: RequestFormSection }) {
 
   return (
     <section className="ks-rform">
+      {/* Styles for the message box's microphone button (src/elementor/voiceInput.ts). */}
+      <link href={`/elementor/voice-input.css?v=${ELEMENTOR_ASSETS_VERSION}`} precedence="default" rel="stylesheet" />
       <div className="ks-wrap">
         {block.eyebrow || block.heading ? (
           <div className="ks-rform__head">

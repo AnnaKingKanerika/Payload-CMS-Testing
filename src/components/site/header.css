@@ -424,16 +424,17 @@
   transition: color 0.25s;
 }
 
-/* Framed, rounded icon (Elementor icon-box "framed" view). */
+/* Framed, rounded icon (Elementor icon-box "framed" view): a 24px icon in a 48px tile, as on
+   kanerika.com (the tile was 72px, so the cards stood taller than the live menu's). */
 .kh-card__icon {
   flex: none;
   display: grid;
   place-items: center;
-  padding: 0.5em;
+  padding: 12px;
   border-radius: 10%;
   background: var(--kh-soft);
   color: var(--kh-text);
-  font-size: 36px;
+  font-size: 24px;
   line-height: 0;
 }
 
@@ -912,5 +913,60 @@
 
   .kh__mobile-btn {
     padding: 12px;
+  }
+}
+
+/* Desktop search panel as on kanerika.com: a wide, unboxed field with a bottom rule and a
+   75px arrow button across the 1240px row, the close (x) at the row's right edge, and
+   Quick Links in line with the field. */
+@media (min-width: 1025px) {
+  .kh-search__inner {
+    width: min(100%, 1240px);
+    padding: 0 116px;
+  }
+
+  .kh-search__form {
+    border: 0;
+    border-bottom: 1px solid #c7c7c7;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .kh-search__form input {
+    padding: 12px 16.67px;
+    color: #3f444b;
+  }
+
+  .kh-search__form input::placeholder {
+    color: #073d73;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .kh-search__form button {
+    width: 75px;
+    border-left: 0;
+  }
+
+  .kh-search__close {
+    top: 12px;
+    right: 0;
+    color: #69727d;
+  }
+
+  .kh-search__heading {
+    margin-bottom: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .kh-search__quick ul {
+    gap: 4px 13px;
+  }
+
+  .kh-search__quick a {
+    padding: 8px 15px;
+    color: #1f2124;
+    font-size: 1rem;
   }
 }

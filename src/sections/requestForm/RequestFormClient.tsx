@@ -1,10 +1,11 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { Arrow } from '../ui'
 import { CONSENT_TEXT } from '@/lib/forms/consent'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
+import { voiceInput } from '@/elementor/voiceInput'
 
 type Props = {
   choiceLabel: string
@@ -22,6 +23,9 @@ type Props = {
 export function RequestFormClient({ choiceLabel, choices, buttonLabel, formName, thanks }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [error, setError] = useState('')
+  const message = useRef<HTMLTextAreaElement>(null)
+  // The message box's microphone button, as on kanerika.com (src/elementor/voiceInput.ts).
+  useEffect(() => (message.current ? voiceInput(message.current) : undefined), [])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -75,7 +79,7 @@ export function RequestFormClient({ choiceLabel, choices, buttonLabel, formName,
       </div>
       <div className="ks-rform__field ks-rform__field--wide">
         <label htmlFor="rf-message">Message</label>
-        <textarea id="rf-message" maxLength={5000} name="message" placeholder="Describe Your Thoughts*" required rows={6} />
+        <textarea id="rf-message" maxLength={5000} ref={message} name="message" placeholder="Describe Your Thoughts*" required rows={6} />
       </div>
       {/* Consent (src/lib/forms/consent.ts): ticked on load; unticked, the browser stops the send and
           FormErrors shows the message under it. */}

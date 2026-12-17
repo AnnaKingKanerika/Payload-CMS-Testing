@@ -260,6 +260,28 @@
   font-size: 1rem;
 }
 
+@media (min-width: 1201px) {
+  /* "Migration Accelerators" (162px) stays on one line, as on kanerika.com: it may run into
+     the column's 20px right padding, never into the next column. */
+  .kf__title {
+    white-space: nowrap;
+  }
+
+  /* Badge rows spread across the footer width, as on kanerika.com. */
+  .kf-badges {
+    flex: 1;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 768px) {
+  /* Right-hand badges at kanerika.com's size: wide logos (Glassdoor) are held to 114px
+     instead of growing to 194px at 80px tall. */
+  .kf-badges--right img {
+    max-width: 114px;
+  }
+}
+
 @media (max-width: 1200px) {
   .kf__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
