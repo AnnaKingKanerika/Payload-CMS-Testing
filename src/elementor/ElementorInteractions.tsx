@@ -733,6 +733,16 @@ function carousel(w: HTMLElement) {
           e.tabIndex = -1
         })
       })
+      // Slides that the move leaves wholly outside the window (not the neighbours that peek in) go inert,
+      // so Tab does not take keyboard focus to a card nobody can see. Placed from the target index, as the
+      // move may still be under way.
+      const left = box!.getBoundingClientRect().left
+      const width = slides[0].getBoundingClientRect().width
+      const pitch = width + gapOf()
+      slides.forEach((sl, j) => {
+        const x = left + (j - index) * pitch
+        sl.inert = x + width <= 0 || x >= window.innerWidth
+      })
       return
     }
     // Clipped (again): copies go back to the inert logic below with their own tabindex.
@@ -852,9 +862,9 @@ function carousel(w: HTMLElement) {
   }
   w.addEventListener('focusin', onFocusIn)
   w.addEventListener('focusout', onFocusOut)
-  // Continuous tickers (logo strips) have no arrows or dots, so they always pause under the mouse, and
-  // get a small pause / play button: moving content that runs longer than 5 s needs a way to stop it
-  // for keyboard and touch visitors too (WCAG 2.2.2).
+  // Continuous tickers (logo strips) have no arrows or dots, so they always pause under the mouse. They,
+  // and every other autoplaying carousel, get a small pause / play button: moving content that runs
+  // longer than 5 s needs a way to stop it for keyboard and touch visitors too (WCAG 2.2.2).
   if (s.pause_on_hover === 'yes' || continuous) {
     w.addEventListener('mouseenter', stop)
     w.addEventListener('mouseleave', start)
@@ -862,7 +872,8 @@ function carousel(w: HTMLElement) {
   let pauseButton: HTMLButtonElement | null = null
   const showPaused = () => {
     pauseButton?.setAttribute('aria-pressed', String(userPaused))
-    pauseButton?.setAttribute('aria-label', userPaused ? 'Play the scrolling logos' : 'Pause the scrolling logos')
+    const what = continuous ? 'the scrolling logos' : 'the carousel'
+    pauseButton?.setAttribute('aria-label', userPaused ? `Play ${what}` : `Pause ${what}`)
   }
   const setPaused = (paused: boolean) => {
     userPaused = paused
@@ -878,12 +889,15 @@ function carousel(w: HTMLElement) {
     e.stopPropagation()
     setPaused(!userPaused)
   }
-  if (continuous && max() > 0) {
+  // Carousels that turn by themselves every few seconds get the same button (WCAG 2.2.2): hover and
+  // keyboard focus already pause them, a touch visitor had no way to stop them.
+  if (autoplay && max() > 0) {
     pauseButton = document.createElement('button')
     pauseButton.type = 'button'
     pauseButton.className = 'kc-ticker-pause'
     pauseButton.addEventListener('click', onPauseClick)
     w.classList.add('kc-ticker')
+    if (!continuous) w.classList.add('kc-autoplay')
     w.appendChild(pauseButton)
     showPaused()
   }
@@ -908,7 +922,7 @@ function carousel(w: HTMLElement) {
     w.removeEventListener('mouseleave', start)
     pauseButton?.removeEventListener('click', onPauseClick)
     pauseButton?.remove()
-    w.classList.remove('kc-ticker')
+    w.classList.remove('kc-ticker', 'kc-autoplay')
   }
 }
 

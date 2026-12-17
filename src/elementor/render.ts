@@ -431,12 +431,15 @@ export function renderElementor(content: Content, lookups: Lookups): string {
         const iconName = (typeof mk.iconAria === 'string' && mk.iconAria.trim()) || plain(w.title) || plain(w.description).slice(0, 80)
         // The icon's class on kanerika.com, with its hover animation (markup.iconClass), e.g. elementor-animation-grow.
         const iconBoxClass = esc(typeof mk.iconClass === 'string' && mk.iconClass ? mk.iconClass : 'elementor-icon')
+        // The icon/image link leaves the Tab order only when the title repeats it; a box without a title
+        // (its label sits in a separate widget) keeps its one link reachable by keyboard.
+        const skip = w.title ? ' tabindex="-1"' : ''
         const media = isIcon
           ? w.icon
-            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="${iconBoxClass}" tabindex="-1"${iconName ? ` aria-label="${esc(iconName)}"` : ''}>${w.icon}</a>` : `<span class="${iconBoxClass}">${w.icon}</span>`}</div>`
+            ? `<div class="${p}-icon">${w.url && mk.iconLinked !== false ? `<a href="${esc(w.url)}"${target(w.newTab)} class="${iconBoxClass}"${skip}${iconName ? ` aria-label="${esc(iconName)}"` : ''}>${w.icon}</a>` : `<span class="${iconBoxClass}">${w.icon}</span>`}</div>`
             : ''
           : w.image
-            ? `<figure class="${p}-img">${link(img(w.image, m, mk.imgClass), w.url, ' tabindex="-1"')}</figure>`
+            ? `<figure class="${p}-img">${link(img(w.image, m, mk.imgClass), w.url, skip)}</figure>`
             : ''
         const title = w.title ? `<${tag} class="${p}-title">${w.url ? `<a href="${esc(w.url)}"${target(w.newTab)}>${textHtml(w.title)}</a>` : isIcon ? `<span>${textHtml(w.title)}</span>` : textHtml(w.title)}</${tag}>` : ''
         const desc = w.description ? `<p class="${p}-description">${textHtml(w.description)}</p>` : ''
