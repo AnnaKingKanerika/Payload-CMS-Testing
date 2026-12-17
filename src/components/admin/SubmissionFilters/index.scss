@@ -6,6 +6,42 @@
   gap: 10px;
   margin: 0 0 16px;
 
+  // All | New | Read | Spam (WordPress "subsubsub" links), on their own line above the dropdowns.
+  &__views {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+
+    li + li::before {
+      content: '|';
+      margin: 0 6px;
+      color: #a7aaad;
+    }
+  }
+
+  &__view {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2271b1;
+    font-size: 13px;
+    cursor: pointer;
+
+    &.is-current {
+      color: #1d2327;
+      font-weight: 600;
+    }
+  }
+
+  &__count {
+    color: #646970;
+    font-weight: 400;
+  }
+
   &__select {
     min-width: 200px;
     max-width: 380px;

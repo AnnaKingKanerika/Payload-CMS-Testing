@@ -32,6 +32,7 @@ import * as migration_20261210_094535_podcast_feeds from './20261210_094535_podc
 import * as migration_20261214_123146_remove_popups from './20261214_123146_remove_popups';
 import * as migration_20261214_202415_popups_booking from './20261214_202415_popups_booking';
 import * as migration_20261215_093803_webinar_more_dates from './20261215_093803_webinar_more_dates';
+import * as migration_20261217_090514_admin_history_trash_folders_redirects_status from './20261217_090514_admin_history_trash_folders_redirects_status';
 
 export const migrations = [
   {
@@ -202,6 +203,11 @@ export const migrations = [
   {
     up: migration_20261215_093803_webinar_more_dates.up,
     down: migration_20261215_093803_webinar_more_dates.down,
-    name: '20261215_093803_webinar_more_dates'
+    name: '20261215_093803_webinar_more_dates',
+  },
+  {
+    up: migration_20261217_090514_admin_history_trash_folders_redirects_status.up,
+    down: migration_20261217_090514_admin_history_trash_folders_redirects_status.down,
+    name: '20261217_090514_admin_history_trash_folders_redirects_status'
   },
 ];

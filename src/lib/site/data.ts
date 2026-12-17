@@ -271,7 +271,7 @@ const getPatternRedirects = cache(async () => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'redirects',
-    where: { isPattern: { equals: true } },
+    where: { and: [{ isPattern: { equals: true } }, { enabled: { not_equals: false } }, { type: { not_equals: '410' } }] },
     depth: 0,
     limit: 500,
     // Pos order (lower first), then the older rule: as the proxy (src/lib/redirects/rules.ts).
@@ -295,7 +295,7 @@ async function findPatternRedirect(path: string, bare: string): Promise<Resolved
     const subject = re.test(path) ? path : re.test(bare) ? bare : null
     if (subject === null) continue
     const to = subject.replace(re, rule.to.url)
-    if (to && to !== path && to !== bare) return { kind: 'redirect', to, permanent: rule.type !== '302' }
+    if (to && to !== path && to !== bare) return { kind: 'redirect', to, permanent: rule.type === '301' || rule.type === '308' }
   }
   return null
 }
@@ -305,7 +305,7 @@ async function findRedirect(path: string, linker: Linker): Promise<Resolved | nu
   const bare = path.replace(/\/$/, '')
   const { docs } = await payload.find({
     collection: 'redirects',
-    where: { and: [{ or: [{ from: { equals: path } }, { from: { equals: bare } }] }, { isPattern: { not_equals: true } }] },
+    where: { and: [{ or: [{ from: { equals: path } }, { from: { equals: bare } }] }, { isPattern: { not_equals: true } }, { enabled: { not_equals: false } }, { type: { not_equals: '410' } }] },
     depth: 2,
     limit: 1,
     sort: ['position', 'createdAt'],
@@ -321,7 +321,7 @@ async function findRedirect(path: string, linker: Linker): Promise<Resolved | nu
     to = docPath(linker, rule.to.reference.relationTo, rule.to.reference.value as never)
   }
   if (!to || to === path) return null
-  return { kind: 'redirect', to, permanent: rule.type !== '302' }
+  return { kind: 'redirect', to, permanent: rule.type === '301' || rule.type === '308' }
 }
 
 /** The listing (category archive) each content type belongs to, by category slug. */

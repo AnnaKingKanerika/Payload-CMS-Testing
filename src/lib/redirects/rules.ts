@@ -6,13 +6,27 @@
  * 2. regex rules in ascending Pos (then oldest first). First match wins.
  */
 
+/** HTTP status of a rule: a redirect (301, 302, 307, 308) or 410 Gone (no New URL, no redirect). */
+export type RedirectCode = 301 | 302 | 307 | 308 | 410
+export const REDIRECT_CODES: readonly RedirectCode[] = [301, 302, 307, 308, 410]
+/** Rules that answer "Gone" instead of redirecting. */
+export const GONE = 410
+
+/** The stored "type" ("301", "410"…) as a status code; anything unknown is a 301. */
+export function toRedirectCode(type: unknown): RedirectCode {
+  const n = Number(type)
+  return (REDIRECT_CODES as readonly number[]).includes(n) ? (n as RedirectCode) : 301
+}
+
 export type RedirectRule = {
   id: number
-  /** Target: a path, a full URL, or (regex) a template with $1, $2… */
+  /** Target: a path, a full URL, or (regex) a template with $1, $2… Empty for 410 (Gone). */
   to: string
-  code: 301 | 302
+  code: RedirectCode
   pos: number
 }
+
+export type RedirectMatch = { id: number; to: string; code: RedirectCode }
 
 export type RedirectRuleSet = {
   /** Exact rules by normalised source (see exactKey). */
@@ -57,13 +71,15 @@ function compile(set: RedirectRuleSet): Compiled {
 /**
  * The redirect for a request path, or null. `search` (e.g. "?utm_source=x") is passed on when the
  * target has no query string of its own. A rule pointing at the same address is ignored (no loops).
+ * A 410 rule matches with an empty `to`: the caller answers "Gone" instead of redirecting.
  */
-export function matchRedirect(set: RedirectRuleSet, pathname: string, search = ''): { id: number; to: string; code: 301 | 302 } | null {
+export function matchRedirect(set: RedirectRuleSet, pathname: string, search = ''): RedirectMatch | null {
   const key = exactKey(pathname)
   const withQuery = (to: string) => (search && !to.includes('?') ? `${to}${search}` : to)
   const loops = (to: string) => !/^https?:\/\//i.test(to) && exactKey(to) === key
 
   const exact = set.exact[key]
+  if (exact?.code === GONE) return { id: exact.id, to: '', code: GONE }
   if (exact && !loops(exact.to)) return { id: exact.id, to: withQuery(exact.to), code: exact.code }
 
   let decoded = pathname
@@ -74,6 +90,7 @@ export function matchRedirect(set: RedirectRuleSet, pathname: string, search = '
   for (const { rule, re } of compile(set).regex) {
     const subject = subjects.find((s) => re.test(s))
     if (subject === undefined) continue
+    if (rule.code === GONE) return { id: rule.id, to: '', code: GONE }
     // "$1/" after a capture that already ends in "/" would give "//": one slash (not after "https:").
     const to = subject.replace(re, rule.to).replace(/([^:/])\/{2,}/g, '$1/')
     if (to && !loops(to)) return { id: rule.id, to: withQuery(to), code: rule.code }

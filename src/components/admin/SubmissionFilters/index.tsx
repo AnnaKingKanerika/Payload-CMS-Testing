@@ -20,6 +20,16 @@ const RANGES: [Range, string][] = [
   ['custom', 'Custom…'],
 ]
 
+type Status = '' | 'new' | 'read' | 'spam'
+
+/** Quick views above the list (WordPress Flamingo / Elementor): All | New | Read | Spam. */
+const STATUSES: [Status, string][] = [
+  ['', 'All'],
+  ['new', 'New'],
+  ['read', 'Read'],
+  ['spam', 'Spam'],
+]
+
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 const toInput = (iso?: string) => (iso ? iso.slice(0, 10) : '')
@@ -59,7 +69,8 @@ function conditions(where: Where | undefined): Where[] {
 }
 
 /**
- * WordPress / Elementor style filters above Payload Form → Submissions: a Form dropdown and a date
+ * WordPress / Elementor style filters above Payload Form → Submissions: status quick views
+ * (All | New | Read | Spam, with counts), a Form dropdown and a date
  * range (All Time, Today, Last 7 days… or Custom). They set the list's own filter, so paging,
  * sorting, search and export follow them. Other filters (Payload's Filters button) are kept.
  */
@@ -77,6 +88,10 @@ export function SubmissionFilters() {
     const n = current.find((w) => 'formName' in w) as { formName?: { equals?: unknown } } | undefined
     return n?.formName?.equals != null ? `name:${String(n.formName.equals)}` : ''
   }, [current])
+  const status = useMemo(() => {
+    const c = current.find((w) => 'status' in w) as { status?: { equals?: unknown } } | undefined
+    return (typeof c?.status?.equals === 'string' ? c.status.equals : '') as Status
+  }, [current])
   const dates = useMemo(() => {
     const out: { gte?: string; lt?: string } = {}
     for (const w of current) {
@@ -91,6 +106,20 @@ export function SubmissionFilters() {
   const [from, setFrom] = useState(toInput(dates.gte))
   const [to, setTo] = useState(dates.lt ? toInput(addDays(new Date(dates.lt), -1).toISOString()) : '')
 
+  // How many entries each quick view holds (all forms, all dates).
+  const [counts, setCounts] = useState<Partial<Record<Status, number>>>({})
+  useEffect(() => {
+    for (const [s] of STATUSES) {
+      const where = s ? `&where[status][equals]=${s}` : ''
+      fetch(`/api/form-entries?limit=1&depth=0&select[id]=true${where}`, { credentials: 'include' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { totalDocs?: number } | null) => {
+          if (typeof d?.totalDocs === 'number') setCounts((c) => ({ ...c, [s]: d.totalDocs }))
+        })
+        .catch(() => undefined)
+    }
+  }, [])
+
   useEffect(() => {
     fetch('/api/forms?limit=500&depth=0&sort=title&select[title]=true', { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : { docs: [] }))
@@ -104,14 +133,16 @@ export function SubmissionFilters() {
       .catch(() => undefined)
   }, [])
 
-  const apply = (next: { form?: string; range?: Range; from?: string; to?: string }) => {
+  const apply = (next: { form?: string; range?: Range; from?: string; to?: string; status?: Status }) => {
     const f = next.form ?? formId
     const r = next.range ?? range
+    const s = next.status ?? status
     const b = bounds(r, next.from ?? from, next.to ?? to)
-    // Keep any other filter; replace only the form and date conditions.
-    const others = current.filter((w) => !('form' in w) && !('formName' in w) && !('createdAt' in w))
+    // Keep any other filter; replace only the form, date and status conditions.
+    const others = current.filter((w) => !('form' in w) && !('formName' in w) && !('createdAt' in w) && !('status' in w))
     const and: Where[] = [
       ...others,
+      ...(s ? [{ status: { equals: s } }] : []),
       ...(f.startsWith('name:') ? [{ formName: { equals: f.slice(5) } }] : f ? [{ form: { equals: Number(f) } }] : []),
       ...(b.gte ? [{ createdAt: { greater_than_equal: b.gte } }] : []),
       ...(b.lt ? [{ createdAt: { less_than: b.lt } }] : []),
@@ -121,6 +152,21 @@ export function SubmissionFilters() {
 
   return (
     <div className="kc-subfilters">
+      <ul aria-label="Status" className="kc-subfilters__views">
+        {STATUSES.map(([v, l]) => (
+          <li key={v || 'all'}>
+            <button
+              aria-current={status === v ? 'true' : undefined}
+              className={`kc-subfilters__view${status === v ? ' is-current' : ''}`}
+              onClick={() => apply({ status: v })}
+              type="button"
+            >
+              {l}
+              {typeof counts[v] === 'number' ? <span className="kc-subfilters__count"> ({counts[v]})</span> : null}
+            </button>
+          </li>
+        ))}
+      </ul>
       <select aria-label="Form" className="kc-subfilters__select" onChange={(e) => apply({ form: e.target.value })} value={formId}>
         <option value="">All Forms</option>
         {forms.map((f) => (

@@ -5,7 +5,7 @@ import type { Access, Block, CollectionBeforeChangeHook, CollectionConfig, Colle
 import { FormCategories } from '../collections/FormCategories'
 import { addSubmissionDetails, checkHoneypotAndEmail, checkRecaptcha, fillFormName, syncEntryFormNames } from '../lib/forms/submissionChecks'
 
-import { editorsOnly, editorsOrSEO, hasRole, type Role } from '../access'
+import { editorsOnly, editorsOnlyField, editorsOrSEO, hasRole, type Role } from '../access'
 import { notifyOnSubmission } from '../lib/email/notify'
 import { trackingField } from '../fields/tracking'
 
@@ -83,6 +83,44 @@ const entryFields: Field[] = [
   { name: 'formName', label: 'Form name', type: 'text', index: true, admin: { readOnly: true } },
   trackingField(),
 ]
+
+/** Statuses of an entry, as in WordPress Flamingo: new until an editor opens it, or spam. */
+export const ENTRY_STATUSES = [
+  { label: 'New', value: 'new' },
+  { label: 'Read', value: 'read' },
+  { label: 'Spam', value: 'spam' },
+] as const
+
+/**
+ * Status of an entry (sidebar; list column and quick views above the list). New entries start as
+ * "new" (visitors cannot set it); opening one marks it "read"; editors can mark it spam or unread
+ * (src/components/admin/SubmissionView). Only administrators and editors change it.
+ */
+const statusField: Field = {
+  name: 'status',
+  label: 'Status',
+  type: 'select',
+  options: ENTRY_STATUSES.map((o) => ({ label: o.label, value: o.value })),
+  defaultValue: 'new',
+  index: true,
+  access: { create: editorsOnlyField, update: editorsOnlyField },
+  admin: {
+    position: 'sidebar',
+    components: { Cell: '/components/admin/SubmissionStatusCell#SubmissionStatusCell' },
+  },
+}
+
+/**
+ * Entries are never edited: on update every stored field keeps its saved value (Payload drops a
+ * field the user may not update and puts back the document's value). Only the Status changes.
+ * Scripts using the Local API (overrideAccess) and the Actions Log (raw SQL) are not affected.
+ */
+const lockOnUpdate = (field: Field): Field => {
+  if (field.type === 'row' || field.type === 'collapsible') return { ...field, fields: field.fields.map(lockOnUpdate) } as Field
+  if (!('name' in field) || field.type === 'ui') return field
+  const access = 'access' in field ? field.access : undefined
+  return { ...field, access: { ...(access ?? {}), update: () => false } } as Field
+}
 
 /** Each field type's name, shown in the header of its row (src/components/admin/FormFieldLabel). */
 const FIELD_TYPE_LABELS: Record<string, string> = {
@@ -360,7 +398,7 @@ const formBuilderBase = formBuilderPlugin({
     admin: {
       group: FORMS_GROUP,
       useAsTitle: 'name',
-      defaultColumns: ['name', 'email', 'form', 'page', 'createdAt'],
+      defaultColumns: ['status', 'name', 'email', 'form', 'page', 'createdAt'],
       listSearchableFields: ['name', 'email', 'page', 'formName'],
       description: 'Answers sent from every form on the website. They are saved by the website, not typed in here.',
       // Form + date filters above the list, as in WordPress (src/components/admin/SubmissionFilters).
@@ -371,15 +409,17 @@ const formBuilderBase = formBuilderPlugin({
     // but are not drawn on that screen.
     fields: ({ defaultFields }) => [
       { name: 'kcSubmission', type: 'ui', admin: { components: { Field: '/components/admin/SubmissionView#SubmissionView' } } },
-      ...[...defaultFields.map(optionalForm), ...entryFields, actionsLogField].map(notInEditView),
+      ...[...defaultFields.map(optionalForm), ...entryFields, actionsLogField].map(notInEditView).map(lockOnUpdate),
+      statusField,
     ],
     // Settings → Email SMTP: notification of every new submission (forms without their own emails).
     // Website submits: reCAPTCHA check (forms with it on), then page, page URL and date / time added
     // to the answers (src/lib/forms/submissionChecks.ts).
     hooks: { beforeValidate: [checkRecaptcha, checkHoneypotAndEmail], beforeChange: [addSubmissionDetails, fillFormName, fillNameAndEmail], afterChange: [notifyOnSubmission] },
     // Create: visitors submit forms. Entries are leads (contact details): read (and so exported)
-    // by administrators and editors only, not authors or the SEO team. Never edited.
-    access: { read: editorsOnly, create: () => true, update: () => false, delete: editorsOnly },
+    // by administrators and editors only, not authors or the SEO team. Update: administrators and
+    // editors, and only the Status (every other field is locked by lockOnUpdate).
+    access: { read: editorsOnly, create: () => true, update: editorsOnly, delete: editorsOnly },
   },
 })
 

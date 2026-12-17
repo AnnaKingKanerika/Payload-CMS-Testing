@@ -1,17 +1,21 @@
 'use client'
 
-import { useDocumentInfo } from '@payloadcms/ui'
-import React, { useEffect, useState } from 'react'
+import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { LocalTime } from '../LocalTime'
 
+import '../SubmissionStatusCell/index.scss'
 import './index.scss'
 
 type Answer = { field: string; value: string }
 type LogEntry = { action: string; status: 'success' | 'failed' | 'skipped'; at: string; message?: string }
+type Status = 'new' | 'read' | 'spam'
+const STATUS_LABELS: Record<Status, string> = { new: 'New', read: 'Read', spam: 'Spam' }
 type Entry = {
   id: number
   createdAt: string
+  status?: Status | null
   form?: { title?: string; fields?: { name?: string; label?: string }[] } | number | null
   submissionData?: Answer[]
   page?: string | null
@@ -59,13 +63,20 @@ function Value({ field, value }: Answer) {
 
 /**
  * A submission as Elementor shows it: one table of answers (label | value), then the page and
- * campaign tracking, then the Actions Log (notification emails, import). Read-only.
+ * campaign tracking, then the Actions Log (notification emails, import). The answers are read-only;
+ * above them, the Status (New / Read / Spam, as in WordPress Flamingo) with Mark as spam / Not spam
+ * / Mark as unread. Opening a new entry marks it read.
  * Shown instead of the stored fields on Payload Form → Submissions → (a submission).
  */
 export function SubmissionView() {
-  const { id } = useDocumentInfo()
+  const { id, hasSavePermission } = useDocumentInfo()
+  // The sidebar's Status field, kept in step with the buttons below.
+  const dispatchFields = useFormFields(([, dispatch]) => dispatch)
   const [entry, setEntry] = useState<Entry | null>(null)
   const [error, setError] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [statusError, setStatusError] = useState(false)
+  const markedRead = useRef(false)
 
   useEffect(() => {
     if (!id) return
@@ -74,6 +85,39 @@ export function SubmissionView() {
       .then((d: Entry) => setEntry(d))
       .catch(() => setError(true))
   }, [id])
+
+  /** Saves a new status (only Status can change on an entry) and shows it here and in the sidebar. */
+  const setStatus = useCallback(
+    async (next: Status, quiet = false) => {
+      if (!id) return
+      setBusy(true)
+      setStatusError(false)
+      try {
+        const r = await fetch(`/api/form-entries/${id}?depth=0`, {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: next }),
+        })
+        if (!r.ok) throw new Error(String(r.status))
+        setEntry((e) => (e ? { ...e, status: next } : e))
+        dispatchFields({ type: 'UPDATE', path: 'status', value: next, initialValue: next })
+      } catch {
+        if (!quiet) setStatusError(true)
+      } finally {
+        setBusy(false)
+      }
+    },
+    [dispatchFields, id],
+  )
+
+  // Opening a new entry marks it read (as WordPress Flamingo does). Spam stays spam.
+  useEffect(() => {
+    if (!entry || markedRead.current || !hasSavePermission) return
+    if ((entry.status ?? 'new') !== 'new') return
+    markedRead.current = true
+    void setStatus('read', true)
+  }, [entry, hasSavePermission, setStatus])
 
   if (!id) return null
   if (error) return <p className="kc-sub__empty">This submission could not be loaded.</p>
@@ -89,9 +133,33 @@ export function SubmissionView() {
     ...TRACKING.filter(([k]) => entry.tracking?.[k]).map(([k, l]) => [l, entry.tracking![k]] as [string, React.ReactNode]),
   ]
   const log = entry.actionsLog ?? []
+  const status: Status = entry.status ?? 'new'
 
   return (
     <div className="kc-sub">
+      <div className="kc-sub__statusbar">
+        <span className={`kc-entry-status kc-entry-status--${status}`}>{STATUS_LABELS[status]}</span>
+        {hasSavePermission ? (
+          <>
+            {status === 'spam' ? (
+              <button className="kc-sub__btn" disabled={busy} onClick={() => void setStatus('read')} type="button">
+                Not spam
+              </button>
+            ) : (
+              <button className="kc-sub__btn kc-sub__btn--spam" disabled={busy} onClick={() => void setStatus('spam')} type="button">
+                Mark as spam
+              </button>
+            )}
+            {status === 'read' ? (
+              <button className="kc-sub__btn" disabled={busy} onClick={() => void setStatus('new')} type="button">
+                Mark as unread
+              </button>
+            ) : null}
+          </>
+        ) : null}
+        {statusError ? <span className="kc-sub__statuserror">The status could not be saved. Please try again.</span> : null}
+      </div>
+
       <section className="kc-sub__box">
         <header className="kc-sub__head">
           <strong>Submission #{entry.id}</strong>

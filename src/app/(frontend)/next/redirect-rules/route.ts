@@ -6,12 +6,12 @@ import { PROXY_KEY_HEADER, proxyKey } from '@/lib/loginGate'
 import { buildRuleSet, REDIRECTS_TAG } from '@/lib/redirects/build'
 
 /**
- * GET /next/redirect-rules → every redirect as one JSON rule set, for the proxy (src/proxy.ts).
+ * GET /next/redirect-rules → every active redirect (and 410 rule) as one JSON rule set, for the proxy (src/proxy.ts).
  * Built from the database only when the cache is empty: Redirects hooks (and content changes) clear
  * it with revalidateTag('redirects'). Only the proxy may read it (shared key header).
  */
 // revalidate: a safety net for changes the hooks cannot announce (import scripts run outside Next.js).
-const cachedRules = unstable_cache(async () => buildRuleSet(await getPayload({ config })), ['redirect-rules-v1'], {
+const cachedRules = unstable_cache(async () => buildRuleSet(await getPayload({ config })), ['redirect-rules-v2'], {
   tags: [REDIRECTS_TAG],
   revalidate: 300,
 })

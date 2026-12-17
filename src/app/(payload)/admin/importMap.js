@@ -59,6 +59,8 @@ import { YouTubeFeedShortcode as YouTubeFeedShortcode_c7d3e3860647dec9fe3131ac41
 import { PodcastFeedShortcode as PodcastFeedShortcode_fb51a3460c443a293a1ae236a1614d34 } from '../../../components/admin/PodcastFeedShortcode'
 import { ListingField as ListingField_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
 import { ListingCell as ListingCell_fa12df273d36ff57714b1e4bd5f46eee } from '../../../components/admin/CategoryListingLink'
+import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { MediaLibrary as MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35 } from '../../../components/admin/MediaLibrary'
 import { DeleteUser as DeleteUser_413abab510f3a10b27e6fe5e46219c0c } from '../../../components/admin/DeleteUser'
 import { RedirectSummary as RedirectSummary_91962c12d6773100d903f3300c3c61d3 } from '../../../components/admin/RedirectSummary'
@@ -71,6 +73,7 @@ import { FormPages as FormPages_4c25af744ce4801c9e3898c1c350e809 } from '../../.
 import { FormCategoryFilter as FormCategoryFilter_e15fc246f005f4429cd9ad3c5d901564 } from '../../../components/admin/FormCategoryFilter'
 import { SubmissionView as SubmissionView_ffaeee21df2df39f9d8792d7f3d6e5e9 } from '../../../components/admin/SubmissionView'
 import { SubmissionFormCell as SubmissionFormCell_5b26c5b96d08712ff98d3e5534d1032a } from '../../../components/admin/SubmissionFormCell'
+import { SubmissionStatusCell as SubmissionStatusCell_5fcd2f782332feca18169c91a816d932 } from '../../../components/admin/SubmissionStatusCell'
 import { SubmissionFilters as SubmissionFilters_7bb38dd568fc18fb0d4edf52d6555da4 } from '../../../components/admin/SubmissionFilters'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -84,6 +87,7 @@ import { ExportPreview as ExportPreview_cdf7e044479f899a31f804427d568b36 } from 
 import { ExportSaveButton as ExportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportPreview as ImportPreview_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { PermalinkTags as PermalinkTags_78a3105ce1e9641cf9d8676497d7351b } from '../../../components/admin/PermalinkTags'
 import { SchemaRuleLabel as SchemaRuleLabel_16663b1998b51d449dd436cdc9800712 } from '../../../components/admin/SchemaRuleLabel'
 import { EmailStatus as EmailStatus_47be40a91f121d50de31bcbd5d92966a } from '../../../components/admin/EmailStatus'
@@ -165,6 +169,8 @@ export const importMap = {
   "/components/admin/PodcastFeedShortcode#PodcastFeedShortcode": PodcastFeedShortcode_fb51a3460c443a293a1ae236a1614d34,
   "/components/admin/CategoryListingLink#ListingField": ListingField_fa12df273d36ff57714b1e4bd5f46eee,
   "/components/admin/CategoryListingLink#ListingCell": ListingCell_fa12df273d36ff57714b1e4bd5f46eee,
+  "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/components/admin/MediaLibrary#MediaLibrary": MediaLibrary_bd63b5eae1f87fc98db3771c7e7bac35,
   "/components/admin/DeleteUser#DeleteUser": DeleteUser_413abab510f3a10b27e6fe5e46219c0c,
   "/components/admin/RedirectSummary#RedirectSummary": RedirectSummary_91962c12d6773100d903f3300c3c61d3,
@@ -177,6 +183,7 @@ export const importMap = {
   "/components/admin/FormCategoryFilter#FormCategoryFilter": FormCategoryFilter_e15fc246f005f4429cd9ad3c5d901564,
   "/components/admin/SubmissionView#SubmissionView": SubmissionView_ffaeee21df2df39f9d8792d7f3d6e5e9,
   "/components/admin/SubmissionFormCell#SubmissionFormCell": SubmissionFormCell_5b26c5b96d08712ff98d3e5534d1032a,
+  "/components/admin/SubmissionStatusCell#SubmissionStatusCell": SubmissionStatusCell_5fcd2f782332feca18169c91a816d932,
   "/components/admin/SubmissionFilters#SubmissionFilters": SubmissionFilters_7bb38dd568fc18fb0d4edf52d6555da4,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
@@ -190,6 +197,7 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ExportSaveButton": ExportSaveButton_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportPreview": ImportPreview_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportSaveButton": ImportSaveButton_cdf7e044479f899a31f804427d568b36,
+  "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/PermalinkTags#PermalinkTags": PermalinkTags_78a3105ce1e9641cf9d8676497d7351b,
   "/components/admin/SchemaRuleLabel#SchemaRuleLabel": SchemaRuleLabel_16663b1998b51d449dd436cdc9800712,
   "/components/admin/EmailStatus#EmailStatus": EmailStatus_47be40a91f121d50de31bcbd5d92966a,

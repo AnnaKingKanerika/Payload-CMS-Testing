@@ -9,7 +9,7 @@ import {
   proxyKey,
   type LoginGateSettings,
 } from './lib/loginGate'
-import { matchRedirect, type RedirectRuleSet } from './lib/redirects/rules'
+import { GONE, matchRedirect, type RedirectRuleSet } from './lib/redirects/rules'
 
 /**
  * Custom login URL (Settings > General > Login Security), like WPS Hide Login:
@@ -142,7 +142,7 @@ async function route(req: NextRequest, event: NextFetchEvent): Promise<Response>
   }
 
   // 1. Redirects, before anything else (as WordPress's Redirection plugin): the visitor gets the
-  // redirect at once, and the hit is recorded in the background (atomic hits + 1).
+  // redirect (or the 410 "Gone" answer) at once, and the hit is recorded in the background (atomic hits + 1).
   if (secret && !APP_PATHS.test(pathname)) {
     const set = await loadRules(req, secret)
     const hit = set ? matchRedirect(set, pathname, req.nextUrl.search) : null
@@ -156,6 +156,9 @@ async function route(req: NextRequest, event: NextFetchEvent): Promise<Response>
           cache: 'no-store',
         }).catch(() => undefined),
       )
+      // 410 (Gone): the page was removed on purpose; a short plain answer, no redirect.
+      if (hit.code === GONE) return new NextResponse('Gone', { status: GONE, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+      // 301, 302, 307 or 308, as set on the rule.
       return NextResponse.redirect(new URL(hit.to, req.url), hit.code)
     }
   }

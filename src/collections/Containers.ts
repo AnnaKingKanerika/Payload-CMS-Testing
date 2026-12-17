@@ -29,6 +29,11 @@ export const Containers: CollectionConfig = {
     update: editorsOnly,
     delete: editorsOnly,
   },
+  // Edits are saved as a draft first ("Save Draft"), and only "Publish" changes the pages that
+  // show the container; every save is kept so an older version can be restored. Deleting moves it
+  // to the Trash first (restorable), like WordPress.
+  versions: { drafts: true, maxPerDoc: 30 },
+  trash: true,
   fields: [
     { name: 'title', type: 'text', required: true },
     // Templates load containers by slug: it is made from the title when the container is created

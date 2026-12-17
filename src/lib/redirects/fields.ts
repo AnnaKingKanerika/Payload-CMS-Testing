@@ -3,7 +3,7 @@ import { ValidationError, type CollectionAfterChangeHook, type CollectionAfterDe
 import { text, type TextFieldSingleValidation } from 'payload/shared'
 
 import { exactKey } from './rules'
-import { REDIRECTS_TAG } from './tags'
+import { REDIRECTS_TAG, RESET_HITS_HEADER } from './tags'
 
 /**
  * Clears the proxy's redirect rule set (/next/redirect-rules), so the change is live within the
@@ -88,6 +88,10 @@ type RedirectData = {
   id?: number
   from?: string | null
   isPattern?: boolean | null
+  /** "301", "302", "307", "308" or "410" (Gone: no New URL). */
+  type?: string | null
+  /** "Active" switch; false = kept but not applied (and ignored by these checks). */
+  enabled?: boolean | null
   to?: { type?: string | null; url?: string | null; reference?: { relationTo?: string; value?: unknown } | null } | null
 }
 
@@ -108,26 +112,45 @@ async function ownTarget(to: RedirectData['to'], req: PayloadRequest): Promise<s
   }
 }
 
+/** 410 (Gone): the website answers "Gone" for the Old URL; there is no New URL. */
+export const GONE_TYPE = '410'
+/** A rule is applied unless its "Active" box is unticked (rows from before the switch count as active). */
+const isActive = (d: { enabled?: boolean | null } | undefined) => d?.enabled !== false
+
 /**
  * Before a redirect is saved ("URL only" rules; regex rules are only checked for a valid pattern):
- * - no other redirect may have the same Old URL (capitals and the last "/" ignored, as the website matches);
+ * - no other active redirect may have the same Old URL (capitals and the last "/" ignored, as the website matches);
  * - the New URL may not be the Old URL;
- * - following the redirects (custom New URLs pointing at another rule's Old URL) may not come back here.
- * Chains (A → B → C) are fine. Import scripts can skip this with req.context.skipRedirectChecks.
+ * - following the active redirects (custom New URLs pointing at another rule's Old URL) may not come back here.
+ * Chains (A → B → C) are fine. An inactive rule is not checked (it is checked when switched on); a 410
+ * rule has no New URL, so only the Old URL clash applies. Import scripts can skip this with
+ * req.context.skipRedirectChecks.
  */
 export const checkRedirectBeforeChange: CollectionBeforeChangeHook = async ({ data, originalDoc, req, operation }) => {
   if (req.context?.skipRedirectChecks) return data
   const merged = { ...(originalDoc as RedirectData | undefined), ...(data as RedirectData) }
   const to = (data as RedirectData).to ?? (originalDoc as RedirectData | undefined)?.to
   const from = typeof merged.from === 'string' ? merged.from : ''
-  if (!from || merged.isPattern) return data
+  if (!from || merged.isPattern || !isActive(merged)) return data
+  const gone = merged.type === GONE_TYPE
   // Only the note, Pos or code changed: an older rule is not refused for clashes it already had.
+  // Switching a rule on, or between 410 and a redirect, is checked again.
   const prev = originalDoc as RedirectData | undefined
   const refId = (r: RedirectData['to']) => {
     const v = r?.reference?.value
     return `${r?.reference?.relationTo ?? ''}:${String(v && typeof v === 'object' ? (v as { id?: unknown }).id : v)}`
   }
-  if (operation === 'update' && prev && prev.from === from && !prev.isPattern && prev.to?.type === to?.type && prev.to?.url === to?.url && refId(prev.to) === refId(to))
+  if (
+    operation === 'update' &&
+    prev &&
+    isActive(prev) &&
+    (prev.type === GONE_TYPE) === gone &&
+    prev.from === from &&
+    !prev.isPattern &&
+    prev.to?.type === to?.type &&
+    prev.to?.url === to?.url &&
+    refId(prev.to) === refId(to)
+  )
     return data
 
   const fail = (message: string): never => {
@@ -139,27 +162,32 @@ export const checkRedirectBeforeChange: CollectionBeforeChangeHook = async ({ da
   const { docs } = await req.payload.find({
     collection: 'redirects',
     where: selfId != null ? { id: { not_equals: selfId } } : undefined,
-    select: { from: true, to: true, isPattern: true, position: true },
+    select: { from: true, to: true, isPattern: true, position: true, type: true, enabled: true },
     depth: 0,
     limit: 0,
     pagination: false,
     overrideAccess: true,
     req,
   })
-  const others = (docs as unknown as (RedirectData & { id: number; position?: number | null })[]).filter((d) => !d.isPattern && typeof d.from === 'string')
+  // Inactive rules are not applied, so they neither clash nor make loops.
+  const others = (docs as unknown as (RedirectData & { id: number; position?: number | null })[]).filter(
+    (d) => !d.isPattern && isActive(d) && typeof d.from === 'string',
+  )
 
   const clash = others.find((d) => exactKey(normaliseFrom(d.from as string)) === start)
   if (clash) fail(`Another redirect already uses this Old URL: "${clash.from}" (redirect #${clash.id}). Capitals and the last "/" do not count. Edit that redirect instead.`)
 
+  // 410 (Gone): no New URL, so no circle or loop.
+  if (gone) return data
   const target = await ownTarget(to, req)
   if (target === null) return data
   if (exactKey(target) === start) fail('The New URL is the same address as the Old URL, so this redirect would send visitors in a circle.')
 
-  // Old URL → the rule that starts there (custom New URLs only; a page / post target ends the chain).
+  // Old URL → the rule that starts there (custom New URLs only; a page / post target or a 410 ends the chain).
   const byKey = new Map<string, { id: number; from: string; to: string | null }>()
   for (const d of [...others].sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0) || a.id - b.id)) {
     const key = exactKey(normaliseFrom(d.from as string))
-    if (!byKey.has(key)) byKey.set(key, { id: d.id, from: d.from as string, to: d.to?.type === 'custom' ? sitePath(d.to.url) : null })
+    if (!byKey.has(key)) byKey.set(key, { id: d.id, from: d.from as string, to: d.type !== GONE_TYPE && d.to?.type === 'custom' ? sitePath(d.to.url) : null })
   }
   const chain = [from, target]
   const seen = new Set([start])
@@ -224,9 +252,55 @@ export const redirectFields = ({ defaultFields }: { defaultFields: Field[] }): F
         },
       } as Field
     }
-    if ('name' in f && f.name === 'to' && f.type === 'group') return { ...f, label: 'New URL' }
+    if ('name' in f && f.name === 'to' && f.type === 'group') {
+      // 410 (Gone) has no New URL: hidden, and (hidden = not validated) not required.
+      // Payload still validates the group's own required fields, so those skip 410 rules too.
+      const notForGone = (sub: Field): Field => {
+        if (!('name' in sub) || !('required' in sub) || !sub.required) return sub
+        const original = 'validate' in sub ? (sub.validate as ((v: unknown, o: unknown) => unknown) | undefined) : undefined
+        return {
+          ...sub,
+          required: false,
+          validate: (value: unknown, options: { data?: { type?: string } }) => {
+            if (options?.data?.type === GONE_TYPE) return true
+            if (value === undefined || value === null || value === '') {
+              // Same rule as before: required when this kind of New URL is the one chosen.
+              const shown = sub.admin?.condition ? sub.admin.condition(options.data as never, (options as { siblingData?: never }).siblingData as never, {} as never) : true
+              if (shown) return 'This field is required.'
+            }
+            return original ? original(value, options) : true
+          },
+        } as Field
+      }
+      return {
+        ...f,
+        label: 'New URL',
+        fields: f.fields.map(notForGone),
+        admin: { ...f.admin, condition: (data) => data?.type !== GONE_TYPE },
+      } as Field
+    }
+    if ('name' in f && f.name === 'type' && f.type === 'select') {
+      return {
+        ...f,
+        admin: {
+          ...f.admin,
+          description: '301 / 308: moved for good. 302 / 307: moved for now (307 and 308 also keep a form POST as a POST). 410: removed on purpose; no New URL, visitors get "Gone".',
+        },
+      } as Field
+    }
     return f
   }),
+  {
+    // WordPress Redirection's on/off switch: an inactive rule is kept but the website ignores it.
+    name: 'enabled',
+    label: 'Active',
+    type: 'checkbox',
+    defaultValue: true,
+    admin: {
+      position: 'sidebar',
+      description: 'Untick to switch this redirect off without deleting it. The website ignores inactive redirects.',
+    },
+  },
   {
     // WordPress Redirection's "Pos": which rule wins when several match. Lower first; same Pos: older first.
     name: 'position',
@@ -244,8 +318,9 @@ export const redirectFields = ({ defaultFields }: { defaultFields: Field[] }): F
     label: 'Hits',
     type: 'number',
     defaultValue: 0,
-    // Counted by the website only (/next/redirect-hit); nobody edits it.
-    access: { create: () => false, update: () => false },
+    // Counted by the website only (/next/redirect-hit); nobody edits it, except the list's "Reset hits"
+    // (RedirectsList: PATCH { hits: 0 } with the RESET_HITS_HEADER), so a normal save never resets it.
+    access: { create: () => false, update: ({ req, siblingData }) => siblingData?.hits === 0 && req.headers?.get(RESET_HITS_HEADER) === '1' },
     admin: { position: 'sidebar', readOnly: true, description: 'Times the website served this redirect (browsers that cached a 301 are not counted again).' },
   },
   {

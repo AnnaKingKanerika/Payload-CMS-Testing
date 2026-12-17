@@ -965,6 +965,9 @@ export const ReuseTemplates: CollectionConfig = {
     drafts: { autosave: { interval: 2000 } },
     maxPerDoc: 30,
   },
+  // Deleting moves a template to the Trash first (restorable), so the default header or footer
+  // cannot be lost in one click.
+  trash: true,
   hooks: { afterChange: [keepOneDefault] },
   fields: [
     { name: 'title', label: 'Title', type: 'text', required: true },

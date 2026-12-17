@@ -306,13 +306,24 @@ export default buildConfig({
     // Redirection + Yoast Redirects equivalent. Rules are stored here; the website applies them.
     redirectsPlugin({
       collections: [...contentSlugs],
-      redirectTypes: ['301', '302'],
+      // 307 / 308 as in Redirection; the plugin has no 410, so the options are listed here (410 = Gone:
+      // no New URL, the website answers "Gone"; see src/lib/redirects/fields.ts and src/proxy.ts).
+      redirectTypes: ['301', '302', '307', '308'],
+      redirectTypeFieldOverride: {
+        options: [
+          { label: '301 - Moved permanently', value: '301' },
+          { label: '302 - Found (temporary)', value: '302' },
+          { label: '307 - Temporary redirect', value: '307' },
+          { label: '308 - Permanent redirect', value: '308' },
+          { label: '410 - Gone (no redirect)', value: '410' },
+        ],
+      },
       overrides: {
         admin: {
           group: 'Tools',
           useAsTitle: 'from',
           // "Old URL" and "New URL" (the custom URL, or the URL of the chosen page / post).
-          defaultColumns: ['from', 'newUrl', 'type', 'isPattern', 'note'],
+          defaultColumns: ['from', 'newUrl', 'type', 'enabled', 'isPattern', 'note'],
           // List laid out like WordPress's Redirection plugin (with the "How to use redirects" guide);
           // the guide popup is on the edit screen too.
           components: {

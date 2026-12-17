@@ -74,6 +74,8 @@ export const SeoSettings: GlobalConfig = {
     description: 'Site-wide SEO defaults. Each post or page can override them in its own SEO box.',
   },
   access: { read: () => true, update: editorsOrSEO },
+  // History of every save (robots.txt, schema, llms.txt...), so a bad change can be restored.
+  versions: { max: 50 },
   fields: [
     {
       type: 'tabs',

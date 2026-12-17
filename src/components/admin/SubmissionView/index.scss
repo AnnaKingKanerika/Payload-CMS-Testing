@@ -19,6 +19,44 @@
     background: #fff;
   }
 
+  // Status badge + Mark as spam / Not spam / Mark as unread.
+  &__statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__btn {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid #2271b1;
+    border-radius: 3px;
+    background: #f6f7f7;
+    color: #2271b1;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+      background: #f0f0f1;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    &--spam {
+      border-color: #b32d2e;
+      color: #b32d2e;
+    }
+  }
+
+  &__statuserror {
+    color: #b32d2e;
+    font-size: 13px;
+  }
+
   &__head {
     display: flex;
     flex-wrap: wrap;

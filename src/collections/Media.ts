@@ -454,6 +454,8 @@ export const Media: CollectionConfig = {
     beforeChange: [setUploader],
     beforeDelete: [refuseDeleteWhenUsed],
   },
+  // Media folders (like WordPress's FileBird): Payload's own folders, browsed at Media → Browse by folder.
+  folders: true,
   upload: {
     // Without Vercel Blob, files go to ./media; MEDIA_DIR sends a script's files elsewhere (a
     // production import run while Blob is unavailable must not mix its files with local ones).
@@ -485,6 +487,8 @@ export const Media: CollectionConfig = {
       { name: 'thumbnail', width: 300 },
       { name: 'medium', width: 768 },
       { name: 'large', width: 1536 },
+      // Social share image (Facebook, LinkedIn, X), cropped around the focal point.
+      { name: 'og', width: 1200, height: 630, position: 'centre' },
     ],
     adminThumbnail: 'thumbnail',
     // A part of a file (Range request, 206: how browsers fetch videos) must not be kept by Vercel's

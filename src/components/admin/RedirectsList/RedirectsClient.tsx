@@ -4,6 +4,7 @@ import { Gutter, Link, toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
+import { RESET_HITS_HEADER } from '../../../lib/redirects/tags'
 import { HelpGuide } from '../HelpGuide'
 import { LocalTime } from '../LocalTime'
 import '../ListView/index.scss'
@@ -17,8 +18,11 @@ export type RedirectRow = {
   toPage: string | null
   /** Points at a page / post that is deleted or in the Trash ("missing"), or not published ("draft"). */
   targetStatus: 'missing' | 'draft' | null
+  /** "301", "302", "307", "308" or "410" (Gone: no New URL). */
   code: string
   isPattern: boolean
+  /** The "Active" switch: false = kept but not applied by the website. */
+  active: boolean
   note: string | null
   pos: number
   hits: number
@@ -30,14 +34,27 @@ export type RedirectsData = {
   rows: RedirectRow[]
   totalDocs: number
   totalPages: number
-  query: { s: string; match: string; code: string; sort: string; paged: number }
-  counts: { all: number; regex: number }
+  query: { s: string; match: string; code: string; status: string; sort: string; paged: number }
+  counts: { all: number; regex: number; inactive: number }
   canCreate: boolean
   canDelete: boolean
+  canUpdate: boolean
 }
 
 const cls = 'kc-wplist'
 const BASE = '/admin/collections/redirects'
+
+/** Code column / filter: the number with what it does. */
+const CODE_LABELS: Record<string, string> = {
+  '301': '301 (permanent)',
+  '302': '302 (temporary)',
+  '307': '307 (temporary)',
+  '308': '308 (permanent)',
+  '410': '410 (gone)',
+}
+
+/** Payload's bulk answer: { docs, errors }. A rule refused by the checks (e.g. a clash) is an error. */
+type BulkResult = { docs?: unknown[]; errors?: { message?: string }[]; message?: string }
 
 export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: React.ReactNode[] }) {
   const router = useRouter()
@@ -46,13 +63,14 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
   const [bulk, setBulk] = useState('')
   const [match, setMatch] = useState(data.query.match)
   const [code, setCode] = useState(data.query.code)
+  const [status, setStatus] = useState(data.query.status)
   const [pageInput, setPageInput] = useState(String(data.query.paged))
   const { query } = data
 
   useEffect(() => {
     setSelected(new Set())
     setPageInput(String(query.paged))
-  }, [query.paged, query.s, query.match, query.code, query.sort])
+  }, [query.paged, query.s, query.match, query.code, query.status, query.sort])
 
   const href = (patch: Partial<RedirectsData['query']>) => {
     const next = { ...query, ...patch }
@@ -60,6 +78,7 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
     if (next.s) p.set('s', next.s)
     if (next.match !== 'all') p.set('match', next.match)
     if (next.code !== 'all') p.set('code', next.code)
+    if (next.status !== 'all') p.set('status', next.status)
     if (next.sort !== '-createdAt') p.set('sort', next.sort)
     if (next.paged > 1) p.set('paged', String(next.paged))
     const qs = p.toString()
@@ -82,6 +101,48 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
       toast.error(`Could not delete: ${e instanceof Error ? e.message : String(e)}`)
     } finally {
       setBusy(false)
+    }
+  }
+
+  /**
+   * Bulk update of the selected rules (PATCH /api/redirects?where[id][in]=…): Activate / Deactivate set
+   * "Active"; Reset hits sets Hits to 0 (allowed only with RESET_HITS_HEADER, see lib/redirects/fields.ts).
+   */
+  const patch = async (ids: number[], body: Record<string, unknown>, done: (n: number) => string, headers: Record<string, string> = {}) => {
+    if (!ids.length) return
+    setBusy(true)
+    try {
+      const qs = ids.map((id, i) => `where[id][in][${i}]=${id}`).join('&')
+      const r = await fetch(`/api/redirects?${qs}&depth=0`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      })
+      const res = (await r.json().catch(() => ({}))) as BulkResult
+      const ok = res.docs?.length ?? 0
+      const failed = res.errors ?? []
+      if (ok) toast.success(done(ok))
+      if (failed.length) toast.error(`${failed.length} not changed: ${failed.map((e) => e.message).filter(Boolean).join(' ') || `HTTP ${r.status}`}`)
+      if (!ok && !failed.length && !r.ok) throw new Error(res.message || `HTTP ${r.status}`)
+      setSelected(new Set())
+      setBulk('')
+      router.refresh()
+    } catch (e) {
+      toast.error(`Could not update: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const plural = (n: number) => (n === 1 ? '1 redirect' : `${n} redirects`)
+  const applyBulk = () => {
+    const ids = [...selected]
+    if (bulk === 'delete') return remove(ids)
+    if (bulk === 'activate') return patch(ids, { enabled: true }, (n) => `${plural(n)} activated.`)
+    if (bulk === 'deactivate') return patch(ids, { enabled: false }, (n) => `${plural(n)} deactivated.`)
+    if (bulk === 'reset-hits') {
+      if (!window.confirm(`Reset the hit count of ${plural(ids.length)} to 0?`)) return
+      return patch(ids, { hits: 0 }, (n) => `Hits reset for ${plural(n)}.`, { [RESET_HITS_HEADER]: '1' })
     }
   }
 
@@ -116,16 +177,23 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
     return (
       <div className={`${cls}__nav ${cls}__nav--${position}`}>
         <div className={`${cls}__nav-left`}>
-          {data.canDelete ? (
+          {data.canDelete || data.canUpdate ? (
             <div className={`${cls}__group`}>
               <select aria-label="Bulk actions" onChange={(e) => setBulk(e.target.value)} value={bulk}>
                 <option value="">Bulk actions</option>
-                <option value="delete">Delete</option>
+                {data.canUpdate ? (
+                  <>
+                    <option value="activate">Activate</option>
+                    <option value="deactivate">Deactivate</option>
+                    <option value="reset-hits">Reset hits</option>
+                  </>
+                ) : null}
+                {data.canDelete ? <option value="delete">Delete</option> : null}
               </select>
               <button
                 className={`${cls}__button ${cls}__button--secondary`}
                 disabled={busy || !bulk || selected.size === 0}
-                onClick={() => bulk === 'delete' && remove([...selected])}
+                onClick={() => void applyBulk()}
                 type="button"
               >
                 Apply
@@ -141,10 +209,18 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
               </select>
               <select aria-label="Code" onChange={(e) => setCode(e.target.value)} value={code}>
                 <option value="all">All codes</option>
-                <option value="301">301 (permanent)</option>
-                <option value="302">302 (temporary)</option>
+                {Object.entries(CODE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
-              <button className={`${cls}__button ${cls}__button--secondary`} onClick={() => go({ match, code })} type="button">
+              <select aria-label="Status" onChange={(e) => setStatus(e.target.value)} value={status}>
+                <option value="all">Active and inactive</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <button className={`${cls}__button ${cls}__button--secondary`} onClick={() => go({ match, code, status })} type="button">
                 Filter
               </button>
             </div>
@@ -210,12 +286,12 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
       <div className={`${cls}__subhead`}>
         <ul className={`${cls}__views`}>
           <li>
-            {query.match === 'all' ? (
+            {query.match === 'all' && query.status === 'all' ? (
               <strong>
                 All <span className={`${cls}__count`}>({data.counts.all})</span>
               </strong>
             ) : (
-              <Link href={href({ match: 'all', paged: 1 })} prefetch={false}>
+              <Link href={href({ match: 'all', status: 'all', paged: 1 })} prefetch={false}>
                 All <span className={`${cls}__count`}>({data.counts.all})</span>
               </Link>
             )}
@@ -244,6 +320,20 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
               </Link>
             )}
           </li>
+          {data.counts.inactive > 0 || query.status === 'inactive' ? (
+            <li>
+              <span className={`${cls}__sep`}>| </span>
+              {query.status === 'inactive' ? (
+                <strong>
+                  Inactive <span className={`${cls}__count`}>({data.counts.inactive})</span>
+                </strong>
+              ) : (
+                <Link href={href({ status: 'inactive', paged: 1 })} prefetch={false}>
+                  Inactive <span className={`${cls}__count`}>({data.counts.inactive})</span>
+                </Link>
+              )}
+            </li>
+          ) : null}
         </ul>
         <form
           className={`${cls}__search`}
@@ -305,7 +395,10 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
               </tr>
             ) : (
               data.rows.map((r) => (
-                <tr className={selected.has(r.id) ? `${cls}__row--selected` : undefined} key={r.id}>
+                <tr
+                  className={[selected.has(r.id) ? `${cls}__row--selected` : '', r.active ? '' : 'kc-redirects__row--inactive'].filter(Boolean).join(' ') || undefined}
+                  key={r.id}
+                >
                   <td className={`${cls}__check`}>
                     <input aria-label={`Select ${r.from}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} type="checkbox" />
                   </td>
@@ -313,9 +406,18 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
                     {r.note ? <span className="kc-redirects__note">{r.note}</span> : null}
                     <Link className="kc-redirects__from" href={`${BASE}/${r.id}`} prefetch={false}>
                       {r.from}
+                      {r.active ? null : (
+                        <span className="kc-redirects__status kc-redirects__status--inactive" title="Switched off: the website ignores this redirect until it is activated again.">
+                          Inactive
+                        </span>
+                      )}
                     </Link>
                     <span className="kc-redirects__to">
-                      {r.to ?? (r.toPage ? `(${r.toPage})` : '—')}
+                      {r.code === '410' ? (
+                        <span className="kc-redirects__muted">No New URL: visitors get “Gone”</span>
+                      ) : (
+                        (r.to ?? (r.toPage ? `(${r.toPage})` : '—'))
+                      )}
                       {r.targetStatus ? (
                         <span
                           className={`kc-redirects__status kc-redirects__status--${r.targetStatus}`}
@@ -341,7 +443,7 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
                           </button>
                         </>
                       ) : null}
-                      {!r.isPattern ? (
+                      {!r.isPattern && r.active ? (
                         <>
                           {' | '}
                           <a href={r.from} rel="noopener noreferrer" target="_blank">
@@ -352,8 +454,12 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
                     </div>
                   </td>
                   <td>{r.isPattern ? 'Regex' : 'URL only'}</td>
-                  <td>{r.toPage ? 'Redirect to page' : 'Redirect to URL'}</td>
-                  <td>{r.code}</td>
+                  <td>{r.code === '410' ? 'Error (410)' : r.toPage ? 'Redirect to page' : 'Redirect to URL'}</td>
+                  <td>
+                    <span className={`kc-redirects__code kc-redirects__code--${r.code}`} title={CODE_LABELS[r.code] ?? r.code}>
+                      {r.code}
+                    </span>
+                  </td>
                   <td className="kc-redirects__num">{r.pos}</td>
                   <td className="kc-redirects__num">{r.hits.toLocaleString('en-US')}</td>
                   <td className="kc-redirects__muted">{r.lastAccess ? <LocalTime format="date" iso={r.lastAccess} /> : '—'}</td>

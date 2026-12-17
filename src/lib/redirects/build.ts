@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 
 import { getLinker } from '../site/data'
 import { docPath } from '../site/routes'
-import { byPosition, exactKey, type RedirectRule, type RedirectRuleSet } from './rules'
+import { byPosition, exactKey, GONE, toRedirectCode, type RedirectRule, type RedirectRuleSet } from './rules'
 
 export { REDIRECTS_TAG } from './tags'
 
@@ -13,18 +13,24 @@ type Doc = {
   type?: string | null
   isPattern?: boolean | null
   position?: number | null
+  /** "Active" switch: false = the rule is kept but not applied. Missing (older rows) = active. */
+  enabled?: boolean | null
 }
 
 /**
- * Every redirect as a rule set for the proxy: targets resolved (a page / post becomes its public URL),
- * exact rules keyed by normalised source (lower Pos wins a shared source), regex rules in Pos order.
+ * Every active redirect as a rule set for the proxy: targets resolved (a page / post becomes its public
+ * URL), exact rules keyed by normalised source (lower Pos wins a shared source), regex rules in Pos
+ * order. Inactive rules (enabled = false) are left out; 410 (Gone) rules need no target.
  */
 export async function buildRuleSet(payload: Payload): Promise<RedirectRuleSet> {
   const { docs } = await payload.find({ collection: 'redirects', depth: 1, limit: 0, pagination: false, overrideAccess: true })
   const linker = await getLinker()
   const rules = (docs as unknown as Doc[]).flatMap((d) => {
+    if (d.enabled === false || !d.from) return []
+    const code = toRedirectCode(d.type)
     let to: string | null = null
-    if (d.to?.type === 'reference') {
+    if (code === GONE) to = ''
+    else if (d.to?.type === 'reference') {
       const ref = d.to.reference
       if (ref?.relationTo && ref.value && typeof ref.value === 'object') {
         try {
@@ -34,11 +40,11 @@ export async function buildRuleSet(payload: Payload): Promise<RedirectRuleSet> {
         }
       }
     } else to = d.to?.url?.trim() || null
-    if (!to || !d.from) return []
+    if (to === null || (!to && code !== GONE)) return []
     const rule: RedirectRule & { from: string; isPattern: boolean } = {
       id: d.id,
       to,
-      code: d.type === '302' ? 302 : 301,
+      code,
       pos: Number(d.position) || 0,
       from: d.from,
       isPattern: Boolean(d.isPattern),

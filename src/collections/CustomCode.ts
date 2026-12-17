@@ -33,6 +33,8 @@ export const CustomCode: CollectionConfig = {
   },
   access: { read: isAdmin, create: isAdmin, update: isAdmin, delete: isAdmin },
   versions: { maxPerDoc: 20 },
+  // Deleting moves a snippet to the Trash first (restorable), with its versions.
+  trash: true,
   defaultSort: 'priority',
   fields: [
     { name: 'title', type: 'text', required: true },

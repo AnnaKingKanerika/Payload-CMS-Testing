@@ -100,11 +100,16 @@ export interface Config {
     imports: Import;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
+    'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'payload-folders': {
+      documentsAndFolders: 'payload-folders' | 'media';
+    };
+  };
   collectionsSelect: {
     posts: PostsSelect<false> | PostsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -136,6 +141,7 @@ export interface Config {
     imports: ImportsSelect<false> | ImportsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
+    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -319,7 +325,7 @@ export interface ElWidgetBlock {
    */
   template?: (number | null) | ReuseTemplate;
   /**
-   * Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold).
+   * Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold). Only administrators and editors can change it.
    */
   html?: string | null;
   markup?:
@@ -356,6 +362,7 @@ export interface Media {
   wpId?: number | null;
   prefix?: string | null;
   _objectKey?: string | null;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -385,6 +392,14 @@ export interface Media {
       filename?: string | null;
     };
     large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
       url?: string | null;
       width?: number | null;
       height?: number | null;
@@ -435,6 +450,32 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: number;
+  name: string;
+  folder?: (number | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: number | FolderInterface;
+        }
+      | {
+          relationTo?: 'media';
+          value: number | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  folderType?: 'media'[] | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Header, footer, listing and post pages, reusable blocks and other parts used across the site. Edit and publish once; every page using it updates.
@@ -935,6 +976,7 @@ export interface ReuseTemplate {
   };
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -2151,6 +2193,8 @@ export interface Container {
     | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Content type: case-study · URL: /case-studies/{slug}/
@@ -2852,6 +2896,7 @@ export interface CustomCode {
   wpId?: number | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
 }
 /**
  * Show every episode of a podcast as cards that play on the page. New episodes appear on their own. Add the podcast here, then put it on a page with the “Podcast Episodes” block or its shortcode.
@@ -2939,7 +2984,7 @@ export interface FormSubmission {
 export interface Redirect {
   id: number;
   /**
-   * The address people may still use, e.g. /old-page/ (capitals and the last "/" do not matter).
+   * The address people may still use, e.g. /old-page/ (capitals and the last "/" do not matter; a full https://kanerika.com/... link is saved as its path).
    */
   from: string;
   to?: {
@@ -2975,7 +3020,14 @@ export interface Redirect {
         } | null);
     url?: string | null;
   };
-  type: '301' | '302';
+  /**
+   * 301 / 308: moved for good. 302 / 307: moved for now (307 and 308 also keep a form POST as a POST). 410: removed on purpose; no New URL, visitors get "Gone".
+   */
+  type: '301' | '302' | '307' | '308' | '410';
+  /**
+   * Untick to switch this redirect off without deleting it. The website ignores inactive redirects.
+   */
+  enabled?: boolean | null;
   /**
    * Order when several rules match the same URL: lower is checked first, the first match wins. Same Pos: the older rule wins.
    */
@@ -3423,6 +3475,7 @@ export interface FormEntry {
     | number
     | boolean
     | null;
+  status?: ('new' | 'read' | 'spam') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3719,6 +3772,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'form-entries';
         value: number | FormEntry;
+      } | null)
+    | ({
+        relationTo: 'payload-folders';
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5159,6 +5216,7 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -5192,6 +5250,8 @@ export interface ContainersSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5245,6 +5305,7 @@ export interface CustomCodeSelect<T extends boolean = true> {
   wpId?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5434,6 +5495,7 @@ export interface MediaSelect<T extends boolean = true> {
   wpId?: T;
   prefix?: T;
   _objectKey?: T;
+  folder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5469,6 +5531,16 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
         large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
           | T
           | {
               url?: T;
@@ -5527,6 +5599,7 @@ export interface RedirectsSelect<T extends boolean = true> {
         url?: T;
       };
   type?: T;
+  enabled?: T;
   position?: T;
   hits?: T;
   lastAccess?: T;
@@ -5767,6 +5840,7 @@ export interface FormEntriesSelect<T extends boolean = true> {
         gclid?: T;
       };
   actionsLog?: T;
+  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5864,6 +5938,18 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders_select".
+ */
+export interface PayloadFoldersSelect<T extends boolean = true> {
+  name?: T;
+  folder?: T;
+  documentsAndFolders?: T;
+  folderType?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6385,7 +6471,7 @@ export interface GeneralSetting {
   createdAt?: string | null;
 }
 /**
- * Choose the URL structure of posts, and the bases of category, tag and content type URLs. Changing these changes existing URLs: add redirects for links people already use.
+ * Choose the URL structure of posts, and the bases of category, tag and content type URLs. Changing these changes existing URLs: add redirects (Tools → Redirects) for links people already use.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "permalinks".
