@@ -1,14 +1,13 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 
 import type { WebinarSession } from './registerChoices'
 
 import './webinar-form.css'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
 
-const CONSENT =
-  'I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.'
+import { CONSENT_MESSAGE, CONSENT_TEXT as CONSENT } from '@/lib/forms/consent'
 
 type Props = {
   webinarId: number
@@ -44,6 +43,8 @@ export function WebinarForm(props: Props) {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
+  const uid = useId()
+  const errId = (name: Field) => `${uid}-${name}-err`
   // A new key empties the form after sending (and brings the first date back).
   const [formKey, setFormKey] = useState(0)
   const watch = props.kind === 'watch'
@@ -69,9 +70,12 @@ export function WebinarForm(props: Props) {
       if (times.length && !v('time')) e.time = REQUIRED
       if (!v('designation')) e.designation = REQUIRED
     }
-    if (f.get('consent') !== 'on') e.consent = REQUIRED
+    // Consent: ticked on load and required (src/lib/forms/consent.ts).
+    if (f.get('consent') !== 'on') e.consent = CONSENT_MESSAGE
     setErrors(e)
-    if (Object.keys(e).length) return
+    // The first field with a problem takes focus; its message is tied to it (aria-describedby).
+    const first = Object.keys(e)[0]
+    if (first) return void (form.elements.namedItem(first) as HTMLElement | null)?.focus()
 
     // The new tab opens now, while the click still counts as the visitor's own action.
     const tab = watch && props.hasVideo ? window.open('', '_blank') : null
@@ -114,10 +118,17 @@ export function WebinarForm(props: Props) {
     setBusy(false)
   }
 
-  const msg = (name: Field) => (errors[name] ? <span className="wb-form__error">{errors[name]}</span> : null)
+  const msg = (name: Field) =>
+    errors[name] ? (
+      <span className="wb-form__error" id={errId(name)}>
+        {errors[name]}
+      </span>
+    ) : null
+  const describedBy = (name: Field) => (errors[name] ? errId(name) : undefined)
   const input = (name: Field, placeholder: string, type = 'text', autoComplete?: string) => (
     <div className="wb-form__group">
       <input
+        aria-describedby={describedBy(name)}
         aria-invalid={Boolean(errors[name])}
         aria-label={placeholder.replace('*', '')}
         autoComplete={autoComplete}
@@ -137,6 +148,7 @@ export function WebinarForm(props: Props) {
     <div className="wb-form__group wb-form__group--half">
       <span className="wb-form__select">
         <select
+          aria-describedby={describedBy(name)}
           aria-invalid={Boolean(errors[name])}
           aria-label={label}
           name={name}
@@ -180,7 +192,7 @@ export function WebinarForm(props: Props) {
       )}
       <div className="wb-form__group wb-form__group--consent">
         <label className="wb-form__consent">
-          <input aria-invalid={Boolean(errors.consent)} name="consent" type="checkbox" />
+          <input aria-describedby={describedBy('consent')} aria-invalid={Boolean(errors.consent)} defaultChecked name="consent" required type="checkbox" />
           <span>{props.consent ?? CONSENT}</span>
         </label>
         {msg('consent')}

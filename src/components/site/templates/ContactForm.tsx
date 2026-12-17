@@ -4,12 +4,13 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { voiceInput } from '@/elementor/voiceInput'
 import { readTracking } from '../tracking'
+import { CONSENT_TEXT } from '@/lib/forms/consent'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 /**
  * "Let’s Transform Your Business" form (Elementor template 662 "Get Started Form"): Full Name,
  * Business Email, Callback Phone (optional), How Can We Help You, the marketing consent (ticked by
- * default) and the visit's UTM / GCLID values. Sends to /next/form, which saves the entry in Form
+ * default and required: src/lib/forms/consent.ts) and the visit's UTM / GCLID values. Sends to /next/form, which saves the entry in Form
  * Submissions.
  */
 export function ContactForm({ consent, buttonLabel, formName }: { consent?: string | null; buttonLabel: string; formName: string }) {
@@ -84,12 +85,13 @@ export function ContactForm({ consent, buttonLabel, formName }: { consent?: stri
       </div>
       {/* Left empty by people; bots fill it. */}
       <input aria-hidden="true" autoComplete="off" className="bl-form__trap" name="website" tabIndex={-1} />
-      {consent ? (
+      {/* Unticked: the browser stops the send and FormErrors shows the message under it. */}
+      <div className="kc-consent">
         <label className="gs-form__consent">
-          <input defaultChecked name="consent" type="checkbox" />
-          <span>{consent}</span>
+          <input defaultChecked name="consent" required type="checkbox" />
+          <span>{consent || CONSENT_TEXT}</span>
         </label>
-      ) : null}
+      </div>
       {state === 'error' ? (
         <p className="gs-form__error" role="alert">
           {error}

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { CONSENT_TEXT } from '@/lib/forms/consent'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 /**
@@ -34,7 +35,7 @@ export function NewsletterForm({
       const res = await fetch('/next/form', {
         method: 'POST',
         headers: await formHeaders('newsletter'),
-        body: JSON.stringify({ kind: 'newsletter', email: data.email, website: data.website, form: formName || 'Newsletter', page: document.title, pageUrl: window.location.pathname }),
+        body: JSON.stringify({ kind: 'newsletter', email: data.email, consent: data.consent === 'on', website: data.website, form: formName || 'Newsletter', page: document.title, pageUrl: window.location.pathname }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
       if (!res.ok || !json.ok) throw new Error(json.error || 'Something went wrong. Please try again.')
@@ -59,6 +60,14 @@ export function NewsletterForm({
           <input aria-label="Email address" autoComplete="email" maxLength={160} name="email" placeholder={placeholder || 'Enter your email address'} required type="email" />
           {/* Left empty by people; bots fill it. */}
           <input aria-hidden="true" autoComplete="off" className="bl-form__trap" name="website" tabIndex={-1} />
+          {/* Consent (src/lib/forms/consent.ts): ticked on load; unticked, the browser stops the send
+              and FormErrors shows the message under it. */}
+          <div className="kc-consent">
+            <label>
+              <input defaultChecked name="consent" required type="checkbox" />
+              <span>{CONSENT_TEXT}</span>
+            </label>
+          </div>
           <button disabled={state === 'sending'} type="submit">
             {state === 'sending' ? 'Sending…' : buttonLabel || 'Subscribe'}
           </button>

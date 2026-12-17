@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 
 import { withFormErrors } from '@/lib/forms/businessEmail'
+import { CONSENT_MESSAGE, consentGiven } from '@/lib/forms/consent'
 import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 import { getSingleTemplate } from '@/lib/site/data'
@@ -10,7 +11,8 @@ import { getSingleTemplate } from '@/lib/site/data'
  * Receives the website's forms (Get Started "Let’s Transform Your Business", Newsletter, Request,
  * downloads) and saves each entry in Payload Form → Submissions, under the form's name
  * (src/lib/forms/saveEntry.ts). Plain checks only: required fields, lengths, an email shape, a hidden
- * "website" field that people leave empty (bots fill it) and a few posts per minute per address.
+ * "website" field that people leave empty (bots fill it), the consent box ticked (src/lib/forms/consent.ts)
+ * and a few posts per minute per address.
  */
 
 const recent = new Map<string, number[]>()
@@ -45,6 +47,9 @@ async function handlePost(request: Request): Promise<Response> {
     return error ? Response.json({ ok: false, error }, { status: 400 }) : null
   }
 
+  // Every form has the consent box, ticked on load and required (saveFormEntry checks it too).
+  if (!consentGiven(body.consent)) return Response.json({ ok: false, error: CONSENT_MESSAGE }, { status: 400 })
+
   // Download forms (Post page templates, e.g. "See Full Infographic"): name + organization email,
   // then the visitor gets the post's download link, which is not in the page itself.
   if (body.kind === 'download') return download(body, ip, times, now, spam)
@@ -58,7 +63,7 @@ async function handlePost(request: Request): Promise<Response> {
     const form = text(body.form, 80) || 'Newsletter'
     const refused = await spam(payload, form)
     if (refused) return refused
-    await saveFormEntry(payload, form, { email }, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
+    await saveFormEntry(payload, form, { email, consent: true }, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
     return Response.json({ ok: true })
   }
 
@@ -71,6 +76,7 @@ async function handlePost(request: Request): Promise<Response> {
       organization: text(body.organization, 160),
       requirement: text(body.requirement, 80),
       message: text(body.message, 5000),
+      consent: true,
       form: text(body.form, 80) || 'Request form',
       page: text(body.page, 200),
       pageUrl: text(body.pageUrl, 500),
@@ -99,7 +105,7 @@ async function handlePost(request: Request): Promise<Response> {
     form: text(body.form, 80) || 'Contact form',
     page: text(body.page, 200),
     pageUrl: text(body.pageUrl, 500),
-    consent: body.consent === true,
+    consent: true,
     tracking: Object.fromEntries(
       ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'].map((k) => [k, text(t[k], 200) || undefined]),
     ),
@@ -143,7 +149,7 @@ async function download(body: Record<string, unknown>, ip: string, times: number
     form: text(body.form, 80) || 'Download form',
     page: text(body.page, 200),
     pageUrl: text(body.pageUrl, 500),
-    consent: body.consent === true,
+    consent: true,
   }
   if (!entry.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
     return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })

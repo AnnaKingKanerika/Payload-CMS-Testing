@@ -1128,6 +1128,48 @@ html.kc-loading * {
   border-color: #b42318 !important;
 }
 
+/* The consent box on every site form (src/lib/forms/consent.ts): forms without their own consent
+   styles (Request form, newsletter box, the migrated calculators). Ticked on load, required.
+   !important: the calculators' own CSS styles every label and input of their form (by id). */
+.kc-consent {
+  flex: 1 1 100%;
+  width: 100%;
+}
+.kc-consent > label:not([class]) {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: inherit;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+.kc-consent > label:not([class])::after {
+  content: none;
+}
+.kc-consent > label:not([class]) input[type='checkbox'] {
+  appearance: auto !important;
+  flex: none;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+/* On the blue newsletter box: the message in a light red that reads on blue. */
+.ap-news .kc-field-error {
+  color: #ffd7d2;
+}
+
 /*
  * "Hide on Tablet" (elementor-hidden-tablet). With test-web's Mobile Landscape breakpoint on, Tablet is
  * 881–1024px, so test-web hides these elements only there. The shared Elementor CSS (base-pre.css, built

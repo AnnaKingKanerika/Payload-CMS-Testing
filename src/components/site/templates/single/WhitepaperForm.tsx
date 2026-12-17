@@ -1,6 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
+
+import { CONSENT_MESSAGE, CONSENT_TEXT } from '@/lib/forms/consent'
 
 import { isEmail, isFreeMail, submitDownload } from './submitDownload'
 
@@ -33,6 +35,14 @@ export function WhitepaperForm(props: Props) {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
+  const uid = useId()
+  const errId = (k: keyof Errors) => `${uid}-${k}-err`
+  const err = (k: keyof Errors) =>
+    errors[k] ? (
+      <span className="pp-wf__error" id={errId(k)}>
+        {errors[k]}
+      </span>
+    ) : null
 
   const onSubmit = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault()
@@ -44,9 +54,12 @@ export function WhitepaperForm(props: Props) {
     else if (isFreeMail(v('email'))) e.email = 'Please use your work email.'
     if (!/^[+\d][\d\s()-]{5,}$/.test(v('phone'))) e.phone = 'Please enter a valid phone number.'
     if (!v('organization')) e.organization = 'This field is required.'
-    if (props.consent && f.get('consent') !== 'on') e.consent = 'This field is required.'
+    // Consent: on every form, ticked on load and required (src/lib/forms/consent.ts).
+    if (f.get('consent') !== 'on') e.consent = CONSENT_MESSAGE
     setErrors(e)
-    if (Object.keys(e).length) return
+    // The first field with a problem takes focus; its message is tied to it (aria-describedby).
+    const first = Object.keys(e)[0]
+    if (first) return void (ev.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus()
     setBusy(true)
     setError('')
     try {
@@ -57,7 +70,7 @@ export function WhitepaperForm(props: Props) {
         email: v('email'),
         phone: v('phone'),
         organization: v('organization'),
-        consent: f.get('consent') === 'on',
+        consent: true,
         website: f.get('website'),
         form: props.formName,
         page: props.title,
@@ -72,6 +85,7 @@ export function WhitepaperForm(props: Props) {
   const field = (name: keyof Errors, placeholder: string, type = 'text', autoComplete?: string) => (
     <div className="pp-wf__field">
       <input
+        aria-describedby={errors[name] ? errId(name) : undefined}
         aria-invalid={Boolean(errors[name])}
         aria-label={placeholder.replace('*', '')}
         autoComplete={autoComplete}
@@ -80,7 +94,7 @@ export function WhitepaperForm(props: Props) {
         required
         type={type}
       />
-      {errors[name] ? <span className="pp-wf__error">{errors[name]}</span> : null}
+      {err(name)}
     </div>
   )
 
@@ -90,15 +104,13 @@ export function WhitepaperForm(props: Props) {
       {field('email', 'Work Email*', 'email', 'email')}
       {field('phone', 'Mobile Number*', 'tel', 'tel')}
       {field('organization', 'Your Company*', 'text', 'organization')}
-      {props.consent ? (
-        <div className="pp-wf__field">
-          <label className="pp-wf__consent">
-            <input aria-invalid={Boolean(errors.consent)} name="consent" required type="checkbox" />
-            <span>{props.consent}</span>
-          </label>
-          {errors.consent ? <span className="pp-wf__error">{errors.consent}</span> : null}
-        </div>
-      ) : null}
+      <div className="pp-wf__field">
+        <label className="pp-wf__consent">
+          <input aria-describedby={errors.consent ? errId('consent') : undefined} aria-invalid={Boolean(errors.consent)} defaultChecked name="consent" required type="checkbox" />
+          <span>{props.consent || CONSENT_TEXT}</span>
+        </label>
+        {err('consent')}
+      </div>
       {/* People never see this field; bots fill it. */}
       <input aria-hidden="true" autoComplete="off" className="pp-gate__hp" name="website" tabIndex={-1} />
       {error ? (

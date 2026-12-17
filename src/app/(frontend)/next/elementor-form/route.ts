@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { withFormErrors } from '@/lib/forms/businessEmail'
+import { CONSENT_FIELD, CONSENT_MESSAGE, consentGiven } from '@/lib/forms/consent'
 import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 import { ensureForm, saveFormEntry } from '@/lib/forms/saveEntry'
 
@@ -9,7 +10,8 @@ import { ensureForm, saveFormEntry } from '@/lib/forms/saveEntry'
  * Forms inside the pages migrated from Elementor (src/elementor/ElementorInteractions.tsx): each
  * entry is saved in Payload Form → Submissions under the form's Elementor name, so the form appears
  * in All Forms (created on its first entry) and its notification emails are set there.
- * Plain checks: a few fields of limited length, a few posts per minute per address.
+ * Plain checks: a few fields of limited length, the consent box ticked (src/elementor/render.ts
+ * consentBoxes, src/lib/forms/consent.ts), a few posts per minute per address.
  */
 const recent = new Map<string, number[]>()
 const LIMIT = 5
@@ -42,6 +44,7 @@ async function handlePost(request: Request): Promise<Response> {
   if (!Object.keys(values).length) return Response.json({ ok: false, error: 'Please fill in the form.' }, { status: 400 })
   const email = Object.entries(values).find(([k]) => /mail/i.test(k))?.[1]
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 })
+  if (!consentGiven(values[CONSENT_FIELD])) return Response.json({ ok: false, error: CONSENT_MESSAGE }, { status: 400 })
 
   times.push(now)
   recent.set(ip, times)

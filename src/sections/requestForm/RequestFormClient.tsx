@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 
 import { Arrow } from '../ui'
+import { CONSENT_TEXT } from '@/lib/forms/consent'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 type Props = {
@@ -15,7 +16,7 @@ type Props = {
 }
 
 /**
- * Name, Organization Email, Organization Name, a choice and Message; sends to /next/form
+ * Name, Organization Email, Organization Name, a choice, Message and the consent box; sends to /next/form
  * (kind "request"), which saves the entry in Form Submissions. Then the thank-you panel shows.
  */
 export function RequestFormClient({ choiceLabel, choices, buttonLabel, formName, thanks }: Props) {
@@ -30,7 +31,7 @@ export function RequestFormClient({ choiceLabel, choices, buttonLabel, formName,
       const res = await fetch('/next/form', {
         method: 'POST',
         headers: await formHeaders('request'),
-        body: JSON.stringify({ ...data, kind: 'request', form: formName, page: document.title, pageUrl: window.location.pathname }),
+        body: JSON.stringify({ ...data, consent: data.consent === 'on', kind: 'request', form: formName, page: document.title, pageUrl: window.location.pathname }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
       if (!res.ok || !json.ok) throw new Error(json.error || 'Something went wrong. Please try again.')
@@ -75,6 +76,14 @@ export function RequestFormClient({ choiceLabel, choices, buttonLabel, formName,
       <div className="ks-rform__field ks-rform__field--wide">
         <label htmlFor="rf-message">Message</label>
         <textarea id="rf-message" maxLength={5000} name="message" placeholder="Describe Your Thoughts*" required rows={6} />
+      </div>
+      {/* Consent (src/lib/forms/consent.ts): ticked on load; unticked, the browser stops the send and
+          FormErrors shows the message under it. */}
+      <div className="kc-consent ks-rform__field--wide">
+        <label>
+          <input defaultChecked name="consent" required type="checkbox" />
+          <span>{CONSENT_TEXT}</span>
+        </label>
       </div>
       {/* Left empty by people; bots fill it. */}
       <input aria-hidden="true" autoComplete="off" className="ks-rform__trap" name="website" tabIndex={-1} />

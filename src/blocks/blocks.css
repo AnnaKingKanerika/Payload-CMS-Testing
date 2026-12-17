@@ -761,3 +761,13 @@
   color: #555;
   font-size: 0.88em;
 }
+/* The consent box (src/lib/forms/consent.ts): long text, so the box sits at its first line. */
+.fb-form__field--consent label {
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fb-form__field--consent input {
+  flex: none;
+  margin: 3px 0 0;
+}

@@ -2,6 +2,7 @@ import { convertLexicalToHTML, defaultHTMLConverters, type HTMLConverters } from
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { linkRel } from '../lexical/linkRel'
 import { PHONE_PATTERN } from '../lib/forms/businessEmail'
+import { CONSENT_FIELD, CONSENT_TEXT } from '../lib/forms/consent'
 
 /**
  * Draws the Elementor layout blocks (src/elementor/blocks.ts) as the same HTML Elementor writes on
@@ -263,6 +264,39 @@ export function prefillServiceMessages(html: string): string {
 }
 
 /**
+ * The consent box on every Elementor form (owner decision 17 Dec, src/lib/forms/consent.ts): ticked on
+ * load and required, so the browser stops the send while it is unticked (FormErrors shows the message
+ * under it) and /next/elementor-form refuses an entry without it.
+ * - A form with Elementor's acceptance field (kanerika.com's marketing consent line): that box, now
+ *   ticked and required, and sent as "consent" (it was sent under its generated id, e.g. field_5f93bf6).
+ * - A form without one: the same acceptance field, with the site's consent line, before the button.
+ * Safe to run twice.
+ */
+export function consentBoxes(html: string): string {
+  if (!html.includes('elementor-form')) return html
+  let n = 0
+  return html.replace(/<form\b[^>]*\bclass="[^"]*\belementor-form\b[^"]*"[^>]*>[\s\S]*?<\/form>/g, (form) => {
+    const own = form.match(/<input\b[^>]*\bclass="[^"]*\belementor-acceptance-field\b[^"]*"[^>]*>/)?.[0]
+    if (own) {
+      let tag = own.replace(/\bname="form_fields\[[^\]]*\]"/, `name="form_fields[${CONSENT_FIELD}]"`)
+      if (!/\schecked\b/.test(tag)) tag = tag.replace(/\s*\/?>$/, ' checked>')
+      if (!/\srequired\b/.test(tag)) tag = tag.replace(/\s*\/?>$/, ' required>')
+      return form.replace(own, tag)
+    }
+    const at = form.search(/<div\b[^>]*\bclass="[^"]*\belementor-field-type-submit\b/)
+    if (at < 0) return form
+    const formName = (form.match(/^<form\b[^>]*\bname="([^"]*)"/)?.[1] ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    const id = `form-field-consent-${formName || 'form'}-${++n}`
+    const box =
+      `<div class="elementor-field-type-acceptance elementor-field-group elementor-column elementor-field-group-${CONSENT_FIELD} elementor-col-100 kc-consent">` +
+      `<div class="elementor-field-subgroup"><span class="elementor-field-option">` +
+      `<input type="checkbox" name="form_fields[${CONSENT_FIELD}]" id="${id}" class="elementor-field elementor-size-sm elementor-acceptance-field" checked required>` +
+      `<label for="${id}">${escHtml(CONSENT_TEXT)}</label></span></div></div>`
+    return form.slice(0, at) + box + form.slice(at)
+  })
+}
+
+/**
  * Imported Elementor form fields (rendered as stored, labels often hidden):
  * - an autocomplete token from the field's name or type, so browsers can fill name, e-mail, phone,
  *   company, job title and country;
@@ -335,7 +369,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
       elWidget: ({ node }) => widget(node.fields as unknown as Widget, media),
     },
   }
-  return inertScripts(roiCalculatorScroll(cloudflareEmails(rocketLoaderHandlers(formFields(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false })))))))))
+  return inertScripts(roiCalculatorScroll(cloudflareEmails(rocketLoaderHandlers(formFields(consentBoxes(prefillServiceMessages(lazySwiperImages(bookingMounts(convertLexicalToHTML({ data: content, converters, disableContainer: true, disableIndent: true, disableTextAlign: false }))))))))))
 
   function nested(c: Content) {
     return renderElementor(c, lookups)

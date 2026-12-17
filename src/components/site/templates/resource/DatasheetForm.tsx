@@ -1,6 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
+
+import { CONSENT_MESSAGE } from '@/lib/forms/consent'
 
 import { isEmail, isFreeMail, submitDownload } from '../single/submitDownload'
 
@@ -22,6 +24,14 @@ export function DatasheetForm({ docId, title, consent }: { docId: number; title:
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
+  const uid = useId()
+  const errId = (k: keyof Errors) => `${uid}-${k}-err`
+  const err = (k: keyof Errors) =>
+    errors[k] ? (
+      <span className="rs-dsf__error" id={errId(k)}>
+        {errors[k]}
+      </span>
+    ) : null
 
   const onSubmit = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault()
@@ -31,9 +41,12 @@ export function DatasheetForm({ docId, title, consent }: { docId: number; title:
     if (!v('name')) e.name = 'This field is required.'
     if (!isEmail(v('email'))) e.email = 'Please enter a valid email address.'
     else if (isFreeMail(v('email'))) e.email = 'Please use your work email.'
-    if (f.get('consent') !== 'on') e.consent = 'This field is required.'
+    // Consent: ticked on load and required (src/lib/forms/consent.ts).
+    if (f.get('consent') !== 'on') e.consent = CONSENT_MESSAGE
     setErrors(e)
-    if (Object.keys(e).length) return
+    // The first field with a problem takes focus; its message is tied to it (aria-describedby).
+    const first = Object.keys(e)[0]
+    if (first) return void (ev.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus()
     setBusy(true)
     setError('')
     try {
@@ -58,20 +71,20 @@ export function DatasheetForm({ docId, title, consent }: { docId: number; title:
     <form className="rs-dsf" noValidate onSubmit={onSubmit}>
       <div className="rs-dsf__field">
         <label htmlFor="rs-dsf-name">Full Name</label>
-        <input aria-invalid={Boolean(errors.name)} autoComplete="name" id="rs-dsf-name" name="name" placeholder="Enter Full Name" required type="text" />
-        {errors.name ? <span className="rs-dsf__error">{errors.name}</span> : null}
+        <input aria-describedby={errors.name ? errId('name') : undefined} aria-invalid={Boolean(errors.name)} autoComplete="name" id="rs-dsf-name" name="name" placeholder="Enter Full Name" required type="text" />
+        {err('name')}
       </div>
       <div className="rs-dsf__field">
         <label htmlFor="rs-dsf-email">Enter Business Email</label>
-        <input aria-invalid={Boolean(errors.email)} autoComplete="email" id="rs-dsf-email" name="email" placeholder="email@company.com" required type="email" />
-        {errors.email ? <span className="rs-dsf__error">{errors.email}</span> : null}
+        <input aria-describedby={errors.email ? errId('email') : undefined} aria-invalid={Boolean(errors.email)} autoComplete="email" id="rs-dsf-email" name="email" placeholder="email@company.com" required type="email" />
+        {err('email')}
       </div>
       <div className="rs-dsf__field rs-dsf__field--consent">
         <label className="rs-dsf__consent">
-          <input aria-invalid={Boolean(errors.consent)} defaultChecked name="consent" required type="checkbox" />
+          <input aria-describedby={errors.consent ? errId('consent') : undefined} aria-invalid={Boolean(errors.consent)} defaultChecked name="consent" required type="checkbox" />
           {consent}
         </label>
-        {errors.consent ? <span className="rs-dsf__error">{errors.consent}</span> : null}
+        {err('consent')}
       </div>
       {/* People never see this field; bots fill it. */}
       <input aria-hidden="true" autoComplete="off" className="pp-gate__hp" name="website" tabIndex={-1} />

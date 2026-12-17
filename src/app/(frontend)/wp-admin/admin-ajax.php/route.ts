@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import { MIGRATION_ROI_EMAILS } from '@/lib/forms/roiEmails'
 import { FormInputError } from '@/lib/forms/businessEmail'
+import { CONSENT_MESSAGE, consentGiven } from '@/lib/forms/consent'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 
@@ -16,7 +17,8 @@ import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
  * (WordPress's own style); its PDF report (pdf_data) is not kept: the visitor downloads it.
  * Plain checks: known actions only, limited fields and lengths, a few posts per minute per address,
  * a hidden trap field (x-kc-trap: no reply, nothing saved) and reCAPTCHA when it is set up and on for
- * the form in All Forms (both sent by src/lib/forms/ajaxGuard.ts).
+ * the form in All Forms (both sent by src/lib/forms/ajaxGuard.ts), and the consent box ticked (ajaxGuard.ts
+ * adds it to the calculator's form and sends x-kc-consent; src/lib/forms/consent.ts).
  */
 const FORMS: Record<string, string> = {
   send_roi_alert: 'ROI Calculator – FLIP Migration',
@@ -28,7 +30,7 @@ const FORMS: Record<string, string> = {
 }
 
 /** Fields that are not saved: the action itself, the maturity report's PDF (base64, up to 4 MB) and the spam checks' fields. */
-const SKIP = new Set(['action', 'pdf_data', 'kc_hp', 'recaptchaToken'])
+const SKIP = new Set(['action', 'pdf_data', 'kc_hp', 'kc_consent', 'consent', 'recaptchaToken'])
 
 /** The page name an entry shows, and the reply to the visitor. */
 const pageName = (formTitle: string) => (formTitle.startsWith('ROI Calculator – ') ? formTitle.replace('ROI Calculator – ', '') + ' ROI Calculator' : formTitle)
@@ -99,6 +101,7 @@ export async function POST(request: Request): Promise<Response> {
   const email = values.email || values.business_email || values.businessEmail
   if (!name) return fail('Please enter your name.', 400)
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please enter a valid business email address.', 400)
+  if (request.headers.get('x-kc-consent') !== '1' && !consentGiven(body.consent) && !consentGiven(body.kc_consent)) return fail(CONSENT_MESSAGE, 400)
 
   times.push(now)
   recent.set(ip, times)
@@ -112,7 +115,7 @@ export async function POST(request: Request): Promise<Response> {
     await saveFormEntry(
       payload,
       formTitle,
-      { name, email, first_name, ...values, page_url: pageUrl },
+      { name, email, first_name, ...values, page_url: pageUrl, consent: true },
       { page: pageName(formTitle), pageUrl, formDefaults: FORM_DEFAULTS[action] },
     )
   } catch (err) {

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import React, { useEffect, useId, useState } from 'react'
 
 import { BUSINESS_EMAIL_MESSAGE, isFreeMail, PHONE_PATTERN } from '@/lib/forms/businessEmail'
+import { CONSENT_FIELD, CONSENT_TEXT, isConsentName } from '@/lib/forms/consent'
 import { FORM_TOPIC_TOKEN, hasFormTopicToken } from '@/lib/forms/formTopic'
 import { loadRecaptcha, recaptchaToken } from '@/lib/forms/recaptchaClient'
 
@@ -74,6 +75,9 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
   const [badField, setBadField] = useState<string | null>(null)
   const errorId = `${useId()}-error`
   const withRecaptcha = recaptcha && !preview
+  // Consent box (src/lib/forms/consent.ts): the form's own consent checkbox (Field ID with "consent",
+  // "agree", …), else one added here, after the fields. Ticked on load and required either way.
+  const ownConsent = fields.some((f) => f.blockType === 'checkbox' && isConsentName(f.name))
 
   useEffect(() => {
     setPage({ title: pageTitle(), url: window.location.href.split('#')[0], topic: pageFormTopic() })
@@ -110,6 +114,7 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
         field: f.name!,
         value: f.blockType === 'checkbox' ? (data.get(f.name!) ? 'true' : 'false') : String(data.get(f.name!) ?? ''),
       }))
+    if (!ownConsent) submissionData.push({ field: CONSENT_FIELD, value: data.get(CONSENT_FIELD) ? 'true' : 'false' })
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
       if (withRecaptcha) {
@@ -153,6 +158,9 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
             page={page}
           />
         ))}
+        {ownConsent ? null : (
+          <Field field={{ blockType: 'checkbox', name: CONSENT_FIELD, label: CONSENT_TEXT, required: true, defaultValue: true }} page={page} />
+        )}
       </div>
       {error ? (
         <p className="fb-form__error" id={errorId} role="alert">
@@ -224,15 +232,21 @@ function Field({ field: f, page, errorId }: { field: BuilderField; page: PageInf
           ))}
         </fieldset>
       )
-    case 'checkbox':
+    case 'checkbox': {
+      // The consent box: ticked on load and required (src/lib/forms/consent.ts).
+      const consent = isConsentName(f.name)
       return (
-        <div className="fb-form__field fb-form__field--check" style={style}>
+        <div className={`fb-form__field fb-form__field--check${consent ? ' fb-form__field--consent' : ''}`} style={style}>
           <label htmlFor={id}>
-            <input {...common} defaultChecked={f.defaultValue === true || def === 'true'} type="checkbox" /> {label}
-            {f.required ? <span className="fb-form__req">*</span> : null}
+            <input {...common} defaultChecked={consent || f.defaultValue === true || def === 'true'} required={consent || common.required} type="checkbox" />{' '}
+            <span>
+              {label}
+              {f.required || consent ? <span className="fb-form__req">*</span> : null}
+            </span>
           </label>
         </div>
       )
+    }
     case 'phone':
       // Phone keypad on mobile; digits, +, spaces, dashes, dots and brackets (as the server checks).
       input = (

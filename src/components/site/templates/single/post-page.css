@@ -229,6 +229,16 @@
   margin-top: 8px;
 }
 
+/* The consent box and its message (required: src/lib/forms/consent.ts). */
+.pp-gate__consent-row {
+  margin-bottom: 24px;
+}
+
+.pp-gate__consent-row .pp-gate__consent {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
 .pp-gate__error {
   display: block;
   margin: 6px 0 0;

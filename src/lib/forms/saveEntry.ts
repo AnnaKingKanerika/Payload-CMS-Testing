@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { FORM_ENTRIES_SLUG } from '@/plugins'
 
 import { BUSINESS_EMAIL_MESSAGE, FormInputError, hasFreeMail } from './businessEmail'
+import { CONSENT_FIELD, CONSENT_MESSAGE, consentGiven } from './consent'
 import { placeholderFor } from './placeholders'
 
 /**
@@ -95,11 +96,14 @@ export async function saveFormEntry(
   payload: Payload,
   formTitle: string,
   values: Record<string, string | boolean | undefined | null>,
-  /** anyEmail: skip the work-email rule (moving old entries, not website submits). */
+  /** anyEmail: not a website submit (moving old entries): skip the work-email and consent rules. */
   meta: { page?: string; pageUrl?: string; tracking?: Tracking; formDefaults?: Record<string, unknown>; anyEmail?: boolean } = {},
 ): Promise<number> {
   // Work emails only, on every form (src/lib/forms/businessEmail.ts).
   if (!meta.anyEmail && hasFreeMail(Object.entries(values))) throw new FormInputError(BUSINESS_EMAIL_MESSAGE)
+  // The consent box ticked, on every form (src/lib/forms/consent.ts); saved as "Yes".
+  if (consentGiven(values[CONSENT_FIELD])) values = { ...values, [CONSENT_FIELD]: true }
+  else if (!meta.anyEmail) throw new FormInputError(CONSENT_MESSAGE)
   const answers = Object.entries(values)
     .filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)
     .map(([field, v]) => ({ field, value: v === true ? 'Yes' : String(v) }))

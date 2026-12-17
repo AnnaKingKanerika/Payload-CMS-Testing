@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
 
 import { BUSINESS_EMAIL_MESSAGE, isFreeMail, isPhone } from './businessEmail'
+import { CONSENT_FIELD, CONSENT_MESSAGE, consentGiven, isConsentName } from './consent'
 import { getRecaptchaConfig, verifyRecaptcha } from './recaptcha'
 
 /**
@@ -40,6 +41,7 @@ export const checkRecaptcha: CollectionBeforeValidateHook = async ({ data, opera
  *     refused. Their (empty) answers are never saved. (The website's form, FormBuilderForm.tsx, does
  *     not even send a form whose trap is filled in.)
  *   - Work emails only, as on every form (src/lib/forms/businessEmail.ts).
+ *   - The consent box ticked (src/lib/forms/consent.ts).
  * The site's own forms save through saveFormEntry, which does the email check itself.
  */
 export const checkHoneypotAndEmail: CollectionBeforeValidateHook = async ({ data, operation, req }) => {
@@ -73,6 +75,12 @@ export const checkHoneypotAndEmail: CollectionBeforeValidateHook = async ({ data
     if (answers.some((a) => phoneFields.has(a.field) && String(a.value ?? '').trim() && !isPhone(a.value))) {
       throw new APIError('Please enter a valid phone number.', 400, undefined, true)
     }
+    // The consent box, ticked (src/lib/forms/consent.ts): the form's own consent checkbox, else the
+    // one the website adds ("consent"). Saved as "Yes", like the site's other forms.
+    const own = fields.find((f) => f.blockType === 'checkbox' && isConsentName(f.name))?.name ?? CONSENT_FIELD
+    const consent = answers.find((a) => a.field === own)
+    if (!consent || !consentGiven(consent.value)) throw new APIError(CONSENT_MESSAGE, 400, undefined, true)
+    if (own === CONSENT_FIELD) consent.value = 'Yes'
   }
   return data
 }

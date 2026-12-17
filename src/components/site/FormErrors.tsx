@@ -21,9 +21,10 @@ const errorId = (field: HTMLElement) => {
 
 /** The message element: after the field's own wrapper, so it sits under the field in every layout. */
 const anchorOf = (field: HTMLElement) =>
-  field.closest<HTMLElement>('.elementor-field-group, .fb-form__field, .gs-form__group') ?? field
+  field.closest<HTMLElement>('.elementor-field-group, .fb-form__field, .gs-form__group, .kc-consent, .kc-consent-anchor') ?? field
 
-function show(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+/** Shows `message` (default: the browser's own) under the field. Also for scripts that check a field themselves. */
+export function showFieldError(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, message = field.validationMessage) {
   const id = errorId(field)
   let msg = document.getElementById(id)
   if (!msg) {
@@ -34,13 +35,13 @@ function show(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
     if (anchor === field) field.insertAdjacentElement('afterend', msg)
     else anchor.appendChild(msg)
   }
-  msg.textContent = field.validationMessage
+  msg.textContent = message
   field.setAttribute('aria-invalid', 'true')
   const by = (field.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
   if (!by.includes(id)) field.setAttribute('aria-describedby', [...by, id].join(' '))
 }
 
-function clear(field: HTMLElement) {
+export function clearFieldError(field: HTMLElement) {
   const id = field.dataset.kcErrId
   if (!id) return
   document.getElementById(id)?.remove()
@@ -62,7 +63,7 @@ export function FormErrors() {
       const field = e.target
       if (!isField(field) || !field.form || field.form.noValidate) return
       e.preventDefault() // no browser bubble: the message is on the page instead
-      show(field)
+      showFieldError(field)
       if (!focusedThisRound) {
         focusedThisRound = true
         field.focus()
@@ -73,13 +74,13 @@ export function FormErrors() {
     const onEdit = (e: Event) => {
       const field = e.target
       if (!isField(field) || field.getAttribute('aria-invalid') !== 'true') return
-      if (field.checkValidity()) clear(field)
-      else show(field)
+      if (field.checkValidity()) clearFieldError(field)
+      else showFieldError(field)
     }
     // A reset (e.g. after a successful send) clears the messages too.
     const onReset = (e: Event) => {
       const form = e.target
-      if (form instanceof HTMLFormElement) form.querySelectorAll<HTMLElement>('[aria-invalid="true"]').forEach(clear)
+      if (form instanceof HTMLFormElement) form.querySelectorAll<HTMLElement>('[aria-invalid="true"]').forEach(clearFieldError)
     }
     document.addEventListener('invalid', onInvalid, true)
     document.addEventListener('input', onEdit, true)

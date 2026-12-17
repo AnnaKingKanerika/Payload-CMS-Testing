@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { webinarSessions } from '@/components/site/templates/webinar/registerChoices'
 import type { Webinar } from '@/payload-types'
 import { withFormErrors } from '@/lib/forms/businessEmail'
+import { CONSENT_MESSAGE, consentGiven } from '@/lib/forms/consent'
 import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 
@@ -45,8 +46,10 @@ async function handlePost(request: Request): Promise<Response> {
   const phone = text(body.phone, 40)
   const organization = text(body.organization, 160)
   const designation = text(body.designation, 120)
-  const consent = body.consent === true
-  if (!name || !isEmail(email) || !consent) return fail('Please fill in all the required fields.')
+  // The consent box: ticked on load and required (src/lib/forms/consent.ts).
+  const consent = consentGiven(body.consent)
+  if (!name || !isEmail(email)) return fail('Please fill in all the required fields.')
+  if (!consent) return fail(CONSENT_MESSAGE)
   if (kind === 'watch' && (!phone || !organization)) return fail('Please fill in all the required fields.')
   if (kind === 'register' && !designation) return fail('Please fill in all the required fields.')
 

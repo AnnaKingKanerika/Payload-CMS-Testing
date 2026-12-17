@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import { voiceInput } from '@/elementor/voiceInput'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
-import { addTraps, guardAjaxPosts, trapFilled } from '@/lib/forms/ajaxGuard'
+import { addConsentBoxes, addTraps, guardAjaxPosts, trapFilled } from '@/lib/forms/ajaxGuard'
 
 /** What keyboard focus can land on (used to keep carousel copies out of the Tab order). */
 const FOCUSABLE = 'a[href], button, input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])'
@@ -24,7 +24,10 @@ export function ElementorInteractions() {
     if (!roots.length) return
     const cleanups = roots.map((root) => enhanceElementor(root))
     // Spam checks for the migrated calculators' posts, before their scripts run (src/lib/forms/ajaxGuard.ts).
-    roots.forEach((root) => addTraps(root))
+    roots.forEach((root) => {
+      addTraps(root)
+      addConsentBoxes(root)
+    })
     guardAjaxPosts()
     // Scripts run in page order, part after part.
     void (async () => {
