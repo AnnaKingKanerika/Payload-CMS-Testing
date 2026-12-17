@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { editorsOnly, loggedIn } from '../access'
+import { editorsOnly } from '../access'
 import { trackingField } from '../fields/tracking'
 
 /**
@@ -23,7 +23,8 @@ export const FormSubmissions: CollectionConfig = {
     description: 'Entries sent from the website’s forms. They are saved by the website, not typed in here.',
   },
   access: {
-    read: loggedIn,
+    // Leads: admins and editors only (as Elementor / Flamingo).
+    read: editorsOnly,
     create: () => false,
     update: () => false,
     delete: editorsOnly,

@@ -3,6 +3,7 @@ import type { AdminViewServerProps, CollectionSlug } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import Link from 'next/link'
+import { formatAdminURL } from 'payload/shared'
 import React from 'react'
 
 import './index.scss'
@@ -28,6 +29,8 @@ export async function PluginsView(props: AdminViewServerProps) {
   const { initPageResult, params, searchParams } = props
   const { req, permissions, locale, visibleEntities } = initPageResult
   const { payload } = req
+  // The configured admin route (payload.config.ts routes.admin), not a fixed "/admin".
+  const adminURL = (path: `/${string}`) => formatAdminURL({ adminRoute: payload.config.routes.admin, path })
 
   const canRead = (slug: string) => Boolean((permissions?.collections as Record<string, { read?: boolean }> | undefined)?.[slug]?.read)
   const count = async (slug: string) => {
@@ -48,7 +51,7 @@ export async function PluginsView(props: AdminViewServerProps) {
     count('podcast-feeds'),
   ])
   const col = (slug: string, label: string, n?: number | null): PluginLink | null =>
-    canRead(slug) ? { label, href: `/admin/collections/${slug}`, count: n } : null
+    canRead(slug) ? { label, href: adminURL(`/collections/${slug}`), count: n } : null
   const keep = (l: (PluginLink | null)[]) => l.filter((x): x is PluginLink => Boolean(x))
 
   const plugins: PluginInfo[] = [
@@ -58,7 +61,7 @@ export async function PluginsView(props: AdminViewServerProps) {
       description:
         'Yoast-style SEO box under every post, page, case study, resource and webinar: meta title, description, share image, focus keyphrase, canonical URL, noindex / nofollow and Open Graph.',
       active: true,
-      links: [{ label: 'Payload SEO (site-wide defaults)', href: '/admin/globals/seo-settings' }],
+      links: [{ label: 'Payload SEO (site-wide defaults)', href: adminURL('/globals/seo-settings') }],
       howTo: 'Open any post or page and fill in the SEO box below the editor. Site name, separator and default image are set in Tools → Payload SEO.',
     },
     {
@@ -67,7 +70,7 @@ export async function PluginsView(props: AdminViewServerProps) {
       description: 'Send an old URL to a new page or address with a 301 (permanent) or 302 (temporary) redirect. The website applies them on every request.',
       active: true,
       links: keep([col('redirects', 'Redirects', redirects)]),
-      howTo: 'Add a redirect: "From" is the old path (e.g. /old-page/), "To" is a page from the CMS or a custom URL.',
+      howTo: 'Add a redirect: "Old URL" is the old address (e.g. /old-page/), "New URL" is a page from the CMS or a custom URL. Tick Regex to match many old URLs with one pattern.',
     },
     {
       name: 'Form Builder',
@@ -82,7 +85,7 @@ export async function PluginsView(props: AdminViewServerProps) {
     {
       name: 'Import / Export',
       packageName: '@payloadcms/plugin-import-export',
-      description: 'Export posts, pages, case studies, resources, webinars, taxonomies, redirects and forms to CSV or JSON, and import them back.',
+      description: 'Export posts, pages, case studies, resources, webinars, taxonomies, redirects, forms, submissions, media details, reuse templates, containers and custom code to CSV or JSON, and import them back. Users are not exported (their records hold password data).',
       active: true,
       links: keep([col('exports', 'Export history', exportsN), col('imports', 'Import history', importsN)]),
       howTo: 'Open a list (e.g. All Posts) and use the Export or Import button at the top. Choose the fields, filters and format.',

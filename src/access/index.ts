@@ -32,6 +32,24 @@ export const editorsOrOwnDocs: Access = ({ req }) => {
 export const editorsOnly: Access = ({ req }) =>
   hasRole(req.user as UserLike, 'administrator', 'editor')
 
+/** True for administrators and editors (plain check, for hooks and field conditions). */
+export const isEditorOrAdmin = (user: unknown): boolean => hasRole(user as UserLike, 'administrator', 'editor')
+
+/** Field access: only administrators and editors may set the field (e.g. raw HTML / scripts). */
+export const editorsOnlyField: FieldAccess = ({ req }) => isEditorOrAdmin(req.user)
+
+/**
+ * Media: administrators and editors manage every file; other signed-in users only the files they
+ * uploaded themselves (Media "Uploaded by"). Imported files have no uploader, so only editors can
+ * change or delete them.
+ */
+export const editorsOrUploader: Access = ({ req }) => {
+  const user = req.user as (UserLike & { id?: number | string }) | null
+  if (!user) return false
+  if (isEditorOrAdmin(user)) return true
+  return { uploadedBy: { equals: user.id } }
+}
+
 /** Admins, editors and the SEO team: used for SEO work such as redirects and on-page metadata. */
 export const editorsOrSEO: Access = ({ req }) =>
   hasRole(req.user as UserLike, 'administrator', 'editor', 'seo-team')

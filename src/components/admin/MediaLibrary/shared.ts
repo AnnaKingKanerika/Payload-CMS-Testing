@@ -3,7 +3,7 @@
  * No Payload runtime imports: used by the server view and its client part.
  */
 
-export type MediaType = 'all' | 'image' | 'video' | 'document'
+export type MediaType = 'all' | 'image' | 'video' | 'audio' | 'document'
 export type MediaView = 'grid' | 'list'
 
 export type MediaFilters = {
@@ -21,6 +21,7 @@ export const TYPE_OPTIONS: { value: MediaType; label: string }[] = [
   { value: 'all', label: 'All media items' },
   { value: 'image', label: 'Images' },
   { value: 'video', label: 'Video' },
+  { value: 'audio', label: 'Audio' },
   { value: 'document', label: 'Documents' },
 ]
 
@@ -55,8 +56,14 @@ export const filtersToWhere = (f: MediaFilters): WhereLike => {
   const and: WhereLike[] = []
   if (f.type === 'image') and.push({ mimeType: { like: 'image/' } })
   if (f.type === 'video') and.push({ mimeType: { like: 'video/' } })
-  if (f.type === 'document') and.push({ mimeType: { like: 'application/' } })
-  if (f.s) and.push({ or: [{ alt: { like: f.s } }, { filename: { like: f.s } }] })
+  if (f.type === 'audio') and.push({ mimeType: { like: 'audio/' } })
+  // Documents: PDF, Office files, ZIP, CSV, TXT; not JSON (animation / data files used by the site's code).
+  if (f.type === 'document')
+    and.push({ or: [{ mimeType: { like: 'application/' } }, { mimeType: { like: 'text/' } }] }, { mimeType: { not_equals: 'application/json' } })
+  if (f.s)
+    and.push({
+      or: [{ title: { like: f.s } }, { alt: { like: f.s } }, { filename: { like: f.s } }, { caption: { like: f.s } }, { description: { like: f.s } }],
+    })
   if (f.m) {
     const y = Number(f.m.slice(0, 4))
     const mo = Number(f.m.slice(4)) - 1

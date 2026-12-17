@@ -31,7 +31,7 @@ const baseField = (name: string, label: string, defaultValue: string, descriptio
 /**
  * WordPress Settings > Permalinks. Every URL on the website is built from these values,
  * and the website reads them on each request, so a change applies right away.
- * Old URLs are not redirected automatically: add rules under Settings > Redirects.
+ * Old URLs are not redirected automatically: add rules under Tools > Redirects.
  */
 export const Permalinks: GlobalConfig = {
   slug: PERMALINKS_SLUG,
@@ -39,7 +39,7 @@ export const Permalinks: GlobalConfig = {
   admin: {
     group: 'Settings',
     description:
-      'Choose the URL structure of posts, and the bases of category, tag and content type URLs. Changing these changes existing URLs: add redirects for links people already use.',
+      'Choose the URL structure of posts, and the bases of category, tag and content type URLs. Changing these changes existing URLs: add redirects (Tools → Redirects) for links people already use.',
   },
   access: {
     read: loggedIn,

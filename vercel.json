@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run ci"
+  "buildCommand": "npm run ci",
+  "crons": [{ "path": "/api/payload-jobs/run", "schedule": "* * * * *" }]
 }

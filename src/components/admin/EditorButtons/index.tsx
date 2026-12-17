@@ -7,6 +7,7 @@ import {
   useConfig,
   useDocumentInfo,
   useForm,
+  useFormFields,
   useFormModified,
   useModal,
 } from '@payloadcms/ui'
@@ -24,6 +25,9 @@ import './styles.scss'
  *   Publish / Publish changes, with the arrow menu:
  *     Save Draft · Schedule Publish… · Discard changes (back to the live version) · Switch to Draft (takes a live post off the website) · Cancel schedule
  * "Save Draft" also has its own button (autosave.showSaveDraftButton).
+ * Like WordPress, a document that is not live yet and has a Published Date in the future shows
+ * "Schedule" instead of "Publish": it is saved as a draft and published automatically at that date
+ * (same mechanism as Quick Edit's Scheduled status).
  */
 
 /** Saves the form as a draft, like Payload's "Save Draft" button. */
@@ -60,9 +64,10 @@ export function PublishButton() {
     uploadStatus,
   } = useDocumentInfo()
   const { config } = useConfig()
-  const { submit } = useForm()
+  const { getData, setModified, submit } = useForm()
   const modified = useFormModified()
   const { isModalOpen, toggleModal } = useModal()
+  const publishedAt = useFormFields(([fields]) => fields?.publishedAt?.value) as string | null | undefined
   const saveDraft = useSaveDraft()
   const [scheduledAt, setScheduledAt] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -95,6 +100,56 @@ export function PublishButton() {
       setScheduledAt(null) // publishing by hand drops the schedule (dropScheduleOnPublish)
     }
   }, [uploadStatus, submit, config.serverURL, config.routes.api, collectionSlug, id, setUnpublishedVersionCount, setMostRecentVersionIsAutosaved, setHasPublishedDoc])
+
+  // WordPress: a future Published Date on a document that is not live yet turns Publish into Schedule.
+  const scheduleFor =
+    !hasPublishedDoc && typeof publishedAt === 'string' && new Date(publishedAt).getTime() > Date.now() + 60_000 ? publishedAt : null
+
+  /** Schedule: save as a draft, then queue the publish at the Published Date (as Quick Edit does). */
+  const schedule = async () => {
+    if (busy || !scheduleFor || !collectionSlug || uploadStatus === 'uploading') return
+    setBusy(true)
+    try {
+      let docId: number | string | undefined = id
+      if (docId) {
+        const result = await submit({
+          action: `${config.serverURL}${config.routes.api}/${collectionSlug}/${docId}?depth=0&draft=true`,
+          method: 'PATCH',
+          overrides: { _status: 'draft' },
+        })
+        // Validation errors are shown on the fields by the form itself.
+        if (!result?.res?.ok) return
+      } else {
+        // A new document: create the draft here, to know its ID.
+        const body = new FormData()
+        body.append('_payload', JSON.stringify({ ...getData(), _status: 'draft' }))
+        const res = await fetch(`${config.serverURL}${config.routes.api}/${collectionSlug}?depth=0&draft=true`, {
+          method: 'POST',
+          credentials: 'include',
+          body,
+        })
+        const json = (await res.json().catch(() => ({}))) as { doc?: { id?: number | string }; errors?: { message?: string }[] }
+        if (!res.ok || json.doc?.id == null) throw new Error(json.errors?.[0]?.message || 'Saving failed.')
+        docId = json.doc.id
+      }
+      const res = await fetch('/next/quick-edit', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collection: collectionSlug, id: String(docId), status: 'scheduled', date: scheduleFor }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
+      if (!res.ok) throw new Error(data.error || 'Scheduling failed.')
+      toast.success(data.message || 'Scheduled.')
+      setModified(false)
+      if (id) window.location.reload()
+      else window.location.href = `${config.routes.admin}/collections/${collectionSlug}/${docId}`
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Scheduling failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   /** Switch to Draft / Cancel schedule: same rules as the list's Quick Edit. */
   const toDraft = async () => {
@@ -154,7 +209,7 @@ export function PublishButton() {
         buttonId="action-save"
         disabled={!canPublish || busy}
         enableSubMenu
-        onClick={publish}
+        onClick={scheduleFor ? () => void schedule() : publish}
         size="medium"
         type="button"
         SubMenuPopupContent={({ close }) => (
@@ -215,7 +270,7 @@ export function PublishButton() {
           </PopupList.ButtonGroup>
         )}
       >
-        {hasPublishedDoc ? 'Publish changes' : 'Publish'}
+        {scheduleFor ? 'Schedule' : hasPublishedDoc ? 'Publish changes' : 'Publish'}
       </FormSubmit>
       {id && drawerOpen ? <ScheduleDrawer defaultType="publish" slug={drawerSlug} /> : null}
     </>

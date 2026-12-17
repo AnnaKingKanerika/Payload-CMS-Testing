@@ -5,6 +5,8 @@ import React from 'react'
 import { RedirectsClient, type RedirectRow, type RedirectsData } from './RedirectsClient'
 
 const PER_PAGE = 25
+/** Collections a redirect can point at (redirectsPlugin collections in payload.config.ts). */
+const TARGETS = ['posts', 'pages', 'case-studies', 'checklists', 'data-sheets', 'pillar-pages', 'webinars'] as const
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as string | undefined
 
 /**
@@ -23,7 +25,21 @@ export async function RedirectsList(props: ListViewServerProps) {
   const paged = Math.max(1, Number(one(q.paged)) || 1)
 
   const and: Where[] = []
-  if (s) and.push({ or: [{ from: { like: s } }, { 'to.url': { like: s } }, { note: { like: s } }] })
+  if (s) {
+    const or: Where[] = [{ from: { like: s } }, { 'to.url': { like: s } }, { note: { like: s } }]
+    // Redirects to a page / post: also found by that page's title (up to 100 matching pages per type).
+    const found = await Promise.all(
+      TARGETS.map(async (slug) => {
+        const { docs } = await payload
+          .find({ collection: slug, where: { title: { like: s } }, select: { title: true }, depth: 0, limit: 100, pagination: false, trash: true, overrideAccess: false, user })
+          .catch(() => ({ docs: [] as { id: number }[] }))
+        return { slug, ids: docs.map((d) => d.id) }
+      }),
+    )
+    for (const { slug, ids } of found)
+      if (ids.length) or.push({ and: [{ 'to.reference.relationTo': { equals: slug } }, { 'to.reference.value': { in: ids } }] })
+    and.push({ or })
+  }
   if (match === 'regex') and.push({ isPattern: { equals: true } })
   if (match === 'url') and.push({ isPattern: { not_equals: true } })
   if (code !== 'all') and.push({ type: { equals: code } })
@@ -59,12 +75,17 @@ export async function RedirectsList(props: ListViewServerProps) {
       lastAccess?: string | null
     }
     const ref = doc.to?.reference
-    const refTitle = ref && typeof ref.value === 'object' ? ((ref.value as { title?: string }).title ?? null) : null
+    const target = ref && ref.value && typeof ref.value === 'object' ? (ref.value as { title?: string; _status?: string; deletedAt?: string | null }) : null
+    const refTitle = target?.title ?? null
+    // depth 1 already loaded the page / post: no extra query. Not loaded = deleted (or in the Trash).
+    const targetStatus: RedirectRow['targetStatus'] =
+      doc.to?.type !== 'reference' ? null : !target || target.deletedAt ? 'missing' : target._status && target._status !== 'published' ? 'draft' : null
     return {
       id: doc.id,
       from: doc.from,
       to: doc.newUrl ?? doc.to?.url ?? null,
       toPage: doc.to?.type === 'reference' ? refTitle || 'a page' : null,
+      targetStatus,
       code: doc.type ?? '301',
       isPattern: Boolean(doc.isPattern),
       note: doc.note ?? null,

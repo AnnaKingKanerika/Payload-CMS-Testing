@@ -3,15 +3,16 @@ import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionS
 /** How far back the "Latest Update" popup looks. */
 export const HISTORY_DAYS = 3
 /** Revisions older than this are deleted (the newest one and the live one are always kept). */
-export const KEEP_REVISIONS_DAYS = 7
+export const KEEP_REVISIONS_DAYS = 60
 
 /**
  * Who saved this version. Stored as plain values, not a link to the user, so the history still
  * reads correctly after a user is renamed or deleted. Payload copies them into every version.
  */
 export const editedByFields: Field[] = [
-  { name: 'editedBy', type: 'text', admin: { hidden: true } },
-  { name: 'editedById', type: 'number', admin: { hidden: true } },
+  // A duplicate starts without the original's editor (recordEditor stamps the person duplicating).
+  { name: 'editedBy', type: 'text', admin: { hidden: true }, hooks: { beforeDuplicate: [() => null] } },
+  { name: 'editedById', type: 'number', admin: { hidden: true }, hooks: { beforeDuplicate: [() => null] } },
 ]
 
 /** Stamps the logged-in user on every save: Publish, Save Draft and autosave. */
@@ -28,7 +29,7 @@ export const recordEditor: CollectionBeforeChangeHook = ({ data, req }) => {
 const lastPrune = new Map<string, number>()
 
 /**
- * Keeps one week of revisions per document. Older ones are deleted, except the newest version
+ * Keeps 60 days of revisions per document. Older ones are deleted, except the newest version
  * (the draft being edited) and the newest published one, which Payload needs to know the
  * document is live. Payload's own maxPerDoc cap still applies on top.
  */

@@ -1,7 +1,8 @@
 import config from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 
 import { withFormErrors } from '@/lib/forms/businessEmail'
+import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 import { getSingleTemplate } from '@/lib/site/data'
 
@@ -36,9 +37,16 @@ async function handlePost(request: Request): Promise<Response> {
     return Response.json({ ok: false, error: 'Too many messages in a short time. Please try again in a minute.' }, { status: 429 })
   }
 
+  // reCAPTCHA (forms with it on in All Forms; src/lib/forms/recaptcha.ts), checked just before saving.
+  const token = siteFormToken(request, body)
+  const spam = async (payload: Payload, form: string) => {
+    const error = await siteFormRecaptchaError(payload, form, token, ip === 'local' ? undefined : ip)
+    return error ? Response.json({ ok: false, error }, { status: 400 }) : null
+  }
+
   // Download forms (Post page templates, e.g. "See Full Infographic"): name + organization email,
   // then the visitor gets the post's download link, which is not in the page itself.
-  if (body.kind === 'download') return download(body, ip, times, now)
+  if (body.kind === 'download') return download(body, ip, times, now, spam)
 
   // Newsletter box ("Perspectives by Kanerika"): an email address only.
   if (body.kind === 'newsletter') {
@@ -46,7 +54,10 @@ async function handlePost(request: Request): Promise<Response> {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({ ok: false, error: 'Please enter a valid email address.' }, { status: 400 })
     recent.set(ip, [...times, now])
     const payload = await getPayload({ config })
-    await saveFormEntry(payload, text(body.form, 80) || 'Newsletter', { email }, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
+    const form = text(body.form, 80) || 'Newsletter'
+    const refused = await spam(payload, form)
+    if (refused) return refused
+    await saveFormEntry(payload, form, { email }, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
     return Response.json({ ok: true })
   }
 
@@ -69,6 +80,8 @@ async function handlePost(request: Request): Promise<Response> {
     recent.set(ip, [...times, now])
     const payload = await getPayload({ config })
     const { form, page, pageUrl, ...values } = entry
+    const refused = await spam(payload, form)
+    if (refused) return refused
     await saveFormEntry(payload, form, values, { page, pageUrl })
     return Response.json({ ok: true })
   }
@@ -97,6 +110,8 @@ async function handlePost(request: Request): Promise<Response> {
   recent.set(ip, [...times, now])
   const payload = await getPayload({ config })
   const { form, page, pageUrl, tracking, ...values } = entry
+  const refused = await spam(payload, form)
+  if (refused) return refused
   await saveFormEntry(payload, form, values, { page, pageUrl, tracking })
   return Response.json({ ok: true })
 }
@@ -115,7 +130,9 @@ const DOWNLOAD_COLLECTIONS = {
   'data-sheets': { needsPhoneAndCompany: false },
 } as const
 
-async function download(body: Record<string, unknown>, ip: string, times: number[], now: number): Promise<Response> {
+type SpamCheck = (payload: Payload, form: string) => Promise<Response | null>
+
+async function download(body: Record<string, unknown>, ip: string, times: number[], now: number, spam: SpamCheck): Promise<Response> {
   const entry = {
     name: text(body.name, 120),
     email: text(body.email, 160),
@@ -149,6 +166,8 @@ async function download(body: Record<string, unknown>, ip: string, times: number
     if (DOWNLOAD_COLLECTIONS[collection].needsPhoneAndCompany && (!entry.phone || !entry.organization)) {
       return Response.json({ ok: false, error: 'Please fill in all the required fields.' }, { status: 400 })
     }
+    const refused = await spam(payload, entry.form)
+    if (refused) return refused
     recent.set(ip, [...times, now])
     await saveDownload(payload, entry)
     return Response.json({ ok: true, url })
@@ -162,6 +181,8 @@ async function download(body: Record<string, unknown>, ip: string, times: number
   }
   // Personal email addresses: refused by saveFormEntry, as on every form (src/lib/forms/businessEmail.ts).
 
+  const refused = await spam(payload, entry.form)
+  if (refused) return refused
   recent.set(ip, [...times, now])
   await saveDownload(payload, entry)
   return Response.json({ ok: true, url })

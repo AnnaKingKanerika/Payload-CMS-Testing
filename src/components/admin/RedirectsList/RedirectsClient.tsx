@@ -15,6 +15,8 @@ export type RedirectRow = {
   to: string | null
   /** Points at a page / post: its title (the New URL is that page's address). */
   toPage: string | null
+  /** Points at a page / post that is deleted or in the Trash ("missing"), or not published ("draft"). */
+  targetStatus: 'missing' | 'draft' | null
   code: string
   isPattern: boolean
   note: string | null
@@ -254,7 +256,7 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
           <label className={`${cls}__sr-only`} htmlFor="kc-redirects-search">
             Search URL
           </label>
-          <input defaultValue={query.s} id="kc-redirects-search" key={query.s} name="s" placeholder="Old URL, New URL or note" type="search" />
+          <input defaultValue={query.s} id="kc-redirects-search" key={query.s} name="s" placeholder="Old URL, New URL, page title or note" type="search" />
           <button className={`${cls}__button ${cls}__button--secondary`} type="submit">
             Search URL
           </button>
@@ -312,7 +314,21 @@ export function RedirectsClient({ data, menu }: { data: RedirectsData; menu?: Re
                     <Link className="kc-redirects__from" href={`${BASE}/${r.id}`} prefetch={false}>
                       {r.from}
                     </Link>
-                    <span className="kc-redirects__to">{r.to ?? (r.toPage ? `(${r.toPage})` : '—')}</span>
+                    <span className="kc-redirects__to">
+                      {r.to ?? (r.toPage ? `(${r.toPage})` : '—')}
+                      {r.targetStatus ? (
+                        <span
+                          className={`kc-redirects__status kc-redirects__status--${r.targetStatus}`}
+                          title={
+                            r.targetStatus === 'missing'
+                              ? 'The page this redirect points at was deleted or is in the Trash: visitors get no redirect.'
+                              : 'The page this redirect points at is not published: visitors land on a page that is not live.'
+                          }
+                        >
+                          {r.targetStatus === 'missing' ? 'target missing' : 'target not live'}
+                        </span>
+                      ) : null}
+                    </span>
                     <div className={`${cls}__row-actions`}>
                       <Link href={`${BASE}/${r.id}`} prefetch={false}>
                         Edit

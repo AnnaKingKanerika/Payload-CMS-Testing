@@ -1,7 +1,8 @@
 'use client'
 
-import { Gutter, Link, useConfig, useListDrawerContext, useListQuery, useModal } from '@payloadcms/ui'
+import { Gutter, Link, useConfig, useListDrawerContext, useListQuery, useModal, useUploadHandlers } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
+import { uploadRequiresServerValidation } from 'payload/shared'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { altProblem, titleFromFilename, titleProblem } from '../../../lib/admin/mediaText'
 import { LocalTime } from '../LocalTime'
@@ -44,6 +45,10 @@ export function MediaClient({ data }: { data: MediaData }) {
   const router = useRouter()
   const { config } = useConfig()
   const api = `${config.serverURL || ''}${config.routes.api}/media`
+  // Vercel Blob client uploads (payload.config.ts clientUploads): the browser sends the file straight
+  // to Blob, so files over Vercel's 4.5 MB request limit work. Not set up (local copy without a Blob
+  // token): null, and the file goes to /api/media as before.
+  const { getUploadHandler } = useUploadHandlers()
   // Opened as a picker (an upload field's "Choose from existing", the editor's Image block):
   // clicking a file chooses it, and filters change in place instead of navigating away.
   const drawer = useListDrawerContext()
@@ -217,6 +222,25 @@ export function MediaClient({ data }: { data: MediaData }) {
     return !e.title && !e.alt
   })
 
+  /** `name`, or "name-1.ext", "name-2.ext" … when a Media item already has that file name. */
+  const freeName = async (name: string) => {
+    const taken = async (n: string) => {
+      const r = await fetch(`${api}?where[filename][equals]=${encodeURIComponent(n)}&limit=1&depth=0&select[id]=true`, { credentials: 'include' })
+        .then((x) => (x.ok ? x.json() : null))
+        .catch(() => null)
+      return Boolean(r?.totalDocs)
+    }
+    if (!(await taken(name))) return name
+    const dot = name.lastIndexOf('.')
+    const base = dot > 0 ? name.slice(0, dot) : name
+    const ext = dot > 0 ? name.slice(dot) : ''
+    for (let n = 1; n < 200; n++) {
+      const candidate = `${base}-${n}${ext}`
+      if (!(await taken(candidate))) return candidate
+    }
+    return name
+  }
+
   const sendUploads = async () => {
     setTriedUpload(true)
     if (!pending.length || !pendingReady) return
@@ -228,9 +252,22 @@ export function MediaClient({ data }: { data: MediaData }) {
     for (let i = 0; i < list.length; i++) {
       const { file, title, alt, image } = list[i]
       const form = new FormData()
-      form.append('file', file)
       form.append('_payload', JSON.stringify(image ? { title: title.trim(), alt: alt.trim() } : { title: title.trim() }))
       try {
+        const handler = getUploadHandler({ collectionSlug: 'media' })
+        // SVG / XML are always checked on the server (Payload refuses them as client uploads).
+        if (typeof handler === 'function' && !uploadRequiresServerValidation({ allowRestrictedFileTypes: false, filename: file.name, mimeType: file.type })) {
+          // As the server does for normal uploads (Media.ts renameIfTaken): a taken name gets "-1", "-2" …
+          // before the file is stored, since a stored client upload keeps its name.
+          const name = await freeName(file.name)
+          const toSend = name === file.name ? file : new File([file], name, { type: file.type, lastModified: file.lastModified })
+          let filename = toSend.name
+          const clientUploadContext = await handler({ file: toSend, updateFilename: (v) => (filename = v) })
+          // Payload then creates the Media item from the stored file (as its own upload form does).
+          form.append('file', JSON.stringify({ clientUploadContext, collectionSlug: 'media', filename, mimeType: toSend.type, size: toSend.size }))
+        } else {
+          form.append('file', file)
+        }
         const res = await fetch(api, { method: 'POST', credentials: 'include', body: form })
         const body = (await res.json().catch(() => ({}))) as {
           errors?: { message: string; data?: { errors?: { message: string }[] } }[]
@@ -345,7 +382,11 @@ export function MediaClient({ data }: { data: MediaData }) {
             Select Files
           </button>
           <input
-            accept={pdfOnly ? 'application/pdf' : 'image/*,video/*,application/pdf'}
+            accept={
+              pdfOnly
+                ? 'application/pdf'
+                : 'image/*,video/*,audio/*,application/pdf,application/json,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.csv,.txt'
+            }
             hidden
             multiple
             onChange={(e) => {
@@ -355,7 +396,7 @@ export function MediaClient({ data }: { data: MediaData }) {
             ref={fileInput}
             type="file"
           />
-          <p className={`${cls}__uploader-note`}>{pdfOnly ? 'This field takes PDF files only.' : 'Images, videos and PDF files.'}</p>
+          <p className={`${cls}__uploader-note`}>{pdfOnly ? 'This field takes PDF files only.' : 'Images, videos, audio, PDF and Office documents (Word, Excel, PowerPoint), CSV, TXT and ZIP files.'}</p>
           {data.limits.length ? (
             <p className={`${cls}__uploader-note`}>
               Maximum upload file size: {data.limits.join(' · ')}

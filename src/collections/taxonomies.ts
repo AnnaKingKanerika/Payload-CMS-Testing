@@ -1,8 +1,10 @@
 import type { CollectionConfig, CollectionSlug } from 'payload'
 
-import { editorsOnly } from '../access'
+import { editorsOnly, loggedIn } from '../access'
 import { slugField } from 'payload'
 import { wpIdField } from '../fields/shared'
+import { withSlugRules } from '../hooks/slug'
+import { toSlug } from '../lib/slug'
 import { forgetCategory, forgetStatus, rememberCategory, rememberStatus } from '../lib/admin/locationRules'
 
 type TaxonomyArgs = {
@@ -26,18 +28,29 @@ const createTaxonomy = ({
   admin: {
     useAsTitle: 'name',
     group: 'Taxonomies',
-    defaultColumns: ['name', 'slug', ...(hierarchical ? ['parent'] : [])],
+    defaultColumns: ['name', 'slug', 'description', ...(hierarchical ? ['parent'] : [])],
+    listSearchableFields: ['name', 'slug', 'description'],
+    pagination: { defaultLimit: 20 },
     description,
   },
   access: {
     read: () => true,
-    create: editorsOnly,
+    // WordPress: anyone who can write a post can add a new tag; categories and the other
+    // hierarchical taxonomies stay with editors.
+    create: slug === 'tags' ? loggedIn : editorsOnly,
     update: editorsOnly,
     delete: editorsOnly,
   },
   fields: [
     { name: 'name', type: 'text', required: true },
-    slugField({ useAsSlug: 'name', position: 'sidebar' }),
+    // The slug is made from the name when the term is created, then stays (it is in the term's URL);
+    // a used slug gets -2, -3... as in WordPress.
+    slugField({
+      useAsSlug: 'name',
+      position: 'sidebar',
+      slugify: ({ valueToSlugify }) => (typeof valueToSlugify === 'string' ? toSlug(valueToSlugify) : undefined),
+      overrides: (row) => withSlugRules(row, { useAsSlug: 'name', generateOnUpdate: false }),
+    }),
     { name: 'description', type: 'textarea' },
     ...(hierarchical
       ? [
@@ -63,7 +76,7 @@ const categoryBase = createTaxonomy({
 
 export const Categories: CollectionConfig = {
   ...categoryBase,
-  admin: { ...categoryBase.admin, defaultColumns: ['name', 'slug', 'parent', 'listingPage'] },
+  admin: { ...categoryBase.admin, defaultColumns: ['name', 'slug', 'description', 'parent', 'listingPage'] },
   fields: [
     ...categoryBase.fields,
     // "View listing page" button when a listing page template uses this category (no database column).

@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { webinarSessions } from '@/components/site/templates/webinar/registerChoices'
 import type { Webinar } from '@/payload-types'
 import { withFormErrors } from '@/lib/forms/businessEmail'
+import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
 
 /**
@@ -69,11 +70,16 @@ async function handlePost(request: Request): Promise<Response> {
   const session = sessions.find((s) => s.date === date && s.time === time) ?? sessions.find((s) => s.date === date)
   const video = session?.video || webinar.webinar_video || undefined
 
+  const formTitle = kind === 'watch' ? 'On Demand Webinar' : 'Webinar Register Form'
+  // reCAPTCHA (forms with it on in All Forms; src/lib/forms/recaptcha.ts).
+  const spamError = await siteFormRecaptchaError(payload, formTitle, siteFormToken(request, body), ip === 'local' ? undefined : ip)
+  if (spamError) return fail(spamError)
+
   recent.set(ip, [...times, now])
   // Register: also the designation, the chosen date and time, and the message.
   await saveFormEntry(
     payload,
-    kind === 'watch' ? 'On Demand Webinar' : 'Webinar Register Form',
+    formTitle,
     {
       name,
       email,

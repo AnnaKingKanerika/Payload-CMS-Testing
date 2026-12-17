@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { withFormErrors } from '@/lib/forms/businessEmail'
+import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 import { ensureForm, saveFormEntry } from '@/lib/forms/saveEntry'
 
 /**
@@ -16,7 +17,7 @@ const WINDOW_MS = 60_000
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 async function handlePost(request: Request): Promise<Response> {
-  let body: { form?: unknown; fields?: unknown; page?: unknown; pageUrl?: unknown }
+  let body: { form?: unknown; fields?: unknown; page?: unknown; pageUrl?: unknown; recaptchaToken?: unknown }
   try {
     body = await request.json()
   } catch {
@@ -45,6 +46,9 @@ async function handlePost(request: Request): Promise<Response> {
   times.push(now)
   recent.set(ip, times)
   const payload = await getPayload({ config })
+  // reCAPTCHA (forms with it on in All Forms; src/lib/forms/recaptcha.ts).
+  const spamError = await siteFormRecaptchaError(payload, form, siteFormToken(request, body), ip === 'local' ? undefined : ip)
+  if (spamError) return Response.json({ ok: false, error: spamError }, { status: 400 })
   await saveFormEntry(payload, form, values, { page: text(body.page, 200), pageUrl: text(body.pageUrl, 500) })
   return Response.json({ ok: true, ...(await confirmationOf(payload, form)) })
 }

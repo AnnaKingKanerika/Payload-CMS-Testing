@@ -19,6 +19,8 @@ import { purgeFeeds, purgePage, purgeRedirects, purgeSection, purgeWholeSite, to
  */
 
 const SITE_COOLDOWN_MS = 60_000
+// Known limit: kept in this server instance's memory, so on Vercel each instance (and each cold
+// start) has its own minute. A shared limit needs storage (a database row or KV); left as is.
 let lastSitePurge = 0
 
 const fail = (error: string, status = 400) => Response.json({ ok: false, error }, { status })

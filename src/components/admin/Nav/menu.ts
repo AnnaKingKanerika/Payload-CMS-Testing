@@ -69,16 +69,46 @@ export type MenuGroupConfig = {
   items: MenuItemConfig[]
 }
 
-/** A custom post type's submenu: "All {plural}" and "Create {singular}". */
-const postType = (collection: string, plural: string, singular: string, icon: NavIconName): MenuParentConfig => ({
+/** Taxonomy collections and their menu labels (the same as in src/fields/shared.ts). */
+const TAXONOMY_LABELS: Record<string, string> = {
+  categories: 'Categories',
+  tags: 'Tags',
+  domains: 'Domains',
+  industries: 'Industries',
+  services: 'Services',
+  'webinar-statuses': 'Webinar Status',
+}
+type TaxonomySlug = keyof typeof TAXONOMY_LABELS
+
+/**
+ * Taxonomy links under a content type other than Posts, as WordPress lists each post type's own
+ * taxonomies in its menu (edit-tags.php?taxonomy=…&post_type=…). The taxonomies are shared, so the
+ * links open the same lists; "?post_type=" keeps each link apart, so opening Tags from Webinars does
+ * not also open (highlight) the Posts menu, whose plain links stay the ones that light up.
+ */
+const taxonomyLinks = (postType: string, taxonomies: TaxonomySlug[]): MenuViewConfig[] =>
+  taxonomies.map((t) => ({ viewPath: `/collections/${t}?post_type=${postType}`, label: TAXONOMY_LABELS[t] }))
+
+/** A custom post type's submenu: "All {plural}", "Create {singular}", then its taxonomies. */
+const postType = (
+  collection: string,
+  plural: string,
+  singular: string,
+  icon: NavIconName,
+  taxonomies: TaxonomySlug[] = [],
+): MenuParentConfig => ({
   parent: collection,
   label: plural,
   icon,
   children: [
     { collection, label: `All ${plural}` },
     { collection, view: 'create', label: `Create ${singular}` },
+    ...taxonomyLinks(collection, taxonomies),
   ],
 })
+
+/** The taxonomies of each content type (src/collections: Posts, CaseStudies, Resources, Webinars). */
+const ALL_TERMS: TaxonomySlug[] = ['categories', 'tags', 'domains', 'industries', 'services']
 
 export const navMenu: MenuGroupConfig[] = [
   {
@@ -120,10 +150,10 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'pages', view: 'create', label: 'Add Page' },
         ],
       },
-      postType('case-studies', 'Case Studies', 'Case Study', 'caseStudies'),
-      postType('checklists', 'Checklists', 'Checklist', 'checklists'),
-      postType('data-sheets', 'Data Sheets', 'Data Sheet', 'dataSheets'),
-      postType('pillar-pages', 'Pillar Pages', 'Pillar Page', 'pillarPages'),
+      postType('case-studies', 'Case Studies', 'Case Study', 'caseStudies', ALL_TERMS),
+      postType('checklists', 'Checklists', 'Checklist', 'checklists', ALL_TERMS),
+      postType('data-sheets', 'Data Sheets', 'Data Sheet', 'dataSheets', ['categories']),
+      postType('pillar-pages', 'Pillar Pages', 'Pillar Page', 'pillarPages', ['categories']),
       {
         parent: 'webinars',
         label: 'Webinars',
@@ -132,6 +162,7 @@ export const navMenu: MenuGroupConfig[] = [
           { collection: 'webinars', label: 'All Webinars' },
           { collection: 'webinars', view: 'create', label: 'Add Webinar' },
           { collection: 'webinar-statuses', label: 'Webinar Status' },
+          ...taxonomyLinks('webinars', ['domains', 'industries', 'services', 'tags', 'categories']),
         ],
       },
     ],

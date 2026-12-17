@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
 import { editorsOnly } from '../access'
+import { withSlugRules } from '../hooks/slug'
+import { toSlug } from '../lib/slug'
 import { sectionBlocks } from '../sections/blocks'
 
 /**
@@ -29,9 +31,14 @@ export const Containers: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true },
-    {
-      ...slugField({ useAsSlug: 'title', position: 'sidebar' }),
-    },
+    // Templates load containers by slug: it is made from the title when the container is created
+    // and then stays fixed (renaming the title no longer changes it). Edit it by hand if needed.
+    slugField({
+      useAsSlug: 'title',
+      position: 'sidebar',
+      slugify: ({ valueToSlugify }) => (typeof valueToSlugify === 'string' ? toSlug(valueToSlugify) : undefined),
+      overrides: (row) => withSlugRules(row, { useAsSlug: 'title', generateOnUpdate: false }),
+    }),
     {
       name: 'usedOn',
       label: 'Used on',

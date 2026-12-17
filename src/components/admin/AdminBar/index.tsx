@@ -21,9 +21,20 @@ const SEARCH_SOURCES: { slug: string; fields: string[]; title: (doc: Record<stri
   { slug: 'checklists', fields: ['title', 'slug'], title: (d) => String(d.title ?? '') },
   { slug: 'data-sheets', fields: ['title', 'slug'], title: (d) => String(d.title ?? '') },
   { slug: 'pillar-pages', fields: ['title', 'slug'], title: (d) => String(d.title ?? '') },
+  { slug: 'reuse-templates', fields: ['title'], title: (d) => String(d.title ?? '') },
+  { slug: 'containers', fields: ['title'], title: (d) => String(d.title ?? '') },
+  { slug: 'custom-code', fields: ['title'], title: (d) => String(d.title ?? '') },
+  { slug: 'forms', fields: ['title'], title: (d) => String(d.title ?? '') },
+  // Leads: only listed for users who may read Submissions (administrators and editors).
+  { slug: 'form-entries', fields: ['name', 'email', 'formName'], title: (d) => [d.name, d.email].filter(Boolean).join(' · ') || String(d.formName ?? '') },
+  { slug: 'redirects', fields: ['from'], title: (d) => String(d.from ?? '') },
   { slug: 'categories', fields: ['name', 'slug'], title: (d) => String(d.name ?? '') },
   { slug: 'tags', fields: ['name', 'slug'], title: (d) => String(d.name ?? '') },
-  { slug: 'media', fields: ['filename', 'alt'], title: (d) => String(d.alt || d.filename || '') },
+  { slug: 'domains', fields: ['name', 'slug'], title: (d) => String(d.name ?? '') },
+  { slug: 'industries', fields: ['name', 'slug'], title: (d) => String(d.name ?? '') },
+  { slug: 'services', fields: ['name', 'slug'], title: (d) => String(d.name ?? '') },
+  { slug: 'webinar-statuses', fields: ['name', 'slug'], title: (d) => String(d.name ?? '') },
+  { slug: 'media', fields: ['title', 'alt', 'filename'], title: (d) => String(d.title || d.alt || d.filename || '') },
   { slug: 'users', fields: ['name', 'email'], title: (d) => String(d.name || d.email || '') },
 ]
 

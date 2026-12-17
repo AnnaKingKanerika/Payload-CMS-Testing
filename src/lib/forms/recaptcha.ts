@@ -73,6 +73,58 @@ export async function verifyRecaptcha(c: RecaptchaConfig, token: string | null |
   return { ok: true, score: res.score }
 }
 
+let warnedMissingToken = false
+
+/**
+ * The site's own form routes (/next/form, /next/elementor-form, /next/webinar-form) save through the
+ * Local API (saveEntry.ts), so the Submissions hook (submissionChecks.ts checkRecaptcha) never sees
+ * them: they call this before saving. Returns the message to answer with, or null to go on.
+ *  - reCAPTCHA off or no keys: nothing checked.
+ *  - The form (All Forms, by title) has "Protect with reCAPTCHA" unticked: nothing checked.
+ *  - A token from the page (x-recaptcha-token header or `recaptchaToken` in the body): asked to
+ *    Google; a low score is refused.
+ *  - No token: these pages do not send one yet, so the entry is let through and a warning is
+ *    logged (once per server start), unless RECAPTCHA_REQUIRE_SITE_TOKEN=1 is set, which refuses it.
+ */
+export async function siteFormRecaptchaError(
+  payload: Payload,
+  formTitle: string,
+  token: string | null | undefined,
+  ip?: string,
+): Promise<string | null> {
+  const config = await getRecaptchaConfig(payload).catch(() => null)
+  if (!config) return null
+  const form = (await payload
+    .find({ collection: 'forms', where: { title: { equals: formTitle } }, depth: 0, limit: 1, overrideAccess: true })
+    .then((r) => r.docs[0])
+    .catch(() => null)) as { recaptcha?: boolean | null } | null | undefined
+  // A form not in All Forms yet is created on its first entry with reCAPTCHA on (the default).
+  if (form && form.recaptcha === false) return null
+  if (!token) {
+    if (process.env.RECAPTCHA_REQUIRE_SITE_TOKEN === '1') return 'Please reload the page and try again (spam check missing).'
+    if (!warnedMissingToken) {
+      warnedMissingToken = true
+      payload.logger.warn(
+        `reCAPTCHA is set up, but the site's own forms (e.g. "${formTitle}") send no token yet: their entries are saved without the spam check.`,
+      )
+    }
+    return null
+  }
+  const verdict = await verifyRecaptcha(config, token, ip)
+  if (verdict.ok) return null
+  if (verdict.reason === 'missing') return 'Please reload the page and try again (spam check missing).'
+  payload.logger.warn({ msg: `Form "${formTitle}": submission refused by reCAPTCHA (score ${verdict.score ?? 'none'})` })
+  return 'Your message could not be sent: it looked automated. Please try again.'
+}
+
+/** The reCAPTCHA token a site form sent: x-recaptcha-token header, else `recaptchaToken` in the JSON body. */
+export const siteFormToken = (request: Request, body: Record<string, unknown> | null | undefined): string | null => {
+  const fromHeader = request.headers.get('x-recaptcha-token')
+  if (fromHeader) return fromHeader.slice(0, 4000)
+  const fromBody = body?.recaptchaToken
+  return typeof fromBody === 'string' && fromBody ? fromBody.slice(0, 4000) : null
+}
+
 /**
  * Settings check ("Check keys"): the admin's browser gets a real token with the site key, and this
  * asks Google about it with the secret key, so both keys and the domain are tested together.

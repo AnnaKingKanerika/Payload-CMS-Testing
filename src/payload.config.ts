@@ -31,7 +31,7 @@ import { Integrations } from './globals/Integrations'
 import { AdditionalCss } from './globals/AdditionalCss'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
-import { redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
+import { checkRedirectBeforeChange, redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
 import { validateSchemaCode } from './lib/site/schemaCode'
 import { isSchemaType, SCHEMA_TYPES } from './lib/site/schemaTypes'
 import { formBuilder, importExport } from './plugins'
@@ -322,8 +322,9 @@ export default buildConfig({
           description:
             'Sends visitors from an Old URL (e.g. /old-page/) to a New URL. A redirect wins over a page at the same address, as in WordPress. Click "How to use redirects" for the full guide.',
         },
+        // Before a save: no second rule for the same Old URL, no redirect to itself, no loops.
         // A change rebuilds the proxy's cached rule set (/next/redirect-rules).
-        hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
+        hooks: { beforeChange: [checkRedirectBeforeChange], afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
         // WordPress Redirection extras: pattern (regex) rules and a note on why a rule exists.
         fields: ({ defaultFields }) => [
           // Old URL → New URL summary box, clearer labels and the computed New URL column.

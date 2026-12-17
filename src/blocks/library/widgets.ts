@@ -1,5 +1,6 @@
 import type React from 'react'
 
+import { editorsOnlyField } from '../../access'
 import { colorField } from '../fields'
 import type { RegistryEntry } from '../registry'
 import {
@@ -146,7 +147,14 @@ export const WIDGETS_BLOCKS: RegistryEntry[] = [
         label: 'Allow scripts',
         type: 'checkbox',
         defaultValue: false,
-        admin: { description: 'Off: <script> tags, onclick="…" style attributes and javascript: links are removed on the website.' },
+        // Administrators and editors only. The real check is the editor's save hook
+        // (src/lexical/linkUrl.ts ScriptGuardFeature): Payload does not run field access inside
+        // rich text blocks on save; this access still marks the box read-only where Payload applies it.
+        access: { create: editorsOnlyField, update: editorsOnlyField },
+        admin: {
+          description:
+            'Off: <script> tags, onclick="…" style attributes and javascript: links are removed on the website. Only administrators and editors can turn it on or change scripted HTML.',
+        },
       },
     ],
   },

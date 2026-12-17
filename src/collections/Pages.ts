@@ -6,7 +6,9 @@ import { wysiwyg } from '../fields/shared'
 import { urlField } from '../fields/url'
 import { elementorLayoutField } from '../elementor/blocks'
 import { childOf, forgetPage, rememberPage, whenChecked } from '../lib/admin/locationRules'
+import { cascadePagePaths, parentFilterOptions, rememberPagePath, validateParent } from '../hooks/pageTree'
 import { defaultFormTopic } from '../lib/forms/formTopic'
+import { editorsOnly, publishedOrLoggedIn } from '../access'
 
 /**
  * Builds the full URL path from the parent chain, like WordPress page permalinks.
@@ -19,11 +21,16 @@ const setPath: FieldHook = async ({ siblingData, originalDoc, req }) => {
   const parentId = typeof parentRef === 'object' && parentRef ? parentRef.id : parentRef
   let prefix = ''
   if (parentId) {
+    // A parent in the Trash still gives its path; a deleted one gives none (the page moves to the top).
     const parent = await req.payload.findByID({
       collection: 'pages',
       id: parentId,
       depth: 0,
       draft: true,
+      trash: true,
+      disableErrors: true,
+      overrideAccess: true,
+      select: { path: true },
       req,
     })
     prefix = (parent?.path as string | undefined)?.replace(/\/$/, '') ?? ''
@@ -61,8 +68,16 @@ export const Pages = createContentType({
   hasAuthor: true,
   uniqueSlug: false,
   overrides: {
-    // Keeps the page-path list used by the location rules up to date.
-    hooks: { afterChange: [rememberPage], afterDelete: [forgetPage] },
+    // WordPress: only administrators and editors add, edit and delete Pages. Authors and the SEO
+    // team can still read them (drafts included).
+    access: { read: publishedOrLoggedIn, create: editorsOnly, update: editorsOnly, delete: editorsOnly },
+    // Keeps the page-path list used by the location rules up to date; sub-page addresses follow
+    // their parent's (src/hooks/pageTree.ts).
+    hooks: {
+      beforeChange: [rememberPagePath],
+      afterChange: [rememberPage, cascadePagePaths],
+      afterDelete: [forgetPage],
+    },
   },
   // Elementor-style full-width sections (src/sections), below the content editor.
   mainFields: [sectionsField],
@@ -75,6 +90,9 @@ export const Pages = createContentType({
       label: 'Parent Page',
       type: 'relationship',
       relationTo: 'pages',
+      // Not itself, and not one of its own sub-pages (a loop).
+      filterOptions: parentFilterOptions,
+      validate: validateParent,
     },
     {
       name: 'path',

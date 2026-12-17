@@ -14,6 +14,9 @@ import {
 import { withMediaFallback } from '@/lib/mediaFallback'
 
 // Media files storage cannot serve go to their original copy on kanerika.com (src/lib/mediaFallback.ts).
+// Exports, imports and bulk saves can run long: allow up to 5 minutes (Vercel Pro).
+export const maxDuration = 300
+
 export const GET = withMediaFallback(REST_GET(config))
 export const POST = REST_POST(config)
 export const DELETE = REST_DELETE(config)

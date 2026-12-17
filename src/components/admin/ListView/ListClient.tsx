@@ -4,7 +4,7 @@ import { Gutter, Link, useConfig, usePreferences } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
-import { LocalTime } from '../LocalTime'
+import { formatLocal, LocalTime } from '../LocalTime'
 
 import { listPrefKey, MAX_PER_PAGE, toSearch, type ListData, type ListPrefs, type ListQuery, type Row } from './shared'
 
@@ -13,6 +13,16 @@ const cls = 'kc-wplist'
 type BulkAction = '' | 'publish' | 'draft' | 'trash' | 'restore' | 'delete'
 /** undo: ids just moved to the Trash, so the notice can offer "Undo" as WordPress does. */
 type Notice = { kind: 'success' | 'error'; text: string; undo?: string[] } | null
+/** Answers of Payload's REST API (bulk: docs / errors) and of /next/quick-edit (updated / failed). */
+type ApiBody = {
+  docs?: { id: number | string }[]
+  errors?: { message: string }[]
+  message?: string
+  error?: string
+  updated?: string[]
+  failed?: { id: string; title: string; error: string }[]
+}
+const failedList = (failed: NonNullable<ApiBody['failed']>) => failed.map((f) => `“${f.title}”: ${f.error}`).join(' · ')
 
 /**
  * `menu`: the collection's list menu items from plugins (Import / Export), rendered by Payload and
@@ -49,22 +59,52 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     return p.toString()
   }
 
-  const run = async (label: string, request: () => Promise<Response>, done: string, undo?: string[]) => {
+  /**
+   * Runs one request and shows what really happened. `done` gets the response body: Payload's bulk
+   * PATCH / DELETE answer { docs, errors } (items the user may not change are left out of docs).
+   */
+  const run = async (
+    label: string,
+    request: () => Promise<Response>,
+    done: string | ((body: ApiBody) => { text: string; kind?: 'success' | 'error'; undo?: string[] }),
+    undo?: string[],
+  ) => {
     setBusy(true)
     setNotice(null)
     try {
       const res = await request()
-      const body = (await res.json().catch(() => ({}))) as { errors?: { message: string }[]; message?: string }
-      if (!res.ok || body.errors?.length) {
-        throw new Error(body.errors?.map((e) => e.message).join(' ') || body.message || `${label} failed.`)
+      const body = (await res.json().catch(() => ({}))) as ApiBody
+      const changed = body.docs?.length ?? 0
+      if ((!res.ok || body.errors?.length) && !changed) {
+        throw new Error(
+          body.errors?.map((e) => e.message).join(' ') ||
+            (body.failed?.length ? `${body.error ?? `${label} failed.`} ${failedList(body.failed)}` : '') ||
+            body.error ||
+            body.message ||
+            `${label} failed.`,
+        )
       }
-      setNotice({ kind: 'success', text: done, undo })
+      const out = typeof done === 'string' ? { text: done, undo } : done(body)
+      setNotice({ kind: out.kind ?? 'success', text: out.text, undo: out.undo })
       setSelected(new Set())
       router.refresh()
     } catch (e) {
       setNotice({ kind: 'error', text: e instanceof Error ? e.message : `${label} failed.` })
     } finally {
       setBusy(false)
+    }
+  }
+
+  /** "3 posts moved to the Trash." or "2 of 3 posts moved to the Trash. Not changed: 1 (…)". */
+  const countMessage = (asked: number, body: ApiBody, verb: string) => {
+    const changed = body.docs?.length ?? 0
+    const lead = changed === asked ? `${changed} ${noun(changed)} ${verb}.` : `${changed} of ${asked} ${noun(asked)} ${verb}.`
+    const reasons = body.errors?.map((e) => e.message).filter(Boolean) ?? []
+    const skipped = asked - changed
+    return {
+      text: skipped > 0 ? `${lead} Not changed: ${skipped}${reasons.length ? ` (${[...new Set(reasons)].join(' ')})` : ' (you may not change them)'}.` : lead,
+      kind: changed === 0 ? ('error' as const) : ('success' as const),
+      ids: (body.docs ?? []).map((d) => String(d.id)),
     }
   }
 
@@ -78,10 +118,23 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
 
   /** Trash: hidden from the site and the lists, restorable from the Trash view. */
   const moveToTrash = (ids: string[], what: string) =>
-    run('Move to Trash', () => patch(ids, { deletedAt: new Date().toISOString() }), `${what} moved to the Trash.`, ids)
+    run('Move to Trash', () => patch(ids, { deletedAt: new Date().toISOString() }), (body) => {
+      if (ids.length === 1 && body.docs?.length === 1) return { text: `${what} moved to the Trash.`, undo: ids }
+      const m = countMessage(ids.length, body, 'moved to the Trash')
+      return { text: m.text, kind: m.kind, undo: m.ids }
+    })
 
-  const restore = (ids: string[], what: string) =>
-    run('Restore', () => patch(ids, { deletedAt: null }, true), `${what} restored from the Trash.`)
+  /**
+   * Restore from the Trash: as a draft, as WordPress does, so nothing goes live again by surprise.
+   * Undo (right after "Move to Trash") puts the items back exactly as they were.
+   */
+  const restore = (ids: string[], what: string, asDraft = true) =>
+    run('Restore', () => patch(ids, asDraft ? { deletedAt: null, _status: 'draft' } : { deletedAt: null }, true), (body) => {
+      if (!asDraft) return { text: `${what} restored.` }
+      if (ids.length === 1 && body.docs?.length === 1) return { text: `${what} restored as a draft.` }
+      const m = countMessage(ids.length, body, 'restored as drafts')
+      return { text: m.text, kind: m.kind }
+    })
 
   /** Only from the Trash view: removes the documents and their versions for good. */
   const deleteForever = (ids: string[], what: string) => {
@@ -89,7 +142,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     return run(
       'Delete',
       () => fetch(`${api}?trash=true&${idsQuery(ids)}`, { method: 'DELETE', credentials: 'include' }),
-      `${what} permanently deleted.`,
+      (body) => (ids.length === 1 && body.docs?.length === 1 ? { text: `${what} permanently deleted.` } : countMessage(ids.length, body, 'permanently deleted')),
     )
   }
 
@@ -99,22 +152,39 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     return run(
       'Empty Trash',
       () => fetch(`${api}?trash=true&where[deletedAt][exists]=true`, { method: 'DELETE', credentials: 'include' }),
-      `${n} ${noun(n)} permanently deleted.`,
+      (body) => countMessage(n, body, 'permanently deleted'),
     )
   }
 
-  const bulk = (action: BulkAction, ids: string[]) => {
-    if (!action || !ids.length) return
+  const bulk = (action: BulkAction, selectedIds: string[]) => {
+    if (!action || !selectedIds.length) return
+    // Only rows this user may change (authors: their own), as the row links show.
+    const rowsById = new Map(data.rows.map((r) => [r.id, r]))
+    const allowed = (r: Row | undefined) => (action === 'publish' || action === 'draft' ? r?.canUpdate : r?.canDelete)
+    const ids = selectedIds.filter((id) => allowed(rowsById.get(id)))
+    const skipped = selectedIds.length - ids.length
+    if (!ids.length) {
+      setNotice({ kind: 'error', text: `You may not change the selected ${noun(selectedIds.length)}.` })
+      return
+    }
     const what = `${ids.length} ${noun(ids.length)}`
-    if (action === 'trash') return moveToTrash(ids, what)
-    if (action === 'restore') return restore(ids, what)
-    if (action === 'delete') return deleteForever(ids, what)
-    // Through Quick Edit's endpoint, so a scheduled item loses its schedule too.
+    const withSkipped = (p: Promise<void> | undefined) =>
+      skipped ? p?.then(() => setNotice((n) => (n ? { ...n, text: `${n.text} Skipped ${skipped} you may not change.` } : n))) : p
+    if (action === 'trash') return withSkipped(moveToTrash(ids, what))
+    if (action === 'restore') return withSkipped(restore(ids, what))
+    if (action === 'delete') return withSkipped(deleteForever(ids, what))
+    // Through Quick Edit's endpoint, so a scheduled item loses its schedule too. It answers with the
+    // items changed and, by title, those that failed.
     const status = action === 'publish' ? 'published' : 'draft'
-    return run(
-      'Update',
-      () => quickEdit({ collection: data.collection, ids, status }),
-      `${what} ${action === 'publish' ? 'published' : 'moved to draft'}.`,
+    return withSkipped(
+      run('Update', () => quickEdit({ collection: data.collection, ids, status }), (body) => {
+        const verb = action === 'publish' ? 'published' : 'moved to draft'
+        const updated = body.updated?.length ?? 0
+        const failed = body.failed ?? []
+        if (!failed.length) return { text: `${updated} ${noun(updated)} ${verb}.` }
+        const list = failedList(failed)
+        return { kind: 'error', text: `${updated} of ${ids.length} ${noun(ids.length)} ${verb}. Not changed: ${list}` }
+      }),
     )
   }
 
@@ -134,9 +204,11 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
     setNotice(null)
     try {
       const res = await quickEdit({ collection: data.collection, id: row.id, ...values })
-      const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
+      const body = (await res.json().catch(() => ({}))) as { error?: string; message?: string; scheduledAt?: string | null }
       if (!res.ok) throw new Error(body.error || 'Saving failed.')
-      setNotice({ kind: 'success', text: `“${values.title || row.title}” updated. ${body.message ?? ''}` })
+      // A scheduled time is shown in the user's own time zone.
+      const message = body.scheduledAt ? `Scheduled for ${formatLocal(body.scheduledAt, 'datetime')}.` : (body.message ?? '')
+      setNotice({ kind: 'success', text: `“${values.title || row.title}” updated. ${message}` })
       setEditing(null)
       router.refresh()
     } catch (e) {
@@ -183,11 +255,11 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
   ].filter((l) => l.key === 'all' || l.key === query.status || (l.count ?? 0) > 0)
   const showCornerstone = query.cornerstone || data.counts.cornerstone > 0
 
-  const sortLink = (field: ListQuery['orderby'], label: string) => {
+  const sortLink = (field: ListQuery['orderby'], label: string, title?: string) => {
     const active = query.orderby === field
-    const order: ListQuery['order'] = active ? (query.order === 'asc' ? 'desc' : 'asc') : field === 'title' ? 'asc' : 'desc'
+    const order: ListQuery['order'] = active ? (query.order === 'asc' ? 'desc' : 'asc') : field === 'title' || field === 'hierarchy' ? 'asc' : 'desc'
     return (
-      <Link className={`${cls}__sort${active ? ` ${cls}__sort--active` : ''}`} href={href({ orderby: field, order, paged: 1 })} prefetch={false}>
+      <Link className={`${cls}__sort${active ? ` ${cls}__sort--active` : ''}`} href={href({ orderby: field, order, paged: 1 })} prefetch={false} title={title}>
         <span>{label}</span>
         <span aria-hidden="true" className={`${cls}__sort-icon`}>
           {active ? (query.order === 'asc' ? '▲' : '▼') : '⇅'}
@@ -209,7 +281,13 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
       </th>
       {visible.map((c) => (
         <th className={`${cls}__col-${c.key}`} key={c.key} scope="col">
-          {c.key === 'date' ? sortLink('date', 'Date') : c.label}
+          {c.key === 'date'
+            ? sortLink('date', 'Date')
+            : c.key === 'eventDate'
+              ? sortLink('event', c.label)
+              : c.key === 'parent'
+                ? sortLink('hierarchy', c.label, 'Sort by hierarchy: parent pages, each followed by its child pages')
+                : c.label}
         </th>
       ))}
     </tr>
@@ -247,7 +325,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
             {notice.undo?.length ? (
               <>
                 {' '}
-                <button className={`${cls}__link`} disabled={busy} onClick={() => restore(notice.undo!, `${notice.undo!.length} ${noun(notice.undo!.length)}`)} type="button">
+                <button className={`${cls}__link`} disabled={busy} onClick={() => restore(notice.undo!, `${notice.undo!.length} ${noun(notice.undo!.length)}`, false)} type="button">
                   Undo
                 </button>
               </>
@@ -332,7 +410,14 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
         busy={busy}
         data={data}
         onBulk={(a) => bulk(a, [...selected])}
-        onFilter={(m, term) => go({ m, terms: data.termFilter ? { ...query.terms, [data.termFilter.field]: term } : query.terms })}
+        onFilter={(m, terms) => {
+          const next = { ...query.terms }
+          for (const [field, id] of Object.entries(terms)) {
+            if (id) next[field] = id
+            else delete next[field]
+          }
+          go({ m, terms: next })
+        }}
         onEmptyTrash={query.status === 'trash' && data.canDelete && data.counts.trash > 0 ? emptyTrash : undefined}
         onPage={(p) => router.push(href({ paged: p }))}
         position="top"
@@ -356,7 +441,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
                 editing === row.id ? (
                   <tr className={`${cls}__quick-row`} key={row.id}>
                     <td colSpan={colCount}>
-                      <QuickEdit busy={busy} onCancel={() => setEditing(null)} onSave={(v) => saveQuickEdit(row, v)} row={row} />
+                      <QuickEdit busy={busy} onCancel={() => setEditing(null)} onSave={(v) => saveQuickEdit(row, v)} options={data.quickEdit} row={row} />
                     </td>
                   </tr>
                 ) : (
@@ -371,6 +456,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
                   </td>
                   <td className={`${cls}__col-title`}>
                     <strong>
+                      {row.depth ? <span className={`${cls}__state`}>{'— '.repeat(row.depth)}</span> : null}
                       {row.trashedAt ? (
                         <span className={`${cls}__title ${cls}__title--trashed`}>{row.title}</span>
                       ) : (
@@ -417,7 +503,7 @@ export function ListClient({ data, menu }: { data: ListData; menu?: React.ReactN
                           <Link href={row.editHref} prefetch={false}>
                             Edit
                           </Link>
-                          {data.canUpdate ? (
+                          {row.canUpdate ? (
                             <>
                               {' | '}
                               <button className={`${cls}__link`} disabled={busy} onClick={() => setEditing(row.id)} type="button">
@@ -506,6 +592,15 @@ function Cell({
       </Link>
     )
   }
+  if (column === 'parent') {
+    if (!row.parent) return <span aria-hidden="true">—</span>
+    return (
+      <Link href={row.parent.editHref} prefetch={false}>
+        {row.parent.name}
+      </Link>
+    )
+  }
+  if (column === 'eventDate') return row.eventDate ? <LocalTime format="date" iso={row.eventDate} /> : <span aria-hidden="true">—</span>
   if (column === 'date') {
     return (
       <>
@@ -547,14 +642,16 @@ function TableNav({
   data: ListData
   onBulk: (action: BulkAction) => void
   onEmptyTrash?: () => void
-  onFilter?: (month: string, term: string) => void
+  onFilter?: (month: string, terms: Record<string, string>) => void
   onPage: (page: number) => void
   position: 'bottom' | 'top'
   selectedCount: number
 }) {
   const [action, setAction] = useState<BulkAction>('')
   const [month, setMonth] = useState(data.query.m)
-  const [term, setTerm] = useState(data.termFilter ? (data.query.terms[data.termFilter.field] ?? '') : '')
+  const [terms, setTerms] = useState<Record<string, string>>(() =>
+    Object.fromEntries(data.termFilters.map((f) => [f.field, data.query.terms[f.field] ?? ''])),
+  )
   const [pageInput, setPageInput] = useState(String(data.query.paged))
   useEffect(() => setPageInput(String(data.query.paged)), [data.query.paged])
 
@@ -602,17 +699,22 @@ function TableNav({
                 </option>
               ))}
             </select>
-            {data.termFilter ? (
-              <select aria-label={`Filter by ${data.termFilter.label}`} onChange={(e) => setTerm(e.target.value)} value={term}>
-                <option value="">All {data.termFilter.label}</option>
-                {data.termFilter.options.map((o) => (
+            {data.termFilters.map((f) => (
+              <select
+                aria-label={`Filter by ${f.label}`}
+                key={f.field}
+                onChange={(e) => setTerms((prev) => ({ ...prev, [f.field]: e.target.value }))}
+                value={terms[f.field] ?? ''}
+              >
+                <option value="">All {f.label}</option>
+                {f.options.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.name}
                   </option>
                 ))}
               </select>
-            ) : null}
-            <button className={`${cls}__button ${cls}__button--secondary`} onClick={() => onFilter(month, term)} type="button">
+            ))}
+            <button className={`${cls}__button ${cls}__button--secondary`} onClick={() => onFilter(month, terms)} type="button">
               Filter
             </button>
           </div>
@@ -742,7 +844,17 @@ function ScreenOptions({
   )
 }
 
-type QuickValues = { title: string; slug: string; status: Row['status']; date: string }
+type QuickValues = {
+  title: string
+  slug: string
+  status: Row['status']
+  date: string
+  /** Sent only when the field is offered (see ListData.quickEdit). */
+  author?: string
+  categories?: string[]
+  tags?: string
+  parent?: string
+}
 
 /** ISO date -> "YYYY-MM-DDTHH:mm" in the browser's time zone, for <input type="datetime-local">. */
 const toLocalInput = (iso?: string) => {
@@ -753,17 +865,43 @@ const toLocalInput = (iso?: string) => {
 }
 
 /**
- * WordPress's Quick Edit: title, slug, date and status in the row itself. Status "Scheduled"
- * (or Published with a future date) keeps the item a draft and publishes it at that time.
+ * WordPress's Quick Edit: title, slug, date and status in the row itself, plus Author (editors and
+ * administrators), Parent (Pages), Categories and Tags where the collection has them. Status
+ * "Scheduled" (or Published with a future date) keeps the item a draft and publishes it at that time.
  */
-function QuickEdit({ row, busy, onSave, onCancel }: { row: Row; busy: boolean; onSave: (v: QuickValues) => void; onCancel: () => void }) {
+function QuickEdit({
+  row,
+  busy,
+  onSave,
+  onCancel,
+  options,
+}: {
+  row: Row
+  busy: boolean
+  onSave: (v: QuickValues) => void
+  onCancel: () => void
+  options: ListData['quickEdit']
+}) {
   const [title, setTitle] = useState(row.title === '(no title)' ? '' : row.title)
   const [slug, setSlug] = useState(row.slug)
   const [status, setStatus] = useState<Row['status']>(row.status)
   const [date, setDate] = useState(toLocalInput(row.scheduledAt ?? row.publishedAt))
+  const [author, setAuthor] = useState(row.author?.id ?? '')
+  const [parent, setParent] = useState(row.parent?.id ?? '')
+  const [categories, setCategories] = useState<string[]>((row.terms.categories ?? []).map((t) => t.id))
+  const [tags, setTags] = useState((row.terms.tags ?? []).map((t) => t.name).join(', '))
   const future = Boolean(date) && new Date(date).getTime() > Date.now()
   const problem =
     status === 'scheduled' && !date ? 'Pick the date and time to publish.' : status === 'scheduled' && !future ? 'Pick a date and time in the future.' : ''
+
+  const showAuthor = Boolean(options.authors) && row.author !== undefined
+  const showParent = Boolean(options.parents) && row.parent !== undefined
+  const showCategories = Boolean(options.categories) && 'categories' in row.terms
+  const showTags = options.hasTags && 'tags' in row.terms
+  // A page cannot sit under itself.
+  const parentChoices = (options.parents ?? []).filter((p) => p.id !== row.id)
+  const authorChoices = options.authors ?? []
+  const hasAuthorChoice = !author || authorChoices.some((a) => a.id === author)
 
   return (
     <form
@@ -772,7 +910,16 @@ function QuickEdit({ row, busy, onSave, onCancel }: { row: Row; busy: boolean; o
       onSubmit={(e) => {
         e.preventDefault()
         if (problem) return
-        onSave({ title, slug, status, date: date ? new Date(date).toISOString() : '' })
+        onSave({
+          title,
+          slug,
+          status,
+          date: date ? new Date(date).toISOString() : '',
+          ...(showAuthor ? { author } : {}),
+          ...(showParent ? { parent } : {}),
+          ...(showCategories ? { categories } : {}),
+          ...(showTags ? { tags } : {}),
+        })
       }}
     >
       <fieldset>
@@ -798,6 +945,60 @@ function QuickEdit({ row, busy, onSave, onCancel }: { row: Row; busy: boolean; o
           </select>
         </label>
       </fieldset>
+      {showAuthor || showParent || showCategories || showTags ? (
+        <fieldset className={`${cls}__quick-more`}>
+          {showAuthor ? (
+            <label>
+              <span>Author</span>
+              <select onChange={(e) => setAuthor(e.target.value)} value={author}>
+                <option value="">— No author —</option>
+                {!hasAuthorChoice && row.author ? <option value={row.author.id}>{row.author.name}</option> : null}
+                {authorChoices.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {showParent ? (
+            <label>
+              <span>Parent</span>
+              <select onChange={(e) => setParent(e.target.value)} value={parent}>
+                <option value="">(no parent)</option>
+                {parentChoices.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {showCategories ? (
+            <div className={`${cls}__quick-field`} role="group" aria-label="Categories">
+              <span>Categories</span>
+              <div className={`${cls}__quick-cats`}>
+                {(options.categories ?? []).map((c) => (
+                  <label key={c.id}>
+                    <input
+                      checked={categories.includes(c.id)}
+                      onChange={(e) => setCategories((prev) => (e.target.checked ? [...prev, c.id] : prev.filter((x) => x !== c.id)))}
+                      type="checkbox"
+                    />
+                    {c.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {showTags ? (
+            <label>
+              <span>Tags (separate with commas)</span>
+              <input onChange={(e) => setTags(e.target.value)} value={tags} />
+            </label>
+          ) : null}
+        </fieldset>
+      ) : null}
       <p className={`${cls}__quick-note`}>
         {problem ||
           (status === 'published' && future

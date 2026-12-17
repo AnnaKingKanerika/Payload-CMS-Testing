@@ -12,6 +12,38 @@ export type WPListConfig = {
 
 export type ColumnKey = string
 
+/**
+ * Per-collection list extras that need no new database field:
+ *   filterFields   taxonomies offered as dropdown filters (default: Categories, else the first one)
+ *   eventDateField a date shown as a sortable "Event date" column (Webinars)
+ *   hasParent      hierarchical (Pages): Parent column, "sort by hierarchy", Parent in Quick Edit
+ *   searchPath     search also matches the URL path (Pages)
+ */
+export type ListExtras = {
+  filterFields: string[]
+  eventDateField?: string
+  hasParent: boolean
+  searchPath: boolean
+}
+
+const EXTRAS: Record<string, Partial<ListExtras>> = {
+  webinars: { filterFields: ['webinarStatus'], eventDateField: 'webinar_date' },
+  'case-studies': { filterFields: ['industries', 'services'] },
+  pages: { hasParent: true, searchPath: true },
+}
+
+export const extrasFor = (collection: string, cfg: WPListConfig): ListExtras => {
+  const own = EXTRAS[collection] ?? {}
+  const fields = cfg.taxonomies.map((t) => t.field)
+  const fallback = fields.includes('categories') ? ['categories'] : fields.slice(0, 1)
+  return {
+    filterFields: (own.filterFields ?? fallback).filter((f) => fields.includes(f)),
+    eventDateField: own.eventDateField,
+    hasParent: Boolean(own.hasParent),
+    searchPath: Boolean(own.searchPath),
+  }
+}
+
 export type ColumnDef = {
   key: ColumnKey
   label: string
@@ -34,9 +66,11 @@ export const MAX_PER_PAGE = 999
 /** Taxonomies WordPress shows by default (Industries and Services are off in the screenshot). */
 const DEFAULT_OFF = new Set(['industries', 'services'])
 
-export const columnsFor = (cfg: WPListConfig): ColumnDef[] => [
+export const columnsFor = (cfg: WPListConfig, extras?: ListExtras): ColumnDef[] => [
+  ...(extras?.hasParent ? [{ key: 'parent', label: 'Parent', defaultOn: true }] : []),
   ...(cfg.hasAuthor ? [{ key: 'author', label: 'Author', defaultOn: true }] : []),
   ...cfg.taxonomies.map((t) => ({ key: t.field, label: t.label, defaultOn: !DEFAULT_OFF.has(t.field) })),
+  ...(extras?.eventDateField ? [{ key: 'eventDate', label: 'Event date', defaultOn: true }] : []),
   { key: 'date', label: 'Date', defaultOn: true },
   { key: 'seoTitle', label: 'SEO Title', defaultOn: false },
   { key: 'metaDesc', label: 'Meta Desc.', defaultOn: false },
@@ -64,9 +98,12 @@ export type ListQuery = {
   /** Taxonomy filters: field name -> term id. */
   terms: Record<string, string>
   paged: number
-  orderby: 'date' | 'title' | 'modified'
+  /** event: the Event date column (Webinars); hierarchy: parent tree, then order and title (Pages). */
+  orderby: 'date' | 'title' | 'modified' | 'event' | 'hierarchy'
   order: 'asc' | 'desc'
 }
+
+const ORDERBY: ListQuery['orderby'][] = ['date', 'title', 'modified', 'event', 'hierarchy']
 
 type Params = Record<string, string | string[] | undefined> | undefined
 
@@ -86,7 +123,7 @@ export const parseQuery = (params: Params, cfg: WPListConfig): ListQuery => {
       cfg.taxonomies.map((t) => [t.field, one(p[t.field])]).filter(([, v]) => /^\d+$/.test(v)),
     ),
     paged: Math.max(1, Math.floor(Number(one(p.paged)) || 1)),
-    orderby: orderby === 'title' || orderby === 'modified' ? orderby : 'date',
+    orderby: (ORDERBY as string[]).includes(orderby) ? (orderby as ListQuery['orderby']) : 'date',
     order: one(p.order) === 'asc' ? 'asc' : 'desc',
   }
 }
@@ -127,6 +164,12 @@ export type Row = {
   /** Public URL (published) or preview URL (draft). */
   viewHref: string | null
   author?: { id: string; name: string } | null
+  /** Pages: the parent page. */
+  parent?: { id: string; name: string; editHref: string } | null
+  /** Pages sorted by hierarchy: nesting level, shown as "— " before the title. */
+  depth?: number
+  /** Webinars: the event date (ISO). */
+  eventDate?: string
   terms: Record<string, { id: string; name: string }[]>
   /** iso: shown in the user's time zone in the browser (LocalTime); value: fallback text. */
   date: { label: string; value: string; iso?: string }
@@ -134,6 +177,8 @@ export type Row = {
   metaDesc?: string
   /** Marked "This article is cornerstone content" in its SEO box. */
   cornerstone?: boolean
+  /** The logged-in user may edit / trash this row (authors: only their own). */
+  canUpdate: boolean
   canDelete: boolean
   /** When it was moved to the Trash. */
   trashedAt?: string
@@ -153,8 +198,19 @@ export type ListData = {
   columns: ColumnDef[]
   prefs: ListPrefs
   months: { value: string; label: string }[]
-  /** Dropdown filter (Categories, or the first taxonomy). */
-  termFilter: { field: string; label: string; options: { id: string; name: string }[] } | null
+  /** Dropdown filters (Categories, or the collection's own, see extrasFor). Child terms are indented. */
+  termFilters: { field: string; label: string; options: { id: string; name: string }[] }[]
+  /** Choices for Quick Edit's extra fields; a field is offered only when its list is set. */
+  quickEdit: {
+    /** Editors and administrators only. */
+    authors?: { id: string; name: string }[]
+    categories?: { id: string; name: string }[]
+    /** Tags are typed as names, separated by commas (as in WordPress). */
+    hasTags: boolean
+    parents?: { id: string; name: string }[]
+  }
+  hasEventDate: boolean
+  hasParent: boolean
   /** Labels of active filters coming from links (author or a taxonomy term). */
   activeFilterLabels: string[]
   hasAuthor: boolean

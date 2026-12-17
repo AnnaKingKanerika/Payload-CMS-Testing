@@ -1,6 +1,7 @@
 import { BlocksFeature, EXPERIMENTAL_TableFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { Block, Condition, Field } from 'payload'
 
+import { editorsOnlyField } from '../access'
 import { lightEditor } from '../lexical/lightEditor'
 import { withSafeLinks } from '../lexical/linkUrl'
 
@@ -263,10 +264,15 @@ export const ElWidgetBlock: Block = {
       name: 'html',
       label: 'HTML',
       type: 'code',
+      // Shown as written, scripts included: administrators and editors only. Enforced on save by
+      // the editor hook in src/lexical/linkUrl.ts (ScriptGuardFeature), as Payload does not run
+      // field access inside rich text blocks on save.
+      access: { create: editorsOnlyField, update: editorsOnlyField },
       admin: {
         language: 'html',
         condition: shown('html', 'static', 'form', 'text-editor'),
-        description: 'Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold).',
+        description:
+          'Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold). Only administrators and editors can change it.',
       },
     },
     // How the widget is drawn: Elementor's markup details, copied from kanerika.com.

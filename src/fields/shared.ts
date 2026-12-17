@@ -1,7 +1,10 @@
 import { contentEditor, pageEditor } from '../lexical/editor'
-import type { CollectionSlug, Field, UploadField } from 'payload'
+import type { CollectionSlug, Field, FieldHook, UploadField } from 'payload'
 import { slugField } from 'payload'
 
+import { hasRole, type Role } from '../access'
+import { authorOnDuplicate, clearOnDuplicate } from '../hooks/duplicate'
+import { withSlugRules } from '../hooks/slug'
 import { toSlug } from '../lib/slug'
 
 /** WordPress post/term ID, kept for traceability and re-runnable imports. */
@@ -11,10 +14,16 @@ export const wpIdField: Field = {
   type: 'number',
   index: true,
   admin: { position: 'sidebar', readOnly: true },
+  // A duplicate is a new document, not the WordPress post.
+  hooks: { beforeDuplicate: [clearOnDuplicate] },
 }
 
 export const titleField: Field = { name: 'title', type: 'text', required: true }
 
+/**
+ * unique: false is for Pages, whose full path (parent + slug) is unique: there a slug only has to
+ * be unique among pages with the same parent. Either way a used slug gets -2, -3... (WordPress).
+ */
 export const slug = (opts: { unique?: boolean } = {}) =>
   slugField({
     useAsSlug: 'title',
@@ -29,7 +38,7 @@ export const slug = (opts: { unique?: boolean } = {}) =>
           f.admin = { ...f.admin, components: { ...f.admin?.components, Field: '/components/admin/SlugField#SlugField' } }
         }
       }
-      return row
+      return withSlugRules(row, { useAsSlug: 'title', scope: opts.unique === false ? 'parent' : 'collection' })
     },
   })
 
@@ -53,12 +62,24 @@ export const featuredImageField: Field = {
   relationTo: 'media',
 }
 
+const isEditor = (user: unknown) => hasRole(user as { role?: Role | null } | null, 'administrator', 'editor')
+
+/** Authors (and the SEO team) always create as themselves; only admins and editors pick someone else. */
+const ownAuthorOnCreate: FieldHook = ({ operation, req, value }) => {
+  const user = req.user as { id?: number | string; collection?: string } | null
+  if (operation === 'create' && user?.id != null && user.collection === 'users' && !isEditor(user)) return user.id
+  return value
+}
+
 export const authorField: Field = {
   name: 'author',
   type: 'relationship',
   relationTo: 'users',
   admin: { position: 'sidebar' },
   defaultValue: ({ user }) => user?.id,
+  // WordPress: only editors and administrators can change a post's author.
+  access: { update: ({ req }) => isEditor(req.user) },
+  hooks: { beforeChange: [ownAuthorOnCreate], beforeDuplicate: [authorOnDuplicate] },
 }
 
 export const publishedAtField: Field = {
@@ -70,6 +91,8 @@ export const publishedAtField: Field = {
     date: { pickerAppearance: 'dayAndTime' },
     description: 'In your time zone (the lists show the same time, labelled). Set automatically when first published.',
   },
+  // A duplicate gets its date when it is published.
+  hooks: { beforeDuplicate: [clearOnDuplicate] },
 }
 
 /** WordPress taxonomies a post type uses, in WordPress's names. */

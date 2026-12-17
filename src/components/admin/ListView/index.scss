@@ -551,6 +551,44 @@
   margin-top: 12px;
 }
 
+/* Quick Edit's second row: Author, Parent, Categories, Tags (where the collection has them). */
+.kc-wplist__quick fieldset.kc-wplist__quick-more {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-top: 12px;
+}
+
+.kc-wplist__quick-cats {
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 4px;
+  background: var(--theme-input-bg, var(--theme-elevation-0));
+}
+
+.kc-wplist__quick .kc-wplist__quick-cats label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  white-space: pre;
+}
+
+.kc-wplist__quick .kc-wplist__quick-cats input {
+  width: auto;
+  min-height: 0;
+}
+
+.kc-wplist__quick-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+
+  > span {
+    font-style: italic;
+  }
+}
+
 @media (max-width: 782px) {
   .kc-wplist__quick fieldset {
     grid-template-columns: 1fr;

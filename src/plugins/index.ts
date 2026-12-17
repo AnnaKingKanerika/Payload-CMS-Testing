@@ -1,11 +1,11 @@
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
-import type { Block, CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Config, Field } from 'payload'
+import type { Access, Block, CollectionBeforeChangeHook, CollectionConfig, CollectionSlug, Config, Field } from 'payload'
 
 import { FormCategories } from '../collections/FormCategories'
 import { addSubmissionDetails, checkHoneypotAndEmail, checkRecaptcha, fillFormName, syncEntryFormNames } from '../lib/forms/submissionChecks'
 
-import { editorsOnly, editorsOrSEO, loggedIn } from '../access'
+import { editorsOnly, editorsOrSEO, hasRole, type Role } from '../access'
 import { notifyOnSubmission } from '../lib/email/notify'
 import { trackingField } from '../fields/tracking'
 
@@ -377,8 +377,9 @@ const formBuilderBase = formBuilderPlugin({
     // Website submits: reCAPTCHA check (forms with it on), then page, page URL and date / time added
     // to the answers (src/lib/forms/submissionChecks.ts).
     hooks: { beforeValidate: [checkRecaptcha, checkHoneypotAndEmail], beforeChange: [addSubmissionDetails, fillFormName, fillNameAndEmail], afterChange: [notifyOnSubmission] },
-    // Create: visitors submit forms. Entries are read in the admin and never edited.
-    access: { read: loggedIn, create: () => true, update: () => false, delete: editorsOnly },
+    // Create: visitors submit forms. Entries are leads (contact details): read (and so exported)
+    // by administrators and editors only, not authors or the SEO team. Never edited.
+    access: { read: editorsOnly, create: () => true, update: () => false, delete: editorsOnly },
   },
 })
 
@@ -404,7 +405,25 @@ const IMPORT_EXPORT_SLUGS = [
   'redirects',
   'forms',
   FORM_ENTRIES_SLUG,
+  'form-categories',
+  'media',
+  'reuse-templates',
+  'containers',
+  'custom-code',
+  // Not users: their records hold password hashes and login data.
 ] as const
+
+/**
+ * Export history (Settings → Export): administrators and editors see every export; the SEO team
+ * only exports of other content, as exported Submissions hold leads (and stay readable here after
+ * the export, whoever made it).
+ */
+const readExports: Access = ({ req }) => {
+  const user = req.user as { role?: Role | null } | null
+  if (hasRole(user, 'administrator', 'editor')) return true
+  if (hasRole(user, 'seo-team')) return { collectionSlug: { not_equals: FORM_ENTRIES_SLUG } }
+  return false
+}
 
 /**
  * Import / Export: an "Export" / "Import" button on each list above, and the history of exports and
@@ -418,7 +437,7 @@ export const importExport = importExportPlugin({
     import: { disableJobsQueue: true },
   })),
   overrideExportCollection: ({ collection }) =>
-    inPluginsGroup(collection, { read: editorsOrSEO, create: editorsOrSEO, update: editorsOrSEO, delete: editorsOrSEO }),
+    inPluginsGroup(collection, { read: readExports, create: editorsOrSEO, update: readExports, delete: readExports }),
   overrideImportCollection: ({ collection }) =>
     inPluginsGroup(collection, { read: editorsOnly, create: editorsOnly, update: editorsOnly, delete: editorsOnly }),
 })

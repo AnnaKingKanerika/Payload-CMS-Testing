@@ -1,6 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, Payload, PayloadRequest, Plugin } from 'payload'
 
-import { purgePage, purgeSection, purgeWholeSite } from './cachePurge'
+import { purgePage, purgeRedirects, purgeSection, purgeWholeSite } from './cachePurge'
+import { PERMALINKS_SLUG } from './permalinks'
 import { contentCollections, docPath, termPath, type ContentCollection } from './routes'
 
 /**
@@ -23,6 +24,11 @@ import { contentCollections, docPath, termPath, type ContentCollection } from '.
 const NOT_ON_SITE = new Set([
   'form-submissions',
   'payload-form-submissions',
+  // Form Builder entries and topics (src/plugins): a new submission must not rebuild every page.
+  'form-entries',
+  'form-categories',
+  // Redirects clear their own rule set (payload.config.ts); they never show inside a page.
+  'redirects',
   'exports',
   'imports',
   'payload-locked-documents',
@@ -32,7 +38,7 @@ const NOT_ON_SITE = new Set([
 ])
 
 /** Bookkeeping that changes on every save, or never shows on the site. */
-const VOLATILE = new Set(['updatedAt', 'createdAt', 'sessions', 'loginAttempts', 'lockUntil', 'resetPasswordToken', 'resetPasswordExpiration', 'salt', 'hash'])
+const VOLATILE = new Set(['updatedAt', 'createdAt', 'sessions', 'loginAttempts', 'lockUntil', 'resetPasswordToken', 'resetPasswordExpiration', 'salt', 'hash', 'lastLoginAt', 'resetPasswordRequestedAt'])
 
 const isDraftSave = (req: PayloadRequest | undefined) => {
   const draft = (req?.query as Record<string, unknown> | undefined)?.draft
@@ -74,11 +80,14 @@ async function purgeDoc(collection: ContentCollection, docs: Doc[]): Promise<str
   return [...pages, ...[...sections].map((s) => `${s}*`)]
 }
 
-const PAGE_KEYS = ['title', 'slug', 'path', 'parent', '_status']
+// deletedAt: moving a page to the Trash must also drop it from menus and child-page lists.
+const PAGE_KEYS = ['title', 'slug', 'path', 'parent', '_status', 'deletedAt']
 
 async function afterSave(payload: Payload, collection: string, doc: Doc, previous: Doc | undefined, operation: 'create' | 'update' | 'delete') {
   const whole = (why: string) => purgeWholeSite() && payload.logger.info(`Cache: whole website cleared (${collection} #${String(doc.id)}: ${why})`)
   if ((contentCollections as string[]).includes(collection)) {
+    // Redirects that point at a page follow its address: refresh them now, not after 5 minutes.
+    if (operation === 'delete' || doc.slug !== previous?.slug || doc.path !== previous?.path || doc.deletedAt !== previous?.deletedAt) purgeRedirects()
     const shown = [doc, previous].filter((d): d is Doc => Boolean(d && published(d)))
     if (!shown.length) return // never on the website (drafts only)
     if (collection === 'pages' && (operation === 'delete' || PAGE_KEYS.some((k) => JSON.stringify(doc[k]) !== JSON.stringify(previous?.[k]))))
@@ -108,8 +117,13 @@ const afterDelete: CollectionAfterDeleteHook = async ({ collection, doc, req }) 
   return doc
 }
 
-const globalAfterChange: GlobalAfterChangeHook = ({ doc, previousDoc, req }) => {
-  if (!isDraftSave(req) && changed(doc, previousDoc)) purgeWholeSite()
+const globalAfterChange: GlobalAfterChangeHook = ({ doc, global, previousDoc, req }) => {
+  if (!isDraftSave(req) && changed(doc, previousDoc)) {
+    purgeWholeSite()
+    // Redirects that point at a page / post store the page, not its URL: new permalinks give them
+    // new targets, so the proxy's rule set (/next/redirect-rules) is rebuilt now, not in 5 minutes.
+    if (global.slug === PERMALINKS_SLUG) purgeRedirects()
+  }
   return doc
 }
 

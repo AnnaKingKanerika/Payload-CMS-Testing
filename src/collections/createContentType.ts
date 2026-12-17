@@ -1,6 +1,8 @@
 import type { Access, CollectionBeforeChangeHook, CollectionConfig, Condition, Field, PayloadRequest } from 'payload'
 
-import { editorsOrOwnDocs, loggedIn, publishedOrLoggedIn } from '../access'
+import { editorsOrOwnDocs, hasRole, publishedOrLoggedIn, type Role } from '../access'
+import { finishDuplicate, markDuplicate } from '../hooks/duplicate'
+import { redirectOnUrlChange, rememberPublicUrl } from '../lib/admin/autoRedirect'
 import type { WPListConfig } from '../components/admin/ListView/shared'
 import { editedByFields, pruneOldVersions, recordEditor } from '../lib/admin/editHistory'
 import { dropScheduleOnPublish } from '../lib/admin/schedule'
@@ -152,7 +154,10 @@ export const createContentType = ({
   },
   access: {
     read: publishedOrLoggedIn,
-    create: loggedIn,
+    // Who may add one: admins and editors; authors only where there is an author field (they can
+    // then edit what they made). Elsewhere create matches update / delete, so nobody makes a
+    // document they cannot edit afterwards. The SEO team edits SEO data, it does not add content.
+    create: createAccess(hasAuthor),
     update: seoTeamOrEditorsOrOwnDocs(hasAuthor),
     delete: editorsOrOwnDocsIfAuthored(hasAuthor),
   },
@@ -210,18 +215,28 @@ export const createContentType = ({
       taxonomyFields(taxonomies).flatMap((f) => [f, ...(('name' in f && afterTaxonomy[f.name]) || [])]),
       sidebarFields,
     ),
-    wpIdField,
+    // A duplicate clears the WordPress ID and is marked as a copy (finishDuplicate, below).
+    { ...wpIdField, hooks: { ...('hooks' in wpIdField ? wpIdField.hooks : {}), beforeDuplicate: [markDuplicate] } } as Field,
     ...editedByFields,
   ],
   ...overrides,
   hooks: {
     ...overrides.hooks,
     // clearRedirectCache: a redirect to this page / post points at its URL, which may have changed.
-    // pruneOldVersions: one week of revisions per document (src/lib/admin/editHistory.ts).
-    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish, redirectsAfterChange, pruneOldVersions],
+    // pruneOldVersions: 60 days of revisions per document (src/lib/admin/editHistory.ts).
+    // redirectOnUrlChange: a 301 when Quick Edit or a scheduled publish changes the live URL
+    // (the edit screen asks the editor instead: RedirectPrompt).
+    afterChange: [...(overrides.hooks?.afterChange ?? []), dropScheduleOnPublish, redirectsAfterChange, redirectOnUrlChange, pruneOldVersions],
     afterDelete: [...(overrides.hooks?.afterDelete ?? []), redirectsAfterDelete],
     // recordEditor: who saved each version, for the "Latest Update" popup.
-    beforeChange: [...(overrides.hooks?.beforeChange ?? []), setPublishedDateOnFirstPublish, recordEditor],
+    // finishDuplicate: a duplicate is a draft without the original's canonical URL.
+    beforeChange: [
+      ...(overrides.hooks?.beforeChange ?? []),
+      finishDuplicate,
+      setPublishedDateOnFirstPublish,
+      recordEditor,
+      rememberPublicUrl,
+    ],
   },
 })
 
@@ -262,6 +277,17 @@ function withAfterCategories(taxonomies: Field[], extra: Field[]): Field[] {
   const i = taxonomies.findIndex((f) => 'name' in f && f.name === 'categories')
   if (i < 0) return [...taxonomies, ...extra]
   return [...taxonomies.slice(0, i + 1), ...extra, ...taxonomies.slice(i + 1)]
+}
+
+/** Create: admins and editors; authors where they own what they make (an author field). */
+function createAccess(hasAuthor: boolean): Access {
+  return ({ req }) => {
+    const user = req.user as { role?: Role | null } | null
+    // The SEO team keeps creating as before (they can update everything, delete nothing).
+    if (hasRole(user, 'administrator', 'editor', 'seo-team')) return true
+    // Authors only where they own what they make (an author field): elsewhere they could not edit it again.
+    return hasAuthor && hasRole(user, 'author')
+  }
 }
 
 /** Collections without an author field cannot use the "own documents" rule. */
