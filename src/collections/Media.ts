@@ -14,7 +14,7 @@ import { readFile } from 'fs/promises'
 import { sql } from '@payloadcms/db-postgres'
 import { APIError } from 'payload'
 
-import { editorsOrUploader, isEditorOrAdmin, loggedIn } from '../access'
+import { editorsOnly, isEditorOrAdmin, loggedIn, mediaEditors } from '../access'
 import { originUrl } from '../lib/mediaFallback'
 import { wpIdField } from '../fields/shared'
 import { altFromFilename, altProblem, titleFromFilename, titleProblem } from '../lib/admin/mediaText'
@@ -442,8 +442,10 @@ export const Media: CollectionConfig = {
     create: loggedIn,
     // Administrators and editors: every file. Authors / SEO team: only the files they uploaded
     // ("Uploaded by"); imported files have no uploader, so only editors change or delete them.
-    update: editorsOrUploader,
-    delete: editorsOrUploader,
+    // Authors upload only; editing (titles, alt text) is for editors, admins and the SEO team,
+    // deleting for editors and admins (the user's decision, 17 Dec).
+    update: mediaEditors,
+    delete: editorsOnly,
   },
   hooks: {
     beforeOperation: [checkFileSafety, enforceUploadLimits, renameIfTaken],

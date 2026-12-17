@@ -50,6 +50,10 @@ export const editorsOrUploader: Access = ({ req }) => {
   return { uploadedBy: { equals: user.id } }
 }
 
+/** Media edits: admins, editors and the SEO team (titles and alt text). Authors only upload. */
+export const mediaEditors: Access = ({ req }) =>
+  hasRole(req.user as UserLike, 'administrator', 'editor', 'seo-team')
+
 /** Admins, editors and the SEO team: used for SEO work such as redirects and on-page metadata. */
 export const editorsOrSEO: Access = ({ req }) =>
   hasRole(req.user as UserLike, 'administrator', 'editor', 'seo-team')

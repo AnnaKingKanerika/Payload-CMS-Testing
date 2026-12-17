@@ -148,8 +148,21 @@ async function extraFields(
         overrideAccess: true,
       })
       const byName = new Map(docs.map((d) => [String((d as { name?: string }).name).toLowerCase(), d.id]))
-      const missing = names.filter((n) => !byName.has(n.toLowerCase()))
-      if (missing.length) return `Unknown tag${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}. Add new tags under Posts → Tags first.`
+      // New names become new tags, as in WordPress. The database match above is case-sensitive,
+      // so first look for the same name in other capitals ("AI" typed as "ai") before creating one.
+      for (const name of names.filter((n) => !byName.has(n.toLowerCase()))) {
+        const same = await payload.find({
+          collection: 'tags',
+          where: { name: { like: name } },
+          depth: 0,
+          limit: 20,
+          select: { name: true },
+          overrideAccess: true,
+        })
+        const hit = same.docs.find((d) => String((d as { name?: string }).name).toLowerCase() === name.toLowerCase())
+        const tag = hit ?? (await payload.create({ collection: 'tags', data: { name } as never, depth: 0, overrideAccess: true }))
+        byName.set(name.toLowerCase(), tag.id)
+      }
       data.tags = names.map((n) => byName.get(n.toLowerCase()))
     } else data.tags = []
   }
