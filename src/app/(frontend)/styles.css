@@ -1174,9 +1174,9 @@ html.kc-loading * {
  * Buttons, menus, icon lists, post-title links, linked images and labelled card links ("Read more" with an
  * aria-label) keep their own look.
  */
-.kc-el .elementor-widget-text-editor :is(p, li, td, dd, blockquote) a:not(.elementor-button, [aria-label]):not(:has(img, svg)),
-.kc-el .elementor-widget-shortcode p a:not(.elementor-button):not(:has(img, svg)),
-.kc-el .elementor-widget-heading:not(.elementor-widget-theme-post-title) p.elementor-heading-title a:not(:has(img, svg)),
+.kc-el .elementor-widget-text-editor :is(p, li, td, dd, blockquote) a[href]:not(.elementor-button, [aria-label]):not(:has(img, svg)),
+.kc-el .elementor-widget-shortcode p a[href]:not(.elementor-button):not(:has(img, svg)),
+.kc-el .elementor-widget-heading:not(.elementor-widget-theme-post-title) p.elementor-heading-title a[href]:not(:has(img, svg)),
 .kc-el .elementor-widget-breadcrumbs a,
 .kc-el #breadcrumbs a {
   font-family: inherit;
@@ -1188,7 +1188,7 @@ html.kc-loading * {
  * take the site's link blue (#1664df, 5.35:1 on white). Kept at the lowest weight, so a link colour set on the
  * widget, in the page's CSS or inline still wins.
  */
-:where(.kc-el .elementor-widget-text-editor) :is(p, li, td, dd, blockquote) a {
+:where(.kc-el .elementor-widget-text-editor) :is(p, li, td, dd, blockquote) a:where([href]) {
   color: #1664df;
 }
 /* Blog and other post bodies: their links are already blue (2.8:1 against the navy text), now underlined too. */
@@ -1236,4 +1236,58 @@ html.kc-loading * {
  */
 .kc-el .elementor-170191 .elementor-element:is(.elementor-element-9e389e5, .elementor-element-306b129, .elementor-element-fca3141, .elementor-element-b2da444, .elementor-element-1efc3df, .elementor-element-b88300e, .elementor-element-f74c23d, .elementor-element-1deb1f9, .elementor-element-9be01a9, .elementor-element-2cdfd85, .elementor-element-2d9a02b) .elementor-heading-title {
   color: #637785;
+}
+
+/* Elementor "lightbox" links (a video or image opened from a button, as on kanerika.com). */
+.kc-lightbox {
+  width: min(1100px, 92vw);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.kc-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+.kc-lightbox__body--video {
+  aspect-ratio: 16 / 9;
+}
+.kc-lightbox__body iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.kc-lightbox__body img {
+  display: block;
+  max-width: 100%;
+  max-height: 85vh;
+  margin: 0 auto;
+}
+.kc-lightbox__close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/*
+ * More in-text links (WCAG 1.4.1), as the Text Editor paragraph links above: icon-box and image-box
+ * descriptions, icon-list item text with a link inside the sentence, and Text Editor text kept in <div>s or
+ * <span>s instead of paragraphs. They keep the sentence's font and are underlined.
+ */
+.kc-el :is(.elementor-icon-box-description, .elementor-image-box-description, .elementor-icon-list-text) a[href]:not(.elementor-button, [aria-label]):not(:has(img, svg)),
+.kc-el .elementor-widget-text-editor :is(div, span) > a[href]:not(.elementor-button, [class*='btn'], [aria-label]):not(:has(img, svg)) {
+  font-family: inherit;
+  text-decoration-line: underline !important;
+  text-underline-offset: 0.15em;
 }

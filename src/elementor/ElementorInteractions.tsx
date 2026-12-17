@@ -50,6 +50,7 @@ export function enhanceElementor(root: HTMLElement): () => void {
   nameIconLinks(root)
   root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
   root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
+  cleanups.push(lightboxLinks(root))
   root.querySelectorAll<HTMLElement>('.elementor-widget-lottie').forEach((w) => cleanups.push(lottie(w)))
   root.querySelectorAll<HTMLFormElement>('form.elementor-form').forEach((f) => cleanups.push(form(f)))
   root.querySelectorAll<HTMLTextAreaElement>('form.elementor-form textarea').forEach((t) => cleanups.push(voiceInput(t)))
@@ -545,8 +546,21 @@ function classicAccordion(w: HTMLElement) {
     if (content) (content.classList.toggle('elementor-active', open), (content.style.display = open ? 'block' : 'none'))
     if (content && open) loadImages(content)
   }
+  // Elementor's title is a role="button" <div> holding a focusable <a> (no href): Enter / Space open it
+  // from the keyboard too, as a button would.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const title = (e.target as HTMLElement).closest('.elementor-tab-title') as HTMLElement | null
+    if (!title || !w.contains(title)) return
+    e.preventDefault()
+    title.click()
+  }
   w.addEventListener('click', onClick)
-  return () => w.removeEventListener('click', onClick)
+  w.addEventListener('keydown', onKey)
+  return () => {
+    w.removeEventListener('click', onClick)
+    w.removeEventListener('keydown', onKey)
+  }
 }
 
 const num = (v: unknown, fallback: number) => {
@@ -985,6 +999,8 @@ function lottie(w: HTMLElement) {
 const youtubeId = (url: string) => url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1] ?? null
 
 function video(w: HTMLElement) {
+  const hosted = w.querySelector<HTMLVideoElement>('video.elementor-video')
+  if (hosted) return loopingVideo(w, hosted)
   const s = settingsOf(w)
   const url = String(s.youtube_url ?? '')
   const id = youtubeId(url)
@@ -1007,6 +1023,107 @@ function video(w: HTMLElement) {
   return () => {
     overlay.removeEventListener('click', play)
     overlay.removeEventListener('keydown', onKey)
+  }
+}
+
+/**
+ * A hosted video that plays on its own in a loop with no controls (a moving picture on a card): it gets
+ * the carousels' small pause / play button, and stands still for visitors who ask for reduced motion
+ * (WCAG 2.2.2: moving content longer than 5 s needs a way to stop it).
+ */
+function loopingVideo(w: HTMLElement, v: HTMLVideoElement) {
+  if (!v.autoplay || !v.loop || v.controls) return () => {}
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let userPaused = reduce.matches
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'kc-ticker-pause'
+  const show = () => {
+    button.setAttribute('aria-pressed', String(userPaused))
+    button.setAttribute('aria-label', userPaused ? 'Play the video' : 'Pause the video')
+  }
+  const apply = () => {
+    show()
+    if (userPaused) v.pause()
+    else void v.play().catch(() => {})
+  }
+  const onClick = (e: Event) => {
+    e.stopPropagation()
+    userPaused = !userPaused
+    apply()
+  }
+  const onReduce = () => {
+    userPaused = reduce.matches
+    apply()
+  }
+  button.addEventListener('click', onClick)
+  reduce.addEventListener('change', onReduce)
+  w.classList.add('kc-ticker')
+  w.appendChild(button)
+  apply()
+  return () => {
+    button.removeEventListener('click', onClick)
+    reduce.removeEventListener('change', onReduce)
+    button.remove()
+    w.classList.remove('kc-ticker')
+  }
+}
+
+/**
+ * Elementor's "lightbox" link action (href "#elementor-action:action=lightbox&settings=<base64 JSON>"),
+ * e.g. a "Watch Now" button: kanerika.com opened the video or image in a dark overlay. Here the same
+ * in a <dialog> (Esc, the close button or a click outside closes it and stops the video).
+ */
+function lightboxLinks(root: HTMLElement) {
+  const settingsOfHref = (href: string): Record<string, unknown> | null => {
+    const raw = decodeURIComponent(href.slice(href.indexOf('#') + 1))
+    const m = raw.match(/^elementor-action:action=lightbox&settings=(.+)$/)
+    if (!m) return null
+    try {
+      return JSON.parse(atob(m[1]))
+    } catch {
+      return null
+    }
+  }
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('a[href*="elementor-action"]')].filter((a) => settingsOfHref(a.getAttribute('href') || ''))
+  if (!links.length) return () => {}
+  let dialog: HTMLDialogElement | null = null
+  const close = () => dialog?.close()
+  const open = (e: Event) => {
+    const a = e.currentTarget as HTMLAnchorElement
+    const s = settingsOfHref(a.getAttribute('href') || '')!
+    const id = s.type === 'video' ? youtubeId(String(s.url ?? '')) : null
+    const img = s.type === 'image' ? String(s.url ?? '') : ''
+    if (!id && !img) return
+    e.preventDefault()
+    if (!dialog) {
+      dialog = document.createElement('dialog')
+      dialog.className = 'kc-lightbox'
+      dialog.setAttribute('aria-label', id ? 'Video' : 'Image')
+      dialog.addEventListener('close', () => {
+        dialog!.querySelector('.kc-lightbox__body')!.innerHTML = ''
+      })
+      // A click on the dark backdrop (the dialog itself, outside its content) closes it.
+      dialog.addEventListener('click', (ev) => ev.target === dialog && close())
+      dialog.innerHTML = '<button type="button" class="kc-lightbox__close" aria-label="Close">×</button><div class="kc-lightbox__body"></div>'
+      dialog.querySelector('.kc-lightbox__close')!.addEventListener('click', close)
+      document.body.appendChild(dialog)
+    }
+    const body = dialog.querySelector<HTMLElement>('.kc-lightbox__body')!
+    body.innerHTML = id
+      ? `<iframe allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title="YouTube video" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0"></iframe>`
+      : `<img alt="" src="${img.replace(/"/g, '&quot;')}">`
+    body.classList.toggle('kc-lightbox__body--video', !!id)
+    dialog.showModal()
+  }
+  links.forEach((a) => {
+    a.setAttribute('role', 'button')
+    a.setAttribute('aria-haspopup', 'dialog')
+    a.addEventListener('click', open)
+  })
+  return () => {
+    links.forEach((a) => a.removeEventListener('click', open))
+    dialog?.remove()
   }
 }
 
