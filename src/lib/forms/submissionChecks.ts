@@ -36,9 +36,9 @@ export const checkRecaptcha: CollectionBeforeValidateHook = async ({ data, opera
 
 /**
  * Website submits of Form Builder forms (REST, not signed in):
- *   - Honeypot fields (Add Field → Honeypot), and the trap every form has built in (x-kc-trap,
- *     FormBuilderForm.tsx): hidden from people, so an answer there means a bot: refused. Their
- *     (empty) answers are never saved.
+ *   - Honeypot fields (Add Field → Honeypot): hidden from people, so an answer there means a bot:
+ *     refused. Their (empty) answers are never saved. (The website's form, FormBuilderForm.tsx, does
+ *     not even send a form whose trap is filled in.)
  *   - Work emails only, as on every form (src/lib/forms/businessEmail.ts).
  * The site's own forms save through saveFormEntry, which does the email check itself.
  */
@@ -55,10 +55,6 @@ export const checkHoneypotAndEmail: CollectionBeforeValidateHook = async ({ data
   const answers = (Array.isArray(data.submissionData) ? data.submissionData : []) as Answer[]
   const websiteSubmit = req.payloadAPI === 'REST' && !req.user
 
-  if (websiteSubmit && req.headers?.get('x-kc-trap')) {
-    req.payload.logger.warn({ msg: `Form ${formId}: submission refused (spam trap filled in)` })
-    throw new APIError('Your message could not be sent. Please try again.', 400, undefined, true)
-  }
   if (traps.size) {
     if (websiteSubmit && answers.some((a) => traps.has(a.field) && String(a.value ?? '').trim())) {
       req.payload.logger.warn({ msg: `Form ${formId}: submission refused (honeypot filled in)` })

@@ -31,7 +31,8 @@ async function handlePost(request: Request): Promise<Response> {
   }
 
   // Bots fill every field, people never see this one: pretend it worked.
-  if (text(body.website, 200)) return Response.json({ ok: true })
+  // The hidden trap filled in: a bot. No reply, nothing saved.
+  if (text(body.website, 200)) return new Response(null, { status: 204 })
 
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
   const now = Date.now()

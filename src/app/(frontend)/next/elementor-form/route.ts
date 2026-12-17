@@ -32,7 +32,7 @@ async function handlePost(request: Request): Promise<Response> {
   const raw = body.fields && typeof body.fields === 'object' ? (body.fields as Record<string, unknown>) : {}
   const entries = Object.entries(raw).slice(0, 40)
   // Hidden honeypot fields that people never fill.
-  if (entries.some(([k, v]) => /honeypot|^website$/i.test(k) && text(v, 10))) return Response.json({ ok: true })
+  if (entries.some(([k, v]) => /honeypot|^website$/i.test(k) && text(v, 10))) return new Response(null, { status: 204 })
   const values: Record<string, string> = {}
   for (const [k, v] of entries) {
     const key = k.replace(/[^\w-]/g, '').slice(0, 60)

@@ -15,7 +15,7 @@ import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
  * The AI Maturity Assessment posts the same way, as form data with the action in the body
  * (WordPress's own style); its PDF report (pdf_data) is not kept: the visitor downloads it.
  * Plain checks: known actions only, limited fields and lengths, a few posts per minute per address,
- * a hidden trap field (x-kc-trap: answered, not saved) and reCAPTCHA when it is set up and on for
+ * a hidden trap field (x-kc-trap: no reply, nothing saved) and reCAPTCHA when it is set up and on for
  * the form in All Forms (both sent by src/lib/forms/ajaxGuard.ts).
  */
 const FORMS: Record<string, string> = {
@@ -80,8 +80,8 @@ export async function POST(request: Request): Promise<Response> {
   const action = queryAction || (typeof body.action === 'string' ? body.action : '')
   const formTitle = FORMS[action]
   if (!formTitle) return fail('Unknown request.', 400)
-  // The hidden trap was filled in: a bot. It gets the usual reply and nothing is saved.
-  if (request.headers.get('x-kc-trap')) return Response.json({ success: true, data: { message: THANKS[action] ?? 'Thank you! Your ROI results are ready.' } })
+  // The hidden trap was filled in: a bot. No reply, nothing saved.
+  if (request.headers.get('x-kc-trap')) return new Response(null, { status: 204 })
 
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
   const now = Date.now()

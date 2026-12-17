@@ -97,10 +97,13 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
       setState('error')
       return
     }
-    setState('sending')
-    setError(null)
     const formEl = e.currentTarget
     const data = new FormData(formEl)
+    // A trap filled in (the built-in one below, or a Honeypot field): a bot. Nothing is sent, no reply.
+    const traps = [TRAP_NAME, ...fields.filter((f) => f.blockType === 'honeypot' && f.name).map((f) => f.name!)]
+    if (traps.some((n) => String(data.get(n) ?? '').trim())) return
+    setState('sending')
+    setError(null)
     const submissionData = fields
       .filter((f) => f.name && f.blockType !== 'message')
       .map((f) => ({
@@ -109,8 +112,6 @@ export function FormBuilderForm({ formId, fields, submitLabel, confirmation, red
       }))
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-      // The built-in trap (below) filled in: a bot. The server refuses it (submissionChecks.ts).
-      if (String(data.get(TRAP_NAME) ?? '').trim()) headers['x-kc-trap'] = '1'
       if (withRecaptcha) {
         const token = await recaptchaToken()
         if (token) headers['x-recaptcha-token'] = token
