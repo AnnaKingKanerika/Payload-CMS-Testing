@@ -76,14 +76,15 @@ export async function verifyRecaptcha(c: RecaptchaConfig, token: string | null |
 let warnedMissingToken = false
 
 /**
- * The site's own form routes (/next/form, /next/elementor-form, /next/webinar-form) save through the
+ * The site's own form routes (/next/form, /next/elementor-form, /next/webinar-form, the calculators'
+ * /wp-admin/admin-ajax.php) save through the
  * Local API (saveEntry.ts), so the Submissions hook (submissionChecks.ts checkRecaptcha) never sees
  * them: they call this before saving. Returns the message to answer with, or null to go on.
  *  - reCAPTCHA off or no keys: nothing checked.
  *  - The form (All Forms, by title) has "Protect with reCAPTCHA" unticked: nothing checked.
  *  - A token from the page (x-recaptcha-token header or `recaptchaToken` in the body): asked to
  *    Google; a low score is refused.
- *  - No token: these pages do not send one yet, so the entry is let through and a warning is
+ *  - No token (a page opened before reCAPTCHA was set up, or a post not from the site): let through, a warning is
  *    logged (once per server start), unless RECAPTCHA_REQUIRE_SITE_TOKEN=1 is set, which refuses it.
  */
 export async function siteFormRecaptchaError(

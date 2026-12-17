@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import { voiceInput } from '@/elementor/voiceInput'
 import { formHeaders } from '@/lib/forms/recaptchaClient'
+import { addTraps, guardAjaxPosts, trapFilled } from '@/lib/forms/ajaxGuard'
 
 /** What keyboard focus can land on (used to keep carousel copies out of the Tab order). */
 const FOCUSABLE = 'a[href], button, input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])'
@@ -22,6 +23,9 @@ export function ElementorInteractions() {
     const roots = [...document.querySelectorAll<HTMLElement>('.kc-el')]
     if (!roots.length) return
     const cleanups = roots.map((root) => enhanceElementor(root))
+    // Spam checks for the migrated calculators' posts, before their scripts run (src/lib/forms/ajaxGuard.ts).
+    roots.forEach((root) => addTraps(root))
+    guardAjaxPosts()
     // Scripts run in page order, part after part.
     void (async () => {
       for (const root of roots) await runScripts(root)
@@ -1003,6 +1007,8 @@ function form(f: HTMLFormElement) {
       const m = k.match(/^form_fields\[(.+)\]$/)
       if (m && typeof v === 'string') data[m[1]] = data[m[1]] ? `${data[m[1]]}, ${v}` : v
     })
+    // A trap filled in (the form's Honeypot field, or ours): the route answers but saves nothing.
+    if (trapFilled(f)) data.honeypot = '1'
     const name = f.getAttribute('name') || f.querySelector<HTMLInputElement>('input[name="form_name"]')?.value || 'Website form'
     button?.setAttribute('disabled', '')
     try {

@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { MIGRATION_ROI_EMAILS } from '@/lib/forms/roiEmails'
 import { FormInputError } from '@/lib/forms/businessEmail'
 import { saveFormEntry } from '@/lib/forms/saveEntry'
+import { siteFormRecaptchaError, siteFormToken } from '@/lib/forms/recaptcha'
 
 /**
  * The ROI calculators migrated from WordPress (FLIP Migration, AP Automation, AI Strategy, Data Analytics, Agentic AI)
@@ -13,7 +14,9 @@ import { saveFormEntry } from '@/lib/forms/saveEntry'
  * reply has WordPress's shape ({ success, data }) — two calculators show the results only after it.
  * The AI Maturity Assessment posts the same way, as form data with the action in the body
  * (WordPress's own style); its PDF report (pdf_data) is not kept: the visitor downloads it.
- * Plain checks: known actions only, limited fields and lengths, a few posts per minute per address.
+ * Plain checks: known actions only, limited fields and lengths, a few posts per minute per address,
+ * a hidden trap field (x-kc-trap: answered, not saved) and reCAPTCHA when it is set up and on for
+ * the form in All Forms (both sent by src/lib/forms/ajaxGuard.ts).
  */
 const FORMS: Record<string, string> = {
   send_roi_alert: 'ROI Calculator – FLIP Migration',
@@ -24,8 +27,8 @@ const FORMS: Record<string, string> = {
   send_maturity_pdf: 'AI Maturity Assessment',
 }
 
-/** Fields that are not saved: the action itself and the maturity report's PDF (base64, up to 4 MB). */
-const SKIP = new Set(['action', 'pdf_data'])
+/** Fields that are not saved: the action itself, the maturity report's PDF (base64, up to 4 MB) and the spam checks' fields. */
+const SKIP = new Set(['action', 'pdf_data', 'kc_hp', 'recaptchaToken'])
 
 /** The page name an entry shows, and the reply to the visitor. */
 const pageName = (formTitle: string) => (formTitle.startsWith('ROI Calculator – ') ? formTitle.replace('ROI Calculator – ', '') + ' ROI Calculator' : formTitle)
@@ -77,6 +80,8 @@ export async function POST(request: Request): Promise<Response> {
   const action = queryAction || (typeof body.action === 'string' ? body.action : '')
   const formTitle = FORMS[action]
   if (!formTitle) return fail('Unknown request.', 400)
+  // The hidden trap was filled in: a bot. It gets the usual reply and nothing is saved.
+  if (request.headers.get('x-kc-trap')) return Response.json({ success: true, data: { message: THANKS[action] ?? 'Thank you! Your ROI results are ready.' } })
 
   const ip = (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'local'
   const now = Date.now()
@@ -102,6 +107,8 @@ export async function POST(request: Request): Promise<Response> {
   const first_name = name.split(/\s+/)[0] || 'there'
   try {
     const payload = await getPayload({ config })
+    const spamError = await siteFormRecaptchaError(payload, formTitle, siteFormToken(request, body), ip === 'local' ? undefined : ip)
+    if (spamError) return fail(spamError, 400)
     await saveFormEntry(
       payload,
       formTitle,
