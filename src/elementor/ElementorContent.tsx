@@ -150,7 +150,16 @@ export async function ElementorContent({
     // Schema written in HTML blocks gets full addresses (its links were made relative).
     const html = absoluteSchemaUrlsInHtml(podcastPlaceholders(youtubeFeedPlaceholders(unblockEmbeds(renderElementor({ ...content, root: { ...content!.root, children: run } } as Content, lookups)))), absoluteUrl)
     // The message text WordPress put in the forms (the page's or the Get Started template's) → this page's topic.
-    parts.push({ kind: 'html', html: formTopic ? html.replace(/I need help with [^<]{1,120}? (solutions|Migration)\./g, (_m, ending: 'solutions' | 'Migration') => escHtml(formTopicMessage(formTopic, ending))) : html })
+    // Their hidden page_title field (saved with each entry, "Item" in Submissions) → the topic too, as
+    // kanerika.com sent it: it was empty on service pages and "Alteryx to Databricks" on migration pages.
+    parts.push({
+      kind: 'html',
+      html: formTopic
+        ? html
+            .replace(/I need help with [^<]{1,120}? (solutions|Migration)\./g, (_m, ending: 'solutions' | 'Migration') => escHtml(formTopicMessage(formTopic, ending)))
+            .replace(/<input\b[^>]*name="form_fields\[page_title\]"[^>]*>/g, (tag) => tag.replace(/\s+value="[^"]*"/, '').replace(/\s*\/?>$/, ` value="${escHtml(formTopic)}">`))
+        : html,
+    })
     run = []
   }
   for (const node of ((content?.root?.children ?? []) as Node[])) {

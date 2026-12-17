@@ -39,6 +39,9 @@ function withPageTitle(html: string, title: string) {
     .replace(/(Get Started with )([^<]{1,120}?)( Migration)(?=<|$)/g, `$1${t}$3`)
     .replace(/(I need help with )([^<]{1,120}?)( solutions\.)/g, `$1${t}$3`)
     .replace(/(<input[^>]*name="form_fields\[page_url\]"[^>]*value=")[^"]*(")/g, `$1${t}$2`)
+    // The hidden page_title field too (saved with each entry and named in the emails): migration
+    // pages sent "Alteryx to Databricks" from every page.
+    .replace(/<input\b[^>]*name="form_fields\[page_title\]"[^>]*>/g, (tag) => tag.replace(/\s+value="[^"]*"/, '').replace(/\s*\/?>$/, ` value="${t}">`))
 }
 
 type Content = SerializedEditorState | null | undefined

@@ -1363,3 +1363,9 @@ html.kc-loading * {
 .kc-el .elementor-button-info .elementor-button:active {
   background-image: linear-gradient(87deg, #8c48ff -5.68%, #c94b30 80.14%);
 }
+
+/* Links inside an icon-list line ("Run <a>data engineering</a>, warehousing…") stay in the sentence: Elementor's
+   ".elementor-icon-list-item a{display:flex}" is meant for a link wrapping the whole item, not one inside its text. */
+:where(.kc-el) .elementor-widget .elementor-icon-list-item .elementor-icon-list-text a {
+  display: inline;
+}
