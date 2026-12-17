@@ -39,3 +39,14 @@ export async function recaptchaToken(action = 'form_submit'): Promise<string> {
   if (!r) return ''
   return r.g.execute(r.key, { action }).catch(() => '')
 }
+
+/**
+ * Headers for a site form's JSON submit: the reCAPTCHA token goes along when reCAPTCHA is set up
+ * (Settings → Integrations); without keys nothing loads and only Content-Type is sent.
+ */
+export async function formHeaders(action = 'form_submit'): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  const token = await recaptchaToken(action).catch(() => '')
+  if (token) headers['x-recaptcha-token'] = token
+  return headers
+}

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 /**
  * "Perspectives by Kanerika" newsletter box (Elementor template 5720, beside glossary and
@@ -32,7 +33,7 @@ export function NewsletterForm({
     try {
       const res = await fetch('/next/form', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await formHeaders('newsletter'),
         body: JSON.stringify({ kind: 'newsletter', email: data.email, website: data.website, form: formName || 'Newsletter', page: document.title, pageUrl: window.location.pathname }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }

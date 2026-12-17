@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import { voiceInput } from '@/elementor/voiceInput'
+import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 /** What keyboard focus can land on (used to keep carousel copies out of the Tab order). */
 const FOCUSABLE = 'a[href], button, input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])'
@@ -1007,7 +1008,7 @@ function form(f: HTMLFormElement) {
     try {
       const res = await fetch('/next/elementor-form', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await formHeaders('elementor_form'),
         body: JSON.stringify({ form: name, fields: data, page: document.title, pageUrl: location.href }),
       })
       const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; redirect?: string; message?: string }

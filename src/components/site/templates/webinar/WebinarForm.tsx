@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import type { WebinarSession } from './registerChoices'
 
 import './webinar-form.css'
+import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 const CONSENT =
   'I agree to receive marketing messages from Kanerika via automated calls, texts, or emails. This isn’t required for purchase and I can opt out anytime.'
@@ -80,7 +81,7 @@ export function WebinarForm(props: Props) {
     try {
       const res = await fetch('/next/webinar-form', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await formHeaders('webinar'),
         body: JSON.stringify({
           kind: props.kind,
           webinarId: props.webinarId,

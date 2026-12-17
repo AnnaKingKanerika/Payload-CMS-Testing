@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { voiceInput } from '@/elementor/voiceInput'
 import { readTracking } from '../tracking'
+import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 /**
  * "Let’s Transform Your Business" form (Elementor template 662 "Get Started Form"): Full Name,
@@ -27,7 +28,7 @@ export function ContactForm({ consent, buttonLabel, formName }: { consent?: stri
     try {
       const res = await fetch('/next/form', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await formHeaders('contact'),
         body: JSON.stringify({
           ...data,
           consent: data.consent === 'on',

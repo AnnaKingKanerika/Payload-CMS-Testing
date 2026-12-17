@@ -1,3 +1,4 @@
+import { formHeaders } from '@/lib/forms/recaptchaClient'
 /** Personal mailboxes every form refuses (one list for the whole site: src/lib/forms/businessEmail.ts). */
 export { FREE_MAIL_DOMAINS as FREE_MAIL, isFreeMail } from '@/lib/forms/businessEmail'
 
@@ -15,7 +16,7 @@ export async function submitDownload(data: Record<string, unknown>): Promise<voi
   try {
     const res = await fetch('/next/form', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await formHeaders('download'),
       body: JSON.stringify({ kind: 'download', pageUrl: window.location.href, ...data }),
     })
     const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; url?: string }

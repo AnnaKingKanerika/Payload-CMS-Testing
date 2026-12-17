@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 
 import { Arrow } from '../ui'
+import { formHeaders } from '@/lib/forms/recaptchaClient'
 
 type Props = {
   choiceLabel: string
@@ -28,7 +29,7 @@ export function RequestFormClient({ choiceLabel, choices, buttonLabel, formName,
     try {
       const res = await fetch('/next/form', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await formHeaders('request'),
         body: JSON.stringify({ ...data, kind: 'request', form: formName, page: document.title, pageUrl: window.location.pathname }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
