@@ -107,6 +107,10 @@ export const createContentType = ({
     useAsTitle: 'title',
     group: 'Content',
     defaultColumns: ['title', 'slug', '_status', 'publishedAt', 'updatedAt'],
+    // Payload's own list query (run before our list view, its result sent to the browser unused)
+    // loads only the list columns, not whole documents: without it every Pages list visit carried
+    // ~3 MB of Elementor layouts.
+    enableListViewSelectAPI: true,
     description: `Content type: ${wpType}${urlPrefix ? ` · URL: ${urlPrefix}/{slug}/` : ''}`,
     // WordPress-style list screen (src/components/admin/ListView), configured below in `custom`.
     components: {
