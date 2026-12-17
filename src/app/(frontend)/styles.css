@@ -1210,3 +1210,8 @@ html.kc-loading * {
 .kc-el .contact-section .elem-form #btn_submit:hover {
   background: linear-gradient(49deg, #8c48ff -10.68%, #c94b30 80.14%) !important;
 }
+
+/* Breadcrumb trail (Yoast <p id="breadcrumbs">): #979797 was 2.92:1 on white; #767676 is 4.54:1, same grey. */
+.kc-el #breadcrumbs span {
+  color: #767676;
+}

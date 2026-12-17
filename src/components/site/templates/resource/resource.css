@@ -22,7 +22,7 @@
 }
 
 .rs-crumbs a {
-  color: #979797;
+  color: #767676;
   font-family: var(--font-alt);
   text-decoration: none;
 }
@@ -32,7 +32,7 @@
 }
 
 .rs-crumbs span {
-  color: #979797;
+  color: #767676;
 }
 
 .rs-crumbs__sep {
