@@ -1,15 +1,21 @@
-# After each production deploy, visit every page once so Vercel builds and caches it before real
+# After each production deploy (Vercel's "Deployment has completed" commit status on main), visit
+# every page once so Vercel builds and caches it before real
 # visitors come: a new deploy starts with no cached pages, and an unbuilt page takes ~2 s to answer
 # (TTFB) against ~0.1 s for a cached one. The list comes from /next/warm-paths (src/lib/site/warm.ts).
 name: Warm page cache
 
 on:
-  deployment_status:
+  status:
   workflow_dispatch:
+
+# A newer deploy replaces the pages again: only the latest warm-up runs.
+concurrency:
+  group: warm-cache
+  cancel-in-progress: true
 
 jobs:
   warm:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: github.event_name == 'workflow_dispatch' || (github.event.state == 'success' && startsWith(github.event.context, 'Vercel') && contains(github.event.description, 'completed') && contains(toJSON(github.event.branches.*.name), '"main"'))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
