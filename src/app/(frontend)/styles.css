@@ -1256,18 +1256,6 @@ html.kc-loading * {
   }
 }
 
-/*
- * Submit buttons of the Elementor contact/hero forms (#btn_submit) and the old newsletter form: white 16px
- * text on the orange end (#ff5f3d) of the purple-orange gradient was 3.0:1. The orange end is darkened just
- * enough (#c94b30) for at least 4.6:1 along the whole button; the purple end and the angle stay.
- */
-.kc-el .contact-section .elem-form #btn_submit,
-.kc-el .tnp.tnp-subscription .tnp-submit {
-  background: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%) !important;
-}
-.kc-el .contact-section .elem-form #btn_submit:hover {
-  background: linear-gradient(49deg, #8c48ff -10.68%, #c94b30 80.14%) !important;
-}
 
 /*
  * Breadcrumb trail (Yoast <p id="breadcrumbs">): #979797 was 2.92:1 on white. #767676 (4.54:1 on white) still
@@ -1355,20 +1343,6 @@ html.kc-loading * {
   }
 }
 
-/*
- * "Info" buttons (Get Free Quote, Book a Free Consultation…) use the same purple-orange gradient as the
- * form submit: white text on its orange end (#ff5f3d) was 3.0:1. As for #btn_submit above, the orange end
- * is darkened just enough (#c94b30) for at least 4.6:1 along the whole button; angle and purple end stay.
- */
-.kc-el .elementor-button-info .elementor-button {
-  background-image: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%);
-}
-.kc-el .elementor-button-info .elementor-button:hover {
-  background-image: linear-gradient(49deg, #8c48ff -10.68%, #c94b30 80.14%) !important;
-}
-.kc-el .elementor-button-info .elementor-button:active {
-  background-image: linear-gradient(87deg, #8c48ff -5.68%, #c94b30 80.14%);
-}
 
 /* Links inside an icon-list line ("Run <a>data engineering</a>, warehousing…") stay in the sentence: Elementor's
    ".elementor-icon-list-item a{display:flex}" is meant for a link wrapping the whole item, not one inside its text. */

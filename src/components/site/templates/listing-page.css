@@ -639,10 +639,6 @@
   filter: brightness(1.08);
 }
 
-/* Form submit only: darker orange end so the white text reaches 4.6:1 (the CTA link keeps the original). */
-.bl-form__submit {
-  background: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%);
-}
 
 /* Case studies, Whitepapers and the other resource pages: white band, filled chips, two dropdowns. */
 .bl--filled .bl-list {
@@ -1107,7 +1103,7 @@
   padding: 16px 24px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%); /* darker orange end: white text 4.6:1 */
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
   color: #fff;
   font: 700 16px/25.6px var(--font-alt);
   cursor: pointer;

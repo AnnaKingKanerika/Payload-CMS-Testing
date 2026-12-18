@@ -123,7 +123,7 @@
   font: 400 14px/20px var(--font);
 }
 .ks-rform .ks-rform__submit {
-  background: linear-gradient(79.86deg, #8c48ff -10.68%, #c94b30 96.14%); /* darker orange end: white text 4.6:1 */
+  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
   grid-column: 1 / -1;
   width: 100%;
   margin-top: 20px;
