@@ -9,7 +9,15 @@ const half = { width: '50%' } as const
 const counter = (n: 1 | 2 | 3): Field => ({
   type: 'row',
   fields: [
-    { name: `counter_${n}_number`, label: `Counter ${n} Number`, type: 'text', admin: half },
+    {
+      name: `counter_${n}_number`,
+      label: `Counter ${n} Number`,
+      type: 'text',
+      admin: {
+        ...half,
+        description: 'Only the figure, e.g. 73, 40% or 3x. Put the words (e.g. "Reports Migrated") in the Text field next to it.',
+      },
+    },
     {
       name: `counter_${n}_text`,
       label: `Counter ${n} Text`,
