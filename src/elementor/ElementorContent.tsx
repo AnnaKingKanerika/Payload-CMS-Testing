@@ -1,5 +1,4 @@
 import React from 'react'
-import { preload } from 'react-dom'
 
 import { absoluteSchemaUrlsInHtml } from '@/lib/site/schemaCode'
 import { absoluteUrl } from '@/lib/site/siteUrl'
@@ -225,11 +224,8 @@ export async function ElementorContent({
   const templateCss = mobileBackgrounds(rawTemplateCss, files)
   const videoState = { seenFirst: false }
   for (const part of parts) if (part.kind === 'html') part.html = deferVideos(responsiveImages(part.html, files), videoState)
-  if (parts[0]?.kind === 'html') {
-    const hero = heroBackground(parts[0].html, pageCss, files)
-    if (hero?.desktop) preload(hero.desktop, { as: 'image', fetchPriority: 'high', media: '(min-width: 768px)' })
-    if (hero?.mobile) preload(hero.mobile, { as: 'image', fetchPriority: 'high', media: '(max-width: 767px)' })
-  }
+  // <link> tags: React puts them in the page's <head> (ReactDOM.preload() gave no hint from here).
+  const hero = parts[0]?.kind === 'html' ? heroBackground(parts[0].html, pageCss, files) : null
 
   return (
     <>
@@ -238,6 +234,8 @@ export async function ElementorContent({
         before the page's own (shared, cached), the page's own Elementor CSS, then the CSS loaded after
         it (shared, cached). Rendered in place, in this order.
       */}
+      {hero?.desktop ? <link as="image" fetchPriority="high" href={hero.desktop} media="(min-width: 768px)" rel="preload" /> : null}
+      {hero?.mobile ? <link as="image" fetchPriority="high" href={hero.mobile} media="(max-width: 767px)" rel="preload" /> : null}
       <link href={`/elementor/base-pre.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
       <style dangerouslySetInnerHTML={{ __html: pageCss }} />
       <link href={`/elementor/base-post.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
