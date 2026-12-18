@@ -52,6 +52,7 @@ export function enhanceElementor(root: HTMLElement): () => void {
   // Before the carousels, so their loop copies copy the names.
   nameIconLinks(root)
   root.querySelectorAll<HTMLElement>('.elementor-widget-n-carousel, .elementor-widget-image-carousel, .elementor-widget-testimonial-carousel').forEach((w) => cleanups.push(carousel(w)))
+  cleanups.push(deferredVideos(root))
   root.querySelectorAll<HTMLElement>('.elementor-widget-video').forEach((w) => cleanups.push(video(w)))
   cleanups.push(lightboxLinks(root))
   root.querySelectorAll<HTMLElement>('.elementor-widget-lottie').forEach((w) => cleanups.push(lottie(w)))
@@ -1036,12 +1037,49 @@ function video(w: HTMLElement) {
 }
 
 /**
+ * Autoplay videos below the first one (responsive.ts deferVideos: data-kc-autoplay, preload="none")
+ * load and start only when they come near the screen, so a page no longer downloads every video it has
+ * at once. Visitors who ask for reduced motion get them still (as loopingVideo does). A video with a
+ * pause button (loopingVideo) is started by that button's logic, through the "kc-seen" event.
+ */
+function deferredVideos(root: HTMLElement) {
+  const videos = [...root.querySelectorAll<HTMLVideoElement>('video[data-kc-autoplay]')]
+  if (!videos.length) return () => {}
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const start = (v: HTMLVideoElement) => {
+    if (v.dataset.kcSeen) return
+    v.dataset.kcSeen = '1'
+    v.preload = 'auto'
+    if (v.closest('.kc-ticker')) v.dispatchEvent(new Event('kc-seen'))
+    else if (!reduce.matches) void v.play().catch(() => {})
+  }
+  if (!('IntersectionObserver' in window)) {
+    videos.forEach(start)
+    return () => {}
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        io.unobserve(e.target)
+        start(e.target as HTMLVideoElement)
+      }
+    },
+    { rootMargin: '300px 0px' },
+  )
+  videos.forEach((v) => io.observe(v))
+  return () => io.disconnect()
+}
+
+/**
  * A hosted video that plays on its own in a loop with no controls (a moving picture on a card): it gets
  * the carousels' small pause / play button, and stands still for visitors who ask for reduced motion
  * (WCAG 2.2.2: moving content longer than 5 s needs a way to stop it).
  */
 function loopingVideo(w: HTMLElement, v: HTMLVideoElement) {
-  if (!v.autoplay || !v.loop || v.controls) return () => {}
+  // data-kc-autoplay: an autoplay video further down the page, started by deferredVideos.
+  const deferred = v.hasAttribute('data-kc-autoplay')
+  if ((!v.autoplay && !deferred) || !v.loop || v.controls) return () => {}
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
   let userPaused = reduce.matches
   const button = document.createElement('button')
@@ -1054,7 +1092,7 @@ function loopingVideo(w: HTMLElement, v: HTMLVideoElement) {
   const apply = () => {
     show()
     if (userPaused) v.pause()
-    else void v.play().catch(() => {})
+    else if (!deferred || v.dataset.kcSeen) void v.play().catch(() => {})
   }
   const onClick = (e: Event) => {
     e.stopPropagation()
@@ -1067,12 +1105,14 @@ function loopingVideo(w: HTMLElement, v: HTMLVideoElement) {
   }
   button.addEventListener('click', onClick)
   reduce.addEventListener('change', onReduce)
+  v.addEventListener('kc-seen', apply)
   w.classList.add('kc-ticker')
   w.appendChild(button)
   apply()
   return () => {
     button.removeEventListener('click', onClick)
     reduce.removeEventListener('change', onReduce)
+    v.removeEventListener('kc-seen', apply)
     button.remove()
     w.classList.remove('kc-ticker')
   }

@@ -1,8 +1,9 @@
 import React from 'react'
+import { preload } from 'react-dom'
 
 import { absoluteSchemaUrlsInHtml } from '@/lib/site/schemaCode'
 import { absoluteUrl } from '@/lib/site/siteUrl'
-import { isPreview } from '@/lib/site/data'
+import { getPayloadClient, isPreview } from '@/lib/site/data'
 
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
 import '@/blocks/blocks.css'
@@ -19,6 +20,7 @@ import { type ElementorPodcastData, ElementorPodcasts } from './ElementorPodcast
 import { ElementorInteractions } from './ElementorInteractions'
 import { idOf, loadElementorLookups } from './lookups'
 import { renderElementor } from './render'
+import { deferVideos, heroBackground, mediaFileNames, mobileBackgrounds, responsiveImages, type ResponsiveLookup, toResponsiveFile } from './responsive'
 import './roi-calculators.css'
 
 type Content = Parameters<typeof renderElementor>[0]
@@ -56,6 +58,31 @@ const feedNumbers = (html: string) => [...new Set([...html.matchAll(/data-kc-ytf
 /** [podcast-feed id=N] in an "HTML" widget: <div data-kc-podcast="N">, where ElementorPodcasts draws the episodes. */
 const podcastPlaceholders = (html: string) =>
   html.includes('[podcast-feed') ? html.replace(PODCAST_SHORTCODE_IN_HTML, (_m, id: string) => `<div data-kc-podcast="${id}"></div>`) : html
+
+/** Width and smaller copies of the Media files a page uses, by file name (one query). */
+async function responsiveFiles(names: string[]): Promise<ResponsiveLookup> {
+  const files: ResponsiveLookup = new Map()
+  if (!names.length) return files
+  try {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'media',
+      where: { filename: { in: names } },
+      depth: 0,
+      limit: names.length,
+      pagination: false,
+      overrideAccess: true,
+      select: { filename: true, width: true, sizes: true },
+    })
+    for (const d of docs) {
+      const f = toResponsiveFile(d as never)
+      if (f && d.filename) files.set(d.filename, f)
+    }
+  } catch {
+    // Without the lookup the images keep their single file, as before.
+  }
+  return files
+}
 
 async function loadPodcasts(html: string): Promise<ElementorPodcastData[]> {
   const ids = [...new Set([...html.matchAll(/data-kc-podcast="(\d+)"/g)].map((m) => Number(m[1])))]
@@ -183,14 +210,26 @@ export async function ElementorContent({
   // with the Additional CSS); a Reuse Template's post-<id>.css is enqueued when the template renders, so it
   // prints in the footer, after base-post. A template rule therefore wins over an Additional CSS rule of the
   // same specificity (process-step cards' padding, the active step's single icon).
-  const pageCss = fixLowContrastColours(css ?? '')
+  const rawPageCss = fixLowContrastColours(css ?? '')
   // Pages built on test-web, where Elementor's Mobile Landscape breakpoint (768–880px) is on, have
   // responsive rules at max-width 880px in their own CSS; pages from kanerika.com, which lacks that
   // breakpoint, have none. Only the first kind follows test-web's narrower "Hide on Tablet" range
   // (styles.css, .kc-bp-mx): on kanerika.com pages a tablet-hidden block and its phone twin would both
   // show at 768–880px.
-  const mobileExtra = /\(max-width:\s*880px\)/.test(pageCss)
-  const templateCss = fixLowContrastColours([...templates.values()].map((t) => t.css ?? '').join('\n'))
+  const mobileExtra = /\(max-width:\s*880px\)/.test(rawPageCss)
+  const rawTemplateCss = fixLowContrastColours([...templates.values()].map((t) => t.css ?? '').join('\n'))
+
+  // Page speed (responsive.ts): smaller image files for phones, the hero image first, later videos on demand.
+  const files = await responsiveFiles(mediaFileNames(allHtml, rawPageCss + rawTemplateCss))
+  const pageCss = mobileBackgrounds(rawPageCss, files)
+  const templateCss = mobileBackgrounds(rawTemplateCss, files)
+  const videoState = { seenFirst: false }
+  for (const part of parts) if (part.kind === 'html') part.html = deferVideos(responsiveImages(part.html, files), videoState)
+  if (parts[0]?.kind === 'html') {
+    const hero = heroBackground(parts[0].html, pageCss, files)
+    if (hero?.desktop) preload(hero.desktop, { as: 'image', fetchPriority: 'high', media: '(min-width: 768px)' })
+    if (hero?.mobile) preload(hero.mobile, { as: 'image', fetchPriority: 'high', media: '(max-width: 767px)' })
+  }
 
   return (
     <>

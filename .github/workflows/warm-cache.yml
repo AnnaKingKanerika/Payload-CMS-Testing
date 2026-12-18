@@ -1,0 +1,29 @@
+# After each production deploy, visit every page once so Vercel builds and caches it before real
+# visitors come: a new deploy starts with no cached pages, and an unbuilt page takes ~2 s to answer
+# (TTFB) against ~0.1 s for a cached one. The list comes from /next/warm-paths (src/lib/site/warm.ts).
+name: Warm page cache
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+jobs:
+  warm:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://kanerika-test-web.vercel.app' }}
+    steps:
+      - name: Wait for the domain to point at the new deploy
+        run: sleep 45
+      - name: Visit every page
+        run: |
+          set -u
+          curl -sf --retry 3 --retry-delay 10 "$SITE/next/warm-paths" -o paths.json
+          jq -r '.paths[]' paths.json > paths.txt
+          echo "Pages: $(wc -l < paths.txt)"
+          # 6 at a time; each line: status, seconds, cache state, path
+          xargs -P 6 -I{} sh -c 'curl -s -o /dev/null -H "x-kc-warm: 1" --max-time 60 -D - -w "%{http_code} %{time_starttransfer}\n" "$0{}" | awk -v p="{}" "/^[Xx]-[Vv]ercel-[Cc]ache:/ {c=\$2} /^[0-9]+ [0-9.]+\$/ {print \$1, \$2, c, p}"' "$SITE" < paths.txt > result.txt || true
+          echo "Built now (MISS): $(grep -c ' MISS' result.txt || true)  Already cached (HIT/STALE): $(grep -Ec ' (HIT|STALE)' result.txt || true)  Errors: $(grep -Ec '^(000|4|5)' result.txt || true)"
+          grep -E '^(000|4|5)' result.txt | head -20 || true

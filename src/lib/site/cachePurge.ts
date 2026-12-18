@@ -2,6 +2,8 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { REDIRECTS_TAG } from '@/lib/redirects/tags'
 
+import { warmSoon } from './warm'
+
 /**
  * The website's caches, from small to large (the admin bar's "Clear cache" menu and the automatic
  * clearing after saves, src/lib/site/siteCache.ts):
@@ -12,7 +14,8 @@ import { REDIRECTS_TAG } from '@/lib/redirects/tags'
  * - the whole website: every cached page (header, footer, menus and templates are on all of them).
  *
  * Every function is a no-op outside a Next.js request (import scripts): there pages rebuild on their
- * own within the hour.
+ * own within the hour. Cleared pages are built again a few seconds later (warm.ts), so the next
+ * visitor gets a cached page, not a 2 s wait.
  */
 
 export const FEEDS_TAG = 'feeds'
@@ -50,12 +53,13 @@ export function toSitePath(input: string): string | null {
   return path === '/' || path.endsWith('/') || /\.[a-z0-9]+$/i.test(path) ? path : `${path}/`
 }
 
-export const purgePage = (path: string) => run(() => spellings(path).forEach((p) => revalidatePath(p)))
+export const purgePage = (path: string) => run(() => (spellings(path).forEach((p) => revalidatePath(p)), warmSoon([spellings(path).pop()!])))
 
-export const purgeSection = (path: string) => run(() => spellings(path).forEach((p) => revalidatePath(p, 'layout')))
+export const purgeSection = (path: string) => run(() => (spellings(path).forEach((p) => revalidatePath(p, 'layout')), warmSoon([spellings(path).pop()!])))
 
 export const purgeRedirects = () => run(() => revalidateTag(REDIRECTS_TAG, 'max'))
 
 export const purgeFeeds = () => run(() => revalidateTag(FEEDS_TAG, 'max'))
 
-export const purgeWholeSite = () => run(() => revalidatePath('/', 'layout'))
+// The home page is built again at once; the other pages on their next visit (or the deploy warm-up).
+export const purgeWholeSite = () => run(() => (revalidatePath('/', 'layout'), warmSoon(['/'])))
