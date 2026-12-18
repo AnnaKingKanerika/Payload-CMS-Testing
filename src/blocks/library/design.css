@@ -214,40 +214,7 @@
   transform: translateX(3px);
 }
 
-.kb-buttons .kb-btn--gradient {
-  background: linear-gradient(79.86deg, #8c48ff -10.68%, #ff5f3d 96.14%);
-}
-
-.kb-buttons .kb-btn--gradient:hover {
-  filter: brightness(1.08);
-}
-
-.kb-buttons .kb-btn--blue {
-  background: #1664df;
-}
-
-.kb-buttons .kb-btn--blue:hover {
-  background: #0f4fb5;
-}
-
-.kb-buttons .kb-btn--orange {
-  border-color: #ff4f00;
-  background: #e45c1f;
-}
-
-.kb-buttons .kb-btn--orange:hover {
-  background: #ff4f00;
-}
-
-.kb-buttons .kb-btn--outline {
-  border-color: #1664df;
-  background: transparent;
-  color: #1664df;
-}
-
-.kb-buttons .kb-btn--outline:hover {
-  background: #edf5ff;
-}
+/* Colours, borders and sizes of each style: Appearance → Styles (src/lib/appearance/css.ts, .kb-btn--<style>). */
 
 @media (max-width: 767px) {
   .kb-buttons .kb-btn {

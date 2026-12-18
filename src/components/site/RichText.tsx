@@ -8,6 +8,7 @@ import React from 'react'
 
 import type { Media as MediaType } from '@/payload-types'
 import { getForm, getLinker, getReusableBlock } from '@/lib/site/data'
+import { RenderSections } from '@/sections/RenderSections'
 import { docPath, type Linker } from '@/lib/site/routes'
 import { linkRel } from '@/lexical/linkRel'
 
@@ -53,11 +54,17 @@ const blockConverters = Object.fromEntries(
  */
 async function ReusableBlock({ template }: { template: unknown }) {
   const id = template && typeof template === 'object' ? (template as { id: number }).id : (template as number | undefined)
-  const content = id ? await getReusableBlock(id) : null
-  if (!content) return null
+  const block = id ? await getReusableBlock(id) : null
+  if (!block) return null
+  // Sections are full width: they leave the text column a post's content sits in (blocks.css).
   return (
     <div className="kb-reusable">
-      <RichText data={content as Content} faqSchema={false} />
+      {block.sections.length ? (
+        <div className="kb-reusable__sections">
+          <RenderSections sections={block.sections as never} />
+        </div>
+      ) : null}
+      {block.content ? <RichText data={block.content as Content} faqSchema={false} /> : null}
     </div>
   )
 }

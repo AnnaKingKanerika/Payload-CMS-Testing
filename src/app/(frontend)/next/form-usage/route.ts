@@ -105,9 +105,22 @@ export async function GET(request: Request): Promise<Response> {
   const templateIds: { id: number; title: string; wp: number | null }[] = placed
     .filter((p) => p.collection === 'reuse-templates')
     .map((p) => ({ id: p.id, title: p.title, wp: null }))
+  // Reusable blocks (Reuse Templates) built from sections holding this form, e.g. "Get Started form".
+  const { rows: sectionTemplates } = await db
+    .execute(
+      sql`select t.id, t.title, t.block_elementor_wp_id as wp from reuse_templates t join rt_contact s on s._parent_id = t.id where s.form_name = ${title} group by t.id, t.title, t.block_elementor_wp_id`,
+    )
+    .catch(() => ({ rows: [] as Row[] }))
+  for (const t of sectionTemplates) {
+    add({ collection: 'reuse-templates', type: 'Reusable block', id: Number(t.id), title: String(t.title), status: null, how: 'Form in its sections', view: null, edit: `/admin/collections/reuse-templates/${t.id}` })
+  }
+  // The Get Started form (the container, or the Reusable block that replaces it) is shown by every
+  // template and page listed below.
+  const getStarted = containers.some((c) => c.slug === GET_STARTED_CONTAINER) || sectionTemplates.some((t) => Number(t.wp) === 662)
   for (const c of containers) {
     add({ collection: 'containers', type: 'Reusable container', id: Number(c.id), title: String(c.title), status: null, how: 'Form in the container', view: null, edit: `/admin/collections/containers/${c.id}` })
-    if (c.slug !== GET_STARTED_CONTAINER) continue
+  }
+  if (getStarted) {
     // Site templates that show the Get Started container (Reuse Templates → Show the form).
     const { rows: tpls } = await db.execute(sql`
       select id, title, template_type as type, single_layout as layout from reuse_templates

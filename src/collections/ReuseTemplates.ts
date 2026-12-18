@@ -1,10 +1,11 @@
 import { reusableBlockEditor } from '../lexical/editor'
-import type { CollectionAfterChangeHook, CollectionConfig, Field } from 'payload'
+import type { Block, CollectionAfterChangeHook, CollectionConfig, Field } from 'payload'
 
 import { editorsOnly, publishedOrLoggedIn } from '../access'
 import { absolutePreviewURL } from './createContentType'
 import { elementorLayoutField } from '../elementor/blocks'
 import { listingLayoutField, listingLayoutTab } from './listingLayouts'
+import { sectionBlocks } from '../sections/blocks'
 
 /**
  * Reuse Templates ("@reuseTemplates"): site parts built once and shown on every page, such as the
@@ -24,6 +25,28 @@ export const TEMPLATE_TYPES = [
 ] as const
 
 const isType = (type: string) => (_: unknown, siblingData: Record<string, unknown>) => siblingData?.templateType === type
+
+/**
+ * The page sections, with tables of their own ("rt_…"). A section with a short dbName (blocks.ts)
+ * is one table shared by name, tied to pages; Reuse Templates need theirs. Short names also keep
+ * nested names (e.g. the hero's slide images) under Postgres's 63 characters.
+ */
+const SHORT: Record<string, string> = { heroSlider: 'hero', logoStrip: 'logos', contactSection: 'contact' }
+const templateSections: Block[] = sectionBlocks.map((b) => ({
+  ...b,
+  // The header shows the section type; no "Untitled" name box.
+  admin: { ...b.admin, disableBlockName: true },
+  dbName: `rt_${typeof b.dbName === 'string' ? b.dbName : (SHORT[b.slug] ?? b.slug.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`))}`,
+}))
+
+/** Rows of an array or blocks field: the form state gives a count while editing, saved data an array. */
+const rowCount = (v: unknown): number => (Array.isArray(v) ? v.length : typeof v === 'number' ? v : 0)
+
+/** A rich text value with something in it (not just an empty paragraph). */
+const hasContent = (v: unknown): boolean => {
+  const kids = (v as { root?: { children?: { type?: string; children?: unknown[] }[] } } | null)?.root?.children ?? []
+  return kids.some((k) => k.type !== 'paragraph' || (k.children?.length ?? 0) > 0)
+}
 
 const rowLabel = { RowLabel: '/components/admin/RowLabel#RowLabel' }
 
@@ -1007,9 +1030,33 @@ export const ReuseTemplates: CollectionConfig = {
       admin: {
         condition: isType('block'),
         hideGutter: true,
-        description: 'Build the section here with any blocks (Callout, CTA card, FAQ, …). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.',
+        description: 'Build it from Sections (the same sections as pages). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.',
       },
-      fields: [{ name: 'content', label: 'Content', type: 'richText', editor: reusableBlockEditor }, elementorLayoutField],
+      fields: [
+        {
+          // Payload Blocks: full-width sections with plain fields (heading, image, button…), drawn by
+          // src/sections/RenderSections.tsx, the same sections pages use.
+          name: 'sections',
+          label: 'Sections',
+          type: 'blocks',
+          blocks: templateSections,
+          labels: { singular: 'Section', plural: 'Sections' },
+          admin: { initCollapsed: false },
+        },
+        {
+          name: 'content',
+          label: 'Text and blocks',
+          type: 'richText',
+          editor: reusableBlockEditor,
+          admin: {
+            description: 'Shown below the sections. For text, FAQs, CTA cards and the other “+” blocks.',
+            // A block built from sections only shows this box while it still has content (the imported
+            // Elementor layouts), so new section blocks keep one simple editor.
+            condition: (_, sibling) => !rowCount(sibling?.sections) || hasContent(sibling?.content),
+          },
+        },
+        elementorLayoutField,
+      ],
     },
   ],
 }

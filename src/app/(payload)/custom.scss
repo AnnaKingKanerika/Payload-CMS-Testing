@@ -391,3 +391,108 @@ body:has(.collection-edit--forms) .drawer:has(.blocks-drawer__blocks-wrapper) {
     margin-bottom: 0;
   }
 }
+
+/* Form editor: help text sits behind an "i" after each heading or label and shows on hover.
+   (Still in the page for screen readers; only moved out of sight.) */
+.collection-edit--forms {
+  // A single field (not a group or list holding other fields), and a group's heading.
+  $tip-field: '.field-type:has(.field-description):not(:has(.field-type))';
+  $tip-group: '.group-field__header header:has(> .field-description)';
+
+  #{$tip-field}, #{$tip-group} {
+    position: relative;
+  }
+
+  #{$tip-field} .field-description,
+  #{$tip-group} > .field-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #{$tip-field} .field-label::after,
+  #{$tip-group} > .group-field__title::after {
+    content: 'i';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    margin-left: 6px;
+    border: 1px solid var(--theme-elevation-400);
+    border-radius: 50%;
+    color: var(--theme-elevation-500);
+    font: italic 600 10px/1 Georgia, serif;
+    vertical-align: middle;
+    cursor: help;
+  }
+
+  #{$tip-group} > .group-field__title::after {
+    position: relative;
+    top: -2px;
+  }
+
+  #{$tip-field}:has(.field-label:hover) .field-description,
+  #{$tip-group}:has(> .group-field__title:hover) > .field-description {
+    top: 100%;
+    left: 0;
+    z-index: 50;
+    width: max-content;
+    max-width: min(460px, 100%);
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--theme-elevation-900);
+    color: var(--theme-elevation-0);
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  }
+}
+
+/* Header of an Elementor widget or container (Pages, Reuse Templates): type pill + what it says. */
+.kc-el-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+
+  &__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 52ch;
+  }
+}
+
+/* Elementor layouts in the editor: the closed "Advanced (styling)" part stays small and quiet. */
+.kc-el-advanced > .collapsible {
+  margin-top: 0.25rem;
+  border: 0;
+  background: transparent;
+
+  > .collapsible__toggle-wrap {
+    width: fit-content;
+    min-height: 0;
+    padding: 2px 4px;
+    background: transparent;
+    font-size: 12px;
+    color: var(--theme-elevation-500);
+
+    &:hover {
+      color: var(--theme-elevation-800);
+    }
+  }
+}
+
+/* Nested containers and widgets: less padding at each level, so deep layouts stay readable. */
+.LexicalEditorTheme__block__row > .collapsible__content {
+  padding: 10px 12px;
+}

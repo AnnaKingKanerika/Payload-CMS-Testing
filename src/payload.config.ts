@@ -30,6 +30,7 @@ import { Permalinks } from './globals/Permalinks'
 import { EmailSettings } from './globals/EmailSettings'
 import { Integrations } from './globals/Integrations'
 import { AdditionalCss } from './globals/AdditionalCss'
+import { Appearance } from './globals/Appearance'
 import { SEO_DEFAULTS, SEO_SETTINGS_SLUG, SeoSettings } from './globals/SeoSettings'
 import { emailAdapter } from './lib/email/adapter'
 import { checkRedirectBeforeChange, queryDefault, redirectFields, revalidateAfterChange, revalidateAfterDelete } from './lib/redirects/fields'
@@ -108,7 +109,7 @@ export default buildConfig({
       // WordPress-style admin bar on top of every admin page: Kanerika (the website) and Search.
       // ColorScheme first: it sets the user's colour scheme (Account menu > Color Scheme) before paint.
       // LockedByName: the "already working on it" dialog names the person instead of their e-mail.
-      header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar', '/components/admin/LockedByName#LockedByName', '/components/admin/NavigationProgress#AdminNavigationProgress'],
+      header: ['/components/admin/ColorScheme#ColorScheme', '/components/admin/AdminBar#AdminBar', '/components/admin/LockedByName#LockedByName', '/components/admin/NavigationProgress#AdminNavigationProgress', '/components/admin/Appearance/AppearanceStyles#AppearanceStyles'],
       graphics: {
         Logo: '/components/admin/Brand#Logo',
         Icon: '/components/admin/Brand#Icon',
@@ -144,7 +145,7 @@ export default buildConfig({
     Media,
     Users,
   ],
-  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings, AdditionalCss, Integrations],
+  globals: [GeneralSettings, Permalinks, MediaSettings, SeoSettings, EmailSettings, Appearance, AdditionalCss, Integrations],
   // Elementor layout blocks of the migrated pages (src/elementor/blocks.ts), referenced by slug so
   // a layout container can hold containers at any depth.
   blocks: [ElContainerBlock, ElWidgetBlock],

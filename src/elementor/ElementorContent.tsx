@@ -5,6 +5,7 @@ import { absoluteUrl } from '@/lib/site/siteUrl'
 import { getPayloadClient, isPreview } from '@/lib/site/data'
 
 import { BookingCalendar } from '@/blocks/booking/BookingCalendar'
+import { AppearanceKitCss } from '@/components/site/AppearanceCss'
 import '@/blocks/blocks.css'
 import { GET_STARTED_CONTAINER, GlobalContainer } from '@/sections/RenderSections'
 
@@ -237,6 +238,8 @@ export async function ElementorContent({
       {hero?.desktop ? <link as="image" fetchPriority="high" href={hero.desktop} media="(min-width: 768px)" rel="preload" /> : null}
       {hero?.mobile ? <link as="image" fetchPriority="high" href={hero.mobile} media="(max-width: 767px)" rel="preload" /> : null}
       <link href={`/elementor/base-pre.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
+      {/* Appearance → Styles: the kit values that were edited, in the kit's place. */}
+      <AppearanceKitCss />
       <style dangerouslySetInnerHTML={{ __html: pageCss }} />
       <link href={`/elementor/base-post.css?v=${ELEMENTOR_ASSETS_VERSION}`} rel="stylesheet" />
       {templateCss ? <style dangerouslySetInnerHTML={{ __html: templateCss }} /> : null}

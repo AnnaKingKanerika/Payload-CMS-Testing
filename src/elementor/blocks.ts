@@ -4,6 +4,7 @@ import type { Block, Condition, Field } from 'payload'
 import { editorsOnlyField } from '../access'
 import { lightEditor } from '../lexical/lightEditor'
 import { withSafeLinks } from '../lexical/linkUrl'
+import { WIDGET_TYPES } from './widgetTypes'
 
 /**
  * Elementor layout blocks: the pages migrated from kanerika.com keep Elementor's structure, so
@@ -75,7 +76,7 @@ const shown =
     types.includes(String((sibling as { widgetType?: string })?.widgetType ?? ''))
 
 /** Element id / classes: copied from kanerika.com; the page's CSS targets them. */
-const identity: Field[] = [
+const identityRow: Field[] = [
   {
     type: 'row',
     fields: [
@@ -97,77 +98,68 @@ const identity: Field[] = [
   },
 ]
 
+/**
+ * The technical settings copied from kanerika.com, kept out of the way in a closed "Advanced"
+ * part so the editor shows content first (a collapsible: no change to the stored data).
+ */
+const advanced = (fields: Field[]): Field => ({
+  type: 'collapsible',
+  label: 'Advanced (styling)',
+  // Copied from kanerika.com; the page's styling uses them. Change only to restyle.
+  admin: { initCollapsed: true, className: 'kc-el-advanced' },
+  fields,
+})
+
 export const ElContainerBlock: Block = {
   slug: 'elContainer',
   interfaceName: 'ElContainerBlock',
-  labels: { singular: 'Layout container', plural: 'Layout containers' },
+  labels: { singular: 'Container', plural: 'Containers' },
+  admin: { disableBlockName: true, components: { Label: '/components/admin/ElBlockLabel#ElContainerLabel' } },
   fields: [
-    ...identity,
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'tag',
-          label: 'HTML tag',
-          type: 'select',
-          defaultValue: 'div',
-          options: ['div', 'section', 'header', 'footer', 'article', 'aside', 'nav', 'a'].map((v) => ({ label: v, value: v })),
-          admin: { width: '25%' },
-        },
-        {
-          name: 'boxed',
-          label: 'Boxed (inner width wrapper)',
-          type: 'checkbox',
-          admin: { width: '35%', description: 'Elementor "Boxed": content kept to the page width inside a full-width background.' },
-        },
-        { name: 'link', label: 'Link (tag "a")', type: 'text', admin: { width: '40%', condition: (_d, s) => s?.tag === 'a' } },
-      ],
-    },
+    { name: 'content', label: false, type: 'richText', editor: elementorEditor },
+    advanced([
+      ...identityRow,
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'tag',
+            label: 'HTML tag',
+            type: 'select',
+            defaultValue: 'div',
+            options: ['div', 'section', 'header', 'footer', 'article', 'aside', 'nav', 'a'].map((v) => ({ label: v, value: v })),
+            admin: { width: '25%' },
+          },
+          {
+            name: 'boxed',
+            label: 'Boxed (inner width wrapper)',
+            type: 'checkbox',
+            admin: { width: '35%', description: 'Elementor "Boxed": content kept to the page width inside a full-width background.' },
+          },
+          { name: 'link', label: 'Link (tag "a")', type: 'text', admin: { width: '40%', condition: (_d, s) => s?.tag === 'a' } },
+        ],
+      },
+    ]),
     { name: 'dataSettings', type: 'text', admin: { hidden: true } },
-    { name: 'content', label: 'Inside this container', type: 'richText', editor: elementorEditor},
   ],
 }
 
-/** Widget types and what they are called in the admin. */
-export const WIDGET_TYPES: Record<string, string> = {
-  heading: 'Heading',
-  'text-editor': 'Text',
-  image: 'Image',
-  button: 'Button',
-  'icon-box': 'Icon box',
-  'image-box': 'Image box',
-  'icon-list': 'Icon list',
-  icon: 'Icon',
-  counter: 'Counter',
-  spacer: 'Spacer',
-  divider: 'Divider',
-  video: 'Video',
-  'nested-accordion': 'Accordion',
-  accordion: 'Accordion (classic)',
-  'nested-tabs': 'Tabs',
-  'nested-carousel': 'Carousel',
-  'image-carousel': 'Image carousel',
-  html: 'HTML',
-  form: 'Form',
-  breadcrumbs: 'Breadcrumbs',
-  template: 'Template (Reuse Template)',
-  static: 'Static content (from WordPress)',
-}
+export { WIDGET_TYPES } from './widgetTypes'
 
 export const ElWidgetBlock: Block = {
   slug: 'elWidget',
   interfaceName: 'ElWidgetBlock',
-  labels: { singular: 'Layout widget', plural: 'Layout widgets' },
+  labels: { singular: 'Widget', plural: 'Widgets' },
+  admin: { disableBlockName: true, components: { Label: '/components/admin/ElBlockLabel#ElWidgetLabel' } },
   fields: [
     {
       name: 'widgetType',
-      label: 'Widget',
+      label: 'Type',
       type: 'select',
       required: true,
       options: Object.entries(WIDGET_TYPES).map(([value, label]) => ({ label, value })),
-      admin: { description: 'Elementor widget it was on kanerika.com.' },
+      admin: { width: '50%' },
     },
-    ...identity,
     // What each widget shows.
     {
       type: 'row',
@@ -187,6 +179,29 @@ export const ElWidgetBlock: Block = {
           admin: { width: '30%', condition: shown('heading', 'icon-box', 'image-box', 'counter') },
         },
       ],
+    },
+    // Appearance → Styles: a shared look that replaces this element's own design (render.ts adds kc-bv-… / kc-hv-…).
+    {
+      name: 'buttonStyle',
+      label: 'Style',
+      type: 'text',
+      admin: {
+        condition: shown('button'),
+        custom: { kind: 'buttons' },
+        components: { Field: '/components/admin/Appearance/StyleSelect#StyleSelect' },
+        description: 'A button style of Appearance → Styles. Editing the style changes every button that uses it.',
+      },
+    },
+    {
+      name: 'headingStyle',
+      label: 'Style',
+      type: 'text',
+      admin: {
+        condition: shown('heading'),
+        custom: { kind: 'headings' },
+        components: { Field: '/components/admin/Appearance/StyleSelect#StyleSelect' },
+        description: 'A heading style of Appearance → Styles: its font and sizes replace this heading’s own.',
+      },
     },
     { name: 'body', label: 'Text', type: 'richText', admin: { condition: shown('text-editor') } },
     {
@@ -247,9 +262,16 @@ export const ElWidgetBlock: Block = {
         },
         { name: 'icon', label: 'Icon (SVG)', type: 'textarea', maxLength: LONG, admin: { rows: 2 } },
         { name: 'image', label: 'Image', type: 'upload', relationTo: 'media', maxDepth: 0 },
-        { name: 'elementId', label: 'Panel element ID', type: 'text' },
-        { name: 'classes', label: 'Panel CSS classes', type: 'text' },
-        { name: 'content', label: 'Panel content', type: 'richText', editor: elementorEditor},
+        { name: 'content', label: 'Panel content', type: 'richText', editor: elementorEditor },
+        advanced([
+          {
+            type: 'row',
+            fields: [
+              { name: 'elementId', label: 'Panel element ID', type: 'text', admin: { width: '50%' } },
+              { name: 'classes', label: 'Panel CSS classes', type: 'text', admin: { width: '50%' } },
+            ],
+          },
+        ]),
       ],
     },
     {
@@ -275,6 +297,7 @@ export const ElWidgetBlock: Block = {
           'Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold). Only administrators and editors can change it.',
       },
     },
+    advanced(identityRow),
     // How the widget is drawn: Elementor's markup details, copied from kanerika.com.
     { name: 'markup', type: 'json', admin: { hidden: true } },
     { name: 'dataSettings', type: 'text', admin: { hidden: true } },

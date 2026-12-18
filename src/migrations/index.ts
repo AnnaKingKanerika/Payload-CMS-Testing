@@ -37,6 +37,8 @@ import * as migration_20261217_113734_popup_triggers_rules from './20261217_1137
 import * as migration_20261217_114003_popup_drop_delay from './20261217_114003_popup_drop_delay';
 import * as migration_20261217_131206_admin_bulk_edit_review_template_404_log from './20261217_131206_admin_bulk_edit_review_template_404_log';
 import * as migration_20261217_154802_forms_admin_customer_email from './20261217_154802_forms_admin_customer_email';
+import * as migration_20261218_100652_reuse_block_sections from './20261218_100652_reuse_block_sections';
+import * as migration_20261218_151121_appearance_fonts_layout from './20261218_151121_appearance_fonts_layout';
 
 export const migrations = [
   {
@@ -232,6 +234,16 @@ export const migrations = [
   {
     up: migration_20261217_154802_forms_admin_customer_email.up,
     down: migration_20261217_154802_forms_admin_customer_email.down,
-    name: '20261217_154802_forms_admin_customer_email'
+    name: '20261217_154802_forms_admin_customer_email',
+  },
+  {
+    up: migration_20261218_100652_reuse_block_sections.up,
+    down: migration_20261218_100652_reuse_block_sections.down,
+    name: '20261218_100652_reuse_block_sections',
+  },
+  {
+    up: migration_20261218_151121_appearance_fonts_layout.up,
+    down: migration_20261218_151121_appearance_fonts_layout.down,
+    name: '20261218_151121_appearance_fonts_layout'
   },
 ];

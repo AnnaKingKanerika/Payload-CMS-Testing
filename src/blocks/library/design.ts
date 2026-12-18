@@ -334,17 +334,16 @@ export const DESIGN_BLOCKS: RegistryEntry[] = [
               { name: 'label', label: 'Text', type: 'text', required: true, admin: { width: '35%' } },
               { name: 'url', label: 'Link', type: 'text', required: true, admin: { width: '40%', placeholder: '/contact-us/ or https://…' } },
               {
+                // A button style of Appearance → Styles (its class name); empty = Gradient.
                 name: 'style',
                 label: 'Style',
-                type: 'select',
+                type: 'text',
                 defaultValue: 'gradient',
-                options: [
-                  { label: 'Gradient (purple → orange)', value: 'gradient' },
-                  { label: 'Blue', value: 'blue' },
-                  { label: 'Orange', value: 'orange' },
-                  { label: 'Outline', value: 'outline' },
-                ],
-                admin: { width: '25%' },
+                admin: {
+                  width: '25%',
+                  custom: { kind: 'buttons' },
+                  components: { Field: '/components/admin/Appearance/StyleSelect#StyleSelect' },
+                },
               },
             ],
           },

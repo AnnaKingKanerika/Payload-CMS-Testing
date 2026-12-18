@@ -29,6 +29,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ColorField as ColorField_f18d715b9f5ea63091d1361f9c46fa22 } from '../../../components/admin/ColorField'
 import { RowLabel as RowLabel_a22f15833f5c099d83eec5874403c04c } from '../../../components/admin/RowLabel'
+import { StyleSelect as StyleSelect_035dc0933f1a72fec2e95fe85c53ec89 } from '../../../components/admin/Appearance/StyleSelect'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MetaBoxesToggle as MetaBoxesToggle_0f7ff0aba8440c525f77718568fbe96c } from '../../../components/admin/MetaBoxes'
 import { SlugField as SlugField_d66ddfc75b0270bf9636e30c2125444d } from '../../../components/admin/SlugField'
@@ -50,6 +51,8 @@ import { EditorMenuItems as EditorMenuItems_593f5068ef9f46c549176efd2e0c305f } f
 import { PreviewButton as PreviewButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { PublishButton as PublishButton_f658f49078f584b76eb94cb5e70d1e0a } from '../../../components/admin/EditorButtons'
 import { ListView as ListView_379461f3ac57f35284ae1a86594df334 } from '../../../components/admin/ListView'
+import { ElContainerLabel as ElContainerLabel_2f4eefaadcf17c355495dcfa48b68deb } from '../../../components/admin/ElBlockLabel'
+import { ElWidgetLabel as ElWidgetLabel_2f4eefaadcf17c355495dcfa48b68deb } from '../../../components/admin/ElBlockLabel'
 import { Shortcode as Shortcode_7da5a9b1c3d083aee3a5025af7a815f8 } from '../../../components/admin/Shortcode'
 import { SwitchField as SwitchField_dbcc29faca47b9ed65ad16aeeb052b5b } from '../../../components/admin/SwitchField'
 import { BooleanCell as BooleanCell_b353e67bd28460401c49d9c1749b9d76 } from '../../../components/admin/BooleanCell'
@@ -95,12 +98,18 @@ import { PermalinkTags as PermalinkTags_78a3105ce1e9641cf9d8676497d7351b } from 
 import { SchemaRuleLabel as SchemaRuleLabel_16663b1998b51d449dd436cdc9800712 } from '../../../components/admin/SchemaRuleLabel'
 import { EmailStatus as EmailStatus_47be40a91f121d50de31bcbd5d92966a } from '../../../components/admin/EmailStatus'
 import { SmtpPasswordField as SmtpPasswordField_b02a72706294e8eb512a56ce84dba43b } from '../../../components/admin/SmtpPasswordField'
+import { ButtonPreview as ButtonPreview_33e8076621fa85c606856280389233b8 } from '../../../components/admin/Appearance/Preview'
+import { ColorField as ColorField_d35eee01ae0ed1c5d4f100ad5a332f17 } from '../../../components/admin/Appearance/ColorField'
+import { FontSelect as FontSelect_d57b0af78972d58ca1bd80f098db19f1 } from '../../../components/admin/Appearance/Fonts'
+import { HeadingPreview as HeadingPreview_33e8076621fa85c606856280389233b8 } from '../../../components/admin/Appearance/Preview'
+import { FontPreview as FontPreview_d57b0af78972d58ca1bd80f098db19f1 } from '../../../components/admin/Appearance/Fonts'
 import { RecaptchaStatus as RecaptchaStatus_e3b5e8acdbcb7a9d791c4b996d8aa90c } from '../../../components/admin/RecaptchaStatus'
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { ColorScheme as ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78 } from '../../../components/admin/ColorScheme'
 import { AdminBar as AdminBar_2a333af2285cca14e47a2f1bbeec8788 } from '../../../components/admin/AdminBar'
 import { LockedByName as LockedByName_a628434115d88c055da09c3e571b8ca9 } from '../../../components/admin/LockedByName'
 import { AdminNavigationProgress as AdminNavigationProgress_a62ac8f7362534e5f864c61bdac321d4 } from '../../../components/admin/NavigationProgress'
+import { AppearanceStyles as AppearanceStyles_b11fc66b8654e7f508f0147ed3422768 } from '../../../components/admin/Appearance/AppearanceStyles'
 import { Icon as Icon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { Logo as Logo_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -142,6 +151,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/ColorField#ColorField": ColorField_f18d715b9f5ea63091d1361f9c46fa22,
   "/components/admin/RowLabel#RowLabel": RowLabel_a22f15833f5c099d83eec5874403c04c,
+  "/components/admin/Appearance/StyleSelect#StyleSelect": StyleSelect_035dc0933f1a72fec2e95fe85c53ec89,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/MetaBoxes#MetaBoxesToggle": MetaBoxesToggle_0f7ff0aba8440c525f77718568fbe96c,
   "/components/admin/SlugField#SlugField": SlugField_d66ddfc75b0270bf9636e30c2125444d,
@@ -163,6 +173,8 @@ export const importMap = {
   "/components/admin/EditorButtons#PreviewButton": PreviewButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/EditorButtons#PublishButton": PublishButton_f658f49078f584b76eb94cb5e70d1e0a,
   "/components/admin/ListView#ListView": ListView_379461f3ac57f35284ae1a86594df334,
+  "/components/admin/ElBlockLabel#ElContainerLabel": ElContainerLabel_2f4eefaadcf17c355495dcfa48b68deb,
+  "/components/admin/ElBlockLabel#ElWidgetLabel": ElWidgetLabel_2f4eefaadcf17c355495dcfa48b68deb,
   "/components/admin/Shortcode#Shortcode": Shortcode_7da5a9b1c3d083aee3a5025af7a815f8,
   "/components/admin/SwitchField#SwitchField": SwitchField_dbcc29faca47b9ed65ad16aeeb052b5b,
   "/components/admin/BooleanCell#BooleanCell": BooleanCell_b353e67bd28460401c49d9c1749b9d76,
@@ -208,12 +220,18 @@ export const importMap = {
   "/components/admin/SchemaRuleLabel#SchemaRuleLabel": SchemaRuleLabel_16663b1998b51d449dd436cdc9800712,
   "/components/admin/EmailStatus#EmailStatus": EmailStatus_47be40a91f121d50de31bcbd5d92966a,
   "/components/admin/SmtpPasswordField#SmtpPasswordField": SmtpPasswordField_b02a72706294e8eb512a56ce84dba43b,
+  "/components/admin/Appearance/Preview#ButtonPreview": ButtonPreview_33e8076621fa85c606856280389233b8,
+  "/components/admin/Appearance/ColorField#ColorField": ColorField_d35eee01ae0ed1c5d4f100ad5a332f17,
+  "/components/admin/Appearance/Fonts#FontSelect": FontSelect_d57b0af78972d58ca1bd80f098db19f1,
+  "/components/admin/Appearance/Preview#HeadingPreview": HeadingPreview_33e8076621fa85c606856280389233b8,
+  "/components/admin/Appearance/Fonts#FontPreview": FontPreview_d57b0af78972d58ca1bd80f098db19f1,
   "/components/admin/RecaptchaStatus#RecaptchaStatus": RecaptchaStatus_e3b5e8acdbcb7a9d791c4b996d8aa90c,
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,
   "/components/admin/ColorScheme#ColorScheme": ColorScheme_2377c2a23929f6f82031ec7ea9f9bb78,
   "/components/admin/AdminBar#AdminBar": AdminBar_2a333af2285cca14e47a2f1bbeec8788,
   "/components/admin/LockedByName#LockedByName": LockedByName_a628434115d88c055da09c3e571b8ca9,
   "/components/admin/NavigationProgress#AdminNavigationProgress": AdminNavigationProgress_a62ac8f7362534e5f864c61bdac321d4,
+  "/components/admin/Appearance/AppearanceStyles#AppearanceStyles": AppearanceStyles_b11fc66b8654e7f508f0147ed3422768,
   "/components/admin/Brand#Icon": Icon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#Logo": Logo_81fda60f3e3709e861f40982a767707d,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,

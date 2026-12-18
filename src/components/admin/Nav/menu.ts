@@ -234,11 +234,13 @@ export const navMenu: MenuGroupConfig[] = [
           // Addresses visitors opened that have no page: make redirects for them (src/collections/NotFoundLog.ts).
           { collection: 'not-found-log', label: '404 Log' },
           { global: 'seo-settings', label: 'Payload SEO' },
+          // WordPress → Appearance: buttons, headings, body text, colours, fonts and layout, edited once for every page (src/globals/Appearance.ts).
+          { global: 'appearance', label: 'Appearance' },
+          { global: 'additional-css', label: 'Additional CSS' },
           // Like Smash Balloon: playlists and channels shown as video grids (src/collections/YouTubeFeeds.ts).
           { collection: 'youtube-feeds', label: 'YouTube Playlists' },
           // Every episode of a podcast (its RSS feed) as cards that play in place (src/collections/PodcastFeeds.ts).
           { collection: 'podcast-feeds', label: 'Podcast Episodes' },
-          { global: 'additional-css', label: 'Additional CSS' },
           // Elementor → Custom Code: tracking tags, chat widgets, small scripts and styles (administrators only).
           { collection: 'custom-code', label: 'Custom Codes' },
         ],

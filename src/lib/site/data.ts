@@ -548,14 +548,43 @@ export const getTerms = cache(async (taxonomy: 'industries' | 'services' | 'doma
 })
 
 /** Content of a "Reusable block" (Reuse Templates): published, or the draft while previewing. */
-export const getReusableBlock = cache(async (id: number): Promise<unknown | null> => {
+export type ReusableBlockData = { content: unknown | null; sections: unknown[] }
+
+export const getReusableBlock = cache(async (id: number): Promise<ReusableBlockData | null> => {
   const payload = await getPayloadClient()
   const draft = await isPreview()
   const doc = (await payload
     .findByID({ collection: 'reuse-templates', id, depth: 2, draft, overrideAccess: true })
-    .catch(() => null)) as { templateType?: string; _status?: string; block?: { content?: unknown } | null } | null
+    .catch(() => null)) as { templateType?: string; _status?: string; block?: { content?: unknown; sections?: unknown[] | null } | null } | null
   if (!doc || doc.templateType !== 'block' || (!draft && doc._status !== 'published')) return null
-  return doc.block?.content ?? null
+  return { content: doc.block?.content ?? null, sections: doc.block?.sections ?? [] }
+})
+
+/** Elementor id of kanerika.com's "Get Started form" section, kept on its Reusable block (Reuse Templates). */
+export const GET_STARTED_WP_ID = 662
+
+/**
+ * The sections of the "Get Started form" Reusable block (the "Let’s Transform Your Business" form
+ * shown on pages, blog posts, listing pages and case studies). Empty while that block has no
+ * sections: the site then shows the older Reusable Container (src/sections/RenderSections.tsx).
+ */
+export const getGetStartedSections = cache(async (): Promise<unknown[]> => {
+  const payload = await getPayloadClient()
+  const draft = await isPreview()
+  const { docs } = await payload
+    .find({
+      collection: 'reuse-templates',
+      where: { and: [{ templateType: { equals: 'block' } }, { 'block.elementor.wpId': { equals: GET_STARTED_WP_ID } }] },
+      sort: 'id',
+      limit: 1,
+      depth: 2,
+      draft,
+      overrideAccess: true,
+    })
+    .catch(() => ({ docs: [] as unknown[] }))
+  const doc = docs[0] as { _status?: string; block?: { sections?: unknown[] | null } | null } | undefined
+  if (!doc || (!draft && doc._status !== 'published')) return []
+  return doc.block?.sections ?? []
 })
 
 /** Webinar Statuses a webinar needs for the header's "upcoming webinar" card. */

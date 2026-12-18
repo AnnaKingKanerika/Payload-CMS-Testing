@@ -158,6 +158,7 @@ export interface Config {
     'media-settings': MediaSetting;
     'seo-settings': SeoSetting;
     'email-settings': EmailSetting;
+    appearance: Appearance;
     'additional-css': AdditionalCss;
     integrations: Integration;
   };
@@ -167,6 +168,7 @@ export interface Config {
     'media-settings': MediaSettingsSelect<false> | MediaSettingsSelect<true>;
     'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
+    appearance: AppearanceSelect<false> | AppearanceSelect<true>;
     'additional-css': AdditionalCssSelect<false> | AdditionalCssSelect<true>;
     integrations: IntegrationsSelect<false> | IntegrationsSelect<true>;
   };
@@ -211,6 +213,9 @@ export interface UserAuthOperations {
  * via the `definition` "ElContainerBlock".
  */
 export interface ElContainerBlock {
+  content?: {
+    [k: string]: unknown;
+  };
   /**
    * Elementor element id: the page CSS styles this element by it. Keep it unless you restyle the element.
    */
@@ -230,9 +235,6 @@ export interface ElContainerBlock {
   boxed?: boolean | null;
   link?: string | null;
   dataSettings?: string | null;
-  content?: {
-    [k: string]: unknown;
-  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'elContainer';
@@ -242,9 +244,6 @@ export interface ElContainerBlock {
  * via the `definition` "ElWidgetBlock".
  */
 export interface ElWidgetBlock {
-  /**
-   * Elementor widget it was on kanerika.com.
-   */
   widgetType:
     | 'heading'
     | 'text-editor'
@@ -268,20 +267,16 @@ export interface ElWidgetBlock {
     | 'breadcrumbs'
     | 'template'
     | 'static';
-  /**
-   * Elementor element id: the page CSS styles this element by it. Keep it unless you restyle the element.
-   */
-  elementId?: string | null;
-  /**
-   * Space-separated, as on kanerika.com.
-   */
-  classes?: string | null;
-  /**
-   * For links to #this-id. Optional.
-   */
-  htmlId?: string | null;
   title?: string | null;
   titleTag?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'div' | 'span') | null;
+  /**
+   * A button style of Appearance → Styles. Editing the style changes every button that uses it.
+   */
+  buttonStyle?: string | null;
+  /**
+   * A heading style of Appearance → Styles: its font and sizes replace this heading’s own.
+   */
+  headingStyle?: string | null;
   body?: {
     root: {
       type: string;
@@ -314,11 +309,11 @@ export interface ElWidgetBlock {
         url?: string | null;
         icon?: string | null;
         image?: (number | null) | Media;
-        elementId?: string | null;
-        classes?: string | null;
         content?: {
           [k: string]: unknown;
         };
+        elementId?: string | null;
+        classes?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -330,6 +325,18 @@ export interface ElWidgetBlock {
    * Shown as written. For "Text", used instead of the text above when filled (formatting the text editor cannot hold). Only administrators and editors can change it.
    */
   html?: string | null;
+  /**
+   * Elementor element id: the page CSS styles this element by it. Keep it unless you restyle the element.
+   */
+  elementId?: string | null;
+  /**
+   * Space-separated, as on kanerika.com.
+   */
+  classes?: string | null;
+  /**
+   * For links to #this-id. Optional.
+   */
+  htmlId?: string | null;
   markup?:
     | {
         [k: string]: unknown;
@@ -949,9 +956,32 @@ export interface ReuseTemplate {
     };
   };
   /**
-   * Build the section here with any blocks (Callout, CTA card, FAQ, …). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.
+   * Build it from Sections (the same sections as pages). Publish it, then add it to posts and pages from the “+” block library, under “Reusable blocks”.
    */
   block?: {
+    sections?:
+      | (
+          | PageBannerSection
+          | HeroSliderSection
+          | LogoStripSection
+          | FlipTabsSection
+          | StackedCardsSection
+          | ToolTabsSection
+          | CaseStudySliderSection
+          | CardCarouselSection
+          | TestimonialsSection
+          | CtaBannerSection
+          | VideoCarouselSection
+          | IconFeaturesSection
+          | TextImageSection
+          | GuidelinesTableSection
+          | RequestFormSection
+          | ContactSectionBlock
+        )[]
+      | null;
+    /**
+     * Shown below the sections. For text, FAQs, CTA cards and the other “+” blocks.
+     */
     content?: {
       root: {
         type: string;
@@ -1106,366 +1136,6 @@ export interface Tag {
   wpId?: number | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * Content type: post · URL: /{category}/{slug}/
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface Post {
-  id: number;
-  title: string;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  reviewed_by?: (number | null) | User;
-  post_date_standard?: string | null;
-  /**
-   * The day the post was substantially updated. Shown as "Last Updated" under the title and used as the modified date for search engines. It only counts when it is after the published date and not in the future; otherwise the published date is used.
-   */
-  substantive_update_date?: string | null;
-  /**
-   * 0 = calculated from the text (200 words a minute). Enter a number to show that instead.
-   */
-  read_time?: number | null;
-  faq_toggle_button?: boolean | null;
-  faq_data_v1?:
-    | {
-        faq_question_v2?: string | null;
-        faq_answer_v2?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-      }[]
-    | null;
-  faq_shortcode_v2?: string | null;
-  spotlight_banner?: (number | null) | Media;
-  /**
-   * The full infographic. Visitors get it after filling in the download form (it opens in a new tab).
-   */
-  infographic_pdf?: (number | null) | Media;
-  /**
-   * Only needed when the file is somewhere else. The PDF above is used first.
-   */
-  infographics_download_link?: string | null;
-  /**
-   * Shown on the post page with its lower part blurred. Empty: the featured image is used.
-   */
-  infographic_preview_image?: (number | null) | Media;
-  infographic_about?: string | null;
-  whitepaper_pdf?: (number | null) | Media;
-  youtube_video_link?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  /**
-   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
-   */
-  publishedAt?: string | null;
-  author?: (number | null) | User;
-  featuredImage?: (number | null) | Media;
-  /**
-   * Shown in listings and search results.
-   */
-  excerpt?: string | null;
-  categories?: (number | Category)[] | null;
-  /**
-   * Used in the address (/{category}/{slug}/), breadcrumbs and category label. Changing it changes the address: you are offered a redirect.
-   */
-  primaryCategory?: (number | null) | Category;
-  tags?: (number | Tag)[] | null;
-  domains?: (number | Domain)[] | null;
-  industries?: (number | Industry)[] | null;
-  services?: (number | Service)[] | null;
-  wpId?: number | null;
-  editedBy?: string | null;
-  editedById?: number | null;
-  reviewStatus?: ('none' | 'pending') | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    focusKeyphrase?: string | null;
-    /**
-     * Your most important, most complete articles: the ones other posts should link to.
-     */
-    cornerstone?: boolean | null;
-    /**
-     * Leave empty to use the page URL.
-     */
-    canonical?: string | null;
-    robots?: {
-      noindex?: boolean | null;
-      nofollow?: boolean | null;
-    };
-    og?: {
-      title?: string | null;
-      description?: string | null;
-    };
-    /**
-     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
-     */
-    schemaType?: string | null;
-    /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
-     */
-    customSchema?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Taxonomy: domain
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "domains".
- */
-export interface Domain {
-  id: number;
-  name: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  description?: string | null;
-  parent?: (number | null) | Domain;
-  wpId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Taxonomy: industry
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "industries".
- */
-export interface Industry {
-  id: number;
-  name: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  description?: string | null;
-  parent?: (number | null) | Industry;
-  wpId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Taxonomy: service
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  name: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  description?: string | null;
-  parent?: (number | null) | Service;
-  wpId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Content type: page
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages".
- */
-export interface Page {
-  id: number;
-  title: string;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Full-width sections, top to bottom (like Elementor). When a page has sections, they replace the standard page header.
-   */
-  sections?:
-    | (
-        | PageBannerSection
-        | HeroSliderSection
-        | LogoStripSection
-        | FlipTabsSection
-        | StackedCardsSection
-        | ToolTabsSection
-        | CaseStudySliderSection
-        | CardCarouselSection
-        | TestimonialsSection
-        | CtaBannerSection
-        | VideoCarouselSection
-        | IconFeaturesSection
-        | TextImageSection
-        | GuidelinesTableSection
-        | RequestFormSection
-        | ContactSectionBlock
-        | ContainerSectionBlock
-      )[]
-    | null;
-  faq_for_local_page?: boolean | null;
-  /**
-   * Use this shortcode after adding the FAQ's 👉 [faq_accordion]
-   */
-  faq_field?:
-    | {
-        faq_question?: string | null;
-        faq_answer?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-      }[]
-    | null;
-  service_page_tag?: boolean | null;
-  service_name?: string | null;
-  service_description?: string | null;
-  /**
-   * Enter multiple service types separated by a comma (,)
-   */
-  service_types?: string | null;
-  business_function_youtube_video_url?: string | null;
-  youtube_video_url?: string | null;
-  case_studies_video_url?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  /**
-   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
-   */
-  publishedAt?: string | null;
-  author?: (number | null) | User;
-  parent?: (number | null) | Page;
-  /**
-   * Built from parent + slug.
-   */
-  path?: string | null;
-  menu_order?: number | null;
-  /**
-   * Default: header, page title and content. Full width: header and footer, no page title, content across the full width. Canvas: no site header or footer (landing pages).
-   */
-  template?: ('default' | 'elementor_header_footer' | 'elementor_canvas') | null;
-  /**
-   * Forms on this page open with "I need help with <topic> solutions." in the message box (e.g. Agentic AI). Empty: the message box stays empty. New service, product and industry pages get one from the title.
-   */
-  formTopic?: string | null;
-  featuredImage?: (number | null) | Media;
-  /**
-   * Shown in listings and search results.
-   */
-  excerpt?: string | null;
-  /**
-   * Styling copied from kanerika.com for the layout blocks of this page. Leave it unless you know the page CSS.
-   */
-  elementor?: {
-    wpId?: number | null;
-    bodyClasses?: string | null;
-    css?: string | null;
-  };
-  wpId?: number | null;
-  editedBy?: string | null;
-  editedById?: number | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    focusKeyphrase?: string | null;
-    /**
-     * Your most important, most complete articles: the ones other posts should link to.
-     */
-    cornerstone?: boolean | null;
-    /**
-     * Leave empty to use the page URL.
-     */
-    canonical?: string | null;
-    robots?: {
-      noindex?: boolean | null;
-      nofollow?: boolean | null;
-    };
-    og?: {
-      title?: string | null;
-      description?: string | null;
-    };
-    /**
-     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
-     */
-    schemaType?: string | null;
-    /**
-     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
-     */
-    customSchema?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2148,6 +1818,366 @@ export interface ContactSectionBlock {
   blockType: 'contactSection';
 }
 /**
+ * Content type: post · URL: /{category}/{slug}/
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  reviewed_by?: (number | null) | User;
+  post_date_standard?: string | null;
+  /**
+   * The day the post was substantially updated. Shown as "Last Updated" under the title and used as the modified date for search engines. It only counts when it is after the published date and not in the future; otherwise the published date is used.
+   */
+  substantive_update_date?: string | null;
+  /**
+   * 0 = calculated from the text (200 words a minute). Enter a number to show that instead.
+   */
+  read_time?: number | null;
+  faq_toggle_button?: boolean | null;
+  faq_data_v1?:
+    | {
+        faq_question_v2?: string | null;
+        faq_answer_v2?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  faq_shortcode_v2?: string | null;
+  spotlight_banner?: (number | null) | Media;
+  /**
+   * The full infographic. Visitors get it after filling in the download form (it opens in a new tab).
+   */
+  infographic_pdf?: (number | null) | Media;
+  /**
+   * Only needed when the file is somewhere else. The PDF above is used first.
+   */
+  infographics_download_link?: string | null;
+  /**
+   * Shown on the post page with its lower part blurred. Empty: the featured image is used.
+   */
+  infographic_preview_image?: (number | null) | Media;
+  infographic_about?: string | null;
+  whitepaper_pdf?: (number | null) | Media;
+  youtube_video_link?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
+  publishedAt?: string | null;
+  author?: (number | null) | User;
+  featuredImage?: (number | null) | Media;
+  /**
+   * Shown in listings and search results.
+   */
+  excerpt?: string | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Used in the address (/{category}/{slug}/), breadcrumbs and category label. Changing it changes the address: you are offered a redirect.
+   */
+  primaryCategory?: (number | null) | Category;
+  tags?: (number | Tag)[] | null;
+  domains?: (number | Domain)[] | null;
+  industries?: (number | Industry)[] | null;
+  services?: (number | Service)[] | null;
+  wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
+  reviewStatus?: ('none' | 'pending') | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
+     */
+    schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
+     */
+    customSchema?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Taxonomy: domain
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "domains".
+ */
+export interface Domain {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Domain;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: industry
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries".
+ */
+export interface Industry {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Industry;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Taxonomy: service
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  parent?: (number | null) | Service;
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Content type: page
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Full-width sections, top to bottom (like Elementor). When a page has sections, they replace the standard page header.
+   */
+  sections?:
+    | (
+        | PageBannerSection
+        | HeroSliderSection
+        | LogoStripSection
+        | FlipTabsSection
+        | StackedCardsSection
+        | ToolTabsSection
+        | CaseStudySliderSection
+        | CardCarouselSection
+        | TestimonialsSection
+        | CtaBannerSection
+        | VideoCarouselSection
+        | IconFeaturesSection
+        | TextImageSection
+        | GuidelinesTableSection
+        | RequestFormSection
+        | ContactSectionBlock
+        | ContainerSectionBlock
+      )[]
+    | null;
+  faq_for_local_page?: boolean | null;
+  /**
+   * Use this shortcode after adding the FAQ's 👉 [faq_accordion]
+   */
+  faq_field?:
+    | {
+        faq_question?: string | null;
+        faq_answer?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  service_page_tag?: boolean | null;
+  service_name?: string | null;
+  service_description?: string | null;
+  /**
+   * Enter multiple service types separated by a comma (,)
+   */
+  service_types?: string | null;
+  business_function_youtube_video_url?: string | null;
+  youtube_video_url?: string | null;
+  case_studies_video_url?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * In your time zone (the lists show the same time, labelled). Set automatically when first published.
+   */
+  publishedAt?: string | null;
+  author?: (number | null) | User;
+  parent?: (number | null) | Page;
+  /**
+   * Built from parent + slug.
+   */
+  path?: string | null;
+  menu_order?: number | null;
+  /**
+   * Default: header, page title and content. Full width: header and footer, no page title, content across the full width. Canvas: no site header or footer (landing pages).
+   */
+  template?: ('default' | 'elementor_header_footer' | 'elementor_canvas') | null;
+  /**
+   * Forms on this page open with "I need help with <topic> solutions." in the message box (e.g. Agentic AI). Empty: the message box stays empty. New service, product and industry pages get one from the title.
+   */
+  formTopic?: string | null;
+  featuredImage?: (number | null) | Media;
+  /**
+   * Shown in listings and search results.
+   */
+  excerpt?: string | null;
+  /**
+   * Styling copied from kanerika.com for the layout blocks of this page. Leave it unless you know the page CSS.
+   */
+  elementor?: {
+    wpId?: number | null;
+    bodyClasses?: string | null;
+    css?: string | null;
+  };
+  wpId?: number | null;
+  editedBy?: string | null;
+  editedById?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    focusKeyphrase?: string | null;
+    /**
+     * Your most important, most complete articles: the ones other posts should link to.
+     */
+    cornerstone?: boolean | null;
+    /**
+     * Leave empty to use the page URL.
+     */
+    canonical?: string | null;
+    robots?: {
+      noindex?: boolean | null;
+      nofollow?: boolean | null;
+    };
+    og?: {
+      title?: string | null;
+      description?: string | null;
+    };
+    /**
+     * Structured data for search engines. Empty: Blog Posting for posts, none for other pages.
+     */
+    schemaType?: string | null;
+    /**
+     * Structured data for this page only. Paste the code with or without the <script> tags; several blocks are fine. Code for every page goes in Tools → Payload SEO → Schema.
+     */
+    customSchema?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ContainerSectionBlock".
  */
@@ -2228,10 +2258,19 @@ export interface CaseStudy {
     [k: string]: unknown;
   } | null;
   banner_subtitle?: string | null;
+  /**
+   * Only the figure, e.g. 73, 40% or 3x. Put the words (e.g. "Reports Migrated") in the Text field next to it.
+   */
   counter_1_number?: string | null;
   counter_1_text?: string | null;
+  /**
+   * Only the figure, e.g. 73, 40% or 3x. Put the words (e.g. "Reports Migrated") in the Text field next to it.
+   */
   counter_2_number?: string | null;
   counter_2_text?: string | null;
+  /**
+   * Only the figure, e.g. 73, 40% or 3x. Put the words (e.g. "Reports Migrated") in the Text field next to it.
+   */
   counter_3_number?: string | null;
   counter_3_text?: string | null;
   overview?: (number | null) | Media;
@@ -3493,7 +3532,13 @@ export interface Form {
       )[]
     | null;
   submitButtonLabel?: string | null;
+  /**
+   * Show a thank-you message on the page, or send them to another page.
+   */
   confirmationType?: ('message' | 'redirect') | null;
+  /**
+   * Shown on the page in place of the form after they submit. This is not an email.
+   */
   confirmationMessage?: {
     root: {
       type: string;
@@ -5418,6 +5463,26 @@ export interface ReuseTemplatesSelect<T extends boolean = true> {
   block?:
     | T
     | {
+        sections?:
+          | T
+          | {
+              pageBanner?: T | PageBannerSectionSelect<T>;
+              heroSlider?: T | HeroSliderSectionSelect<T>;
+              logoStrip?: T | LogoStripSectionSelect<T>;
+              flipTabs?: T | FlipTabsSectionSelect<T>;
+              stackedCards?: T | StackedCardsSectionSelect<T>;
+              toolTabs?: T | ToolTabsSectionSelect<T>;
+              caseStudySlider?: T | CaseStudySliderSectionSelect<T>;
+              cardCarousel?: T | CardCarouselSectionSelect<T>;
+              testimonials?: T | TestimonialsSectionSelect<T>;
+              ctaBanner?: T | CtaBannerSectionSelect<T>;
+              videoCarousel?: T | VideoCarouselSectionSelect<T>;
+              iconFeatures?: T | IconFeaturesSectionSelect<T>;
+              textImage?: T | TextImageSectionSelect<T>;
+              guidelinesTable?: T | GuidelinesTableSectionSelect<T>;
+              requestForm?: T | RequestFormSectionSelect<T>;
+              contactSection?: T | ContactSectionBlockSelect<T>;
+            };
         content?: T;
         elementor?:
           | T
@@ -7047,6 +7112,198 @@ export interface EmailSetting {
   createdAt?: string | null;
 }
 /**
+ * The website’s look, as set on kanerika.com: buttons, headings, body text, colours, fonts and layout. Editing a style changes every place that uses it, after Save. Earlier versions are in the Versions tab.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appearance".
+ */
+export interface Appearance {
+  id: number;
+  /**
+   * Choose a style on any Elementor button (Style) or in the Buttons block. Editing a style here changes every button that uses it. In HTML, use the class kc-btn--<class name>.
+   */
+  buttons?:
+    | {
+        name: string;
+        /**
+         * Used in the pages: changing it unlinks the buttons that use it.
+         */
+        slug: string;
+        /**
+         * Every Elementor button and form button with no style of its own.
+         */
+        siteDefault?: boolean | null;
+        background?: ('solid' | 'gradient' | 'none') | null;
+        color?: string | null;
+        gradientFrom?: string | null;
+        gradientTo?: string | null;
+        textColor?: string | null;
+        borderColor?: string | null;
+        gradientAngle?: number | null;
+        borderWidth?: number | null;
+        /**
+         * 999 = round
+         */
+        radius?: number | null;
+        font?: string | null;
+        weight?: ('300' | '400' | '500' | '600' | '700' | '800' | '900') | null;
+        fontSize?: number | null;
+        letterSpacing?: number | null;
+        transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+        paddingY?: number | null;
+        paddingX?: number | null;
+        /**
+         * Round icon buttons.
+         */
+        height?: number | null;
+        minWidth?: number | null;
+        mobileFullWidth?: boolean | null;
+        /**
+         * Mouse over and keyboard focus. Empty values keep the normal look.
+         */
+        hover?: {
+          background?: ('solid' | 'gradient' | 'none') | null;
+          color?: string | null;
+          gradientFrom?: string | null;
+          gradientTo?: string | null;
+          textColor?: string | null;
+          borderColor?: string | null;
+        };
+        /**
+         * While clicked, and on open dropdowns. Empty values keep the normal look.
+         */
+        active?: {
+          background?: ('solid' | 'gradient' | 'none') | null;
+          color?: string | null;
+          gradientFrom?: string | null;
+          gradientTo?: string | null;
+          textColor?: string | null;
+          borderColor?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Linked styles change every heading of that kind on the Elementor pages (e.g. all h2 without their own font). Any style can also be chosen on an Elementor heading (Style). In HTML, use the class kc-heading--<class name>.
+   */
+  headings?:
+    | {
+        name: string;
+        /**
+         * Used in the pages: changing it unlinks the headings that use it.
+         */
+        slug: string;
+        /**
+         * Empty: only where this style is chosen.
+         */
+        kit?:
+          | (
+              | 'tag:h1'
+              | 'tag:h2'
+              | 'tag:h3'
+              | 'tag:h4'
+              | 'tag:h5'
+              | 'tag:h6'
+              | 'preset:9e55dcf'
+              | 'preset:785d0d9'
+              | 'preset:24e4453'
+              | 'preset:5fcdf08'
+              | 'preset:3395753'
+              | 'preset:e47f4e7'
+              | 'preset:a83993b'
+              | 'preset:3c31b70'
+              | 'preset:037c947'
+              | 'preset:59c646e'
+              | 'preset:ceea36a'
+              | 'preset:text'
+              | 'preset:e16a853'
+              | 'preset:4391fed'
+              | 'preset:9cb1ba3'
+              | 'preset:8ab1264'
+              | 'preset:c8809c9'
+              | 'preset:2eed91a'
+              | 'preset:181da3b'
+            )
+          | null;
+        font?: string | null;
+        weight?: ('300' | '400' | '500' | '600' | '700' | '800' | '900') | null;
+        transform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+        letterSpacing?: string | null;
+        color?: string | null;
+        size?: string | null;
+        lineHeight?: string | null;
+        sizeTablet?: string | null;
+        lineHeightTablet?: string | null;
+        sizeMobile?: string | null;
+        lineHeightMobile?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    font?: string | null;
+    weight?: ('300' | '400' | '500' | '600' | '700' | '800' | '900') | null;
+    size?: string | null;
+    lineHeight?: string | null;
+    color?: string | null;
+    linkFont?: string | null;
+    linkColor?: string | null;
+    linkHoverColor?: string | null;
+  };
+  /**
+   * The Elementor global colours: the pages use them everywhere, so a change here recolours the whole site. Each is also the CSS variable --kc-color-<class name>.
+   */
+  colors?:
+    | {
+        name: string;
+        /**
+         * CSS variable --kc-color-<name>.
+         */
+        slug: string;
+        value?: string | null;
+        kit?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The fonts the buttons, headings and body text can use. Space Grotesk and Schibsted Grotesk are kanerika.com’s and built into the website. Add a Google font by its exact name (fonts.google.com), or upload font files (.woff2 is best).
+   */
+  fonts?:
+    | {
+        name: string;
+        /**
+         * Saved in the styles that use it: changing it unlinks them.
+         */
+        slug: string;
+        source: 'google' | 'file' | 'site';
+        fallback?: ('sans-serif' | 'serif' | 'monospace') | null;
+        /**
+         * The weights to load, from 100 (thin) to 900 (black). Load only the ones used: each one adds to the page.
+         */
+        weights?: string | null;
+        /**
+         * One file per weight and style.
+         */
+        files?:
+          | {
+              file: number | Media;
+              weight?: ('100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900') | null;
+              style?: ('normal' | 'italic') | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  layout?: {
+    contentWidth?: number | null;
+    contentWidthTablet?: number | null;
+    contentWidthMobile?: number | null;
+    widgetSpace?: number | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * CSS added to every page of the site, after all other styles (like WordPress → Customize → Additional CSS). Changes show on the next page load. Earlier versions are in the Versions tab.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7234,6 +7491,128 @@ export interface EmailSettingsSelect<T extends boolean = true> {
   notifyOnSubmission?: T;
   recipients?: T;
   subjectPrefix?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appearance_select".
+ */
+export interface AppearanceSelect<T extends boolean = true> {
+  buttons?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        siteDefault?: T;
+        background?: T;
+        color?: T;
+        gradientFrom?: T;
+        gradientTo?: T;
+        textColor?: T;
+        borderColor?: T;
+        gradientAngle?: T;
+        borderWidth?: T;
+        radius?: T;
+        font?: T;
+        weight?: T;
+        fontSize?: T;
+        letterSpacing?: T;
+        transform?: T;
+        paddingY?: T;
+        paddingX?: T;
+        height?: T;
+        minWidth?: T;
+        mobileFullWidth?: T;
+        hover?:
+          | T
+          | {
+              background?: T;
+              color?: T;
+              gradientFrom?: T;
+              gradientTo?: T;
+              textColor?: T;
+              borderColor?: T;
+            };
+        active?:
+          | T
+          | {
+              background?: T;
+              color?: T;
+              gradientFrom?: T;
+              gradientTo?: T;
+              textColor?: T;
+              borderColor?: T;
+            };
+        id?: T;
+      };
+  headings?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        kit?: T;
+        font?: T;
+        weight?: T;
+        transform?: T;
+        letterSpacing?: T;
+        color?: T;
+        size?: T;
+        lineHeight?: T;
+        sizeTablet?: T;
+        lineHeightTablet?: T;
+        sizeMobile?: T;
+        lineHeightMobile?: T;
+        id?: T;
+      };
+  body?:
+    | T
+    | {
+        font?: T;
+        weight?: T;
+        size?: T;
+        lineHeight?: T;
+        color?: T;
+        linkFont?: T;
+        linkColor?: T;
+        linkHoverColor?: T;
+      };
+  colors?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        value?: T;
+        kit?: T;
+        id?: T;
+      };
+  fonts?:
+    | T
+    | {
+        name?: T;
+        slug?: T;
+        source?: T;
+        fallback?: T;
+        weights?: T;
+        files?:
+          | T
+          | {
+              file?: T;
+              weight?: T;
+              style?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  layout?:
+    | T
+    | {
+        contentWidth?: T;
+        contentWidthTablet?: T;
+        contentWidthMobile?: T;
+        widgetSpace?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

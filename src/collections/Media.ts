@@ -273,6 +273,7 @@ export const Media: CollectionConfig = {
     // PowerPoint, ZIP, CSV and TXT (old .doc / .xls / .ppt are detected as application/x-cfb; the
     // extension is checked in checkFileSafety, so other files of that kind, e.g. .msi, are refused).
     // SVG (image/svg+xml) is checked for scripts and limited to editors in checkFileSafety.
+    // Fonts (woff2, woff, ttf, otf): Tools → Appearance → Fonts, uploaded fonts.
     mimeTypes: [
       'image/*',
       'video/*',
@@ -290,6 +291,10 @@ export const Media: CollectionConfig = {
       'application/x-zip-compressed',
       'text/csv',
       'text/plain',
+      'font/woff2',
+      'font/woff',
+      'font/ttf',
+      'font/otf',
     ],
     imageSizes: [
       { name: 'thumbnail', width: 300 },

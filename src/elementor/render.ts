@@ -95,6 +95,9 @@ type Widget = {
   html?: string | null
   markup?: Markup | null
   dataSettings?: string | null
+  /** Appearance → Styles: the button / heading style chosen for this widget (a class name). */
+  buttonStyle?: string | null
+  headingStyle?: string | null
 }
 type Container = {
   elementId?: string | null
@@ -105,6 +108,14 @@ type Container = {
   link?: string | null
   dataSettings?: string | null
   content?: Content
+}
+
+/** Appearance → Styles: the class of the style chosen on a button or heading widget (src/lib/appearance/css.ts). */
+function styleClass(w: Widget): string {
+  const slug = (v?: string | null) => (v ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '')
+  if (w.widgetType === 'button' && slug(w.buttonStyle)) return `kc-bv-${slug(w.buttonStyle)}`
+  if (w.widgetType === 'heading' && slug(w.headingStyle)) return `kc-hv-${slug(w.headingStyle)}`
+  return ''
 }
 
 /** Elementor's "CSS ID" (blocks.ts htmlId): the target of #links and of the page's scripts. */
@@ -412,7 +423,7 @@ export function renderElementor(content: Content, lookups: Lookups): string {
     const id = w.elementId ?? ''
     const type = w.widgetType === 'static' ? String(w.markup?.type ?? 'html') : w.widgetType
     const settings = w.dataSettings ? ` data-settings="${esc(w.dataSettings)}"` : ''
-    const open = `<div${htmlIdAttr(w.htmlId)} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, w.classes))}" data-id="${esc(id)}" data-element_type="widget" data-e-type="widget"${settings} data-widget_type="${esc(type)}.default">`
+    const open = `<div${htmlIdAttr(w.htmlId)} class="${esc(cls('elementor-element', id && `elementor-element-${id}`, w.classes, styleClass(w)))}" data-id="${esc(id)}" data-element_type="widget" data-e-type="widget"${settings} data-widget_type="${esc(type)}.default">`
     return `${open}${inner(w, m)}</div>`
   }
 

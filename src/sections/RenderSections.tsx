@@ -1,7 +1,7 @@
 import React from 'react'
 
 import type { Container, Page } from '@/payload-types'
-import { getPayloadClient } from '@/lib/site/data'
+import { getGetStartedSections, getPayloadClient } from '@/lib/site/data'
 
 import { CardCarousel } from './cardCarousel/Component'
 import { CaseStudySlider } from './caseStudySlider/Component'
@@ -66,6 +66,12 @@ async function ContainerSections({ container }: { container?: number | Container
  * studies), e.g. <GlobalContainer slug="get-started-form" />. Nothing is shown if it does not exist.
  */
 export async function GlobalContainer({ slug }: { slug: string }) {
+  // The Get Started form is edited in Reuse Templates → "Get Started form" (a Reusable block built
+  // from sections); the container of the same name is only the fallback while that has none.
+  if (slug === GET_STARTED_CONTAINER) {
+    const sections = await getGetStartedSections()
+    if (sections.length) return <RenderSections sections={sections as Sections} />
+  }
   const { docs } = await (await getPayloadClient()).find({ collection: 'containers', where: { slug: { equals: slug } }, limit: 1, depth: 2 })
   return docs[0] ? <RenderSections sections={docs[0].sections} /> : null
 }

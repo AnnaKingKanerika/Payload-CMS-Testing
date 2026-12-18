@@ -7,7 +7,11 @@ import React, { useEffect, useState } from 'react'
 import { BLOCK_REGISTRY } from '../registry'
 
 type Ref = number | { id: number; title?: string } | null | undefined
-type Template = { id: number; title?: string; _status?: string; block?: { content?: unknown } | null }
+type SectionRow = { blockType?: string; heading?: string | null; title?: string | null }
+type Template = { id: number; title?: string; _status?: string; block?: { content?: unknown; sections?: SectionRow[] | null } | null }
+
+/** "contactSection" → "Contact section". */
+const sectionName = (t = '') => (t.charAt(0).toUpperCase() + t.slice(1)).replace(/([a-z])([A-Z])/g, (_, a: string, b: string) => `${a} ${b.toLowerCase()}`)
 
 /** The blocks inside a reusable block, drawn with their registry Components. */
 const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
@@ -60,6 +64,17 @@ export function ReusablePreview({ template }: { template?: Ref }) {
           Edit reusable block ↗
         </a>
       </div>
+      {/* Sections are drawn on the website only (server sections): listed here by name and heading. */}
+      {doc.block?.sections?.length ? (
+        <ul className="kb-reusable__sections-list">
+          {doc.block.sections.map((s, i) => (
+            <li key={i}>
+              <strong>{sectionName(s.blockType)}</strong>
+              {s.heading || s.title ? ` · ${s.heading || s.title}` : ''}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {doc.block?.content ? <RichText converters={converters} data={doc.block.content as SerializedEditorState} /> : null}
     </div>
   )

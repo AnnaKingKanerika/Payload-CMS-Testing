@@ -303,6 +303,17 @@
   color: #3858e9;
 }
 
+/* Reusable block made of sections: full width on the website, outside a post's text column. */
+.kb-reusable__sections {
+  margin-inline: calc(50% - 50vw);
+}
+
+.kb-reusable__sections-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
 .kb-reusable__empty {
   margin: 0;
   padding: 14px 16px;

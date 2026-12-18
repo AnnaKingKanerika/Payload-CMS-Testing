@@ -13,6 +13,7 @@ import { PopupHost } from '@/components/site/popups/PopupHost'
 import { SiteSchema } from '@/components/site/SchemaCode'
 import { SiteAdminBar } from '@/components/site/SiteAdminBar'
 import { getSeoSettings } from '@/lib/site/data'
+import { AppearanceCss } from '@/components/site/AppearanceCss'
 
 import './styles.css'
 
@@ -92,6 +93,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {/* Tools → Custom Codes: snippets for the page shown (Elementor → Custom Code). */}
         <CustomCodeHost />
         {/* Appearance > Additional CSS: last, so it overrides every other style. */}
+        {/* Appearance → Styles: button and heading styles, brand colours (src/lib/appearance). */}
+        <AppearanceCss />
         <AdditionalCss />
       </body>
     </html>

@@ -214,6 +214,17 @@ function relabelEmailFields(fields: Field[]): Field[] {
   })
 }
 
+/** Clearer names for the plugin's on-page confirmation, so it is not mixed up with the confirmation email. */
+const ON_PAGE_LABELS: Record<string, [string, string]> = {
+  confirmationType: ['After they submit', 'Show a thank-you message on the page, or send them to another page.'],
+  confirmationMessage: ['Thank-you message on the page', 'Shown on the page in place of the form after they submit. This is not an email.'],
+}
+const relabel = (fields: Field[]): Field[] =>
+  fields.map((f) => {
+    const l = 'name' in f ? ON_PAGE_LABELS[f.name] : undefined
+    return l ? ({ ...f, label: l[0], admin: { ...f.admin, description: l[1] } } as Field) : f
+  })
+
 /** Variables every form email understands (src/lib/email/formEmail.ts fillVariables). */
 const VARIABLES_HELP =
   'Variables: {{field_id}} for any answer (e.g. {{name}}, {{email}}), {{all_fields}} for every answer, {{page_title}}, {{page_url}}, {{form_title}}, {{date}}, {{time}}.'
@@ -222,7 +233,7 @@ const VARIABLES_HELP =
 const customerEmailGroup: Field = {
   name: 'customerEmail',
   type: 'group',
-  label: 'Confirmation email to the visitor',
+  label: 'Confirmation email (to their inbox)',
   admin: { description: `Sent to the person who filled in the form, right after they submit. ${VARIABLES_HELP}` },
   fields: [
     {
@@ -327,7 +338,7 @@ const formFields = ({ defaultFields }: { defaultFields: Field[] }): Field[] => {
     ...take('title'),
     section('Form fields', [{ ...fields, blocks: formFieldBlocks(fields.blocks) } as Field]),
     section('Button settings', take('submitButtonLabel')),
-    section('Customer', [...take('confirmationType', 'confirmationMessage', 'redirect'), customerEmailGroup]),
+    section('Customer', [...relabel(take('confirmationType', 'confirmationMessage', 'redirect')), customerEmailGroup]),
     section('Admin', [adminEmailGroup]),
     section(
       'More email notifications',
